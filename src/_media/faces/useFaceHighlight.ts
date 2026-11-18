@@ -1,4 +1,4 @@
-import { Accessor, createEffect, createMemo, createSignal, onCleanup } from "solid-js";
+import { Accessor, createMemo, createSignal } from "solid-js";
 
 import { peopleInFaces } from "./_peopleInFaces";
 import { useMediaContext } from "../../_contexts/api/MediaContext";
@@ -86,9 +86,7 @@ export const useFaceHighlight = (
        from the element rather than the API: it is the only thing that knows what
        actually loaded, and a scaled file keeps the aspect of its source.
     */
-    createEffect(() => {
-        const el = element();
-
+    createSplitEffect(element, el => {
         if (!el) {
             return;
         }
@@ -109,10 +107,10 @@ export const useFaceHighlight = (
         el.addEventListener("load", read);
         el.addEventListener("loadedmetadata", read);
 
-        onCleanup(() => {
+        return () => {
             el.removeEventListener("load", read);
             el.removeEventListener("loadedmetadata", read);
-        });
+        };
     });
 
     /*

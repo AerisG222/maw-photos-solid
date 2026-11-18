@@ -1,4 +1,4 @@
-import { Component, createEffect, onCleanup } from "solid-js";
+import { Component, onCleanup } from "solid-js";
 // Import the ESM build explicitly, core and modules alike. highcharts 13.0.1 added a
 // "module" field, so the bare "highcharts" specifier now resolves to esm/highcharts.js in a
 // bundle while "highcharts/modules/*" stay UMD - and those UMD modules compose against a
@@ -7,6 +7,7 @@ import { Component, createEffect, onCleanup } from "solid-js";
 import Highcharts from "highcharts/esm/highcharts.js";
 import "highcharts/esm/modules/heatmap.js";
 import "highcharts/esm/modules/treemap.js";
+import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 interface Props {
     data: { name: string; value: number | undefined }[];
@@ -130,15 +131,16 @@ const Treemap: Component<Props> = props => {
 
     // build the chart once, then update the series data in place on changes
     // rather than recreating (and leaking) a whole chart each time
-    createEffect(() => {
-        const data = props.data;
-
-        if (chart) {
-            chart.series[0]?.setData(data, true);
-        } else {
-            chart = createChart();
+    createSplitEffect(
+        () => props.data,
+        data => {
+            if (chart) {
+                chart.series[0]?.setData(data, true);
+            } else {
+                chart = createChart();
+            }
         }
-    });
+    );
 
     /*
        Fills the row the page gives it, which is only known once it is laid out.
@@ -147,25 +149,27 @@ const Treemap: Component<Props> = props => {
        The row's height comes from the page's grid rather than from this, so
        setting it cannot change what is being watched.
     */
-    createEffect(() => {
-        const parent = el?.parentElement;
-
-        // absent in jsdom, where nothing is laid out to fill anyway
-        if (!parent || typeof ResizeObserver === "undefined") {
-            return;
-        }
-
-        const observer = new ResizeObserver(() => {
-            const height = parent.clientHeight;
-
-            if (chart && height > 0 && height !== chart.chartHeight) {
-                chart.setSize(undefined, height, false);
+    createSplitEffect(
+        () => el?.parentElement,
+        parent => {
+            // absent in jsdom, where nothing is laid out to fill anyway
+            if (!parent || typeof ResizeObserver === "undefined") {
+                return;
             }
-        });
 
-        observer.observe(parent);
-        onCleanup(() => observer.disconnect());
-    });
+            const observer = new ResizeObserver(() => {
+                const height = parent.clientHeight;
+
+                if (chart && height > 0 && height !== chart.chartHeight) {
+                    chart.setSize(undefined, height, false);
+                }
+            });
+
+            observer.observe(parent);
+
+            return () => observer.disconnect();
+        }
+    );
 
     onCleanup(() => {
         chart?.destroy();

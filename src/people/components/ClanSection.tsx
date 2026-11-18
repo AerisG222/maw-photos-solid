@@ -1,4 +1,4 @@
-import { Component, createEffect, For, Match, Show, Switch } from "solid-js";
+import { Component, For, Match, Show, Switch } from "solid-js";
 import { UseQueryResult } from "@tanstack/solid-query";
 
 import { Clan } from "../../_models/Clan";
@@ -8,6 +8,7 @@ import ClanCard from "./ClanCard";
 import ClanSkeleton from "./ClanSkeleton";
 import ErrorMessage from "../../_components/error/ErrorMessage";
 import Icon from "../../_components/icon/Icon";
+import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 interface ClanCountHint {
     count: number;
@@ -52,11 +53,14 @@ const ClanSection: Component<Props> = props => {
         MAX_PLACEHOLDERS
     );
 
-    createEffect(() => {
-        if (props.clans.isSuccess) {
-            saveJson<ClanCountHint>(KEY_UI_CLAN_COUNT, { count: props.clans.data.length });
+    createSplitEffect(
+        () => (props.clans.isSuccess ? props.clans.data.length : undefined),
+        count => {
+            if (count !== undefined) {
+                saveJson<ClanCountHint>(KEY_UI_CLAN_COUNT, { count });
+            }
         }
-    });
+    );
 
     return (
         <div class="mb-4">

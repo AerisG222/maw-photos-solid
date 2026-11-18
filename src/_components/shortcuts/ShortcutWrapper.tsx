@@ -1,11 +1,4 @@
-import {
-    ParentComponent,
-    children,
-    createEffect,
-    createRoot,
-    createUniqueId,
-    onCleanup
-} from "solid-js";
+import { ParentComponent, children, createRoot, createUniqueId, onCleanup } from "solid-js";
 import { createShortcut } from "@solid-primitives/keyboard";
 
 import { useShortcutContext } from "../../_contexts/ShortcutContext";
@@ -98,13 +91,16 @@ const ShortcutWrapper: ParentComponent<Props> = props => {
         }
     );
 
-    createEffect(() => {
-        if (!props.shortcutKeys || props.disabled) {
-            clearShortcut();
-        } else if (!id) {
-            registerShortcut();
+    createSplitEffect(
+        () => !!props.shortcutKeys && !props.disabled,
+        listed => {
+            if (!listed) {
+                clearShortcut();
+            } else if (!id) {
+                registerShortcut();
+            }
         }
-    });
+    );
 
     onCleanup(() => {
         clearShortcut();

@@ -1,5 +1,6 @@
-import { createEffect, createMemo, createSignal, onCleanup } from "solid-js";
+import { createMemo, createSignal } from "solid-js";
 import Panzoom, { PanzoomObject } from "@panzoom/panzoom";
+import { createSplitEffect } from "../_reactivity/createSplitEffect";
 
 /*
    Pinch, wheel and drag on the open photograph.
@@ -35,42 +36,43 @@ export const createPanZoom = (element: () => HTMLElement | undefined, subject: (
     // how many frames have been spent waiting for the element to reach the page
     const [waited, setWaited] = createSignal(0);
 
-    createEffect(() => {
-        const target = element();
+    createSplitEffect(
+        () => {
+            // a frame later, for an element not yet in the page - see below
+            waited();
 
-        void waited();
+            return element();
+        },
+        target => {
+            if (!target) {
+                return;
+            }
 
-        if (!target) {
-            return;
-        }
-
-        /*
+            /*
            Panzoom throws on an element not yet in the page, and that took the whole
            screen down. Following a link straight to a photo builds it while the
            route's code is still on its way, so the ref can arrive first. Opening one
            from a tile never hit this, which is why it went unseen.
         */
-        if (!target.isConnected) {
-            const frame = requestAnimationFrame(() => setWaited(count => count + 1));
+            if (!target.isConnected) {
+                const frame = requestAnimationFrame(() => setWaited(count => count + 1));
 
-            onCleanup(() => cancelAnimationFrame(frame));
+                return () => cancelAnimationFrame(frame);
+            }
 
-            return;
-        }
+            const panzoom = Panzoom(target, {
+                maxScale: MAX_SCALE,
+                minScale: RESTING_SCALE,
+                // see above: a drag at the resting size belongs to the swipe
+                disablePan: true,
+                // the photograph is the whole point; let it reach the edges
+                contain: "outside",
+                // Panzoom writes this inline, so it wins over the link the
+                // photograph sits in - and a click on it does close the photograph,
+                // zoomed in or not (see onClick below)
+                cursor: "pointer",
 
-        const panzoom = Panzoom(target, {
-            maxScale: MAX_SCALE,
-            minScale: RESTING_SCALE,
-            // see above: a drag at the resting size belongs to the swipe
-            disablePan: true,
-            // the photograph is the whole point; let it reach the edges
-            contain: "outside",
-            // Panzoom writes this inline, so it wins over the link the
-            // photograph sits in - and a click on it does close the photograph,
-            // zoomed in or not (see onClick below)
-            cursor: "pointer",
-
-            /*
+                /*
                Claim the gesture only once there is something to pan.
 
                Panzoom's default start handler cancels the event, and canceling
@@ -84,33 +86,33 @@ export const createPanZoom = (element: () => HTMLElement | undefined, subject: (
                "next photograph" and belongs to the swipe. Zoomed in it means
                "show me the other corner" and belongs here.
             */
-            handleStartEvent: (event: Event) => {
-                if (scale() > RESTING_SCALE) {
-                    event.preventDefault();
-                    event.stopPropagation();
+                handleStartEvent: (event: Event) => {
+                    if (scale() > RESTING_SCALE) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
                 }
-            }
-        });
+            });
 
-        instance = panzoom;
+            instance = panzoom;
 
-        const onZoom = (event: Event) => {
-            const next = (event as CustomEvent<{ scale: number }>).detail.scale;
+            const onZoom = (event: Event) => {
+                const next = (event as CustomEvent<{ scale: number }>).detail.scale;
 
-            setScale(next);
-            panzoom.setOptions({ disablePan: next <= RESTING_SCALE });
-        };
+                setScale(next);
+                panzoom.setOptions({ disablePan: next <= RESTING_SCALE });
+            };
 
-        /*
+            /*
            No modifier. Requiring one was a mistake: the photograph sits inside
            the link that closes it, so a reader holding ctrl to zoom is one
            stray click away from ctrl-clicking that link - which opens a tab,
            and which the browser reports as a blocked popup. Wheel-to-zoom is
            what every other photograph viewer does anyway.
         */
-        const onWheel = (event: WheelEvent) => panzoom.zoomWithWheel(event);
+            const onWheel = (event: WheelEvent) => panzoom.zoomWithWheel(event);
 
-        /*
+            /*
            A drag is not a click on the thing underneath.
 
            The photograph is wrapped in a link back to the grid, so without this
@@ -124,44 +126,45 @@ export const createPanZoom = (element: () => HTMLElement | undefined, subject: (
            actually distinguishes the two gestures, and it answers the same way
            whatever the library does internally.
         */
-        let origin: { x: number; y: number } | undefined;
+            let origin: { x: number; y: number } | undefined;
 
-        const onPointerDown = (event: PointerEvent) => {
-            origin = { x: event.clientX, y: event.clientY };
-        };
+            const onPointerDown = (event: PointerEvent) => {
+                origin = { x: event.clientX, y: event.clientY };
+            };
 
-        const onClick = (event: MouseEvent) => {
-            const start = origin;
+            const onClick = (event: MouseEvent) => {
+                const start = origin;
 
-            origin = undefined;
+                origin = undefined;
 
-            if (!start) {
-                return;
-            }
+                if (!start) {
+                    return;
+                }
 
-            const traveled = Math.hypot(event.clientX - start.x, event.clientY - start.y);
+                const traveled = Math.hypot(event.clientX - start.x, event.clientY - start.y);
 
-            // a tap still closes the photograph, zoomed in or not
-            if (traveled > DRAG_THRESHOLD_PX) {
-                event.preventDefault();
-                event.stopPropagation();
-            }
-        };
+                // a tap still closes the photograph, zoomed in or not
+                if (traveled > DRAG_THRESHOLD_PX) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+            };
 
-        target.addEventListener("panzoomzoom", onZoom);
-        target.addEventListener("wheel", onWheel, { passive: false });
-        target.addEventListener("pointerdown", onPointerDown, true);
-        target.addEventListener("click", onClick, true);
+            target.addEventListener("panzoomzoom", onZoom);
+            target.addEventListener("wheel", onWheel, { passive: false });
+            target.addEventListener("pointerdown", onPointerDown, true);
+            target.addEventListener("click", onClick, true);
 
-        onCleanup(() => {
-            target.removeEventListener("panzoomzoom", onZoom);
-            target.removeEventListener("wheel", onWheel);
-            target.removeEventListener("pointerdown", onPointerDown, true);
-            target.removeEventListener("click", onClick, true);
-            panzoom.destroy();
-            instance = undefined;
-        });
-    });
+            return () => {
+                target.removeEventListener("panzoomzoom", onZoom);
+                target.removeEventListener("wheel", onWheel);
+                target.removeEventListener("pointerdown", onPointerDown, true);
+                target.removeEventListener("click", onClick, true);
+                panzoom.destroy();
+                instance = undefined;
+            };
+        }
+    );
 
     /*
        Back to the resting size when the photograph changes, for the reason the
@@ -172,8 +175,7 @@ export const createPanZoom = (element: () => HTMLElement | undefined, subject: (
     // by value - see the note in useResetEffectsOnMediaChange; a favorite is not a new photo
     const current = createMemo(subject);
 
-    createEffect(() => {
-        current();
+    createSplitEffect(current, () => {
         instance?.reset({ animate: false });
         setScale(RESTING_SCALE);
     });

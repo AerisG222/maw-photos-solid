@@ -1,9 +1,10 @@
-import { JSXElement, ParentComponent, Show, createEffect, onCleanup } from "solid-js";
+import { JSXElement, ParentComponent, Show } from "solid-js";
 
 import { useMediaBreakpointContext } from "../../_contexts/MediaBreakpointContext";
 
 import Icon from "../icon/Icon";
 import Tooltip from "../tooltip/Tooltip";
+import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 /*
    Which of the three shapes a panel is wearing.
@@ -54,19 +55,21 @@ const SidePanel: ParentComponent<Props> = props => {
        Escape closes it, but only where it is covering something. Docked it is
        part of the page and Escape belongs to whatever else wants it.
     */
-    createEffect(() => {
-        if (!props.open || docked()) {
-            return;
-        }
-
-        const onKeyDown = (evt: KeyboardEvent) => {
-            if (evt.key === "Escape") {
-                evt.preventDefault();
-                props.onClose();
+    createSplitEffect(
+        () => props.open && !docked(),
+        overlaid => {
+            if (!overlaid) {
+                return;
             }
-        };
 
-        /*
+            const onKeyDown = (evt: KeyboardEvent) => {
+                if (evt.key === "Escape") {
+                    evt.preventDefault();
+                    props.onClose();
+                }
+            };
+
+            /*
            Captured, so that this is unambiguously the first claim on Escape.
 
            Three things answer that key on a media view - this panel, leaving
@@ -75,9 +78,11 @@ const SidePanel: ParentComponent<Props> = props => {
            that depend on which component happened to mount first. Capturing
            here and checking `defaultPrevented` there makes the stack explicit.
         */
-        window.addEventListener("keydown", onKeyDown, true);
-        onCleanup(() => window.removeEventListener("keydown", onKeyDown, true));
-    });
+            window.addEventListener("keydown", onKeyDown, true);
+
+            return () => window.removeEventListener("keydown", onKeyDown, true);
+        }
+    );
 
     return (
         <>

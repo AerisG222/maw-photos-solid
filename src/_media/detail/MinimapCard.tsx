@@ -1,21 +1,15 @@
-import {
-    Component,
-    createEffect,
-    createMemo,
-    createResource,
-    createSignal,
-    onMount,
-    Show
-} from "solid-js";
+import { Component, createMemo, createSignal, onMount, Show } from "solid-js";
 import { Category } from "../../_models/Category";
 import { useMediaSettingsContext } from "../../_contexts/settings/MediaSettingsContext";
 import { useAppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
 import { ResolvedThemeIdType, ThemeDark } from "../../_models/Theme";
 import { Media } from "../../_models/Media";
+import { GpsCoordinate } from "../../_models/GpsCoordinate";
 import { useMediaContext } from "../../_contexts/api/MediaContext";
 import { getGoogleMapsUrl } from "../../_models/utils/GpsUtils";
 
 import Icon from "../../_components/icon/Icon";
+import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 interface Props {
     activeCategory: Category | undefined;
@@ -40,7 +34,6 @@ const MinimapCard: Component<Props> = props => {
 };
 
 const Minimap: Component<Props & { theme: ResolvedThemeIdType }> = props => {
-    const [isMounted, setIsMounted] = createSignal(false);
     const { gpsQuery } = useMediaContext();
     const [media, { setMapType, setMapZoom }] = useMediaSettingsContext();
 
@@ -96,12 +89,9 @@ const Minimap: Component<Props & { theme: ResolvedThemeIdType }> = props => {
         }
     }
 
-    const updateMap = () => {
-        if (effectiveGps) {
-            const pos = {
-                lat: effectiveGps()?.latitude ?? 0,
-                lng: effectiveGps()?.longitude ?? 0
-            };
+    const updateMap = (location: GpsCoordinate | undefined) => {
+        if (location) {
+            const pos = { lat: location.latitude, lng: location.longitude };
 
             map.setCenter(pos);
             marker.position = pos;
@@ -117,21 +107,22 @@ const Minimap: Component<Props & { theme: ResolvedThemeIdType }> = props => {
         }
     };
 
-    createResource(isMounted, async () => {
-        if (isMounted()) {
-            await initMap();
-        }
-    });
+    onMount(() => void initMap());
 
-    createEffect(() => {
-        if (initialized() && gps.data) {
-            updateMap();
+    /*
+       Undefined until there is a map and an answer about the photo; after that,
+       where it is, or no location at all. `updateMap` used to test the accessor
+       itself for a location - always truthy - so a photo without one put the
+       marker at 0,0 rather than hiding it.
+    */
+    createSplitEffect(
+        () => (initialized() && gps.data ? { location: effectiveGps() } : undefined),
+        answer => {
+            if (answer) {
+                updateMap(answer.location);
+            }
         }
-    });
-
-    onMount(() => {
-        setIsMounted(true);
-    });
+    );
 
     return (
         <>

@@ -1,4 +1,5 @@
-import { Component, createEffect, createSignal } from "solid-js";
+import { Component, createSignal } from "solid-js";
+import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 // The histogram only needs the color *distribution*, not native resolution, so
 // downsample the source into a small canvas before reading pixels back. This
@@ -233,41 +234,43 @@ const HistogramCard: Component<Props> = props => {
        a separate block at setup for the already-loaded case, which read the
        element untracked and only worked because of render order.
     */
-    createEffect(() => {
-        const el = props.mediaElement;
+    createSplitEffect(
+        () => props.mediaElement,
+        el => {
+            if (!el) {
+                return;
+            }
 
-        if (!el) {
-            return;
-        }
+            if (el.nodeName === "IMG") {
+                const img = el as HTMLImageElement;
 
-        if (el.nodeName === "IMG") {
-            const img = el as HTMLImageElement;
+                img.onload = async () => {
+                    await img.decode();
 
-            img.onload = async () => {
-                await img.decode();
+                    updateHistogramFromImage(img);
+                };
 
-                updateHistogramFromImage(img);
-            };
+                if (img.complete) {
+                    updateHistogramFromImage(img);
+                }
+            }
 
-            if (img.complete) {
-                updateHistogramFromImage(img);
+            if (el.nodeName === "VIDEO") {
+                (el as HTMLVideoElement).requestVideoFrameCallback(
+                    // run by the browser on the next decoded frame, not a tracked computation
+                    // eslint-disable-next-line solid/reactivity
+                    () => void updateHistogramFromVideoFrame()
+                );
+
+                void updateHistogramFromVideoFrame();
             }
         }
+    );
 
-        if (el.nodeName === "VIDEO") {
-            (el as HTMLVideoElement).requestVideoFrameCallback(
-                // run by the browser on the next decoded frame, not a tracked computation
-                // eslint-disable-next-line solid/reactivity
-                () => void updateHistogramFromVideoFrame()
-            );
-
-            void updateHistogramFromVideoFrame();
-        }
-    });
-
-    createEffect(() => {
-        renderHistogram(histogram(), channel());
-    });
+    createSplitEffect(
+        () => [histogram(), channel()] as const,
+        ([data, which]) => renderHistogram(data, which)
+    );
 
     return (
         <>

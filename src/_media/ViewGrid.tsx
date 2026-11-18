@@ -1,12 +1,4 @@
-import {
-    Component,
-    createEffect,
-    createSignal,
-    JSXElement,
-    onCleanup,
-    onMount,
-    Show
-} from "solid-js";
+import { Component, createSignal, JSXElement, onCleanup, onMount, Show } from "solid-js";
 import { Link, useRouter } from "@tanstack/solid-router";
 import { useGoTo } from "./services/_navigation";
 import { createElementSize, createWindowSize } from "@solid-primitives/resize-observer";
@@ -36,6 +28,7 @@ import Icon from "../_components/icon/Icon";
 import MainItem from "./MainItem";
 import { usePrefetchNeighbors } from "./usePrefetchNeighbors";
 import Tooltip from "../_components/tooltip/Tooltip";
+import { createSplitEffect } from "../_reactivity/createSplitEffect";
 
 interface Props {
     mediaService: IMediaService;
@@ -109,21 +102,27 @@ const ViewGrid: Component<Props> = props => {
        its end - but next and the slideshow are, and would stop at the last photo
        loaded as if it were the last one there is.
     */
-    createEffect(() => {
+    const shouldRequestMore = () => {
         const service = props.mediaService;
         const active = activeMedia();
 
         if (
-            active &&
-            service.canRequestMore() &&
-            !service.isRequestingMore() &&
-            !service.requestMoreFailed()
+            !active ||
+            !service.canRequestMore() ||
+            service.isRequestingMore() ||
+            service.requestMoreFailed()
         ) {
-            const list = service.getMediaList();
+            return false;
+        }
 
-            if (needsMoreMedia(service.getCurrIndex(list, active.id), list.length)) {
-                service.requestMore();
-            }
+        const list = service.getMediaList();
+
+        return needsMoreMedia(service.getCurrIndex(list, active.id), list.length);
+    };
+
+    createSplitEffect(shouldRequestMore, more => {
+        if (more) {
+            props.mediaService.requestMore();
         }
     });
 
@@ -141,11 +140,14 @@ const ViewGrid: Component<Props> = props => {
     */
     const isFullscreen = () => fullscreen.isFullscreen && !!activeMedia();
 
-    createEffect(() => {
-        if (fullscreen.isFullscreen && !activeMedia()) {
-            setFullscreen(false);
+    createSplitEffect(
+        () => fullscreen.isFullscreen && !activeMedia(),
+        stranded => {
+            if (stranded) {
+                setFullscreen(false);
+            }
         }
-    });
+    );
 
     // the view is being left entirely - a different area, a different feed
     onCleanup(() => setFullscreen(false));
@@ -229,23 +231,28 @@ const ViewGrid: Component<Props> = props => {
        The element's own size is read first so this re-runs when the panel opens
        and closes - the rect is not reactive on its own.
     */
-    createEffect(() => {
-        void elSize.width;
-        void elSize.height;
-        void windowSize.width;
-        void windowSize.height;
+    createSplitEffect(
+        () =>
+            [
+                sizeTarget(),
+                elSize.width,
+                elSize.height,
+                windowSize.width,
+                windowSize.height
+            ] as const,
+        ([target]) => {
+            const rect = target?.getBoundingClientRect();
 
-        const rect = sizeTarget()?.getBoundingClientRect();
-
-        if (rect) {
-            setAbsoluteDivStyle({
-                left: `${rect.left}px`,
-                width: `${rect.width}px`,
-                top: `${rect.top}px`,
-                height: `${rect.height}px`
-            });
+            if (rect) {
+                setAbsoluteDivStyle({
+                    left: `${rect.left}px`,
+                    width: `${rect.width}px`,
+                    top: `${rect.top}px`,
+                    height: `${rect.height}px`
+                });
+            }
         }
-    });
+    );
 
     onMount(() => {
         if (sizeDiv) {

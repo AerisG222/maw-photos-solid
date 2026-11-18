@@ -1,4 +1,5 @@
-import { Accessor, createEffect, createSignal, onCleanup } from "solid-js";
+import { Accessor, createSignal } from "solid-js";
+import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 /*
    How far down the scrolling content a virtualised listing starts.
@@ -28,36 +29,36 @@ export const createScrollMargin = (
     */
     const [margin, setMargin] = createSignal<number>();
 
-    createEffect(() => {
-        const element = listing();
-        const scrolling = scroller();
+    createSplitEffect(
+        () => [listing(), scroller()] as const,
+        ([element, scrolling]) => {
+            // absent in jsdom - a listing measured as starting at the top is still drawn
+            if (!element || !scrolling || typeof ResizeObserver === "undefined") {
+                return;
+            }
 
-        // absent in jsdom - a listing measured as starting at the top is still drawn
-        if (!element || !scrolling || typeof ResizeObserver === "undefined") {
-            return;
+            const measure = () => {
+                const offset =
+                    element.getBoundingClientRect().top -
+                    scrolling.getBoundingClientRect().top +
+                    scrolling.scrollTop;
+
+                setMargin(Math.max(0, Math.round(offset)));
+            };
+
+            const observer = new ResizeObserver(measure);
+
+            observer.observe(element);
+
+            const content = scrolling.firstElementChild;
+
+            if (content) {
+                observer.observe(content);
+            }
+
+            return () => observer.disconnect();
         }
-
-        const measure = () => {
-            const offset =
-                element.getBoundingClientRect().top -
-                scrolling.getBoundingClientRect().top +
-                scrolling.scrollTop;
-
-            setMargin(Math.max(0, Math.round(offset)));
-        };
-
-        const observer = new ResizeObserver(measure);
-
-        observer.observe(element);
-
-        const content = scrolling.firstElementChild;
-
-        if (content) {
-            observer.observe(content);
-        }
-
-        onCleanup(() => observer.disconnect());
-    });
+    );
 
     return margin;
 };
