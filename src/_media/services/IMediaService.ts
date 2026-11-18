@@ -12,6 +12,13 @@ export interface IMediaService extends INavigable {
     getActiveCategory(): Category | undefined;
     getActiveMedia(): Media | undefined;
     navigateToMedia(view: MediaView, media: Media): void;
+    /*
+       Whether nothing is open and there is something to open - the question
+       navigateToFirstMediaIfNeeded acts on, asked without acting. Effects read
+       this in their tracked half and navigate in the other: a navigation is a
+       write, and Solid 2 refuses writes while it is working out what changed.
+    */
+    needsFirstMedia(): boolean;
     navigateToFirstMediaIfNeeded(): void;
     // the views a toolbar can offer here, and the typed link into each
     getAvailableViews(): MediaViewRoute[];

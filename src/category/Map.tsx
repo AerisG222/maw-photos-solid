@@ -1,4 +1,4 @@
-import { Component, Show, createEffect } from "solid-js";
+import { Component, Show } from "solid-js";
 import { useMediaSettingsContext } from "../_contexts/settings/MediaSettingsContext";
 import { useAppSettingsContext } from "../_contexts/settings/AppSettingsContext";
 
@@ -8,6 +8,7 @@ import { useCategoryMediaFilters } from "./hooks/useCategoryMediaFilters";
 import CategoryFilterMenu from "./components/CategoryFilterMenu";
 
 import ViewMap from "../_media/ViewMap";
+import { createSplitEffect } from "../_reactivity/createSplitEffect";
 
 const Map: Component = () => {
     const [media, { setMapType, setMapZoom, setMapShowPath }] = useMediaSettingsContext();
@@ -17,7 +18,14 @@ const Map: Component = () => {
 
     const { filters } = useCategoryMediaFilters();
 
-    createEffect(() => mediaService.navigateToFirstMediaIfNeeded());
+    createSplitEffect(
+        () => mediaService.needsFirstMedia(),
+        needed => {
+            if (needed) {
+                mediaService.navigateToFirstMediaIfNeeded();
+            }
+        }
+    );
 
     return (
         <>

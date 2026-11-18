@@ -1,17 +1,23 @@
-import { Component, createEffect, onCleanup } from "solid-js";
+import { Component, onCleanup } from "solid-js";
 
 import { MediaViewGrid } from "../_models/MediaView";
 import { useRandomServices } from "./hooks/useRandomService";
 
 import ViewGrid from "../_media/ViewGrid";
+import { createSplitEffect } from "../_reactivity/createSplitEffect";
 
 const Grid: Component = () => {
     const { mediaService, slideshowService, isLoading, loadError, retryLoad } =
         useRandomServices(MediaViewGrid);
 
-    createEffect(() => {
-        mediaService.navigateToViewIfMediaNotInList();
-    });
+    createSplitEffect(
+        () => mediaService.isActiveMediaMissing(),
+        missing => {
+            if (missing) {
+                mediaService.navigateToViewIfMediaNotInList();
+            }
+        }
+    );
 
     onCleanup(() => {
         slideshowService.stop();

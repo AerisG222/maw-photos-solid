@@ -61,6 +61,8 @@ describe("a paged stack of media", () => {
             pages(true, [media("a"), media("b")])
         );
 
+        expect(service.needsFirstMedia()).toBe(true);
+
         service.navigateToFirstMediaIfNeeded();
 
         expect(goTo).toHaveBeenCalledOnce();

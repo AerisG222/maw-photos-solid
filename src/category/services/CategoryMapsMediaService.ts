@@ -24,6 +24,12 @@ export class CategoryMapsMediaService extends CategoryMediaService implements IM
         super(goTo, params, view, categoryQuery, mediaListQuery, filteredMedia);
     }
 
+    // the first photo with a location, or - with none left - leaving the one a filter hid
+    override needsFirstMedia = () =>
+        !this.getActiveMedia() &&
+        (this.mediaWithGps().length > 0 ||
+            (this.gpsListQuery().isSuccess && this.isActiveMediaMissing()));
+
     override navigateToFirstMediaIfNeeded = () => {
         const activeMedia = this.getActiveMedia();
 

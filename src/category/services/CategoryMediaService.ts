@@ -32,10 +32,12 @@ export class CategoryMediaService extends BaseMediaService implements IMediaServ
         this.goTo(this.getEntryLinkByView(view), { replace: true });
     };
 
+    needsFirstMedia = () => !this.params().mediaSlug && this.getMediaList().length > 0;
+
     navigateToFirstMediaIfNeeded = () => {
         const first = this.getMediaList()[0];
 
-        if (!this.params().mediaSlug && first) {
+        if (this.needsFirstMedia() && first) {
             this.navigateToMedia(this.view, first, { replace: true });
         }
     };
@@ -60,8 +62,11 @@ export class CategoryMediaService extends BaseMediaService implements IMediaServ
     };
 
     // a photo a filter has since hidden, or an address naming one that was never here
+    isActiveMediaMissing = () =>
+        this.mediaListQuery().isSuccess && !!this.params().mediaSlug && !this.getActiveMedia();
+
     navigateToViewIfMediaNotInList = () => {
-        if (this.mediaListQuery().isSuccess && this.params().mediaSlug && !this.getActiveMedia()) {
+        if (this.isActiveMediaMissing()) {
             this.navigateToView(this.view);
         }
     };

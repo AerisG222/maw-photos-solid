@@ -44,6 +44,55 @@ describe("an empty list of media", () => {
         service.navigateToFirstMediaIfNeeded();
 
         expect(goTo).not.toHaveBeenCalled();
+        expect(service.needsFirstMedia()).toBe(false);
+    });
+});
+
+/*
+   The questions the listing screens' effects ask before they navigate - asked
+   apart from the navigation so the asking can be tracked and the navigating
+   cannot. Each must agree with what its navigate method then does.
+*/
+describe("whether a category listing has to move", () => {
+    const media = [
+        { id: "one", slug: "one", categoryYear: 2007, categorySlug: "a-category" } as Media
+    ];
+
+    const build = (mediaSlug?: string) => {
+        const goTo = vi.fn();
+        const service = new CategoryMediaService(
+            goTo,
+            () => ({ categoryYear: "2007", categorySlug: "a-category", mediaSlug }),
+            MediaViewGrid,
+            succeeded<Category | undefined>(undefined),
+            succeeded<Media[]>(media)
+        );
+
+        return { service, goTo };
+    };
+
+    test("needs its first photo only when the address names none", () => {
+        expect(build().service.needsFirstMedia()).toBe(true);
+        expect(build("one").service.needsFirstMedia()).toBe(false);
+    });
+
+    test("finds an address naming a photo it does not have", () => {
+        const { service, goTo } = build("gone");
+
+        expect(service.isActiveMediaMissing()).toBe(true);
+
+        service.navigateToViewIfMediaNotInList();
+        expect(goTo).toHaveBeenCalledOnce();
+    });
+
+    test("is not missing the photo it has, nor one never asked for", () => {
+        const { service, goTo } = build("one");
+
+        expect(service.isActiveMediaMissing()).toBe(false);
+        expect(build().service.isActiveMediaMissing()).toBe(false);
+
+        service.navigateToViewIfMediaNotInList();
+        expect(goTo).not.toHaveBeenCalled();
     });
 });
 
