@@ -1,4 +1,11 @@
-import { Accessor, createComputed, createRoot, createSignal } from "solid-js";
+import {
+    Accessor,
+    createMemo,
+    createRenderEffect,
+    createRoot,
+    createSignal,
+    flush
+} from "solid-js";
 import { describe, expect, test, vi } from "vitest";
 
 import { Uuid } from "../_models/Uuid";
@@ -11,19 +18,16 @@ vi.mock("../_contexts/api/CategoriesContext", () => ({
         categoriesForYearQuery: (year: Accessor<number>) => {
             asked.year.push(year());
 
-            // its own signal, as a query's answer is - reading it tracks the answer, not the address
-            const [data, setData] = createSignal<unknown>();
-            createComputed(() => {
+            // its own computation, as a query's answer is
+            const data = createMemo(() => {
                 const wanted = year();
 
-                setData(
-                    Number.isNaN(wanted)
-                        ? undefined
-                        : {
-                              year: wanted,
-                              categories: [{ id: "from-address", year: 2019, slug: "a-trip" }]
-                          }
-                );
+                return Number.isNaN(wanted)
+                    ? undefined
+                    : {
+                          year: wanted,
+                          categories: [{ id: "from-address", year: 2019, slug: "a-trip" }]
+                      };
             });
 
             return {
@@ -34,7 +38,7 @@ vi.mock("../_contexts/api/CategoriesContext", () => ({
         },
         // keyed as a query is: asked again only when something it read changes
         categoryQuery: (id: Accessor<Uuid | undefined>) => {
-            createComputed(() => asked.category.push(id()));
+            createRenderEffect(id, wanted => void asked.category.push(wanted));
 
             return {};
         }
@@ -77,19 +81,23 @@ describe("the open photo's category", () => {
        the service that supplies it existed, so reading that id tracked nothing.
     */
     test("follows the address to a photo picked after the lookup first ran", () => {
-        createRoot(dispose => {
-            const [address, setAddress] = createSignal<MediaParams>({});
-            const created: { service?: { categoryId: () => Uuid } } = {};
-            asked.category.length = 0;
+        const [address, setAddress] = createSignal<MediaParams>({});
+        const created: { service?: { categoryId: () => Uuid } } = {};
+        asked.category.length = 0;
 
+        const dispose = createRoot(dispose => {
             useAddressedCategory(address, () => created.service?.categoryId());
-            expect(asked.category).toEqual([undefined]);
 
-            created.service = { categoryId: () => "from-photo" as Uuid };
-            setAddress(params());
-
-            expect(asked.category.at(-1)).toBe("from-photo");
-            dispose();
+            return dispose;
         });
+        flush();
+        expect(asked.category).toEqual([undefined]);
+
+        created.service = { categoryId: () => "from-photo" as Uuid };
+        setAddress(params());
+        flush();
+
+        expect(asked.category.at(-1)).toBe("from-photo");
+        dispose();
     });
 });

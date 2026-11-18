@@ -1,4 +1,4 @@
-import { Component, Show, createSignal, onMount } from "solid-js";
+import { Component, Show, createSignal, onSettled } from "solid-js";
 import { Link } from "@tanstack/solid-router";
 
 import { defaultListThumbnailSize, getThumbnailSize } from "../../_models/ThumbnailSize";
@@ -34,7 +34,7 @@ const CategoryListItem: Component<Props> = props => {
         setTeaserLoaded(true);
     };
 
-    onMount(() => {
+    onSettled(() => {
         if (img.complete) {
             reveal();
         }
@@ -64,7 +64,7 @@ const CategoryListItem: Component<Props> = props => {
                 alt=""
                 width={size.width}
                 height={size.height}
-                classList={{
+                class={{
                     inline: true,
                     "transition-[filter,opacity]": true,
                     "duration-[400ms]": true,

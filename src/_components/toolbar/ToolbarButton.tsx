@@ -66,11 +66,13 @@ const ToolbarButton: Component<Props> = props => {
                 content={props.tooltip ?? props.name}
                 shortcutKeys={props.shortcutKeys}
                 disabled={props.disabled}
-                class="flex px-3 py-2 hover:bg-secondary hover:text-secondary-content hover:cursor-pointer disabled:bg-transparent! disabled:text-base-content disabled:opacity-40 disabled:hover:cursor-not-allowed transition-colors duration-150 ease-out"
-                classList={{
-                    "bg-secondary": props.active,
-                    "text-secondary-content": props.active
-                }}
+                class={[
+                    "flex px-3 py-2 hover:bg-secondary hover:text-secondary-content hover:cursor-pointer disabled:bg-transparent! disabled:text-base-content disabled:opacity-40 disabled:hover:cursor-not-allowed transition-colors duration-150 ease-out",
+                    {
+                        "bg-secondary": props.active,
+                        "text-secondary-content": props.active
+                    }
+                ]}
                 /*
                    Named and stated, not just tooltipped. The span below is
                    `hidden` until `md` *and* until labels are turned on, so for
@@ -88,7 +90,7 @@ const ToolbarButton: Component<Props> = props => {
                 onClick={handleClick}
             >
                 <Icon classes={iconClasses()} />
-                <span classList={nameClass()}>{props.name}</span>
+                <span class={nameClass()}>{props.name}</span>
             </Tooltip>
         </ShortcutWrapper>
     );

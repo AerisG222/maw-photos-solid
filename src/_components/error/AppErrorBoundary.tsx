@@ -1,4 +1,4 @@
-import { ErrorBoundary, ParentComponent } from "solid-js";
+import { Errored, ParentComponent } from "solid-js";
 
 import ErrorMessage from "./ErrorMessage";
 
@@ -18,10 +18,11 @@ interface Props {
 */
 const AppErrorBoundary: ParentComponent<Props> = props => {
     return (
-        <ErrorBoundary
-            // solid types the caught value as `any`; narrow it to `unknown` so
-            // it can only be handled through describeError
-            fallback={(error: unknown, reset: () => void) => {
+        <Errored
+            fallback={(caught, reset) => {
+                // the caught value narrowed to `unknown`, so it can only be handled through describeError
+                const error: unknown = caught();
+
                 /*
                    The reader gets a sentence. Whoever has to fix it needs the
                    original, and `describeError` deliberately throws away
@@ -35,7 +36,7 @@ const AppErrorBoundary: ParentComponent<Props> = props => {
             }}
         >
             {props.children}
-        </ErrorBoundary>
+        </Errored>
     );
 };
 

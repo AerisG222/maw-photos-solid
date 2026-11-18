@@ -1,4 +1,4 @@
-import { Component, onCleanup } from "solid-js";
+import { Component, onCleanup, createEffect } from "solid-js";
 // Import the ESM build explicitly, core and modules alike. highcharts 13.0.1 added a
 // "module" field, so the bare "highcharts" specifier now resolves to esm/highcharts.js in a
 // bundle while "highcharts/modules/*" stay UMD - and those UMD modules compose against a
@@ -7,7 +7,6 @@ import { Component, onCleanup } from "solid-js";
 import Highcharts from "highcharts/esm/highcharts.js";
 import "highcharts/esm/modules/heatmap.js";
 import "highcharts/esm/modules/treemap.js";
-import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 interface Props {
     data: { name: string; value: number | undefined }[];
@@ -131,7 +130,7 @@ const Treemap: Component<Props> = props => {
 
     // build the chart once, then update the series data in place on changes
     // rather than recreating (and leaking) a whole chart each time
-    createSplitEffect(
+    createEffect(
         () => props.data,
         data => {
             if (chart) {
@@ -149,7 +148,7 @@ const Treemap: Component<Props> = props => {
        The row's height comes from the page's grid rather than from this, so
        setting it cannot change what is being watched.
     */
-    createSplitEffect(
+    createEffect(
         () => el?.parentElement,
         parent => {
             // absent in jsdom, where nothing is laid out to fill anyway

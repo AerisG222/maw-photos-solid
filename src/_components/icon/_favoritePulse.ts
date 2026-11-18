@@ -1,4 +1,4 @@
-import { createSignal } from "solid-js";
+import { createRoot, createSignal } from "solid-js";
 
 import { Uuid } from "../../_models/Uuid";
 
@@ -17,7 +17,8 @@ import { Uuid } from "../../_models/Uuid";
    Routing the signal through the mutation instead means the pop is tied to the
    save itself, and survives the tile being rebuilt underneath it.
 */
-const [pending, setPending] = createSignal<Uuid | undefined>();
+// in a root of its own, as it belongs to no one component - and goes in Phase 4 of the Solid 2 plan
+const [pending, setPending] = createRoot(() => createSignal<Uuid | undefined>());
 
 // called from a mutation once the save succeeded and its refetch has landed
 export const pulseFavorite = (id: Uuid) => setPending(id);

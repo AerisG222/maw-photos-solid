@@ -6,9 +6,10 @@ import {
     UseMutationResult,
     useQueries,
     useQueryClient,
-    UseQueryResult
+    UseQueryResult,
+    useInfiniteQuery,
+    useQuery
 } from "@tanstack/solid-query";
-import { useInfiniteQuery, useQuery } from "./_queries";
 
 import { useAuthContext } from "../AuthContext";
 import { queryKeys, queryKeyMatches } from "./_queryKeys";
@@ -255,7 +256,7 @@ export const PlacesProvider: ParentComponent = props => {
     }));
 
     return (
-        <PlacesContext.Provider
+        <PlacesContext
             value={{
                 placesQuery,
                 placeQuery,
@@ -271,7 +272,7 @@ export const PlacesProvider: ParentComponent = props => {
             }}
         >
             {props.children}
-        </PlacesContext.Provider>
+        </PlacesContext>
     );
 };
 

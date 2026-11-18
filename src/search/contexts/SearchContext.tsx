@@ -1,5 +1,11 @@
-import { Accessor, ParentComponent, createContext, createSignal, useContext } from "solid-js";
-import { createStore } from "solid-js/store";
+import {
+    Accessor,
+    ParentComponent,
+    createContext,
+    createSignal,
+    useContext,
+    createStore
+} from "solid-js";
 
 import { useCategoriesContext } from "../../_contexts/api/CategoriesContext";
 import { UseInfiniteQueryResult, InfiniteData, UseMutationResult } from "@tanstack/solid-query";
@@ -54,7 +60,7 @@ export type SearchContextValue = [
 const SearchContext = createContext<SearchContextValue>();
 
 export const SearchProvider: ParentComponent = props => {
-    const [searchState, setSearchState] = createStore(defaultSearchState);
+    const [searchState, setSearchState] = createStore(structuredClone(defaultSearchState));
     const { categorySearchQuery, setIsFavoriteMutation } = useCategoriesContext();
     const [area] = useAreaSettingsContext();
     const [recent, setRecent] = createSignal<readonly string[]>(
@@ -85,7 +91,9 @@ export const SearchProvider: ParentComponent = props => {
     };
 
     const setSearchTerm = (term: string) => {
-        setSearchState({ term });
+        setSearchState(s => {
+            s.term = term;
+        });
     };
 
     const clearActiveTerm = () => {
@@ -94,7 +102,9 @@ export const SearchProvider: ParentComponent = props => {
 
     // every search that runs goes through here, so this is where one is remembered
     const setActiveTerm = (activeTerm: string) => {
-        setSearchState({ activeTerm });
+        setSearchState(s => {
+            s.activeTerm = activeTerm;
+        });
 
         if (activeTerm.trim()) {
             saveRecent(rememberSearch(recent(), activeTerm, area.searchHistoryCount));
@@ -121,7 +131,7 @@ export const SearchProvider: ParentComponent = props => {
     };
 
     return (
-        <SearchContext.Provider
+        <SearchContext
             value={[
                 searchState,
                 {
@@ -139,7 +149,7 @@ export const SearchProvider: ParentComponent = props => {
             ]}
         >
             {props.children}
-        </SearchContext.Provider>
+        </SearchContext>
     );
 };
 

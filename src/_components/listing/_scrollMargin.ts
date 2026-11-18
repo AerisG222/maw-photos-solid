@@ -1,5 +1,4 @@
-import { Accessor, createSignal } from "solid-js";
-import { createSplitEffect } from "../../_reactivity/createSplitEffect";
+import { Accessor, createSignal, createEffect } from "solid-js";
 
 /*
    How far down the scrolling content a virtualised listing starts.
@@ -29,7 +28,7 @@ export const createScrollMargin = (
     */
     const [margin, setMargin] = createSignal<number>();
 
-    createSplitEffect(
+    createEffect(
         () => [listing(), scroller()] as const,
         ([element, scrolling]) => {
             // absent in jsdom - a listing measured as starting at the top is still drawn

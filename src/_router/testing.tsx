@@ -12,6 +12,7 @@ import { QueryClient } from "@tanstack/solid-query";
 
 import { parseSearch, stringifySearch } from "./search";
 import { routeTree } from "./routeTree";
+import { unowned } from "./_unowned";
 
 /*
    For tests only.
@@ -26,19 +27,21 @@ import { routeTree } from "./routeTree";
    Nothing loads, so the context is never asked for anything.
 */
 export const WithRouter: ParentComponent<{ path?: string }> = props => {
-    const router = createRouter({
-        routeTree,
-        context: {
-            queryClient: new QueryClient(),
-            getToken: () => Promise.resolve(undefined),
-            isLoggedIn: () => false,
-            login: () => Promise.resolve()
-        },
-        // eslint-disable-next-line solid/reactivity -- where the test starts; read once
-        history: createMemoryHistory({ initialEntries: [props.path ?? "/"] }),
-        parseSearch,
-        stringifySearch
-    });
+    // eslint-disable-next-line solid/reactivity -- where the test starts; read once
+    const router = unowned(() =>
+        createRouter({
+            routeTree,
+            context: {
+                queryClient: new QueryClient(),
+                getToken: () => Promise.resolve(undefined),
+                isLoggedIn: () => false,
+                login: () => Promise.resolve()
+            },
+            history: createMemoryHistory({ initialEntries: [props.path ?? "/"] }),
+            parseSearch,
+            stringifySearch
+        })
+    );
 
     return <RouterContextProvider router={router}>{() => props.children}</RouterContextProvider>;
 };
@@ -50,12 +53,14 @@ export const WithRouter: ParentComponent<{ path?: string }> = props => {
 */
 export const TestRouter = (props: { routes: (root: AnyRoute) => AnyRoute[] }) => {
     const rootRoute = createRootRoute();
-    const router = createRouter({
-        // eslint-disable-next-line solid/reactivity -- the routes under test; read once
-        routeTree: rootRoute.addChildren(props.routes(rootRoute)),
-        parseSearch,
-        stringifySearch
-    });
+    // eslint-disable-next-line solid/reactivity -- the routes under test; read once
+    const router = unowned(() =>
+        createRouter({
+            routeTree: rootRoute.addChildren(props.routes(rootRoute)),
+            parseSearch,
+            stringifySearch
+        })
+    );
 
     return <RouterProvider router={router} />;
 };

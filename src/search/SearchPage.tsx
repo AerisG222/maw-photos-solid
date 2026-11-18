@@ -1,4 +1,5 @@
-import { Accessor, Component, JSXElement } from "solid-js";
+import { Accessor, Component } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { useSearchContext } from "./contexts/SearchContext";
 import { Category } from "../_models/Category";
@@ -18,14 +19,14 @@ export type SetIsFavorite = (category: Category, isFavorite: boolean) => void;
 
 interface Props {
     // extra controls for this view's toolbar, after the shared ones
-    toolbar?: JSXElement;
-    skeleton: JSXElement;
+    toolbar?: JSX.Element;
+    skeleton: JSX.Element;
     /*
        Called once, with an accessor rather than the array: handing over the
        array would rebuild the whole listing - virtualiser and all - each time
        another page of results arrived, where the listing only needs its items.
     */
-    results: (categories: Accessor<Category[]>, setIsFavorite: SetIsFavorite) => JSXElement;
+    results: (categories: Accessor<Category[]>, setIsFavorite: SetIsFavorite) => JSX.Element;
 }
 
 /*

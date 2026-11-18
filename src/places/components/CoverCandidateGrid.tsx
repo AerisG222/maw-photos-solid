@@ -31,12 +31,13 @@ const CoverCandidateGrid: Component<Props> = props => {
             <For each={props.items}>
                 {item => (
                     <button
-                        class="relative border-1 rounded-sm overflow-hidden cursor-pointer
-                            hover:border-primary disabled:cursor-wait"
-                        classList={{
-                            "border-primary": item.id === props.coverMediaId,
-                            "border-transparent": item.id !== props.coverMediaId
-                        }}
+                        class={[
+                            "relative border-1 rounded-sm overflow-hidden cursor-pointer hover:border-primary disabled:cursor-wait",
+                            {
+                                "border-primary": item.id === props.coverMediaId,
+                                "border-transparent": item.id !== props.coverMediaId
+                            }
+                        ]}
                         style={{
                             width: `${size().width}px`,
                             height: `${size().height}px`

@@ -1,4 +1,4 @@
-import { Component, For, createUniqueId, onCleanup, onMount } from "solid-js";
+import { Component, For, createUniqueId, onCleanup, onSettled } from "solid-js";
 
 import { ShortcutInfo, useShortcutContext } from "../../_contexts/ShortcutContext";
 import { createShortcut } from "@solid-primitives/keyboard";
@@ -12,7 +12,7 @@ const ShortcutDialog: Component = () => {
     const [shortcutContext, { addShortcut, removeShortcut, setShowDialog }] = useShortcutContext();
     const id = createUniqueId();
 
-    onMount(() => {
+    onSettled(() => {
         addShortcut({
             id: id,
             shortcut: ["?"],

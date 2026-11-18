@@ -1,4 +1,4 @@
-import { Component, splitProps } from "solid-js";
+import { Component, merge, omit } from "solid-js";
 import { LinkOptions, useLinkProps } from "@tanstack/solid-router";
 
 import { RouteDisplay } from "../../_models/RouteDisplay";
@@ -28,20 +28,16 @@ const PrimaryNavLink: Component<Props> = props => {
        current page there too - the router sets `aria-current` along with the
        class, so the current area is not read out exactly like the other five.
     */
-    const linkProps = useLinkProps({
-        get to() {
-            return props.link.to;
-        },
-        get href() {
-            return props.link.href;
-        },
-        class: "flex primary-nav-link",
-        activeProps: { class: "text-primary-content bg-primary" },
-        activeOptions: { includeSearch: false }
-    } as LinkOptions);
+    const linkProps = useLinkProps(
+        merge(() => props.link, {
+            class: "flex primary-nav-link",
+            activeProps: { class: "text-primary-content bg-primary" },
+            activeOptions: { includeSearch: false }
+        })
+    );
 
     // an anchor's `type` is a hint nobody sets here, and the tooltip types it as a button's
-    const [, anchorProps] = splitProps(linkProps, ["type"]);
+    const anchorProps = omit(linkProps, "type");
 
     return (
         <Tooltip<"a">
@@ -51,7 +47,7 @@ const PrimaryNavLink: Component<Props> = props => {
             aria-label={props.route.tooltip ?? props.route.name}
         >
             <Icon classes={props.route.icon!} />
-            <span classList={nameClass()}>{props.route.name}</span>
+            <span class={nameClass()}>{props.route.name}</span>
         </Tooltip>
     );
 };

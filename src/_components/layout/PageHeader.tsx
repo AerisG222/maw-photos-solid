@@ -1,12 +1,13 @@
-import { JSXElement, ParentComponent, Show, children, mergeProps } from "solid-js";
+import { ParentComponent, Show, children, merge } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import StickyHeader from "./StickyHeader";
 
 interface Props {
     // what this page is - a name, or a trail of links ending on one
-    title: JSXElement;
+    title: JSX.Element;
     // the page's own controls, on the same row at the far end: its filter, its search
-    actions?: JSXElement;
+    actions?: JSX.Element;
     // for a page with headings of its own that stick where this would - see YearHeading
     pinned?: boolean;
 }
@@ -21,7 +22,7 @@ interface Props {
    gave their filters a row of their own or had no title at all.
 */
 const PageHeader: ParentComponent<Props> = props => {
-    const merged = mergeProps({ pinned: true }, props);
+    const merged = merge({ pinned: true }, props);
     const actions = children(() => props.actions);
 
     return (

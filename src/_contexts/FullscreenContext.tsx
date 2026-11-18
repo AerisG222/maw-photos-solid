@@ -1,5 +1,5 @@
-import { createContext, ParentComponent, useContext } from "solid-js";
-import { createStore } from "solid-js/store";
+import { createContext, ParentComponent, useContext, createStore } from "solid-js";
+import { Writable } from "./_writable";
 
 export interface FullscreenState {
     readonly isFullscreen: boolean;
@@ -19,13 +19,16 @@ export type FullscreenContextValue = [
 const FullscreenContext = createContext<FullscreenContextValue>();
 
 export const FullscreenProvider: ParentComponent = props => {
-    const [state, setState] = createStore(defaultFullscreenState);
-    const setFullscreen = (isFullscreen: boolean) => setState({ isFullscreen: isFullscreen });
+    const [state, setState] = createStore<Writable<FullscreenState>>(
+        structuredClone(defaultFullscreenState)
+    );
+    const setFullscreen = (isFullscreen: boolean) =>
+        setState(s => {
+            s.isFullscreen = isFullscreen;
+        });
 
     return (
-        <FullscreenContext.Provider value={[state, { setFullscreen }]}>
-            {props.children}
-        </FullscreenContext.Provider>
+        <FullscreenContext value={[state, { setFullscreen }]}>{props.children}</FullscreenContext>
     );
 };
 

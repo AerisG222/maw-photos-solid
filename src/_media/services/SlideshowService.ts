@@ -1,4 +1,4 @@
-import { createSignal } from "solid-js";
+import { createRoot, createSignal } from "solid-js";
 import { INavigable } from "./INavigable";
 
 /*
@@ -12,7 +12,8 @@ import { INavigable } from "./INavigable";
    the page shows, so that is the signal.
 */
 let timer: number | undefined;
-const [playing, setPlaying] = createSignal(false);
+// in a root of its own: one slideshow for the page, owned by no component
+const [playing, setPlaying] = createRoot(() => createSignal(false));
 
 export class SlideshowService {
     constructor(

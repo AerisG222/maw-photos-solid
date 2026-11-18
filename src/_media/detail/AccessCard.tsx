@@ -1,4 +1,13 @@
-import { Component, createSignal, For, Match, Show, Switch, createMemo } from "solid-js";
+import {
+    Component,
+    createSignal,
+    For,
+    Match,
+    Show,
+    Switch,
+    createMemo,
+    createEffect
+} from "solid-js";
 
 import { describeError } from "../../_contexts/api/ApiError";
 import { useMediaContext } from "../../_contexts/api/MediaContext";
@@ -13,7 +22,6 @@ import ErrorMessage from "../../_components/error/ErrorMessage";
 import Loading from "../../_components/loading/Loading";
 import ConfirmDialog from "../../_components/overlay/ConfirmDialog";
 import RolePicker from "../access/RolePicker";
-import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 interface Props {
     activeMedia: Media | undefined;
@@ -50,7 +58,7 @@ const AccessCard: Component<Props> = props => {
     */
     const reset = () => setSelected(isRestricted() ? [...stored()] : [AdminRole]);
 
-    createSplitEffect(
+    createEffect(
         () => restriction.data,
         stored => {
             if (stored) {
@@ -66,7 +74,7 @@ const AccessCard: Component<Props> = props => {
     */
     const mediaId = createMemo(() => props.activeMedia?.id);
 
-    createSplitEffect(
+    createEffect(
         mediaId,
         () => {
             setMediaRolesMutation.reset();
@@ -86,7 +94,7 @@ const AccessCard: Component<Props> = props => {
 
         if (media) {
             clearMediaRolesMutation.reset();
-            setMediaRolesMutation.mutate({ mediaId: media.id, roles: selected() });
+            void setMediaRolesMutation.mutate({ mediaId: media.id, roles: selected() });
         }
     };
 
@@ -114,7 +122,7 @@ const AccessCard: Component<Props> = props => {
 
         if (media) {
             setMediaRolesMutation.reset();
-            clearMediaRolesMutation.mutate(media.id);
+            void clearMediaRolesMutation.mutate(media.id);
         }
     };
 
@@ -153,7 +161,7 @@ const AccessCard: Component<Props> = props => {
 
                     <div class="mt-2">
                         <RolePicker
-                            roles={roles.data!}
+                            roles={roles.data}
                             selected={selected()}
                             onChange={setSelected}
                         />
@@ -164,16 +172,20 @@ const AccessCard: Component<Props> = props => {
                             Cancel
                         </button>
                         <button
-                            class="btn btn-sm btn-outline w-full"
-                            classList={{ "btn-primary": canSave(), "btn-disabled": !canSave() }}
+                            class={[
+                                "btn btn-sm btn-outline w-full",
+                                { "btn-primary": canSave(), "btn-disabled": !canSave() }
+                            ]}
                             disabled={!canSave()}
                             onClick={save}
                         >
                             {isRestricted() ? "Save" : "Restrict"}
                         </button>
                         <button
-                            class="btn btn-sm btn-outline btn-error w-full"
-                            classList={{ "btn-disabled": !isRestricted() }}
+                            class={[
+                                "btn btn-sm btn-outline btn-error w-full",
+                                { "btn-disabled": !isRestricted() }
+                            ]}
                             disabled={!isRestricted() || isPending()}
                             onClick={removeRestriction}
                         >

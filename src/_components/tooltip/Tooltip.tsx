@@ -1,4 +1,5 @@
-import { JSX, Show, ValidComponent, createSignal, splitProps } from "solid-js";
+import { Show, createSignal, omit } from "solid-js";
+import type { JSX, ValidComponent } from "@solidjs/web";
 import { Tooltip as KobalteTooltip, TooltipTriggerProps } from "@kobalte/core/tooltip";
 import { PolymorphicProps } from "@kobalte/core/polymorphic";
 
@@ -39,11 +40,9 @@ export type TooltipProps<T extends ValidComponent> = OwnProps &
    to open a popover is not yet something every browser can do without script.
 */
 const Tooltip = <T extends ValidComponent = "button">(props: TooltipProps<T>): JSX.Element => {
-    const [local, trigger] = splitProps(props as TooltipProps<"button">, [
-        "content",
-        "shortcutKeys",
-        "placement"
-    ]);
+    // its own props are read off `local`; everything else goes on to the trigger
+    const local = props as TooltipProps<"button">;
+    const trigger = omit(local, "content", "shortcutKeys", "placement");
 
     /*
        What `title` used to tell a screen reader, said properly: the shortcut as

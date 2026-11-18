@@ -40,7 +40,7 @@ const ThemeSelector: Component<Props> = props => {
             class="flex primary-nav-link cursor-pointer"
         >
             <Icon classes="block icon-[ic--round-brightness-6]" />
-            <span classList={nameClass()}>Theme</span>
+            <span class={nameClass()}>Theme</span>
         </Tooltip>
     );
 };

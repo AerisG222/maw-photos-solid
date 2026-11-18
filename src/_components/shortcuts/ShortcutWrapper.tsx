@@ -1,9 +1,17 @@
-import { ParentComponent, children, createRoot, createUniqueId, onCleanup } from "solid-js";
+import {
+    ParentComponent,
+    children,
+    createRoot,
+    createUniqueId,
+    getOwner,
+    onCleanup,
+    createEffect,
+    runWithOwner
+} from "solid-js";
 import { createShortcut } from "@solid-primitives/keyboard";
 
 import { useShortcutContext } from "../../_contexts/ShortcutContext";
 import { isEditableTarget } from "./_util";
-import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 interface Props {
     name: string;
@@ -47,8 +55,13 @@ const ShortcutWrapper: ParentComponent<Props> = props => {
        keys untracked and tied the binding's life to the component. A component
        rebuilt underneath its own key (a toolbar slot read twice, say) then left
        the old binding listening, and one press acted twice.
+
+       The root is parented to the component explicitly: an effect's apply runs
+       with no owner, and Solid 2 will not make a root there that nothing owns.
     */
-    createSplitEffect(
+    const owner = getOwner();
+
+    createEffect(
         () => props.shortcutKeys,
         keys => {
             if (!keys) {
@@ -56,8 +69,9 @@ const ShortcutWrapper: ParentComponent<Props> = props => {
             }
 
             // the cleanup handed back, so replacing the keys disposes this binding
-            return createRoot(dispose => {
-                /*
+            return runWithOwner(owner, () =>
+                createRoot(dispose => {
+                    /*
                    `preventDefault: false`, and done here instead.
 
                    The primitive cancels the keystroke *before* it calls back,
@@ -67,31 +81,32 @@ const ShortcutWrapper: ParentComponent<Props> = props => {
                    supposed to stay out of the way of. Canceling it here
                    means only a press that actually does something does so.
                 */
-                createShortcut(
-                    keys,
-                    event => {
-                        // somebody typing into a field is not pressing a button
-                        if (isEditableTarget(document.activeElement)) {
-                            return;
-                        }
+                    createShortcut(
+                        keys,
+                        event => {
+                            // somebody typing into a field is not pressing a button
+                            if (isEditableTarget(document.activeElement)) {
+                                return;
+                            }
 
-                        // a control drawn as unavailable must not answer its key
-                        if (props.disabled) {
-                            return;
-                        }
+                            // a control drawn as unavailable must not answer its key
+                            if (props.disabled) {
+                                return;
+                            }
 
-                        event?.preventDefault();
-                        props.clickHandler();
-                    },
-                    { preventDefault: false }
-                );
+                            event?.preventDefault();
+                            props.clickHandler();
+                        },
+                        { preventDefault: false }
+                    );
 
-                return dispose;
-            });
+                    return dispose;
+                })
+            );
         }
     );
 
-    createSplitEffect(
+    createEffect(
         () => !!props.shortcutKeys && !props.disabled,
         listed => {
             if (!listed) {

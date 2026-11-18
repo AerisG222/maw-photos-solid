@@ -1,6 +1,5 @@
 import { Accessor, createContext, ParentComponent, useContext } from "solid-js";
-import { UseQueryResult } from "@tanstack/solid-query";
-import { useQuery } from "./_queries";
+import { UseQueryResult, useQuery } from "@tanstack/solid-query";
 
 import { useAuthContext } from "../AuthContext";
 import { statsByYearQueryOptions, statsForYearQueryOptions } from "./_statsQueries";
@@ -31,9 +30,9 @@ export const StatsProvider: ParentComponent = props => {
         }));
 
     return (
-        <StatsContext.Provider value={{ statsByYearQuery, statsForYearQuery }}>
+        <StatsContext value={{ statsByYearQuery, statsForYearQuery }}>
             {props.children}
-        </StatsContext.Provider>
+        </StatsContext>
     );
 };
 

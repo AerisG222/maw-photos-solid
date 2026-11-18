@@ -1,5 +1,11 @@
-import { createRenderEffect, createSignal, onCleanup, onMount, untrack } from "solid-js";
-import { createStore, reconcile } from "solid-js/store";
+import {
+    createRenderEffect,
+    createSignal,
+    onSettled,
+    untrack,
+    createStore,
+    reconcile
+} from "solid-js";
 import {
     Virtualizer,
     elementScroll,
@@ -42,14 +48,14 @@ export function createVirtualizer<S extends Element, I extends Element>(
 ): Virtualizer<S, I> {
     const publish = (instance: Virtualizer<S, I>) => {
         instance._willUpdate();
-        setVirtualItems(reconcile(instance.getVirtualItems(), { key: "index" }));
+        setVirtualItems(reconcile(instance.getVirtualItems(), "index"));
         setTotalSize(instance.getTotalSize());
     };
 
     /*
        Spreading the caller's options reads each getter on it - `count`,
-       `scrollMargin` - so wherever this runs tracked, a change to any of them
-       re-applies the lot, as the package's `mergeProps` did.
+       `scrollMargin` - so in the render effect's compute below, a change to
+       any of them re-applies the lot, as the package's `mergeProps` did.
     */
     const resolve = (): VirtualizerOptions<S, I> => ({
         observeElementRect,
@@ -80,13 +86,16 @@ export function createVirtualizer<S extends Element, I extends Element>(
         }
     });
 
-    onMount(() => {
-        onCleanup(instance._didMount());
+    onSettled(() => {
+        const unmount = instance._didMount();
         instance._willUpdate();
+
+        return unmount;
     });
 
-    createRenderEffect(() => {
-        instance.setOptions(resolve());
+    // options read in the compute; applying them publishes, which writes, so it waits for the apply
+    createRenderEffect(resolve, resolved => {
+        instance.setOptions(resolved);
         publish(instance);
     });
 

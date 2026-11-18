@@ -5,9 +5,10 @@ import {
     useMutation,
     UseMutationResult,
     useQueryClient,
-    UseQueryResult
+    UseQueryResult,
+    useInfiniteQuery,
+    useQuery
 } from "@tanstack/solid-query";
-import { useInfiniteQuery, useQuery } from "./_queries";
 
 import { useAuthContext } from "../AuthContext";
 import { queryKeys } from "./_queryKeys";
@@ -133,7 +134,7 @@ export const PeopleProvider: ParentComponent = props => {
     }));
 
     return (
-        <PeopleContext.Provider
+        <PeopleContext
             value={{
                 peopleQuery,
                 personMediaQuery,
@@ -142,7 +143,7 @@ export const PeopleProvider: ParentComponent = props => {
             }}
         >
             {props.children}
-        </PeopleContext.Provider>
+        </PeopleContext>
     );
 };
 

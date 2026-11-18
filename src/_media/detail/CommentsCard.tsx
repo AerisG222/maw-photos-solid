@@ -1,5 +1,6 @@
 import { Component, For, Show, createSignal } from "solid-js";
 
+import { afterSuccess } from "../../_contexts/api/afterSuccess";
 import { useMediaContext } from "../../_contexts/api/MediaContext";
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
@@ -31,11 +32,9 @@ const CommentsCard: Component<Props> = props => {
                 comment: commentText()
             };
 
-            addCommentMutation.mutate(req, {
-                onSuccess: () => {
-                    void comments.refetch();
-                    setCommentText("");
-                }
+            afterSuccess(addCommentMutation.mutate(req), () => {
+                void comments.refetch();
+                setCommentText("");
             });
         }
     };

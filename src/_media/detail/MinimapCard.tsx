@@ -1,4 +1,4 @@
-import { Component, createMemo, createSignal, onMount, Show } from "solid-js";
+import { Component, createMemo, createSignal, onSettled, Show, createEffect } from "solid-js";
 import { Category } from "../../_models/Category";
 import { useMediaSettingsContext } from "../../_contexts/settings/MediaSettingsContext";
 import { useAppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
@@ -9,7 +9,6 @@ import { useMediaContext } from "../../_contexts/api/MediaContext";
 import { getGoogleMapsUrl } from "../../_models/utils/GpsUtils";
 
 import Icon from "../../_components/icon/Icon";
-import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 interface Props {
     activeCategory: Category | undefined;
@@ -107,7 +106,7 @@ const Minimap: Component<Props & { theme: ResolvedThemeIdType }> = props => {
         }
     };
 
-    onMount(() => void initMap());
+    onSettled(() => void initMap());
 
     /*
        Undefined until there is a map and an answer about the photo; after that,
@@ -115,7 +114,7 @@ const Minimap: Component<Props & { theme: ResolvedThemeIdType }> = props => {
        itself for a location - always truthy - so a photo without one put the
        marker at 0,0 rather than hiding it.
     */
-    createSplitEffect(
+    createEffect(
         () => (initialized() && gps.data ? { location: effectiveGps() } : undefined),
         answer => {
             if (answer) {

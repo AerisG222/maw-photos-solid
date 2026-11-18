@@ -1,18 +1,20 @@
 import {
     createContext,
-    createResource,
+    createMemo,
+    createSignal,
     onCleanup,
     ParentComponent,
     Show,
-    useContext
+    useContext,
+    createStore
 } from "solid-js";
-import { createStore } from "solid-js/store";
-import { createAuth0Client, User } from "@auth0/auth0-spa-js";
+import { Auth0Client, createAuth0Client, User } from "@auth0/auth0-spa-js";
 
 import { LOGIN_PATH, LOGOUT_PATH } from "../auth/_routeTree";
 import { AccountStatus } from "../_models/AccountStatus";
 import { createAssetSession as createAssetSessionCookie, deleteAssetSession } from "./api/_shared";
 import { AssetSession, createAssetSession } from "./assetSession";
+import { Writable } from "./_writable";
 
 export interface AuthState {
     readonly isLoggedIn: boolean;
@@ -41,7 +43,7 @@ const AuthContext = createContext<AuthContextValue>();
 // inspiration: https://github.com/rturnq/solid-auth0/blob/master/src/components.tsx
 export const AuthProvider: ParentComponent = props => {
     const redirectUrl = `${window.location.origin}`;
-    const [state, setState] = createStore(defaultAuth);
+    const [state, setState] = createStore<Writable<AuthState>>(structuredClone(defaultAuth));
 
     let assetSession: AssetSession | undefined;
 
@@ -68,7 +70,7 @@ export const AuthProvider: ParentComponent = props => {
         scope: scopes.join(" ")
     };
 
-    const [auth0Client] = createResource(async () => {
+    const connect = async () => {
         const client = await createAuth0Client({
             domain: import.meta.env.VITE_AUTH0_DOMAIN,
             clientId: import.meta.env.VITE_AUTH0_CLIENT_ID,
@@ -112,10 +114,42 @@ export const AuthProvider: ParentComponent = props => {
             await assetSession.start();
         }
 
-        setState({ isLoggedIn });
-        setState({ user: await client.getUser() });
+        const user = await client.getUser();
+
+        setState(s => {
+            s.isLoggedIn = isLoggedIn;
+            s.user = user;
+        });
 
         return client;
+    };
+
+    /*
+       Sign-in is settled once, before anything else renders, so it is a plain
+       promise rather than an async computation: there is nothing for it to
+       track, and nothing above this provider to show while it waits. A failure
+       is thrown where the client is read below, for the boundary around the
+       app to show.
+    */
+    const [auth0Client, setAuth0Client] = createSignal<Auth0Client>();
+    const [failure, setFailure] = createSignal<Error>();
+
+    connect().then(
+        client => setAuth0Client(() => client),
+        (err: unknown) =>
+            setFailure(() =>
+                err instanceof Error ? err : new Error("Sign-in failed", { cause: err })
+            )
+    );
+
+    const ready = createMemo(() => {
+        const err = failure();
+
+        if (err !== undefined) {
+            throw err;
+        }
+
+        return auth0Client();
     });
 
     const login = async (returnUrl?: string) => {
@@ -145,15 +179,18 @@ export const AuthProvider: ParentComponent = props => {
         });
     };
 
-    const setAccountStatus = (accountStatus: AccountStatus) => setState({ accountStatus });
+    const setAccountStatus = (accountStatus: AccountStatus) =>
+        setState(s => {
+            s.accountStatus = accountStatus;
+        });
 
     const getToken = async () => await auth0Client()?.getTokenSilently();
 
     onCleanup(() => void assetSession?.stop());
 
     return (
-        <Show when={auth0Client()}>
-            <AuthContext.Provider
+        <Show when={ready()}>
+            <AuthContext
                 value={[
                     state,
                     {
@@ -165,7 +202,7 @@ export const AuthProvider: ParentComponent = props => {
                 ]}
             >
                 {props.children}
-            </AuthContext.Provider>
+            </AuthContext>
         </Show>
     );
 };

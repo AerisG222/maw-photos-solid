@@ -1,10 +1,9 @@
-import { Component, createSignal } from "solid-js";
+import { Component, createSignal, createEffect } from "solid-js";
 
 import { Uuid } from "../../_models/Uuid";
 import { claimFavoritePulse, isFavoritePulsePending } from "./_favoritePulse";
 
 import Icon from "./Icon";
-import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 interface Props {
     isFavorite: boolean;
@@ -18,7 +17,7 @@ const FavoriteIcon: Component<Props> = props => {
 
     // celebrate the save, not the click - fires once the mutation has confirmed
     // and the refreshed value is on screen
-    createSplitEffect(
+    createEffect(
         () => isFavoritePulsePending(props.subjectId),
         waiting => {
             if (waiting && claimFavoritePulse(props.subjectId)) {
@@ -49,7 +48,7 @@ const FavoriteIcon: Component<Props> = props => {
         // the animation lives on a wrapper so `onAnimationEnd` can clear the
         // class, which is what lets a repeat save restart the animation
         <span
-            classList={{ "inline-block": true, "align-middle": true, "heart-pop": popping() }}
+            class={{ "inline-block": true, "align-middle": true, "heart-pop": popping() }}
             onAnimationEnd={() => setPopping(false)}
         >
             <Icon classes={favoriteIconClass()} />

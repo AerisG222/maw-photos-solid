@@ -1,5 +1,4 @@
-import { Component, createSignal } from "solid-js";
-import { createSplitEffect } from "../../_reactivity/createSplitEffect";
+import { Component, createSignal, createEffect } from "solid-js";
 
 // The histogram only needs the color *distribution*, not native resolution, so
 // downsample the source into a small canvas before reading pixels back. This
@@ -234,7 +233,7 @@ const HistogramCard: Component<Props> = props => {
        a separate block at setup for the already-loaded case, which read the
        element untracked and only worked because of render order.
     */
-    createSplitEffect(
+    createEffect(
         () => props.mediaElement,
         el => {
             if (!el) {
@@ -267,7 +266,7 @@ const HistogramCard: Component<Props> = props => {
         }
     );
 
-    createSplitEffect(
+    createEffect(
         () => [histogram(), channel()] as const,
         ([data, which]) => renderHistogram(data, which)
     );

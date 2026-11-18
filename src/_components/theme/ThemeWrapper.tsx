@@ -1,7 +1,6 @@
-import { ParentComponent, children } from "solid-js";
+import { ParentComponent, children, createEffect } from "solid-js";
 
 import { useAppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
-import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 const ThemeWrapper: ParentComponent = props => {
     const [, { resolvedTheme }] = useAppSettingsContext();
@@ -9,7 +8,7 @@ const ThemeWrapper: ParentComponent = props => {
 
     // keep <html> matching the wrapper so the document background (and anything
     // outside the app shell, e.g. overscroll) stays on-theme after a toggle
-    createSplitEffect(resolvedTheme, theme => {
+    createEffect(resolvedTheme, theme => {
         document.documentElement.setAttribute("data-theme", theme);
         document.documentElement.style.colorScheme = theme;
     });

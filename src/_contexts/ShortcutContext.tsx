@@ -1,5 +1,5 @@
-import { ParentComponent, createContext, useContext } from "solid-js";
-import { createStore } from "solid-js/store";
+import { ParentComponent, createContext, useContext, createStore } from "solid-js";
+import { Writable } from "./_writable";
 
 export interface ShortcutInfo {
     id: string;
@@ -29,7 +29,9 @@ export type ShortcutContextValue = [
 const ShortcutContext = createContext<ShortcutContextValue>();
 
 export const ShortcutProvider: ParentComponent = props => {
-    const [state, setState] = createStore(defaultShortcutState);
+    const [state, setState] = createStore<Writable<ShortcutState>>(
+        structuredClone(defaultShortcutState)
+    );
 
     const normalize = (shortcut: string[]) => shortcut.join("+").toUpperCase();
 
@@ -69,7 +71,9 @@ export const ShortcutProvider: ParentComponent = props => {
     const addShortcut = (shortcutInfo: ShortcutInfo) => {
         if (shortcutInfo) {
             warnOnCollision(shortcutInfo);
-            setState(s => ({ shortcuts: [...s.shortcuts, shortcutInfo] }));
+            setState(s => {
+                s.shortcuts.push(shortcutInfo);
+            });
         }
     };
 
@@ -81,18 +85,22 @@ export const ShortcutProvider: ParentComponent = props => {
         const idx = state.shortcuts.findIndex(s => s.id === id);
 
         if (idx >= 0) {
-            setState(s => ({ shortcuts: s.shortcuts.toSpliced(idx, 1) }));
+            setState(s => {
+                s.shortcuts.splice(idx, 1);
+            });
         }
     };
 
     const setShowDialog = (doShow: boolean) => {
-        setState({ showDialog: doShow });
+        setState(s => {
+            s.showDialog = doShow;
+        });
     };
 
     return (
-        <ShortcutContext.Provider value={[state, { addShortcut, removeShortcut, setShowDialog }]}>
+        <ShortcutContext value={[state, { addShortcut, removeShortcut, setShowDialog }]}>
             {props.children}
-        </ShortcutContext.Provider>
+        </ShortcutContext>
     );
 };
 

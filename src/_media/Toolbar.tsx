@@ -1,4 +1,5 @@
-import { JSXElement, ParentComponent, Show, children, createMemo } from "solid-js";
+import { ParentComponent, Show, children, createMemo } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { useMediaSettingsContext } from "../_contexts/settings/MediaSettingsContext";
 import { useAuthContext } from "../_contexts/AuthContext";
@@ -20,7 +21,7 @@ interface Props {
     activeMedia: Media | undefined;
     // sits ahead of the view links, for a choice they are subordinate to - a
     // face feed puts its media / categories switch here
-    leading?: JSXElement;
+    leading?: JSX.Element;
     /*
        How many navigation entries the `leading` slot holds, so the view links
        carry on numbering from there instead of starting over at 1. Callers pass

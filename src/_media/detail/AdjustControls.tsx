@@ -25,7 +25,7 @@ const AdjustControls: Component = () => {
         <Tooltip
             as="button"
             content={label}
-            class={`btn btn-sm flex-1 ${active ? "btn-primary" : ""}`}
+            class={["btn btn-sm flex-1", { "btn-primary": active }]}
             onClick={onClick}
             aria-label={label}
             aria-pressed={active ? "true" : "false"}

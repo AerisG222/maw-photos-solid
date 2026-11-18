@@ -1,5 +1,6 @@
 import { Component, Show, createSignal } from "solid-js";
 
+import { afterSuccess } from "../../_contexts/api/afterSuccess";
 import { ApiError, describeError } from "../../_contexts/api/ApiError";
 import { usePlacesContext } from "../../_contexts/api/PlacesContext";
 import { Place } from "../../_models/Place";
@@ -41,9 +42,9 @@ const PlaceMergeDialog: Component<Props> = props => {
         const from = source();
 
         if (place && from) {
-            mergePlacesMutation.mutate(
-                { placeId: place.id, sourceId: from.id },
-                { onSuccess: close }
+            afterSuccess(
+                mergePlacesMutation.mutate({ placeId: place.id, sourceId: from.id }),
+                close
             );
         }
     };

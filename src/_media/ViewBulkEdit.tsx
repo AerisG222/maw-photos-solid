@@ -1,4 +1,4 @@
-import { Component, For, Show, createMemo, createSignal, onCleanup } from "solid-js";
+import { Component, For, Show, createMemo, createSignal, onCleanup, createEffect } from "solid-js";
 import { useGoTo } from "./services/_navigation";
 
 import { Media } from "../_models/Media";
@@ -9,6 +9,7 @@ import { Uuid } from "../_models/Uuid";
 import { getMediaTeaserUrl } from "../_models/utils/MediaUtils";
 import { copyGps } from "../_models/utils/GpsUtils";
 import { IMapsMediaService } from "./services/IMapsMediaService";
+import { afterSuccess } from "../_contexts/api/afterSuccess";
 import { useMediaContext } from "../_contexts/api/MediaContext";
 import { useCategoriesContext } from "../_contexts/api/CategoriesContext";
 import { describeError } from "../_contexts/api/ApiError";
@@ -34,7 +35,6 @@ import SkeletonGrid from "../_components/loading/SkeletonGrid";
 import BulkEditPreview from "./bulk-edit/BulkEditPreview";
 import { findMissingGps } from "./bulk-edit/_missingGps";
 import { usePanelShape } from "../_components/overlay/SidePanel";
-import { createSplitEffect } from "../_reactivity/createSplitEffect";
 
 /*
    A photo on offer for selection. Most come from the category's media; a photo
@@ -93,7 +93,7 @@ const ViewBulkEdit: Component<Props> = props => {
        category/_routeTree.tsx - leave, rather than render something that cannot
        do its job.
     */
-    createSplitEffect(docked, isDocked => {
+    createEffect(docked, isDocked => {
         if (!isDocked) {
             goTo(props.mediaService.getEntryLinkByView(MediaViewGrid), { replace: true });
         }
@@ -144,7 +144,7 @@ const ViewBulkEdit: Component<Props> = props => {
         // participating in a future edit
         setAll(false);
 
-        await bulkGpsOverrideMutation.mutateAsync({
+        await bulkGpsOverrideMutation.mutate({
             mediaIds: mediaToUpdate,
             gpsCoordinate: gps
         });
@@ -169,7 +169,7 @@ const ViewBulkEdit: Component<Props> = props => {
         setAll(false);
         setIsConfirmingClear(false);
 
-        await bulkClearGpsOverrideMutation.mutateAsync({ mediaIds: mediaToClear });
+        await bulkClearGpsOverrideMutation.mutate({ mediaIds: mediaToClear });
     };
 
     /*
@@ -184,9 +184,8 @@ const ViewBulkEdit: Component<Props> = props => {
         bulkClearMediaRolesMutation.reset();
         setCategoryRolesMutation.reset();
 
-        bulkSetMediaRolesMutation.mutate(
-            { mediaIds: selectedIds(), roles },
-            { onSuccess: () => setAll(false) }
+        afterSuccess(bulkSetMediaRolesMutation.mutate({ mediaIds: selectedIds(), roles }), () =>
+            setAll(false)
         );
     };
 
@@ -203,9 +202,8 @@ const ViewBulkEdit: Component<Props> = props => {
         bulkSetMediaRolesMutation.reset();
         setCategoryRolesMutation.reset();
 
-        bulkClearMediaRolesMutation.mutate(
-            { mediaIds: selectedIds() },
-            { onSuccess: () => setAll(false) }
+        afterSuccess(bulkClearMediaRolesMutation.mutate({ mediaIds: selectedIds() }), () =>
+            setAll(false)
         );
     };
 
@@ -301,7 +299,7 @@ const ViewBulkEdit: Component<Props> = props => {
         bulkClearMediaRolesMutation.reset();
 
         if (categoryId) {
-            setCategoryRolesMutation.mutate({ categoryId, roles });
+            void setCategoryRolesMutation.mutate({ categoryId, roles });
         }
     };
 
@@ -457,7 +455,7 @@ const ViewBulkEdit: Component<Props> = props => {
        selected that is still here - the two land separately, and the second
        should not throw away a selection made after the first.
     */
-    createSplitEffect(
+    createEffect(
         () =>
             [
                 props.mediaService.getMediaList(),
@@ -655,26 +653,28 @@ const ViewBulkEdit: Component<Props> = props => {
                                     data-media-id={m.id}
                                     aria-current={isMarked(m.id) ? "true" : undefined}
                                     // clear of the sticky header when a Missing GPS step scrolls up to it
-                                    class="border-1 cursor-pointer text-center rounded-sm scroll-mt-10"
-                                    classList={{
-                                        // where a Missing GPS button stepped to - dashed, unlike a selection; a problem's outline wins
-                                        "outline-2 outline-dashed outline-offset-2 outline-info":
-                                            isMarked(m.id) && !messagesByMedia().has(m.id),
-                                        /*
+                                    class={[
+                                        "border-1 cursor-pointer text-center rounded-sm scroll-mt-10",
+                                        {
+                                            // where a Missing GPS button stepped to - dashed, unlike a selection; a problem's outline wins
+                                            "outline-2 outline-dashed outline-offset-2 outline-info":
+                                                isMarked(m.id) && !messagesByMedia().has(m.id),
+                                            /*
                                            Short of the selected border on hover. Full
                                            strength was the same color, so a photo just
                                            deselected - still under the pointer - looked
                                            as chosen as before until the pointer left.
                                         */
-                                        "border-primary/40 hover:border-primary/70":
-                                            !m.isSelected && !messagesByMedia().has(m.id),
-                                        // chosen: what the next edit will change
-                                        "border-primary ring-1 ring-primary":
-                                            m.isSelected && !messagesByMedia().has(m.id),
-                                        "bg-primary/15": m.isSelected,
-                                        "border-error outline-2 outline-error":
-                                            messagesByMedia().has(m.id)
-                                    }}
+                                            "border-primary/40 hover:border-primary/70":
+                                                !m.isSelected && !messagesByMedia().has(m.id),
+                                            // chosen: what the next edit will change
+                                            "border-primary ring-1 ring-primary":
+                                                m.isSelected && !messagesByMedia().has(m.id),
+                                            "bg-primary/15": m.isSelected,
+                                            "border-error outline-2 outline-error":
+                                                messagesByMedia().has(m.id)
+                                        }
+                                    ]}
                                     title={describeProblems(m.id) ?? describeRestriction(m.id)}
                                     // keep a shift-click from also selecting text across the grid
                                     onMouseDown={evt => evt.shiftKey && evt.preventDefault()}

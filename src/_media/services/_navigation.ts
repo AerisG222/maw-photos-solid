@@ -50,8 +50,30 @@ export const useGoTo = (): GoTo => {
     const router = useRouter();
     const navigate = useNavigate();
 
+    /*
+       A link given as an `href` is taken apart first, as navigating with it
+       does: building a location from an `href` ignores it, and the target came
+       out as wherever the router already was minus its query string - never
+       the same place, so the effects above navigated on every run.
+    */
+    const asBuildable = (link: LinkOptions) => {
+        if (link.href === undefined || link.to !== undefined) {
+            return link;
+        }
+
+        const url = new URL(link.href, window.location.origin);
+
+        return {
+            to: url.pathname,
+            search: router.options.parseSearch(url.search),
+            hash: url.hash.slice(1) || undefined
+        };
+    };
+
     return (link, options) => {
-        const target = router.buildLocation(link as Parameters<typeof router.buildLocation>[0]);
+        const target = router.buildLocation(
+            asBuildable(link) as Parameters<typeof router.buildLocation>[0]
+        );
         const trim = (href: string) => href.replace(/\/+(?=$|\?|#)/, "");
 
         if (trim(target.href) === trim(router.latestLocation.href)) {

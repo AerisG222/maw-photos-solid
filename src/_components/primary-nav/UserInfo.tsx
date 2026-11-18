@@ -29,7 +29,7 @@ const UserInfo: Component<Props> = props => {
                         />
                     </Show>
                     <span
-                        classList={{
+                        class={{
                             "ml-2": true,
                             "text-lg": true,
                             "font-bold": true,

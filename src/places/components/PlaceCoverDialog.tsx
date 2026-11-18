@@ -82,7 +82,7 @@ const PlaceCoverDialog: Component<Props> = props => {
         const place = props.place;
 
         if (place && !pending()) {
-            setCoverMutation.mutate({ placeId: place.id, mediaId: item.id });
+            void setCoverMutation.mutate({ placeId: place.id, mediaId: item.id });
         }
     };
 
@@ -90,7 +90,7 @@ const PlaceCoverDialog: Component<Props> = props => {
         const place = props.place;
 
         if (place && !pending()) {
-            clearCoverMutation.mutate(place.id);
+            void clearCoverMutation.mutate(place.id);
         }
     };
 
@@ -165,8 +165,7 @@ const PlaceCoverDialog: Component<Props> = props => {
 
                     <div class="flex flex-wrap gap-2">
                         <button
-                            class="btn btn-sm"
-                            classList={{ "btn-active": favoritesOnly() }}
+                            class={["btn btn-sm", { "btn-active": favoritesOnly() }]}
                             onClick={() => setFavoritesOnly(!favoritesOnly())}
                         >
                             <Icon classes="icon-[ic--round-favorite]" />
@@ -181,8 +180,7 @@ const PlaceCoverDialog: Component<Props> = props => {
                             */}
                         <Show when={browsing() === "media"}>
                             <button
-                                class="btn btn-sm"
-                                classList={{ "btn-active": seed() !== undefined }}
+                                class={["btn btn-sm", { "btn-active": seed() !== undefined }]}
                                 onClick={() => setSeed(newMediaSeed())}
                             >
                                 <Icon classes="icon-[ic--round-shuffle]" />
@@ -205,8 +203,7 @@ const PlaceCoverDialog: Component<Props> = props => {
             <div role="tablist" class="tabs tabs-border mb-2">
                 <button
                     role="tab"
-                    class="tab"
-                    classList={{ "tab-active": browsing() === "media" }}
+                    class={["tab", { "tab-active": browsing() === "media" }]}
                     onClick={() => browse("media")}
                 >
                     <Icon classes="icon-[ic--round-photo-library] mr-1" />
@@ -214,8 +211,7 @@ const PlaceCoverDialog: Component<Props> = props => {
                 </button>
                 <button
                     role="tab"
-                    class="tab"
-                    classList={{ "tab-active": browsing() === "categories" }}
+                    class={["tab", { "tab-active": browsing() === "categories" }]}
                     onClick={() => browse("categories")}
                 >
                     <Icon classes="icon-[ic--round-collections] mr-1" />

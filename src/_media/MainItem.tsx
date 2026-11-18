@@ -12,10 +12,6 @@ import { tap } from "../_directives/Tap";
 import { useConfigContext } from "../_contexts/api/ConfigContext";
 import { getMainMediaUrl } from "../_models/utils/MediaUtils";
 
-// Reference the directives so the bundler keeps them for `use:swipe` / `use:tap`.
-void swipe;
-void tap;
-
 import MainPhoto from "./MainPhoto";
 import MainVideo from "./MainVideo";
 import FaceBoxes from "./faces/FaceBoxes";
@@ -107,14 +103,7 @@ const MainItem: Component<Props> = props => {
                 {/* the zoom's own element - see createPanZoom */}
                 <div ref={setZoomTarget} class="h-full w-full">
                     <div
-                        ref={mediaHolderDiv}
-                        use:swipe={
-                            /* a directive is handed the handler itself; solid wraps it in the
-                           accessor swipe reads */
-                            // eslint-disable-next-line solid/reactivity
-                            handleSwipe
-                        }
-                        use:tap={handleTap}
+                        ref={[el => (mediaHolderDiv = el), swipe(handleSwipe), tap(handleTap)]}
                         // relative so the face boxes measure against the photo's own
                         // box - a transform would establish that too, but only while
                         // one is actually applied

@@ -64,7 +64,7 @@ const PlaceCard: Component<Props> = props => {
                         ref={imgRef}
                         src={coverUrl()}
                         alt={props.place.name}
-                        classList={{
+                        class={{
                             block: true,
                             "w-full": true,
                             "h-full": true,

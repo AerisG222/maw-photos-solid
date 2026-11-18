@@ -1,4 +1,4 @@
-import { Component, mergeProps, Show, splitProps } from "solid-js";
+import { Component, merge, Show, omit } from "solid-js";
 import { LinkOptions, useLinkProps } from "@tanstack/solid-router";
 
 import { RouteDisplay } from "../../_models/RouteDisplay";
@@ -64,7 +64,7 @@ const ToolbarLink: Component<Props> = props => {
        forces `active`, which is then the only answer.
     */
     const linkProps = useLinkProps(
-        mergeProps(() => props.link, {
+        merge(() => props.link, {
             class: "flex px-3 py-2 hover:text-primary-content hover:bg-primary/80",
             activeOptions: { includeSearch: false },
             get activeProps() {
@@ -77,7 +77,7 @@ const ToolbarLink: Component<Props> = props => {
     );
 
     // an anchor's `type` is a hint nobody sets here, and the tooltip types it as a button's
-    const [, anchorProps] = splitProps(linkProps, ["type"]);
+    const anchorProps = omit(linkProps, "type");
 
     const followLink = (evt: MouseEvent) => {
         const onClick = linkProps.onClick;
@@ -90,7 +90,7 @@ const ToolbarLink: Component<Props> = props => {
     const body = () => (
         <>
             <Icon classes={props.route.icon!} />
-            <span classList={nameClass()}>{props.route.name}</span>
+            <span class={nameClass()}>{props.route.name}</span>
         </>
     );
 
@@ -109,7 +109,7 @@ const ToolbarLink: Component<Props> = props => {
                         content={label()}
                         class="flex px-3 py-2 text-base-content opacity-40 cursor-not-allowed"
                         aria-label={label()}
-                        aria-disabled={true}
+                        aria-disabled="true"
                     >
                         {body()}
                     </Tooltip>
@@ -124,7 +124,7 @@ const ToolbarLink: Component<Props> = props => {
                         handleClick();
                         followLink(evt);
                     }}
-                    classList={
+                    class={
                         props.active === undefined
                             ? {}
                             : { [ACTIVE_CLASS]: props.active, [INACTIVE_CLASS]: !props.active }

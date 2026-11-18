@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
+import type { JSX } from "@solidjs/web";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { Media } from "../../_models/Media";
@@ -9,7 +10,6 @@ import ItemActions from "./ItemActions";
 import { AllSettingsProvider } from "../../_contexts/settings/AllSettingsProvider";
 import { defaultAppSettings } from "../../_contexts/settings/_state";
 import { KEY_SETTINGS_V2_APP, KEY_SETTINGS_V2_MIGRATED } from "../../_contexts/settings/_storage";
-import { JSX } from "solid-js";
 
 const fetched: string[] = [];
 

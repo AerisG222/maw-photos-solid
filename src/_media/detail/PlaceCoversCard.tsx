@@ -42,7 +42,7 @@ const PlaceCoversCard: Component<Props> = props => {
         const media = props.activeMedia;
 
         if (media && !setCoverMutation.isPending) {
-            setCoverMutation.mutate({ placeId: place.id, mediaId: media.id });
+            void setCoverMutation.mutate({ placeId: place.id, mediaId: media.id });
         }
     };
 
@@ -82,7 +82,7 @@ const PlaceCoversCard: Component<Props> = props => {
 
             <Match when={places.isSuccess}>
                 <Show
-                    when={places.data!.length > 0}
+                    when={places.data.length > 0}
                     fallback={
                         <p class="text-sm">
                             This media has no location the geocoder recognized, so there is nowhere

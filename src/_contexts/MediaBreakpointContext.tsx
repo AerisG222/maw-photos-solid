@@ -57,9 +57,9 @@ export const MediaBreakpointProvider: ParentComponent = props => {
     const gteLg = () => matches.lg;
 
     return (
-        <MediaBreakpointContext.Provider value={[matches, { gteMd, ltMd, gteLg }]}>
+        <MediaBreakpointContext value={[matches, { gteMd, ltMd, gteLg }]}>
             {props.children}
-        </MediaBreakpointContext.Provider>
+        </MediaBreakpointContext>
     );
 };
 

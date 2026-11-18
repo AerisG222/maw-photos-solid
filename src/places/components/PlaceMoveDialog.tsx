@@ -1,5 +1,6 @@
 import { Component, Show, createSignal } from "solid-js";
 
+import { afterSuccess } from "../../_contexts/api/afterSuccess";
 import { ApiError, describeError } from "../../_contexts/api/ApiError";
 import { usePlacesContext } from "../../_contexts/api/PlacesContext";
 import { getParentPlaceKinds, Place, PlaceKindCountry } from "../../_models/Place";
@@ -47,11 +48,11 @@ const PlaceMoveDialog: Component<Props> = props => {
         }
 
         if (toRoot()) {
-            setParentMutation.mutate({ placeId: place.id, parentId: null }, { onSuccess: close });
+            afterSuccess(setParentMutation.mutate({ placeId: place.id, parentId: null }), close);
         } else if (target) {
-            setParentMutation.mutate(
-                { placeId: place.id, parentId: target.id },
-                { onSuccess: close }
+            afterSuccess(
+                setParentMutation.mutate({ placeId: place.id, parentId: target.id }),
+                close
             );
         }
     };

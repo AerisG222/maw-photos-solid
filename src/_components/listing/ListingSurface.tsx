@@ -1,4 +1,5 @@
-import { For, JSX, Show, createMemo, createSignal } from "solid-js";
+import { For, Show, createMemo, createSignal, createEffect } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import {
     currentScrollOffset,
@@ -8,7 +9,6 @@ import {
 import { chunkIntoRows, columnsFor } from "./_rows";
 import { createScrollMargin } from "./_scrollMargin";
 import { createVirtualizer } from "./_virtualizer";
-import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 /*
    Enough rows to cover a tall screen before anything is measured, and enough
@@ -111,7 +111,7 @@ const ListingSurface = <T,>(props: Props<T>) => {
        so a new one - labels turned on or off - has to be handed over. Drawn rows
        are measured again as they are drawn.
     */
-    createSplitEffect(
+    createEffect(
         () => props.estimatedRowHeight,
         () => virtualizer.measure(),
         { defer: true }
@@ -133,7 +133,7 @@ const ListingSurface = <T,>(props: Props<T>) => {
     */
     const isVirtual = () => !!scrollContainer?.() && typeof ResizeObserver !== "undefined";
 
-    createSplitEffect(element, container => {
+    createEffect(element, container => {
         /*
            Absent in jsdom, and the listing has to survive that rather than
            throw: an unmeasured surface reports no width, which falls through to
@@ -164,7 +164,7 @@ const ListingSurface = <T,>(props: Props<T>) => {
     });
 
     return (
-        <div ref={setElement} class={props.class} classList={{ "rise-in": !!props.animate }}>
+        <div ref={setElement} class={[props.class, { "rise-in": !!props.animate }]}>
             <Show
                 when={isVirtual()}
                 fallback={

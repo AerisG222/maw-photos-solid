@@ -21,9 +21,7 @@ const WindowSizeContext = createContext<WindowSizeContextValue>();
 export const WindowSizeProvider: ParentComponent = props => {
     const size = createWindowSize();
 
-    return (
-        <WindowSizeContext.Provider value={[size, {}]}>{props.children}</WindowSizeContext.Provider>
-    );
+    return <WindowSizeContext value={[size, {}]}>{props.children}</WindowSizeContext>;
 };
 
 export const useWindowSizeContext = () => {

@@ -1,4 +1,4 @@
-import { Accessor, createMemo, createSignal } from "solid-js";
+import { Accessor, createMemo, createSignal, createEffect } from "solid-js";
 
 import { peopleInFaces } from "./_peopleInFaces";
 import { useMediaContext } from "../../_contexts/api/MediaContext";
@@ -7,7 +7,6 @@ import { DetectedFace } from "../../_models/DetectedFace";
 import { Media } from "../../_models/Media";
 import { Person } from "../../_models/Person";
 import { Uuid } from "../../_models/Uuid";
-import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 interface HighlightedFace {
     face: DetectedFace;
@@ -86,7 +85,7 @@ export const useFaceHighlight = (
        from the element rather than the API: it is the only thing that knows what
        actually loaded, and a scaled file keeps the aspect of its source.
     */
-    createSplitEffect(element, el => {
+    createEffect(element, el => {
         if (!el) {
             return;
         }
@@ -124,7 +123,7 @@ export const useFaceHighlight = (
     */
     const currentId = createMemo(() => media()?.id);
 
-    createSplitEffect(
+    createEffect(
         currentId,
         () => {
             setNatural(undefined);

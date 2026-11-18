@@ -1,7 +1,6 @@
-import { Component, createSignal } from "solid-js";
+import { Component, createSignal, createEffect } from "solid-js";
 
 import SearchField from "../../_components/input/SearchField";
-import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 interface Props {
     search: string;
@@ -26,7 +25,7 @@ const PlaceSearchBar: Component<Props> = props => {
     // and on following a link back to a search that was already running
     const [term, setTerm] = createSignal("");
 
-    createSplitEffect(
+    createEffect(
         () => props.search,
         search => {
             setTerm(search);

@@ -44,11 +44,13 @@ const FacePeopleStrip: Component<Props> = props => {
                     <For each={props.highlight.peopleInMedia()}>
                         {person => (
                             <button
-                                class="shrink-0 rounded-full cursor-pointer transition-transform duration-150 ease-out"
-                                classList={{
-                                    "ring-2 ring-primary scale-110": isActive(person),
-                                    "hover:scale-110": !isActive(person)
-                                }}
+                                class={[
+                                    "shrink-0 rounded-full cursor-pointer transition-transform duration-150 ease-out",
+                                    {
+                                        "ring-2 ring-primary scale-110": isActive(person),
+                                        "hover:scale-110": !isActive(person)
+                                    }
+                                ]}
                                 title={person.name}
                                 aria-label={person.name}
                                 onMouseEnter={() => props.highlight.setHovered(person.id)}

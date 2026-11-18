@@ -1,4 +1,5 @@
-import { Component, createSignal, JSXElement, onCleanup, onMount, Show } from "solid-js";
+import { Component, createSignal, onCleanup, onSettled, Show, createEffect } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { Link, useRouter } from "@tanstack/solid-router";
 import { useGoTo } from "./services/_navigation";
 import { createElementSize, createWindowSize } from "@solid-primitives/resize-observer";
@@ -28,7 +29,6 @@ import Icon from "../_components/icon/Icon";
 import MainItem from "./MainItem";
 import { usePrefetchNeighbors } from "./usePrefetchNeighbors";
 import Tooltip from "../_components/tooltip/Tooltip";
-import { createSplitEffect } from "../_reactivity/createSplitEffect";
 
 interface Props {
     mediaService: IMediaService;
@@ -37,21 +37,21 @@ interface Props {
     // photos span categories, so the breadcrumbs alone do not say whose they are
     title?: string;
     // the feed's controls, at the far end of the row its name is on
-    titleActions?: JSXElement;
+    titleActions?: JSX.Element;
     // a heading that is a component rather than a string - see Layout. The place
     // feeds pass their chain, which names the place and walks back up the tree
-    header?: JSXElement;
+    header?: JSX.Element;
     // controls belonging to the feed rather than to the grid, e.g. the filters
     // on a person's media. They sit in the toolbar so they stay reachable when
     // the feed they narrow comes back empty
-    toolbarExtras?: JSXElement;
+    toolbarExtras?: JSX.Element;
     // rendered ahead of the view links - see Toolbar
-    toolbarLeading?: JSXElement;
+    toolbarLeading?: JSX.Element;
     // how many navigation entries `toolbarLeading` holds - see Toolbar
     toolbarLeadingNavCount?: number;
     // shown in place of the tiles when the feed holds nothing, which a filtered
     // feed legitimately can
-    emptyState?: JSXElement;
+    emptyState?: JSX.Element;
     /*
        Where the breadcrumbs go, which is a question about the feed rather than a
        preference. A category's grid names the category above the tiles; a
@@ -120,7 +120,7 @@ const ViewGrid: Component<Props> = props => {
         return needsMoreMedia(service.getCurrIndex(list, active.id), list.length);
     };
 
-    createSplitEffect(shouldRequestMore, more => {
+    createEffect(shouldRequestMore, more => {
         if (more) {
             props.mediaService.requestMore();
         }
@@ -140,7 +140,7 @@ const ViewGrid: Component<Props> = props => {
     */
     const isFullscreen = () => fullscreen.isFullscreen && !!activeMedia();
 
-    createSplitEffect(
+    createEffect(
         () => fullscreen.isFullscreen && !activeMedia(),
         stranded => {
             if (stranded) {
@@ -186,7 +186,7 @@ const ViewGrid: Component<Props> = props => {
         }
     };
 
-    onMount(() => {
+    onSettled(() => {
         const onKeyDown = (evt: KeyboardEvent) => {
             if (evt.key !== "Escape") {
                 return;
@@ -231,7 +231,7 @@ const ViewGrid: Component<Props> = props => {
        The element's own size is read first so this re-runs when the panel opens
        and closes - the rect is not reactive on its own.
     */
-    createSplitEffect(
+    createEffect(
         () =>
             [
                 sizeTarget(),
@@ -254,7 +254,7 @@ const ViewGrid: Component<Props> = props => {
         }
     );
 
-    onMount(() => {
+    onSettled(() => {
         if (sizeDiv) {
             setSizeTarget(sizeDiv.parentElement?.parentElement ?? undefined);
         }
@@ -302,12 +302,14 @@ const ViewGrid: Component<Props> = props => {
                        that much below the bottom of the screen.
                     */}
                     <div
-                        class="flex flex-col overflow-hidden"
-                        classList={{
-                            "absolute z-30 bg-base-100/92": !isFullscreen(),
-                            // over everything, including the chrome's own stacking
-                            "fixed inset-0 z-50 bg-base-100": isFullscreen()
-                        }}
+                        class={[
+                            "flex flex-col overflow-hidden",
+                            {
+                                "absolute z-30 bg-base-100/92": !isFullscreen(),
+                                // over everything, including the chrome's own stacking
+                                "fixed inset-0 z-50 bg-base-100": isFullscreen()
+                            }
+                        ]}
                         style={isFullscreen() ? undefined : absoluteDivStyle()}
                     >
                         <Show when={props.showBreadcrumbsOnMedia && !isFullscreen()}>

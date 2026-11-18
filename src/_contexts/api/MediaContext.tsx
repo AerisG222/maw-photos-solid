@@ -5,9 +5,10 @@ import {
     useMutation,
     UseMutationResult,
     useQueryClient,
-    UseQueryResult
+    UseQueryResult,
+    useInfiniteQuery,
+    useQuery
 } from "@tanstack/solid-query";
-import { useInfiniteQuery, useQuery } from "./_queries";
 
 import { Comment } from "../../_models/Comment";
 import { DetectedFace } from "../../_models/DetectedFace";
@@ -513,7 +514,7 @@ export const MediaProvider: ParentComponent = props => {
     }));
 
     return (
-        <MediaContext.Provider
+        <MediaContext
             value={{
                 mediaQuery,
                 metadataQuery,
@@ -538,7 +539,7 @@ export const MediaProvider: ParentComponent = props => {
             }}
         >
             {props.children}
-        </MediaContext.Provider>
+        </MediaContext>
     );
 };
 

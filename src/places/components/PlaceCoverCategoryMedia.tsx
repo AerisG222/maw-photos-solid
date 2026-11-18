@@ -73,7 +73,7 @@ const PlaceCoverCategoryMedia: Component<Props> = props => {
                         </p>
 
                         <CoverCandidateGrid
-                            items={media.data!}
+                            items={media.data}
                             coverMediaId={props.coverMediaId}
                             disabled={props.disabled}
                             onChoose={props.onChoose}

@@ -59,7 +59,7 @@ const PersonCard: Component<Props> = props => {
                 topLeft: (
                     <Show when={props.selectable}>
                         <span
-                            classList={{
+                            class={{
                                 "m-[2px] flex items-center justify-center w-[20px] h-[20px] rounded-full border": true,
                                 "bg-primary text-primary-content border-primary": props.selected,
                                 "bg-base-100/70 border-base-content/40": !props.selected

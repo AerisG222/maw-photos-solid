@@ -69,7 +69,7 @@ export const AppSettingsProvider: ParentComponent = props => {
     const toggleToolbarLabels = () => updateState({ showToolbarLabels: !state.showToolbarLabels });
 
     return (
-        <AppSettingsContext.Provider
+        <AppSettingsContext
             value={[
                 state,
                 {
@@ -84,7 +84,7 @@ export const AppSettingsProvider: ParentComponent = props => {
             ]}
         >
             {props.children}
-        </AppSettingsContext.Provider>
+        </AppSettingsContext>
     );
 };
 

@@ -1,4 +1,4 @@
-import { Component, onCleanup, Show } from "solid-js";
+import { Component, onCleanup, Show, createEffect } from "solid-js";
 
 import { useCategoryServices } from "./hooks/useCategoryServices";
 import { useCategoryMediaFilters } from "./hooks/useCategoryMediaFilters";
@@ -7,7 +7,6 @@ import { MediaViewGrid } from "../_models/MediaView";
 import CategoryFilterMenu from "./components/CategoryFilterMenu";
 import EmptyState from "../_components/state/EmptyState";
 import ViewGrid from "../_media/ViewGrid";
-import { createSplitEffect } from "../_reactivity/createSplitEffect";
 
 const Grid: Component = () => {
     const { mediaService, slideshowService, isLoading, loadError, retryLoad } =
@@ -15,7 +14,7 @@ const Grid: Component = () => {
     const { activeCount, clear } = useCategoryMediaFilters();
 
     // a photo a filter has just hidden closes rather than leaving an address to nothing
-    createSplitEffect(
+    createEffect(
         () => mediaService.isActiveMediaMissing(),
         missing => {
             if (missing) {

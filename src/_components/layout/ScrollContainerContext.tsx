@@ -25,11 +25,7 @@ export const ScrollContainerProvider: ParentComponent<{
     */
     const element = () => props.element();
 
-    return (
-        <ScrollContainerContext.Provider value={element}>
-            {props.children}
-        </ScrollContainerContext.Provider>
-    );
+    return <ScrollContainerContext value={element}>{props.children}</ScrollContainerContext>;
 };
 
 export const useScrollContainer = () => useContext(ScrollContainerContext);

@@ -3,6 +3,7 @@ import { getRouteApi } from "@tanstack/solid-router";
 import ListingSurface from "../_components/listing/ListingSurface";
 import { personRowHeight } from "../_components/listing/_rows";
 
+import { afterSuccess } from "../_contexts/api/afterSuccess";
 import { useClansContext } from "../_contexts/api/ClansContext";
 import { usePeopleContext } from "../_contexts/api/PeopleContext";
 import { useListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
@@ -152,24 +153,19 @@ const GridView: Component = () => {
         }
 
         if (current.kind === "members") {
-            setClanPersonsMutation.mutate(
-                { id: current.clan.id, personIds: selectedIds() },
-                { onSuccess: stopPicking }
+            afterSuccess(
+                setClanPersonsMutation.mutate({ id: current.clan.id, personIds: selectedIds() }),
+                stopPicking
             );
         }
     };
 
     const submitName = (name: string) => {
         if (naming() === "create") {
-            createClanMutation.mutate(
-                { name, personIds: selectedIds() },
-                {
-                    onSuccess: () => {
-                        setNaming("off");
-                        stopPicking();
-                    }
-                }
-            );
+            afterSuccess(createClanMutation.mutate({ name, personIds: selectedIds() }), () => {
+                setNaming("off");
+                stopPicking();
+            });
 
             return;
         }
@@ -177,15 +173,10 @@ const GridView: Component = () => {
         const clan = renaming();
 
         if (clan) {
-            renameClanMutation.mutate(
-                { id: clan.id, name },
-                {
-                    onSuccess: () => {
-                        setNaming("off");
-                        setRenaming(undefined);
-                    }
-                }
-            );
+            afterSuccess(renameClanMutation.mutate({ id: clan.id, name }), () => {
+                setNaming("off");
+                setRenaming(undefined);
+            });
         }
     };
 
@@ -205,9 +196,7 @@ const GridView: Component = () => {
         const clan = deleting();
 
         if (clan) {
-            deleteClanMutation.mutate(clan.id, {
-                onSuccess: () => setDeleting(undefined)
-            });
+            afterSuccess(deleteClanMutation.mutate(clan.id), () => setDeleting(undefined));
         }
     };
 

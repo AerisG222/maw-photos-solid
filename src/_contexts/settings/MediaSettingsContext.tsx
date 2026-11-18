@@ -58,7 +58,7 @@ export const MediaSettingsProvider: ParentComponent = props => {
         });
 
     return (
-        <MediaSettingsContext.Provider
+        <MediaSettingsContext
             value={[
                 state,
                 {
@@ -74,7 +74,7 @@ export const MediaSettingsProvider: ParentComponent = props => {
             ]}
         >
             {props.children}
-        </MediaSettingsContext.Provider>
+        </MediaSettingsContext>
     );
 };
 

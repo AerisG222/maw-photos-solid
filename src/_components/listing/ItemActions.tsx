@@ -142,8 +142,10 @@ const ItemActions: Component<Props> = props => {
                 <Icon classes="icon-[ic--round-more-vert]" />
                 {/* named like every other toolbar control once labels are on */}
                 <span
-                    class="ml-2 hidden text-sm font-bold align-middle"
-                    classList={{ "md:inline": appSettings.showToolbarLabels }}
+                    class={[
+                        "ml-2 hidden text-sm font-bold align-middle",
+                        { "md:inline": appSettings.showToolbarLabels }
+                    ]}
                 >
                     Actions
                 </span>

@@ -1,11 +1,10 @@
-import { Component, createSignal, onCleanup, Show } from "solid-js";
+import { Component, createSignal, onCleanup, Show, createEffect } from "solid-js";
 
 import { GpsOverride, copyGps, isValidLatLng, parseGps } from "../../_models/utils/GpsUtils";
 import { GpsCoordinate } from "../../_models/GpsCoordinate";
 import { useMediaContext } from "../../_contexts/api/MediaContext";
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
-import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 interface Props {
     activeCategory: Category | undefined;
@@ -63,7 +62,7 @@ const MetadataEditorCard: Component<Props> = props => {
                 longitude: parseFloat(override().lng!)
             };
 
-            await setGpsOverrideMutation.mutateAsync(req);
+            await setGpsOverrideMutation.mutate(req);
         }
     };
 
@@ -72,7 +71,7 @@ const MetadataEditorCard: Component<Props> = props => {
         evt.preventDefault();
 
         if (props.activeMedia) {
-            await clearGpsOverrideMutation.mutateAsync(props.activeMedia.id);
+            await clearGpsOverrideMutation.mutate(props.activeMedia.id);
 
             setOverride({ lat: undefined, lng: undefined });
         }
@@ -116,7 +115,7 @@ const MetadataEditorCard: Component<Props> = props => {
     };
 
     // back to what is stored on stepping to another photo, and when that changes - its answer arriving, or a save
-    createSplitEffect(
+    createEffect(
         () => [props.activeMedia!.id, gps.data?.override] as const,
         ([id]) => {
             if (id) {
@@ -168,9 +167,8 @@ const MetadataEditorCard: Component<Props> = props => {
                     <div>
                         <input
                             type="text"
-                            class="input input-sm"
+                            class={["input input-sm", getValidationClass(override().lat!)]}
                             placeholder="Override"
-                            classList={getValidationClass(override().lat!)}
                             onPaste={onPaste}
                             value={override().lat ?? ""}
                             onInput={evt =>
@@ -197,9 +195,8 @@ const MetadataEditorCard: Component<Props> = props => {
                     <div>
                         <input
                             type="text"
-                            class="input input-sm"
+                            class={["input input-sm", getValidationClass(override().lng!)]}
                             placeholder="Override"
-                            classList={getValidationClass(override().lng!)}
                             onPaste={onPaste}
                             value={override().lng ?? ""}
                             onInput={evt =>
@@ -214,7 +211,10 @@ const MetadataEditorCard: Component<Props> = props => {
                     {/* each under the column it copies, as latitude,longitude */}
                     <div class="col-start-2">
                         <button
-                            class="btn btn-sm btn-outline w-full"
+                            class={[
+                                "btn btn-sm btn-outline w-full",
+                                { "btn-disabled": !gps.data?.recorded }
+                            ]}
                             title="Copy the recorded location as latitude,longitude"
                             onClick={evt => {
                                 const recorded = gps.data?.recorded;
@@ -224,14 +224,16 @@ const MetadataEditorCard: Component<Props> = props => {
                                 }
                             }}
                             disabled={!gps.data?.recorded}
-                            classList={{ "btn-disabled": !gps.data?.recorded }}
                         >
                             {copyLabel("recorded")}
                         </button>
                     </div>
                     <div>
                         <button
-                            class="btn btn-sm btn-outline w-full"
+                            class={[
+                                "btn btn-sm btn-outline w-full",
+                                { "btn-disabled": !overrideToCopy() }
+                            ]}
                             title="Copy the override as latitude,longitude"
                             onClick={evt => {
                                 const ov = overrideToCopy();
@@ -241,7 +243,6 @@ const MetadataEditorCard: Component<Props> = props => {
                                 }
                             }}
                             disabled={!overrideToCopy()}
-                            classList={{ "btn-disabled": !overrideToCopy() }}
                         >
                             {copyLabel("override")}
                         </button>
@@ -254,20 +255,18 @@ const MetadataEditorCard: Component<Props> = props => {
                     </div>
                     <div>
                         <button
-                            class="btn btn-sm btn-outline w-full"
+                            class={["btn btn-sm btn-outline w-full", getButtonClass()]}
                             onClick={save}
                             disabled={!isOverrideValid()}
-                            classList={getButtonClass()}
                         >
                             Save
                         </button>
                     </div>
                     <div>
                         <button
-                            class="btn btn-sm btn-outline w-full"
+                            class={["btn btn-sm btn-outline w-full", getButtonClass()]}
                             onClick={saveAndMoveNext}
                             disabled={!isOverrideValid()}
-                            classList={getButtonClass()}
                         >
                             Save Move Next
                         </button>
@@ -276,10 +275,12 @@ const MetadataEditorCard: Component<Props> = props => {
                     {/* under the override column, as the thing it removes */}
                     <div class="col-start-3">
                         <button
-                            class="btn btn-sm btn-outline btn-error w-full"
+                            class={[
+                                "btn btn-sm btn-outline btn-error w-full",
+                                { "btn-disabled": !hasOverride() }
+                            ]}
                             onClick={clearOverride}
                             disabled={!hasOverride() || clearGpsOverrideMutation.isPending}
-                            classList={{ "btn-disabled": !hasOverride() }}
                         >
                             Clear Override
                         </button>

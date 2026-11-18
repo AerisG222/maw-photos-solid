@@ -75,7 +75,7 @@ export const AreaSettingsProvider: ParentComponent = props => {
         updateState({ searchHistoryCount });
 
     return (
-        <AreaSettingsContext.Provider
+        <AreaSettingsContext
             value={[
                 state,
                 {
@@ -97,7 +97,7 @@ export const AreaSettingsProvider: ParentComponent = props => {
             ]}
         >
             {props.children}
-        </AreaSettingsContext.Provider>
+        </AreaSettingsContext>
     );
 };
 

@@ -58,11 +58,13 @@ const FilterMenu: ParentComponent<Props> = props => {
             </Show>
 
             <Popover.Trigger
-                class="btn btn-sm btn-outline shrink-0"
-                classList={{
-                    "btn-primary": props.activeCount > 0,
-                    "btn-secondary": props.activeCount === 0
-                }}
+                class={[
+                    "btn btn-sm btn-outline shrink-0",
+                    {
+                        "btn-primary": props.activeCount > 0,
+                        "btn-secondary": props.activeCount === 0
+                    }
+                ]}
             >
                 <Icon classes="icon-[ic--round-filter-alt] text-lg" />
                 Filters

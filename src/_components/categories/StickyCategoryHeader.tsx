@@ -1,4 +1,5 @@
-import { Component, JSXElement, Show } from "solid-js";
+import { Component, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { Link } from "@tanstack/solid-router";
 
 import { Category } from "../../_models/Category";
@@ -9,7 +10,7 @@ import PageHeader from "../layout/PageHeader";
 interface Props {
     category?: Category;
     // the page's controls, at the far end of the row
-    actions?: JSXElement;
+    actions?: JSX.Element;
 }
 
 // the category's name, with its year ahead of it as the link back out

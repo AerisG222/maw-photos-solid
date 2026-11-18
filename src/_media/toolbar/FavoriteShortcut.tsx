@@ -40,7 +40,7 @@ const FavoriteShortcut: Component<Props> = props => {
 
         const req: IsFavoriteRequest<Media> = { item: media, isFavorite: !media.isFavorite };
 
-        setIsFavoriteMutation.mutate(req);
+        void setIsFavoriteMutation.mutate(req);
     };
 
     return (

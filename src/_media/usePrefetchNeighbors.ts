@@ -1,4 +1,4 @@
-import { createMemo } from "solid-js";
+import { createMemo, createEffect } from "solid-js";
 import { useQueryClient } from "@tanstack/solid-query";
 
 import { useAuthContext } from "../_contexts/AuthContext";
@@ -11,7 +11,6 @@ import { Media } from "../_models/Media";
 import { MediaView } from "../_models/MediaView";
 import { getMainMediaUrl } from "../_models/utils/MediaUtils";
 import { IMediaService } from "./services/IMediaService";
-import { createSplitEffect } from "../_reactivity/createSplitEffect";
 
 /*
    The photos either side of the open one, made ready before they are asked
@@ -77,7 +76,7 @@ export const usePrefetchNeighbors = (props: { mediaService: IMediaService; view:
     */
     const activeId = createMemo(() => props.mediaService.getActiveMedia()?.id);
 
-    createSplitEffect(activeId, id => {
+    createEffect(activeId, id => {
         if (!id || !auth.isLoggedIn) {
             return;
         }

@@ -1,4 +1,5 @@
-import { JSXElement, Match, Show, Switch } from "solid-js";
+import { Match, Show, Switch } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { RetryableQuery, findQueryError, refetchQueries } from "../error/_queryError";
 
@@ -22,11 +23,11 @@ interface Props {
     errorTitle: string;
     // the data, once it has arrived. Falsy means it is still on its way
     when: unknown;
-    skeleton?: JSXElement;
+    skeleton?: JSX.Element;
     // true once the data is here and there is simply none of it
     isEmpty?: boolean;
-    empty?: JSXElement;
-    children: JSXElement;
+    empty?: JSX.Element;
+    children: JSX.Element;
 }
 
 /*

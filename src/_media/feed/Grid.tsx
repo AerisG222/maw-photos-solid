@@ -1,4 +1,4 @@
-import { Component, onCleanup, Show } from "solid-js";
+import { Component, onCleanup, Show, createEffect } from "solid-js";
 
 import { MediaViewGrid } from "../../_models/MediaView";
 import { placeLink } from "../../places/_routes";
@@ -12,7 +12,6 @@ import ToolbarFilters from "./ToolbarFilters";
 import ToolbarListing, { LISTING_NAV_COUNT } from "./ToolbarListing";
 import ViewGrid from "../ViewGrid";
 import FeedFilterMenu from "./FeedFilterMenu";
-import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 const Grid: Component = () => {
     const {
@@ -42,7 +41,7 @@ const Grid: Component = () => {
        Held until the first page has landed. Deciding earlier would rewrite a
        deep link to a specific photo before there was any list to find it in.
     */
-    createSplitEffect(
+    createEffect(
         () => !isLoading() && mediaService.isActiveMediaMissing(),
         missing => {
             if (missing) {

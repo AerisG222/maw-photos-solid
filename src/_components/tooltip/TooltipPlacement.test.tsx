@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
-import { JSXElement, ParentComponent, children } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { ParentComponent, children } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { MediaBreakpointProvider } from "../../_contexts/MediaBreakpointContext";
@@ -26,13 +27,13 @@ const control = (name: string) => (
    Toggle Labels opened below while the view links beside it opened to the
    side, and what these would catch coming back.
 */
-const PageToolbar: ParentComponent<{ nav: JSXElement }> = props => {
+const PageToolbar: ParentComponent<{ nav: JSX.Element }> = props => {
     const c = children(() => props.children);
 
     return <ToolbarLayout nav={props.nav}>{c()}</ToolbarLayout>;
 };
 
-const mount = (width: number, bar: () => JSXElement) => {
+const mount = (width: number, bar: () => JSX.Element) => {
     atWidth(width);
 
     render(() => (

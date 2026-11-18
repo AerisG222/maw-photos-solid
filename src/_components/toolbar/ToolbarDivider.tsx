@@ -12,7 +12,7 @@ const ToolbarDivider: Component = () => {
         "mx-1": gteMd()
     });
 
-    return <div classList={getClasses()} />;
+    return <div class={getClasses()} />;
 };
 
 export default ToolbarDivider;

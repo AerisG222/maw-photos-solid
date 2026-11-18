@@ -1,11 +1,10 @@
-import { Component, Show, createSignal } from "solid-js";
+import { Component, Show, createSignal, createEffect } from "solid-js";
 
 import { ApiError } from "../../_contexts/api/ApiError";
 import { ClanRules } from "../_clanRules";
 
 import Dialog from "../../_components/overlay/Dialog";
 import { isEnterToSubmit } from "../../_components/input/_enterToSubmit";
-import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 interface Props {
     open: boolean;
@@ -31,7 +30,7 @@ const ClanNameDialog: Component<Props> = props => {
 
     let input: HTMLInputElement | undefined;
 
-    createSplitEffect(
+    createEffect(
         () => (props.open ? { initial: props.initialName } : undefined),
         opened => {
             if (opened) {
@@ -94,7 +93,7 @@ const ClanNameDialog: Component<Props> = props => {
                 type="text"
                 class="input input-bordered w-full"
                 placeholder="Clan Name"
-                maxLength={ClanRules.maxNameLength}
+                maxlength={ClanRules.maxNameLength}
                 value={name()}
                 onInput={evt => setName(evt.currentTarget.value)}
                 onKeyDown={evt => {

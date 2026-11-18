@@ -1,4 +1,4 @@
-import { Component, Show, createSignal, onCleanup } from "solid-js";
+import { Component, Show, createSignal, onCleanup, createEffect } from "solid-js";
 import { Cluster, MarkerClusterer, SuperClusterAlgorithm } from "@googlemaps/markerclusterer";
 import { MapTypeIdType } from "../_models/MapType";
 import { MapZoomLevelIdType } from "../_models/MapZoomLevel";
@@ -23,7 +23,6 @@ import ErrorMessage from "../_components/error/ErrorMessage";
 import Loading from "../_components/loading/Loading";
 import MapMediaPreview from "./MapMediaPreview";
 import { usePrefetchNeighbors } from "./usePrefetchNeighbors";
-import { createSplitEffect } from "../_reactivity/createSplitEffect";
 
 // a photo's marker: the print in its frame, and the tail pointing at where it was taken
 interface Pin {
@@ -669,7 +668,7 @@ const ViewMap: Component<Props> = props => {
     */
     let started = false;
 
-    createSplitEffect(
+    createEffect(
         () => props.mediaService.isReady(),
         ready => {
             if (!ready || started) {
@@ -689,7 +688,7 @@ const ViewMap: Component<Props> = props => {
     );
 
     // the active photo and where it is, once there are markers to find it among
-    createSplitEffect(
+    createEffect(
         () =>
             markersAdded()
                 ? {
@@ -704,7 +703,7 @@ const ViewMap: Component<Props> = props => {
         }
     );
 
-    createSplitEffect(
+    createEffect(
         () => (markersAdded() ? props.mapState.mapShowPath : undefined),
         show => {
             if (show !== undefined) {
@@ -767,7 +766,7 @@ const ViewMap: Component<Props> = props => {
                     Always here, for the map to be made in once the photos are:
                     that waits on `isReady`, not on this being drawn.
                 */}
-            <div class="h-dvh w-full" classList={{ hidden: !!props.loadError }} ref={el} />
+            <div class={["h-dvh w-full", { hidden: !!props.loadError }]} ref={el} />
 
             <MapMediaPreview media={previewMedia()} onClose={() => setPreviewMedia(undefined)} />
         </Layout>

@@ -37,8 +37,7 @@ const ExifCard: Component<Props> = props => {
                     <For each={tabs()}>
                         {key => (
                             <a
-                                class="tab"
-                                classList={{ "tab-active": activeTab() === key }}
+                                class={["tab", { "tab-active": activeTab() === key }]}
                                 onClick={() => setCurrentTab(key)}
                             >
                                 {key}
@@ -51,7 +50,7 @@ const ExifCard: Component<Props> = props => {
 
                 <table class="table table-xs table-zebra w-full">
                     <tbody>
-                        <For each={Object.entries(metadata.data![activeTab()] ?? {})}>
+                        <For each={Object.entries(metadata.data[activeTab()] ?? {})}>
                             {entry => (
                                 <tr>
                                     <td>{entry[1].desc}</td>

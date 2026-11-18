@@ -34,7 +34,7 @@ export const ListingSettingsProvider: ParentComponent = props => {
     const setPeopleSort = (peopleSort: PersonSortIdType) => updateState({ peopleSort });
 
     return (
-        <ListingSettingsContext.Provider
+        <ListingSettingsContext
             value={[
                 state,
                 {
@@ -45,7 +45,7 @@ export const ListingSettingsProvider: ParentComponent = props => {
             ]}
         >
             {props.children}
-        </ListingSettingsContext.Provider>
+        </ListingSettingsContext>
     );
 };
 

@@ -1,5 +1,4 @@
-import { createStore } from "solid-js/store";
-import { createSplitEffect } from "../../_reactivity/createSplitEffect";
+import { createStore, createEffect } from "solid-js";
 
 /*
    A settings store that keeps itself in localStorage.
@@ -18,17 +17,26 @@ import { createSplitEffect } from "../../_reactivity/createSplitEffect";
    subscribes it to all of them - a change anywhere, nested or not, saves the
    whole thing. The first run writes back what was just loaded, which is
    harmless and leaves the stored copy in the current shape.
-*/
-export const createPersistedStore = <T extends object>(key: string, initial: T) => {
-    const [state, setState] = createStore<T>(initial);
 
-    createSplitEffect(
+   The store is given a copy of `initial`: Solid 2 writes through to the object
+   a store was made from, and a loader may hand back its shared defaults.
+*/
+// settings are data, never a function - which createStore would take for a derivation
+// eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- mirrors solid's own NoFn
+type NoFn<T> = T extends Function ? never : T;
+
+export const createPersistedStore = <T extends object>(key: string, initial: T) => {
+    const [state, setState] = createStore<T>(structuredClone(initial) as NoFn<T>);
+
+    createEffect(
         () => JSON.stringify(state),
         json => localStorage.setItem(key, json)
     );
 
-    // the updater form, because it is also the one Solid 2 accepts
-    const update = (change: Partial<T>) => setState(current => ({ ...current, ...change }));
+    const update = (change: Partial<T>) =>
+        setState(current => {
+            Object.assign(current, change);
+        });
 
     return [state, update] as const;
 };

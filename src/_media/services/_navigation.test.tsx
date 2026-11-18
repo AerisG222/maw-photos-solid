@@ -30,10 +30,13 @@ describe("navigating to the current address", () => {
             const location = useLocation();
             const goTo = useGoTo();
 
-            createEffect(() => {
-                runs++;
-                goTo({ href: location().href }, { replace: true });
-            });
+            createEffect(
+                () => location().href,
+                href => {
+                    runs++;
+                    goTo({ href }, { replace: true });
+                }
+            );
 
             return <span>here</span>;
         };
@@ -64,11 +67,14 @@ describe("navigating to the current address", () => {
             const location = useLocation();
             const goTo = useGoTo();
 
-            createEffect(() => {
-                runs++;
+            createEffect(
                 // the same query string, rebuilt - no route here declares `x`, so as an href
-                goTo({ href: `${location().pathname}${location().searchStr}` }, { replace: true });
-            });
+                () => `${location().pathname}${location().searchStr}`,
+                href => {
+                    runs++;
+                    goTo({ href }, { replace: true });
+                }
+            );
 
             return <span>search</span>;
         };

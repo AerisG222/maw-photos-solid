@@ -15,7 +15,7 @@ export const photos = (count: number) => (count === 1 ? "photo" : "photos");
    The count beside the action is the last thing read before pressing it.
 */
 const SelectionScope: Component<Props> = props => (
-    <p class="text-sm mb-2" classList={{ "text-muted": props.count === 0 }}>
+    <p class={["text-sm mb-2", { "text-muted": props.count === 0 }]}>
         {props.count === 0
             ? "Select photos to apply this to."
             : `Applies to ${props.count} selected ${photos(props.count)}.`}

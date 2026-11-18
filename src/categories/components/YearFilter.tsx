@@ -1,11 +1,10 @@
-import { Component, Show } from "solid-js";
+import { Component, Show, createEffect } from "solid-js";
 import { getRouteApi, useNavigate } from "@tanstack/solid-router";
 
 import { useAreaSettingsContext } from "../../_contexts/settings/AreaSettingsContext";
 import { useCategoriesContext } from "../../_contexts/api/CategoriesContext";
 
 import Select from "../../_components/input/Select";
-import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 const route = getRouteApi("/categories");
 
@@ -22,7 +21,7 @@ const YearFilter: Component = () => {
     const search = route.useSearch();
     const navigate = useNavigate();
 
-    createSplitEffect(
+    createEffect(
         () => [search().year, area.categoryYearFilter] as const,
         ([year, kept]) => {
             if (year !== undefined && year !== kept) {
@@ -59,7 +58,7 @@ const YearFilter: Component = () => {
             <Select
                 inline
                 title="Year"
-                itemArray={toKvp(years.data!)}
+                itemArray={toKvp(years.data)}
                 selectedValue={area.categoryYearFilter ?? "all"}
                 onChange={onChangeFilter}
             />

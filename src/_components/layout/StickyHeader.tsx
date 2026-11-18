@@ -1,4 +1,4 @@
-import { ParentComponent, mergeProps } from "solid-js";
+import { ParentComponent, merge } from "solid-js";
 
 interface Props {
     // only from `md` up, for a header that can wrap to several lines - a phone
@@ -24,15 +24,17 @@ interface Props {
    between tiles, so what follows a header brings no top margin of its own.
 */
 const StickyHeader: ParentComponent<Props> = props => {
-    const merged = mergeProps({ pinned: true }, props);
+    const merged = merge({ pinned: true }, props);
 
     return (
         <div
-            class="top-0 z-20 mb-2 bg-base-100/90 backdrop-blur-sm py-1 border-b border-base-content/10"
-            classList={{
-                sticky: merged.pinned && !props.fromMd,
-                "md:sticky": merged.pinned && !!props.fromMd
-            }}
+            class={[
+                "top-0 z-20 mb-2 bg-base-100/90 backdrop-blur-sm py-1 border-b border-base-content/10",
+                {
+                    sticky: merged.pinned && !props.fromMd,
+                    "md:sticky": merged.pinned && !!props.fromMd
+                }
+            ]}
         >
             {props.children}
         </div>

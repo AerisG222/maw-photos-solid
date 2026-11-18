@@ -1,6 +1,5 @@
-import { createMemo, createSignal } from "solid-js";
+import { createMemo, createSignal, createEffect } from "solid-js";
 import Panzoom, { PanzoomObject } from "@panzoom/panzoom";
-import { createSplitEffect } from "../_reactivity/createSplitEffect";
 
 /*
    Pinch, wheel and drag on the open photograph.
@@ -36,7 +35,7 @@ export const createPanZoom = (element: () => HTMLElement | undefined, subject: (
     // how many frames have been spent waiting for the element to reach the page
     const [waited, setWaited] = createSignal(0);
 
-    createSplitEffect(
+    createEffect(
         () => {
             // a frame later, for an element not yet in the page - see below
             waited();
@@ -175,7 +174,7 @@ export const createPanZoom = (element: () => HTMLElement | undefined, subject: (
     // by value - see the note in useResetEffectsOnMediaChange; a favorite is not a new photo
     const current = createMemo(subject);
 
-    createSplitEffect(current, () => {
+    createEffect(current, () => {
         instance?.reset({ animate: false });
         setScale(RESTING_SCALE);
     });

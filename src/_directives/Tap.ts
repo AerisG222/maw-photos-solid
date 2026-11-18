@@ -1,18 +1,11 @@
-import { Accessor, onCleanup } from "solid-js";
+import { onCleanup } from "solid-js";
 
 import { Position, touchPosition } from "./_position";
 
-declare module "solid-js" {
-    namespace JSX {
-        interface Directives {
-            // use:model
-            tap: () => void;
-        }
-    }
-}
-
-export const tap = (el: HTMLElement, accessor: Accessor<() => void>) => {
+// a ref factory: `ref={tap(handler)}` - see swipe for why the cleanup is registered here
+export const tap = (onTap: () => void) => {
     const THRESHOLD = 5;
+    let el: HTMLElement | undefined;
     let start: Position | undefined;
 
     const onTouchStart = (evt: TouchEvent) => (start = touchPosition(evt));
@@ -28,15 +21,19 @@ export const tap = (el: HTMLElement, accessor: Accessor<() => void>) => {
         const verticalDifference = end.y - start.y;
 
         if (horizontalDifference <= THRESHOLD && verticalDifference <= THRESHOLD) {
-            accessor?.()();
+            onTap();
         }
     };
 
-    el.addEventListener("touchstart", onTouchStart);
-    el.addEventListener("touchend", onTouchEnd);
-
     onCleanup(() => {
-        el.removeEventListener("touchstart", onTouchStart);
-        el.removeEventListener("touchend", onTouchEnd);
+        el?.removeEventListener("touchstart", onTouchStart);
+        el?.removeEventListener("touchend", onTouchEnd);
     });
+
+    return (target: HTMLElement) => {
+        el = target;
+
+        el.addEventListener("touchstart", onTouchStart);
+        el.addEventListener("touchend", onTouchEnd);
+    };
 };

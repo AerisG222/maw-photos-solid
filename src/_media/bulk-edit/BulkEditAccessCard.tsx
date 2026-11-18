@@ -51,16 +51,20 @@ const BulkEditAccessCard: Component<Props> = props => {
 
             <div class="mt-4">
                 <button
-                    class="btn btn-sm btn-primary btn-outline mr-2"
-                    classList={{ "btn-disabled": !canRestrict() }}
+                    class={[
+                        "btn btn-sm btn-primary btn-outline mr-2",
+                        { "btn-disabled": !canRestrict() }
+                    ]}
                     disabled={!canRestrict()}
                     onClick={restrict}
                 >
                     Restrict
                 </button>
                 <button
-                    class="btn btn-sm btn-error btn-outline"
-                    classList={{ "btn-disabled": props.selectedCount === 0 }}
+                    class={[
+                        "btn btn-sm btn-error btn-outline",
+                        { "btn-disabled": props.selectedCount === 0 }
+                    ]}
                     disabled={props.selectedCount === 0 || props.isPending}
                     onClick={clearRestriction}
                 >

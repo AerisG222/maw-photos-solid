@@ -1,9 +1,8 @@
-import { Component, Show, createSignal } from "solid-js";
+import { Component, Show, createSignal, createEffect } from "solid-js";
 
 import { useScrollContainer } from "../layout/ScrollContainerContext";
 
 import Loading from "../loading/Loading";
-import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 // a screen's warning, so a normal scroll rarely reaches the end first. A share of
 // the scroller rather than pixels: a page of tiles is shorter than a tall screen,
@@ -35,7 +34,7 @@ const LoadMore: Component<Props> = props => {
     const [marker, setMarker] = createSignal<HTMLElement>();
     const [isNearEnd, setIsNearEnd] = createSignal(false);
 
-    createSplitEffect(
+    createEffect(
         () => [marker(), scroller?.() ?? null] as const,
         ([element, root]) => {
             // absent in jsdom, where nothing is laid out to be near anything
@@ -54,7 +53,7 @@ const LoadMore: Component<Props> = props => {
         }
     );
 
-    createSplitEffect(
+    createEffect(
         () => isNearEnd() && props.hasMore && !props.isLoading && !props.failed,
         load => {
             if (load) {

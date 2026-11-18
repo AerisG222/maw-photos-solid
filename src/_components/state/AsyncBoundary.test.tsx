@@ -1,5 +1,6 @@
 import { render } from "@solidjs/testing-library";
-import { JSXElement } from "solid-js";
+import type { JSX } from "@solidjs/web";
+
 import { describe, expect, test, vi } from "vitest";
 
 import { RetryableQuery } from "../error/_queryError";
@@ -19,8 +20,8 @@ interface Options {
     onRetry?: () => void;
     when?: unknown;
     isEmpty?: boolean;
-    empty?: JSXElement;
-    children?: JSXElement;
+    empty?: JSX.Element;
+    children?: JSX.Element;
 }
 
 /*

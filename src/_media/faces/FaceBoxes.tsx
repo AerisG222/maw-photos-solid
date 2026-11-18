@@ -71,25 +71,29 @@ const FaceBoxes: Component<Props> = props => {
 
                         return (
                             <div
-                                class="absolute rounded-sm transition-[border-color,box-shadow,opacity] duration-200 ease-out"
+                                class={[
+                                    "absolute rounded-sm transition-[border-color,box-shadow,opacity] duration-200 ease-out",
+                                    {
+                                        // an unassigned face is real but nameless, so
+                                        // it is marked more quietly and dashed
+                                        "border-2": true,
+                                        "pointer-events-auto": !!entry.person,
+                                        "border-dashed": !entry.person,
+                                        "border-base-100/60": !entry.person,
+                                        "border-primary": !!entry.person && isActive(),
+                                        "shadow-[0_0_0_2px_rgba(0,0,0,0.35)]": isActive(),
+                                        "border-base-100/80": !!entry.person && !isActive(),
+                                        // dim the others once one person is singled out
+                                        "opacity-40":
+                                            !!props.highlight.activePersonId() && !isActive(),
+                                        "opacity-100":
+                                            !props.highlight.activePersonId() || isActive()
+                                    }
+                                ]}
                                 onMouseEnter={() =>
                                     entry.person && props.highlight.setHovered(entry.person.id)
                                 }
                                 onMouseLeave={() => props.highlight.setHovered(undefined)}
-                                classList={{
-                                    // an unassigned face is real but nameless, so
-                                    // it is marked more quietly and dashed
-                                    "border-2": true,
-                                    "pointer-events-auto": !!entry.person,
-                                    "border-dashed": !entry.person,
-                                    "border-base-100/60": !entry.person,
-                                    "border-primary": !!entry.person && isActive(),
-                                    "shadow-[0_0_0_2px_rgba(0,0,0,0.35)]": isActive(),
-                                    "border-base-100/80": !!entry.person && !isActive(),
-                                    // dim the others once one person is singled out
-                                    "opacity-40": !!props.highlight.activePersonId() && !isActive(),
-                                    "opacity-100": !props.highlight.activePersonId() || isActive()
-                                }}
                                 style={{
                                     left: `${area().left + entry.face.boxX * area().width}px`,
                                     top: `${area().top + entry.face.boxY * area().height}px`,
@@ -100,14 +104,16 @@ const FaceBoxes: Component<Props> = props => {
                                 {/* the point of identifying somebody is saying who they are */}
                                 <Show when={entry.person}>
                                     <span
-                                        class="absolute left-1/2 -translate-x-1/2 top-full mt-1 whitespace-nowrap rounded-sm text-xs px-1 py-[1px]"
-                                        classList={{
-                                            "bg-primary text-primary-content": isActive(),
-                                            // the one being pointed at speaks up;
-                                            // the rest stay quiet so a crowded
-                                            // photo does not shout
-                                            "bg-base-100/80": !isActive()
-                                        }}
+                                        class={[
+                                            "absolute left-1/2 -translate-x-1/2 top-full mt-1 whitespace-nowrap rounded-sm text-xs px-1 py-[1px]",
+                                            {
+                                                "bg-primary text-primary-content": isActive(),
+                                                // the one being pointed at speaks up;
+                                                // the rest stay quiet so a crowded
+                                                // photo does not shout
+                                                "bg-base-100/80": !isActive()
+                                            }
+                                        ]}
                                     >
                                         {entry.person!.name}
                                     </span>

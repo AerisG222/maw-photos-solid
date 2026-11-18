@@ -1,4 +1,5 @@
-import { Component, For, JSXElement, Show } from "solid-js";
+import { Component, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { useSearchContext } from "../contexts/SearchContext";
 
@@ -8,7 +9,7 @@ import Tooltip from "../../_components/tooltip/Tooltip";
 
 interface Props {
     // the page's filters, beside the box - see SearchPage
-    filterMenu?: JSXElement;
+    filterMenu?: JSX.Element;
 }
 
 const SearchBar: Component<Props> = props => {

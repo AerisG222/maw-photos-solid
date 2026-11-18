@@ -1,4 +1,5 @@
-import { Component, JSXElement, Show, children } from "solid-js";
+import { Component, Show, children } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { MediaView, MediaViewGrid, MediaViewMap } from "../_models/MediaView";
 import { useFullscreenContext } from "../_contexts/FullscreenContext";
@@ -24,7 +25,7 @@ interface Props {
        and the slideshow: they decide *what* the list holds, which outranks
        moving around inside it.
     */
-    extras?: JSXElement;
+    extras?: JSX.Element;
 }
 
 /*

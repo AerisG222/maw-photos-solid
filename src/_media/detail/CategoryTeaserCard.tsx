@@ -1,11 +1,10 @@
-import { Component, Show, createMemo } from "solid-js";
+import { Component, Show, createMemo, createEffect } from "solid-js";
 
 import { Media } from "../../_models/Media";
 import { Category } from "../../_models/Category";
 import { getMediaTeaserUrl } from "../../_models/utils/MediaUtils";
 import { useCategoriesContext } from "../../_contexts/api/CategoriesContext";
 import { describeError, getRefusalMessage } from "../../_contexts/api/ApiError";
-import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 interface Props {
     activeCategory: Category | undefined;
@@ -24,8 +23,8 @@ const CategoryTeaserCard: Component<Props> = props => {
                 media: props.activeMedia!
             };
 
-            // mutate rather than mutateAsync - a refusal is shown below, not thrown
-            setCategoryTeaserMutation.mutate(req);
+            // not awaited: a refusal is shown below, from the mutation's error
+            void setCategoryTeaserMutation.mutate(req);
         }
     };
 
@@ -36,7 +35,7 @@ const CategoryTeaserCard: Component<Props> = props => {
     */
     const mediaId = createMemo(() => props.activeMedia?.id);
 
-    createSplitEffect(mediaId, () => setCategoryTeaserMutation.reset(), { defer: true });
+    createEffect(mediaId, () => setCategoryTeaserMutation.reset(), { defer: true });
 
     // a restricted photo is refused as a teaser, which everyone who can see the
     // category is shown

@@ -6,9 +6,10 @@ import {
     UseMutationResult,
     useQueries,
     useQueryClient,
-    UseQueryResult
+    UseQueryResult,
+    useInfiniteQuery,
+    useQuery
 } from "@tanstack/solid-query";
-import { useInfiniteQuery, useQuery } from "./_queries";
 import { useAuthContext } from "../AuthContext";
 import { putApi, queryApi, runWithAccessToken } from "./_shared";
 import { Category, CategoryDto, mapCategory } from "../../_models/Category";
@@ -393,7 +394,7 @@ export const CategoriesProvider: ParentComponent = props => {
         });
 
     return (
-        <CategoriesContext.Provider
+        <CategoriesContext
             value={{
                 yearsQuery,
                 categoriesForAllYearsQuery,
@@ -413,7 +414,7 @@ export const CategoriesProvider: ParentComponent = props => {
             }}
         >
             {props.children}
-        </CategoriesContext.Provider>
+        </CategoriesContext>
     );
 };
 

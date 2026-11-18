@@ -52,11 +52,13 @@ const ConfirmDialog: ParentComponent<Props> = props => {
                             </AlertDialog.CloseButton>
 
                             <button
-                                class="btn btn-sm"
-                                classList={{
-                                    "btn-error": !!props.destructive,
-                                    "btn-primary": !props.destructive
-                                }}
+                                class={[
+                                    "btn btn-sm",
+                                    {
+                                        "btn-error": !!props.destructive,
+                                        "btn-primary": !props.destructive
+                                    }
+                                ]}
                                 disabled={props.pending}
                                 onClick={() => props.onConfirm()}
                             >

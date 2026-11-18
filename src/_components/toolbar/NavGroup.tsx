@@ -1,4 +1,4 @@
-import { Component, Index, Show, createMemo } from "solid-js";
+import { Component, Show, createMemo, For } from "solid-js";
 
 import { LinkOptions } from "@tanstack/solid-router";
 
@@ -52,7 +52,7 @@ interface Props {
 const NavGroup: Component<Props> = props => {
     return (
         <Show when={props.entries.length > 1}>
-            <Index each={props.entries}>
+            <For each={props.entries} keyed={false}>
                 {(entry, idx) => {
                     /*
                    Built once for this position rather than on every read: the
@@ -73,7 +73,7 @@ const NavGroup: Component<Props> = props => {
                         />
                     );
                 }}
-            </Index>
+            </For>
         </Show>
     );
 };

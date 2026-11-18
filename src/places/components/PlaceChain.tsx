@@ -69,7 +69,8 @@ const PlaceChain: Component<Props> = props => {
                         */}
                         <Link
                             {...props.link(link.id)}
-                            // one class string: TanStack's Link passes `class` through, but not `classList`
+                            // one class string: TanStack's Link joins `class` with its own as strings, so an array or object would be printed
+                            // eslint-disable-next-line solid/prefer-structured-class
                             class={`flex items-center gap-2 pr-2 rounded-sm border transition-colors duration-150 ease-out ${
                                 isCurrent(idx())
                                     ? "border-primary bg-primary/10 font-bold"

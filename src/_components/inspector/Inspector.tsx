@@ -1,5 +1,5 @@
-import { Component, For, Show, Suspense } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { Component, For, Show, Loading } from "solid-js";
+import { Dynamic } from "@solidjs/web";
 
 import { useAuthContext } from "../../_contexts/AuthContext";
 import { useMediaSettingsContext } from "../../_contexts/settings/MediaSettingsContext";
@@ -128,17 +128,13 @@ const Inspector: Component<Props> = props => {
                             <Show when={isOpen(card.id)}>
                                 <InspectorCard title={card.title} icon={card.icon}>
                                     {/*
-                                        Each card's own boundary. The cards read
-                                        their queries' `data` as it stands, and
-                                        Solid Query suspends a read of data still
-                                        on its way - with no boundary nearer than
-                                        the route's, every photo opened with the
-                                        Inspector showing swapped the whole page
-                                        for the router's fallback and back, and
-                                        the grid beneath came back scrolled to the
-                                        top. Here it is one card, briefly empty.
+                                        Each card's own boundary: a card waiting
+                                        on its data, or on its code, is that one
+                                        card briefly empty rather than anything
+                                        around it. Once shown, a refetch keeps
+                                        the card on screen.
                                     */}
-                                    <Suspense>
+                                    <Loading>
                                         <Dynamic
                                             component={card.component}
                                             activeCategory={props.activeCategory}
@@ -148,7 +144,7 @@ const Inspector: Component<Props> = props => {
                                                 props.requestMoveNext ?? (() => undefined)
                                             }
                                         />
-                                    </Suspense>
+                                    </Loading>
                                 </InspectorCard>
                             </Show>
                         )}

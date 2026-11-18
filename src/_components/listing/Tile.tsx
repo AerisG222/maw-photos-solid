@@ -1,14 +1,15 @@
-import { JSXElement, ParentComponent, Show } from "solid-js";
+import { ParentComponent, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { Link, LinkOptions } from "@tanstack/solid-router";
 
 import { ThumbnailSizeDefault, getThumbnailSize } from "../../_models/ThumbnailSize";
 import { createImageReveal } from "../loading/_imageReveal";
 
 export interface TileBadges {
-    topLeft?: JSXElement;
-    topRight?: JSXElement;
-    bottomLeft?: JSXElement;
-    bottomRight?: JSXElement;
+    topLeft?: JSX.Element;
+    topRight?: JSX.Element;
+    bottomLeft?: JSX.Element;
+    bottomRight?: JSX.Element;
 }
 
 interface Props {
@@ -26,11 +27,11 @@ interface Props {
     */
     surface?: boolean;
     // shown in place of the image where there is none
-    placeholder?: JSXElement;
+    placeholder?: JSX.Element;
     // above the picture, for a category's year
-    header?: JSXElement;
+    header?: JSX.Element;
     // below it, for a title or a name
-    label?: JSXElement;
+    label?: JSX.Element;
     badges?: TileBadges;
     selected?: boolean;
     eager: boolean;
@@ -114,17 +115,19 @@ const Tile: ParentComponent<Props> = props => {
                         ref={imgRef}
                         src={props.src}
                         alt={props.alt ?? ""}
-                        class="col-span-full row-span-full block h-full w-full max-w-none object-cover transition-[filter,opacity] duration-[400ms] ease-out"
-                        classList={{
-                            // no hover zoom: the thumbnail is served at exactly
-                            // the size it is drawn, so scaling it up resamples a
-                            // source with no spare pixels and the browser
-                            // interpolates the composited layer while the
-                            // transform runs - it reads as a blur that sharpens
-                            // once the transition settles
-                            "opacity-0": !loaded(),
-                            "opacity-100": loaded()
-                        }}
+                        class={[
+                            "col-span-full row-span-full block h-full w-full max-w-none object-cover transition-[filter,opacity] duration-[400ms] ease-out",
+                            {
+                                // no hover zoom: the thumbnail is served at exactly
+                                // the size it is drawn, so scaling it up resamples a
+                                // source with no spare pixels and the browser
+                                // interpolates the composited layer while the
+                                // transform runs - it reads as a blur that sharpens
+                                // once the transition settles
+                                "opacity-0": !loaded(),
+                                "opacity-100": loaded()
+                            }
+                        ]}
                         loading={props.eager ? "eager" : "lazy"}
                         onLoad={reveal}
                         // never leave a failed load as an invisible gap

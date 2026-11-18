@@ -15,5 +15,7 @@ import { IsFavoriteRequest } from "../IsFavoriteRequest";
 */
 export const favoriteSetter =
     <T>(mutation: UseMutationResult<Response, Error, IsFavoriteRequest<T>, unknown>) =>
-    (item: T, isFavorite: boolean) =>
-        mutation.mutate({ item, isFavorite });
+    (item: T, isFavorite: boolean) => {
+        // not awaited: the mutation holds its own outcome
+        void mutation.mutate({ item, isFavorite });
+    };

@@ -1,10 +1,10 @@
-import { JSXElement, ParentComponent, Show } from "solid-js";
+import { ParentComponent, Show, createEffect } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { useMediaBreakpointContext } from "../../_contexts/MediaBreakpointContext";
 
 import Icon from "../icon/Icon";
 import Tooltip from "../tooltip/Tooltip";
-import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 /*
    Which of the three shapes a panel is wearing.
@@ -30,7 +30,7 @@ interface Props {
        Pinned rather than scrolled with the content because it is how you change
        what the content *is*, and it was scrolling away.
     */
-    chooser?: JSXElement;
+    chooser?: JSX.Element;
 }
 
 /*
@@ -55,7 +55,7 @@ const SidePanel: ParentComponent<Props> = props => {
        Escape closes it, but only where it is covering something. Docked it is
        part of the page and Escape belongs to whatever else wants it.
     */
-    createSplitEffect(
+    createEffect(
         () => props.open && !docked(),
         overlaid => {
             if (!overlaid) {
@@ -104,14 +104,16 @@ const SidePanel: ParentComponent<Props> = props => {
                     role={docked() ? "complementary" : "dialog"}
                     aria-label={props.title}
                     aria-modal={docked() ? undefined : "false"}
-                    class="flex min-h-0 flex-col bg-base-200 border-base-content/30"
-                    classList={{
-                        "w-[500px] border-l-1": docked(),
-                        "fixed z-40 inset-y-0 right-0 w-[min(500px,80vw)] border-l-1 elev-overlay":
-                            !docked() && gteMd(),
-                        "fixed z-40 inset-x-0 bottom-0 h-[70dvh] rounded-t-box border-t-1 elev-overlay":
-                            !docked() && !gteMd()
-                    }}
+                    class={[
+                        "flex min-h-0 flex-col bg-base-200 border-base-content/30",
+                        {
+                            "w-[500px] border-l-1": docked(),
+                            "fixed z-40 inset-y-0 right-0 w-[min(500px,80vw)] border-l-1 elev-overlay":
+                                !docked() && gteMd(),
+                            "fixed z-40 inset-x-0 bottom-0 h-[70dvh] rounded-t-box border-t-1 elev-overlay":
+                                !docked() && !gteMd()
+                        }
+                    ]}
                 >
                     <Show when={!docked()}>
                         <div class="flex shrink-0 items-center justify-between border-b-1 border-b-base-content/20 px-4 py-2">

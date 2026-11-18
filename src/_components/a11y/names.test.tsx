@@ -1,6 +1,5 @@
-import { JSX } from "solid-js";
-
 import { WithRouter } from "../../_router/testing";
+import type { JSX } from "@solidjs/web";
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
 import { afterEach, describe, expect, test } from "vitest";
 

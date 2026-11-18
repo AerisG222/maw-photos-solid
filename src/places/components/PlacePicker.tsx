@@ -99,11 +99,12 @@ const PlacePicker: Component<Props> = props => {
                             <For each={matches()}>
                                 {place => (
                                     <button
-                                        class="flex w-full items-center gap-2 px-2 py-1 text-left cursor-pointer
-                                            hover:bg-base-300"
-                                        classList={{
-                                            "bg-primary/10": place.id === props.selected?.id
-                                        }}
+                                        class={[
+                                            "flex w-full items-center gap-2 px-2 py-1 text-left cursor-pointer hover:bg-base-300",
+                                            {
+                                                "bg-primary/10": place.id === props.selected?.id
+                                            }
+                                        ]}
                                         onClick={() => props.onSelect(place)}
                                     >
                                         <span class="min-w-0 grow">

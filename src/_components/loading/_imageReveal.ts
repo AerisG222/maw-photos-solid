@@ -1,4 +1,4 @@
-import { createSignal, onMount } from "solid-js";
+import { createSignal, onSettled } from "solid-js";
 
 /*
    Which image urls have recently been shown.
@@ -70,7 +70,7 @@ export const createImageReveal = (url: () => string | undefined) => {
        image the browser already had - whose load event we were never going to
        hear - is still revealed.
     */
-    onMount(() => {
+    onSettled(() => {
         if (el?.complete) {
             reveal();
         }

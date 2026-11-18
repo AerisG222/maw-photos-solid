@@ -1,4 +1,5 @@
-import { JSXElement, ParentComponent, Show } from "solid-js";
+import { ParentComponent, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { Dialog as KobalteDialog } from "@kobalte/core/dialog";
 
 interface Props {
@@ -10,7 +11,7 @@ interface Props {
        The buttons that act. Cancel is provided, so this is usually the one
        confirming button - which is also why it comes last in the row.
     */
-    actions?: JSXElement;
+    actions?: JSX.Element;
     cancelLabel?: string;
     // for a dialog holding a picker rather than a question
     wide?: boolean;
@@ -48,8 +49,10 @@ const Dialog: ParentComponent<Props> = props => {
 
                 <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
                     <KobalteDialog.Content
-                        class="bg-base-100 rounded-box p-6 elev-overlay max-h-full w-full overflow-y-auto"
-                        classList={{ "max-w-5xl": !!props.wide, "max-w-xl": !props.wide }}
+                        class={[
+                            "bg-base-100 rounded-box p-6 elev-overlay max-h-full w-full overflow-y-auto",
+                            { "max-w-5xl": !!props.wide, "max-w-xl": !props.wide }
+                        ]}
                     >
                         <KobalteDialog.Title class="head2 mt-0">{props.title}</KobalteDialog.Title>
 

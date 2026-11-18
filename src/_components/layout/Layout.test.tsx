@@ -17,7 +17,7 @@ describe("a page's content", () => {
        listing in the application was ever windowed.
     */
     test("can see the page's scroller", () => {
-        let scroller: ReturnType<typeof useScrollContainer>;
+        let scroller: ReturnType<typeof useScrollContainer> | undefined;
 
         const Listing = () => {
             scroller = useScrollContainer();

@@ -1,4 +1,4 @@
-import { Accessor, onCleanup, onMount } from "solid-js";
+import { Accessor, onCleanup, onSettled } from "solid-js";
 import { useRouter } from "@tanstack/solid-router";
 
 /*
@@ -143,7 +143,7 @@ export const createScrollRestoration = (scroller: Accessor<HTMLElement | undefin
         }
     });
 
-    onMount(() => restoreFor(router.state.location.state.__TSR_key));
+    onSettled(() => restoreFor(router.state.location.state.__TSR_key));
 
     onCleanup(() => {
         unsubscribe();

@@ -1,6 +1,12 @@
-import { createContext, createMemo, JSX, ParentComponent, useContext } from "solid-js";
-import { createStore } from "solid-js/store";
-import { createSplitEffect } from "../../_reactivity/createSplitEffect";
+import {
+    createContext,
+    createMemo,
+    ParentComponent,
+    useContext,
+    createStore,
+    createEffect
+} from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 export interface VisualEffectsState {
     // filters
@@ -64,16 +70,43 @@ const VisualEffectsContext = createContext<VisualEffectsContextValue>();
 export const VisualEffectsProvider: ParentComponent = props => {
     const [state, setState] = createStore({ ...defaultVisualEffects });
 
-    const reset = () => setState({ ...defaultVisualEffects });
+    const reset = () =>
+        setState(s => {
+            Object.assign(s, defaultVisualEffects);
+        });
 
-    const setGrayscale = (value: number) => setState({ grayscale: value });
-    const setBrightness = (value: number) => setState({ brightness: value });
-    const setContrast = (value: number) => setState({ contrast: value });
-    const setBlur = (value: number) => setState({ blur: value });
-    const setSepia = (value: number) => setState({ sepia: value });
-    const setSaturation = (value: number) => setState({ saturation: value });
-    const setInvert = (value: number) => setState({ invert: value });
-    const setHueRotate = (value: number) => setState({ hueRotate: value });
+    const setGrayscale = (value: number) =>
+        setState(s => {
+            s.grayscale = value;
+        });
+    const setBrightness = (value: number) =>
+        setState(s => {
+            s.brightness = value;
+        });
+    const setContrast = (value: number) =>
+        setState(s => {
+            s.contrast = value;
+        });
+    const setBlur = (value: number) =>
+        setState(s => {
+            s.blur = value;
+        });
+    const setSepia = (value: number) =>
+        setState(s => {
+            s.sepia = value;
+        });
+    const setSaturation = (value: number) =>
+        setState(s => {
+            s.saturation = value;
+        });
+    const setInvert = (value: number) =>
+        setState(s => {
+            s.invert = value;
+        });
+    const setHueRotate = (value: number) =>
+        setState(s => {
+            s.hueRotate = value;
+        });
 
     const getFilterStyles = (): JSX.CSSProperties => {
         const style: string[] = [];
@@ -117,10 +150,22 @@ export const VisualEffectsProvider: ParentComponent = props => {
         return {};
     };
 
-    const rotateClockwise = () => setState(s => ({ ...s, rotation: s.rotation + 90 }));
-    const rotateCounterClockwise = () => setState(s => ({ ...s, rotation: s.rotation - 90 }));
-    const flipHorizontal = () => setState(s => ({ ...s, flipHorizontal: !s.flipHorizontal }));
-    const flipVertical = () => setState(s => ({ ...s, flipVertical: !s.flipVertical }));
+    const rotateClockwise = () =>
+        setState(s => {
+            s.rotation += 90;
+        });
+    const rotateCounterClockwise = () =>
+        setState(s => {
+            s.rotation -= 90;
+        });
+    const flipHorizontal = () =>
+        setState(s => {
+            s.flipHorizontal = !s.flipHorizontal;
+        });
+    const flipVertical = () =>
+        setState(s => {
+            s.flipVertical = !s.flipVertical;
+        });
 
     const getTransformStyles = (): JSX.CSSProperties => {
         const style: string[] = [];
@@ -145,7 +190,7 @@ export const VisualEffectsProvider: ParentComponent = props => {
     };
 
     return (
-        <VisualEffectsContext.Provider
+        <VisualEffectsContext
             value={[
                 state,
                 {
@@ -168,7 +213,7 @@ export const VisualEffectsProvider: ParentComponent = props => {
             ]}
         >
             {props.children}
-        </VisualEffectsContext.Provider>
+        </VisualEffectsContext>
     );
 };
 
@@ -208,5 +253,5 @@ export const useResetEffectsOnMediaChange = (subject: () => unknown) => {
     */
     const current = createMemo(subject);
 
-    createSplitEffect(current, () => reset(), { defer: true });
+    createEffect(current, () => reset(), { defer: true });
 };

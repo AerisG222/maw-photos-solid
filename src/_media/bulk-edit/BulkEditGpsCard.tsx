@@ -79,9 +79,8 @@ const BulkEditGpsCard: Component<Props> = props => {
             <div>
                 <input
                     type="text"
-                    class="input input-sm w-300px"
+                    class={["input input-sm w-300px", getValidationClass(override().lat)]}
                     placeholder="Latitude"
-                    classList={getValidationClass(override().lat)}
                     onPaste={onPaste}
                     value={override().lat ?? ""}
                     onInput={evt =>
@@ -93,9 +92,8 @@ const BulkEditGpsCard: Component<Props> = props => {
             <div class="mt-2">
                 <input
                     type="text"
-                    class="input input-sm w-300px"
+                    class={["input input-sm w-300px", getValidationClass(override().lng)]}
                     placeholder="Longitude"
-                    classList={getValidationClass(override().lng)}
                     onPaste={onPaste}
                     value={override().lng ?? ""}
                     onInput={evt =>
@@ -106,8 +104,7 @@ const BulkEditGpsCard: Component<Props> = props => {
 
             <div class="mt-4">
                 <button
-                    class="btn btn-sm btn-primary btn-outline mr-2"
-                    classList={getButtonClass()}
+                    class={["btn btn-sm btn-primary btn-outline mr-2", getButtonClass()]}
                     disabled={!isOverrideValid()}
                     onClick={save}
                 >
@@ -120,8 +117,10 @@ const BulkEditGpsCard: Component<Props> = props => {
 
             <div class="mt-4">
                 <button
-                    class="btn btn-sm btn-error btn-outline"
-                    classList={{ "btn-disabled": props.selectedCount === 0 }}
+                    class={[
+                        "btn btn-sm btn-error btn-outline",
+                        { "btn-disabled": props.selectedCount === 0 }
+                    ]}
                     disabled={props.selectedCount === 0}
                     onClick={clearOverride}
                 >

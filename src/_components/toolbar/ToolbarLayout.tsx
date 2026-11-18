@@ -1,4 +1,5 @@
-import { JSXElement, ParentComponent, Show, children, createSignal } from "solid-js";
+import { ParentComponent, Show, children, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { useMediaBreakpointContext } from "../../_contexts/MediaBreakpointContext";
 
@@ -12,9 +13,9 @@ interface Props {
        The view switcher. Always on screen, at every width - it is how you get
        anywhere, so it is the one thing that never goes behind a tap.
     */
-    nav?: JSXElement;
+    nav?: JSX.Element;
     // the `⋮` menu, which stays out too: it is already a single button
-    actions?: JSXElement;
+    actions?: JSX.Element;
 }
 
 /*

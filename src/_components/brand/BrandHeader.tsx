@@ -12,7 +12,7 @@ const BrandHeader: Component<Props> = props => {
                 alt=""
                 width="156"
                 height="156"
-                classList={{
+                class={{
                     inline: true,
                     "brand-in": true,
                     "mb-2": !!props.showVersion,

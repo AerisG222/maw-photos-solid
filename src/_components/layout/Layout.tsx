@@ -1,4 +1,5 @@
-import { JSXElement, ParentComponent, Show, children, createSignal, mergeProps } from "solid-js";
+import { ParentComponent, Show, children, createSignal, merge } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { useFullscreenContext } from "../../_contexts/FullscreenContext";
 import { ScrollContainerProvider } from "./ScrollContainerContext";
@@ -14,20 +15,20 @@ interface Props {
     fill?: boolean;
     title?: string;
     // the page's controls, on the row with the title - see PageHeader
-    titleActions?: JSXElement;
+    titleActions?: JSX.Element;
     /*
        Rendered where the title would be, for a screen whose heading is a
        component rather than a string - the place chain, which names where you
        are *and* is the way back out of it. A screen passes one or the other,
        never both: they answer the same question.
     */
-    header?: JSXElement;
-    toolbar?: JSXElement;
-    sidebar?: JSXElement;
+    header?: JSX.Element;
+    toolbar?: JSX.Element;
+    sidebar?: JSX.Element;
 }
 
 const Layout: ParentComponent<Props> = props => {
-    const merged = mergeProps({ xPad: true }, props);
+    const merged = merge({ xPad: true }, props);
 
     const toolbar = children(() => props.toolbar);
     const sidebar = children(() => props.sidebar);
@@ -78,14 +79,16 @@ const Layout: ParentComponent<Props> = props => {
 
             <div
                 ref={setScroller}
-                class="stage-backdrop row-start-1 col-span-2 md:row-start-1 md:col-start-2 md:col-span-1"
-                classList={{
-                    "px-2": merged.xPad,
-                    "overflow-y-auto": !merged.fill,
-                    "h-full min-h-0 overflow-hidden": !!merged.fill
-                }}
+                class={[
+                    "stage-backdrop row-start-1 col-span-2 md:row-start-1 md:col-start-2 md:col-span-1",
+                    {
+                        "px-2": merged.xPad,
+                        "overflow-y-auto": !merged.fill,
+                        "h-full min-h-0 overflow-hidden": !!merged.fill
+                    }
+                ]}
             >
-                <div classList={{ "h-full": !!merged.fill }}>
+                <div class={{ "h-full": !!merged.fill }}>
                     <Show when={!!props.title}>
                         <PageHeader title={props.title} actions={props.titleActions} />
                     </Show>
