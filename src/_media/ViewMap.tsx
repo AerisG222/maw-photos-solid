@@ -1,12 +1,4 @@
-import {
-    Component,
-    Show,
-    createEffect,
-    createResource,
-    createSignal,
-    onCleanup,
-    onMount
-} from "solid-js";
+import { Component, Show, createSignal, onCleanup } from "solid-js";
 import { Cluster, MarkerClusterer, SuperClusterAlgorithm } from "@googlemaps/markerclusterer";
 import { MapTypeIdType } from "../_models/MapType";
 import { MapZoomLevelIdType } from "../_models/MapZoomLevel";
@@ -31,6 +23,7 @@ import ErrorMessage from "../_components/error/ErrorMessage";
 import Loading from "../_components/loading/Loading";
 import MapMediaPreview from "./MapMediaPreview";
 import { usePrefetchNeighbors } from "./usePrefetchNeighbors";
+import { createSplitEffect } from "../_reactivity/createSplitEffect";
 
 // a photo's marker: the print in its frame, and the tail pointing at where it was taken
 interface Pin {
@@ -64,7 +57,6 @@ const ViewMap: Component<Props> = props => {
         view: MediaViewMap
     });
 
-    const [isMounted, setIsMounted] = createSignal(false);
     const [markersAdded, setMarkersAdded] = createSignal(false);
     let el: HTMLDivElement | undefined;
     let map: google.maps.Map;
@@ -658,60 +650,68 @@ const ViewMap: Component<Props> = props => {
         setMarkersAdded(true);
     };
 
-    const updateMap = () => {
-        if (
-            props.mediaService.activeMediaGps()?.latitude &&
-            props.mediaService.activeMediaGps()?.longitude
-        ) {
-            const pos = {
-                lat: props.mediaService.activeMediaGps()!.latitude,
-                lng: props.mediaService.activeMediaGps()!.longitude
-            };
+    const updateMap = (location: GpsCoordinate | undefined, id: Uuid | undefined) => {
+        if (location?.latitude && location.longitude) {
+            map.panTo({ lat: location.latitude, lng: location.longitude });
 
-            map.panTo(pos);
-
-            openers.get(props.mediaService.getActiveMedia()!.id)?.();
+            if (id) {
+                openers.get(id)?.();
+            }
         }
     };
 
-    createResource(
-        () => [
-            isMounted(),
-            markersAdded(),
-            props.mediaService.isReady(),
-            props.mediaService.activeMediaGps()
-        ],
-        async ([isMounted, markersAdded, isReady, activeMediaGps]) => {
-            if (!markersAdded && isMounted && isReady) {
-                let initial = activeMediaGps as GpsCoordinate | undefined;
+    /*
+       Started once, as soon as there is something to show. This used to be a
+       resource that also watched the active photo's location, so stepping
+       between photos while the map loaded asked for it again, and a slow load
+       could start a second map over the first. The location is still read for
+       where to open - just once, as it starts.
+    */
+    let started = false;
 
-                initial ??=
-                    props.mediaService.mediaWithGps().length > 0
-                        ? props.mediaService.preferredGpsLocation(
-                              props.mediaService.mediaWithGps()[0]
-                          )
-                        : undefined;
+    createSplitEffect(
+        () => props.mediaService.isReady(),
+        ready => {
+            if (!ready || started) {
+                return;
+            }
 
-                await initMap(initial);
+            started = true;
+
+            const service = props.mediaService;
+            const first = service.mediaWithGps()[0];
+            const initial =
+                service.activeMediaGps() ??
+                (first ? service.preferredGpsLocation(first) : undefined);
+
+            void initMap(initial);
+        }
+    );
+
+    // the active photo and where it is, once there are markers to find it among
+    createSplitEffect(
+        () =>
+            markersAdded()
+                ? {
+                      location: props.mediaService.activeMediaGps(),
+                      id: props.mediaService.getActiveMedia()?.id
+                  }
+                : undefined,
+        active => {
+            if (active) {
+                updateMap(active.location, active.id);
             }
         }
     );
 
-    createEffect(() => {
-        if (markersAdded()) {
-            updateMap();
+    createSplitEffect(
+        () => (markersAdded() ? props.mapState.mapShowPath : undefined),
+        show => {
+            if (show !== undefined) {
+                showPath(show);
+            }
         }
-    });
-
-    createEffect(() => {
-        if (markersAdded()) {
-            showPath(props.mapState.mapShowPath);
-        }
-    });
-
-    onMount(() => {
-        setIsMounted(true);
-    });
+    );
 
     return (
         <Layout

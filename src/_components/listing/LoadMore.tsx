@@ -1,8 +1,9 @@
-import { Component, Show, createEffect, createSignal, onCleanup } from "solid-js";
+import { Component, Show, createSignal } from "solid-js";
 
 import { useScrollContainer } from "../layout/ScrollContainerContext";
 
 import Loading from "../loading/Loading";
+import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 // a screen's warning, so a normal scroll rarely reaches the end first. A share of
 // the scroller rather than pixels: a page of tiles is shorter than a tall screen,
@@ -34,28 +35,33 @@ const LoadMore: Component<Props> = props => {
     const [marker, setMarker] = createSignal<HTMLElement>();
     const [isNearEnd, setIsNearEnd] = createSignal(false);
 
-    createEffect(() => {
-        const element = marker();
+    createSplitEffect(
+        () => [marker(), scroller?.() ?? null] as const,
+        ([element, root]) => {
+            // absent in jsdom, where nothing is laid out to be near anything
+            if (!element || typeof IntersectionObserver === "undefined") {
+                return;
+            }
 
-        // absent in jsdom, where nothing is laid out to be near anything
-        if (!element || typeof IntersectionObserver === "undefined") {
-            return;
+            const observer = new IntersectionObserver(
+                entries => setIsNearEnd(entries.some(entry => entry.isIntersecting)),
+                { root, rootMargin: NEAR_END_MARGIN }
+            );
+
+            observer.observe(element);
+
+            return () => observer.disconnect();
         }
+    );
 
-        const observer = new IntersectionObserver(
-            entries => setIsNearEnd(entries.some(entry => entry.isIntersecting)),
-            { root: scroller?.() ?? null, rootMargin: NEAR_END_MARGIN }
-        );
-
-        observer.observe(element);
-        onCleanup(() => observer.disconnect());
-    });
-
-    createEffect(() => {
-        if (isNearEnd() && props.hasMore && !props.isLoading && !props.failed) {
-            props.onLoad();
+    createSplitEffect(
+        () => isNearEnd() && props.hasMore && !props.isLoading && !props.failed,
+        load => {
+            if (load) {
+                props.onLoad();
+            }
         }
-    });
+    );
 
     return (
         <>

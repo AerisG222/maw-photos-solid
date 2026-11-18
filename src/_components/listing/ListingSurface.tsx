@@ -1,4 +1,4 @@
-import { For, JSX, Show, createEffect, createMemo, createSignal, onCleanup } from "solid-js";
+import { For, JSX, Show, createMemo, createSignal } from "solid-js";
 
 import {
     currentScrollOffset,
@@ -133,14 +133,12 @@ const ListingSurface = <T,>(props: Props<T>) => {
     */
     const isVirtual = () => !!scrollContainer?.() && typeof ResizeObserver !== "undefined";
 
-    createEffect(() => {
+    createSplitEffect(element, container => {
         /*
            Absent in jsdom, and the listing has to survive that rather than
            throw: an unmeasured surface reports no width, which falls through to
            drawing everything - the same answer it gives inside a dialog.
         */
-        const container = element();
-
         if (!container || typeof ResizeObserver === "undefined") {
             return;
         }
@@ -161,7 +159,8 @@ const ListingSurface = <T,>(props: Props<T>) => {
         });
 
         observer.observe(container);
-        onCleanup(() => observer.disconnect());
+
+        return () => observer.disconnect();
     });
 
     return (
