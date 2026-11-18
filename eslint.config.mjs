@@ -1,6 +1,7 @@
 import eslint from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
 import solidPlugin from "eslint-plugin-solid";
+import solidV2Strict from "eslint-plugin-solid/configs/v2-strict";
 import pluginQuery from "@tanstack/eslint-plugin-query";
 import globals from "globals";
 import tseslint from "typescript-eslint";
@@ -43,6 +44,9 @@ export default defineConfig(
             sourceType: "module"
         },
 
+        // tells the version-aware solid rules this is Solid 2
+        settings: solidV2Strict.settings,
+
         rules: {
             // exhaustive-deps assumes React's re-render model. Solid provider bodies run once,
             // so the fetch closures referenced by queryFn are stable and never go stale, yet the
@@ -58,26 +62,17 @@ export default defineConfig(
             "@typescript-eslint/only-throw-error": [
                 "error",
                 {
-                    allow: [
-                        { from: "package", package: "@tanstack/router-core", name: "Redirect" }
-                    ]
+                    allow: [{ from: "package", package: "@tanstack/router-core", name: "Redirect" }]
                 }
             ],
             /*
-               The typescript config rather than the plain recommended one. It
-               differs in two rules, and both matter here: `jsx-no-undef` is
-               told that TypeScript is resolving the names, so it stops
-               second-guessing imports it cannot see; and `no-unknown-namespaces`
-               is switched off, because the `use:` directives this codebase
-               declares through `declare module "solid-js"` are exactly what it
-               would flag.
+               Solid 2, at the plugin's strictest - see docs/solid2-migration-plan.md.
+               It also replaces the core `no-unassigned-vars` with its own, which
+               knows that `ref={el}` assigns `el`.
             */
-            ...solidPlugin.configs.typescript.rules,
-
-            // Solid compiles `ref={el}` into an assignment to `el`, but that rewrite happens in
-            // the JSX transform, so eslint's static analysis only ever sees the bare declaration.
-            // Every ref variable in the codebase trips this rule; it is a false positive, not a bug.
-            "no-unassigned-vars": "off",
+            ...solidV2Strict.rules,
+            // told that TypeScript resolves the names, so it does not second-guess imports it cannot see
+            "solid/jsx-no-undef": ["error", { typescriptEnabled: true }],
 
             // Solid types custom `use:` directives via `declare module "solid-js" { namespace JSX ... }`,
             // which is the required pattern, not a code smell.

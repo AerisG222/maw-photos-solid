@@ -37,6 +37,14 @@ The agent skills this project uses are listed in `skills-lock.json`, and are not
 npx skills experimental_install
 ```
 
+Some of them ship inside npm dependencies (Solid, its diagnostics, and TanStack Router) and are linked from `node_modules`, so they always match the installed versions. The command above skips those; after `bun install`, link them with:
+
+```bash
+npx skills experimental_sync -y -a claude-code --exclude "@solidjs/web#server-components"
+```
+
+(`server-components` is left out because this app does not render on the server.)
+
 ## Deployment
 
 You can deploy the `dist` folder to any static host provider (netlify, surge, now, etc.)

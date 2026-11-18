@@ -8,7 +8,7 @@
         "allowImportingTsExtensions": true,
         "esModuleInterop": true,
         "jsx": "preserve",
-        "jsxImportSource": "solid-js",
+        "jsxImportSource": "@solidjs/web",
         "types": ["vite/client", "google.maps"],
         "noEmit": true,
         "isolatedModules": true,

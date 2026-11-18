@@ -1,5 +1,5 @@
 import { defineConfig } from "vite";
-import solidPlugin from "vite-plugin-solid";
+import solidPlugin from "@solidjs/vite-plugin";
 import tailwindcssPlugin from "@tailwindcss/vite";
 import type { InlineConfig as VitestInlineConfig } from "vitest/node";
 
@@ -26,26 +26,11 @@ export default defineConfig({
     build: {
         target: "esnext"
     },
-    /*
-       Solid ships separate development and production builds behind export
-       conditions, and its testing setup needs the development one. But
-       `resolve.conditions` applies to every mode, so pinning it here meant the
-       production build resolved solid's *dev* runtime - warnings, dev-only
-       bookkeeping and all - and modulepreloaded it from index.html on every
-       page view.
-
-       Scope it to vitest. The dev server selects the development condition on
-       its own, so nothing is lost there.
-    */
-    ...(process.env.VITEST ? { resolve: { conditions: ["development", "browser"] } } : {}),
     test: {
         environment: "jsdom",
         globals: true,
         isolate: false,
         setupFiles: ["src/_testing/setup.ts"],
-        // left external these load in node, get solid's server build, and answer
-        // every media query with its fallback - so every screen looks like a phone
-        server: { deps: { inline: [/@solid-primitives/] } },
         // transforming the tree is the largest share of a run, and it is the
         // same work every time - vitest 5 will keep it between runs if asked
         fsModuleCache: true
