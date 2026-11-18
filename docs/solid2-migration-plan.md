@@ -1,0 +1,313 @@
+# maw-photos — Solid 2 migration plan
+
+_A plan, not code. Checked against `solid2` at `e71c535` and the packages published on npm as of 2026-11-18._
+
+The goal is not only to compile on Solid 2. It is to end up with less code, fewer workarounds, and a reactive graph that does less work than today's. Most of the cleverest code in this repo exists to get around Solid 1 and solid-query 5 behavior that 2.0 removes. That code is the real prize.
+
+---
+
+## Decisions — 2026-11-18
+
+Made with the owner. They supersede the recommendations in §2.9, §4 and §5 wherever they differ.
+
+| #   | Question             | Decision                                                                                                                                                                                                                            |
+| --- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Kobalte              | **Keep it.** Move to Kobalte 2 when it supports Solid 2.0.x. No native replacement.                                                                                                                                                 |
+| 2   | Virtualizer          | **Temporary shim, then back to `@tanstack/solid-virtual`.** `src/_components/listing/_virtualizer.ts` is a drop-in copy of the package's adapter over `@tanstack/virtual-core`, to be deleted once an official Solid 2 build ships. |
+| 3   | Boundary granularity | **Per region** to start: page body, inspector card, sidebar (§2.4).                                                                                                                                                                 |
+| 4   | Lint                 | **`eslint-plugin-solid/configs/v2-strict`.**                                                                                                                                                                                        |
+| 5   | RC dependencies      | _Open._ Router 2 / Query 6 RCs vs. waiting for final.                                                                                                                                                                               |
+
+What 1 and 2 mean for the schedule (§2.9 has the detail): the solid-virtual blocker is removed by the shim, so the app can run on 2.0 before TanStack ships an adapter. Kobalte is a **soft blocker**: its alpha already targets the 2.0 API and may run on 2.0.1 with a peer warning.
+
+---
+
+## 0. Ground truth
+
+### What shipped
+
+| Package                                              | Today     | Solid 2 line                       | Status                                                                                                                                                             |
+| ---------------------------------------------------- | --------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `solid-js`                                           | 1.9.19    | **2.0.1** (`latest`)               | Stable. `solid-js/web` and `solid-js/store` are gone.                                                                                                              |
+| `@solidjs/web`                                       | —         | **2.0.1**                          | New: `render`, `Portal`, `Dynamic`/`dynamic`, JSX types.                                                                                                           |
+| `vite-plugin-solid`                                  | 2.11.16   | → **`@solidjs/vite-plugin` 3.0.1** | Renamed package. Has a `diagnostics` option (dev server answers `/__solid/diagnostics`).                                                                           |
+| `eslint-plugin-solid`                                | 0.19.0    | **0.20.0**                         | Ships `configs/v2` and `configs/v2-strict`, plus `removed-api`, `no-single-arg-create-effect`, `no-write-in-pure-computation`, `prefer-structured-class` and more. |
+| `@solidjs/testing-library`                           | 0.8.10    | 1.0.0-rc.2                         | RC.                                                                                                                                                                |
+| `@solidjs/diagnostics`                               | —         | **2.0.1**                          | `captureArtifact` / `expectNoDiagnostics` for vitest.                                                                                                              |
+| `@tanstack/solid-query` (+devtools)                  | 5.107     | 6.0.0-rc.6 (published 2026-11-18)  | RC. Peer `solid-js ^2.0.0`. **Rebuilt on 2.0 primitives** (see §2.1).                                                                                              |
+| `@tanstack/solid-router`                             | 1.170.43  | 2.0.0-rc.10 (2026-10-31)           | RC. Peer `>=2.0.0-rc.20`. Hook API is unchanged (accessors, `useNavigate`, etc.).                                                                                  |
+| `@tanstack/solid-virtual`                            | 3.13.53   | **none**                           | Peer is still `solid-js ^1.3.0`. No 2.0 build on any tag.                                                                                                          |
+| `@kobalte/core`                                      | 0.13.14   | 2.0.0-alpha.4                      | Alpha, and its peer is pinned to exactly `2.0.0-rc.16`, not 2.0.x.                                                                                                 |
+| `@solid-primitives/{keyboard,media,resize-observer}` | 1.x / 2.x | **2.0.0 / 4.0.0 / 4.0.0**          | Stable, peer `solid-js ^2.0.0`.                                                                                                                                    |
+
+### The AI helpers
+
+`solid-js` ships three agent skills in `node_modules/solid-js/skills/`:
+
+- `solid-2.0`: a short primer with the "three rules" and a 1.x → 2.0 table.
+- `solid-2.0-cheatsheet`: the whole API, generated from `CHEATSHEET.md`.
+- `reactivity-diagnostics`: one section per dev-mode diagnostic code.
+
+`@solidjs/diagnostics` adds `agent-loops`. `@tanstack/solid-router` 2 ships a `solid-router` skill, and `@solidjs/web` ships `server-components` (not relevant here; this app is client-only).
+
+**Recommendation:** once the packages are installed, register the first three and `agent-loops` in `skills-lock.json` the way `modern-web-guidance` is registered. Then every session on this branch loads the 2.0 rules before writing code. 2.0 is a minefield for 1.x muscle memory, mine included.
+
+### Size of this codebase
+
+451 files, about 28k lines of non-test source, 81 test files. Usage of APIs that change:
+
+| API                                   | Sites / files | 2.0 treatment                                                       |
+| ------------------------------------- | ------------- | ------------------------------------------------------------------- |
+| `<Show>`                              | 190 / 89      | Mostly unchanged. Function children get accessors (already true).   |
+| `createSignal`                        | 129 / 44      | Unchanged API. **Reads lag writes** (§3.1).                         |
+| `classList`                           | 65 / 40       | → `class={{…}}` / `class={[…]}`. Compile error if left.             |
+| `createMemo`                          | 65 / 29       | Unchanged, and now can be async.                                    |
+| `<For>`                               | 59 / 49       | Default is keyed: raw item, index accessor (same as 1.x `For`).     |
+| `useQuery`/`useMutation`              | 81 / 16       | solid-query 6 (§2.1, §2.3).                                         |
+| `createEffect`                        | 46 / 33       | **Every one rewritten** to `(compute, apply)`; many deleted (§2.2). |
+| `.Provider` / `createContext`         | 38 / 19       | `<Ctx value>`; the 18 re-throwing `useXContext` wrappers go.        |
+| `setStore(...)` (path or object form) | ~59 / ~27     | **Every one rewritten**: the setter only takes a draft function.    |
+| `onCleanup`                           | 26 / 22       | Component-level ones → `onSettled(() => … return cleanup)`.         |
+| `children()`                          | 26 / 20       | Unchanged API. Re-check the context-scope pitfall (§3.6).           |
+| `ErrorBoundary`                       | 21 / 6        | → `<Errored>`.                                                      |
+| `solid-js/store` imports              | 11 / 11       | → `solid-js`.                                                       |
+| `mergeProps` / `splitProps`           | 15 / 8        | → `merge` / `omit`.                                                 |
+| `onMount`                             | 8 / 7         | → `onSettled`.                                                      |
+| `on(...)`                             | 7 / 7         | Removed. The compute half of the effect _is_ the dependency list.   |
+| `createResource`                      | 3 / 3         | → async `createMemo` under `<Loading>`.                             |
+| `use:` directives                     | 2 sites       | → `ref={swipe(…)}` / `ref={tap(…)}` factories.                      |
+| `<Index>`                             | 1             | → `<For keyed={false}>`.                                            |
+| `<Suspense>`                          | 1             | → `<Loading>`.                                                      |
+| `unwrap`                              | 1             | → `snapshot`, though its only user is deleted anyway (§2.1).        |
+| `tabIndex`                            | 1             | → `tabindex`.                                                       |
+
+Nothing uses `batch`, `produce`, `createSelector`, `startTransition`, `createMutable`, `on:` or `attr:`.
+
+---
+
+## 1. Solid 2's key changes, ranked by how much they matter _here_
+
+1. **Async is part of the reactive graph.** A memo can return a Promise. Reading it before it resolves suspends to the nearest `<Loading>`. Once content has shown, a refetch keeps it on screen; `isPending(() => x())` reports that a change is in flight. Errors go to `<Errored>`, which heals itself. This is the change that removes the most code from this app.
+2. **Batched, deferred writes.** `setX(v); x()` returns the _old_ value until the microtask (or `flush()`). Writes from one synchronous frame land together, including across an async navigation. This is the change most likely to cause silent bugs here.
+3. **Split effects.** `createEffect(compute, apply)`: compute tracks, apply does side effects untracked. The `on()` helper goes away, and so does the whole class of "I accidentally tracked something in my effect" bugs.
+4. **No writes from owned scopes.** Writing a signal in a memo, an effect _compute_, or a component body throws in dev. This forces the "derive with an effect" pattern out. That pattern appears often here (§2.2), and it is exactly what writable derived signals (`createSignal(() => …)`) and `createStore(fn)` replace.
+5. **Stores are draft-first.** `setStore(s => { s.a.b = 1 })` is the only setter form. `createProjection` / `createStore(fn)` give derived stores with keyed reconciliation.
+6. **Actions and optimistic state.** `action(function*(){ … yield … })`, `createOptimistic`, `createOptimisticStore`, `affects`, `refresh`. solid-query 6's `useMutation` is built on these.
+7. **JSX/DOM cleanup.** `class` takes objects/arrays, no `classList`, no `use:`, lowercase attributes, `<Ctx value>`, event handlers bind once, boolean attributes mean presence/absence, refs run _before_ attach.
+8. **Dev diagnostics with stable codes**, an ESLint v2 config that catches most of the above at lint time, and `@solidjs/diagnostics` to assert "no diagnostics, no wasted re-runs" in tests.
+
+---
+
+## 2. What 2.0 lets this app delete or simplify
+
+This section is the "take full advantage" half. Each item names today's workaround and what replaces it.
+
+### 2.1 The query layer: delete both workarounds
+
+**Today:** `_contexts/api/_queries.ts` wraps `useQuery`/`useInfiniteQuery` in a Proxy so `data` is read from the store's property descriptor and never touches solid-query 5's internal resource. Reading the resource suspended the router's per-match `<Suspense>` (page swap, scroll reset, flashing grid on the first favorite). `_shareUnchanged.ts` re-implements structural sharing because solid-query 5 disables it.
+
+**solid-query 6:** `data` is a `createProjection` over the cache entry. Each landing (refetch, invalidation, `setQueryData`) **reconciles into the existing proxy graph keyed by `reconcile` (default `'id'`)**, so item identity survives refetches by design. Pending reads suspend into `<Loading>`. Result metadata (`isFetching`, `status`, …) is a second projection reconciled per field, so a component reading only `isFetching` re-runs only on that flag. `useMutation` is built on `action` + `createOptimistic`.
+
+**Plan:**
+
+- Delete `_queries.ts` and import from `@tanstack/solid-query` directly. Remove the ESLint import restriction if one enforces it, and update the memory note.
+- Delete `_shareUnchanged.ts` and `reconcile: shareUnchanged` in `queryClient.ts`. **Verify one thing first:** a `Date` field (e.g. `Category.effectiveDate`) re-parsed on every fetch. The projection keeps the tile's proxy (it is keyed by `id`), so at worst that single property notifies; the tile is not rebuilt. If the extra notification ever shows up in a trace, the fix is to keep dates as ISO strings in the cache and parse in a memo, not to bring back `shareUnchanged`.
+- Router 2's `Match` no longer wraps every match in a boundary of its own. So "a stray read suspends the whole page" stops being a router concern and becomes a choice: **this app decides where `<Loading>` boundaries go** (§2.4).
+
+### 2.2 Effects that derive state: replace with derivations
+
+Of the 46 `createEffect`s, roughly a third write a signal or store from other reactive state. In 2.0 that is the pattern the owned-write guard targets, and each has a direct replacement:
+
+| Site                                                                                                                                                  | Today                                                                   | 2.0                                                                                                                                                                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `places/components/PlaceSearchBar.tsx:28`                                                                                                             | `createEffect(() => setTerm(props.search))`                             | `const [term, setTerm] = createSignal(() => props.search)`: a writable derived signal; it resets when the prop changes and is editable between changes.                                                               |
+| `people/components/ClanNameDialog.tsx:33`                                                                                                             | effect sets `name` when `open` flips, then focuses via `queueMicrotask` | writable derived `createSignal(() => props.open ? props.initialName : "")`. Focus moves into the `onSettled`/ref of the opened dialog.                                                                                |
+| `_media/detail/MetadataEditorCard.tsx:117`, `AccessCard.tsx:52,59`, `bulk-edit/BulkEditCategoryAccessCard.tsx:34`, `detail/CategoryTeaserCard.tsx:32` | effect resets form/mutation state when the active media changes         | Form state as `createStore(draft => { …from props… }, seed)`, which re-derives when its inputs change. Mutation reset becomes unnecessary: a v6 mutation's state belongs to its action.                               |
+| `_contexts/WindowSizeContext.tsx:23`                                                                                                                  | effect copies resize-observer size into a store                         | Expose the primitive's reactive size directly; delete the store.                                                                                                                                                      |
+| `_contexts/api/ConfigContext.tsx:95`                                                                                                                  | effect copies `accountStatus.data` into auth state                      | Derive: auth exposes `accountStatus` as a memo over the query. `setAccountStatus` goes away.                                                                                                                          |
+| `_media/ViewBulkEdit.tsx:459`                                                                                                                         | effect rebuilds `media` store from list + restrictions                  | `createProjection(() => …, [], { key: "id" })`: keyed, so selection state on unchanged items survives.                                                                                                                |
+| `_media/ViewGrid.tsx:144`, `ViewBulkEdit.tsx:95`, `places/Browse.tsx:125`, `category/{Grid,Map}.tsx`, `random/Grid.tsx`, `_media/feed/Grid.tsx`       | effect navigates when state says "you shouldn't be here"                | Where the condition is known from params/loader data → route `beforeLoad` redirect (no flash of the wrong screen). Where it depends on loaded data → split effect `(() => shouldLeave(), leave => leave && goTo(…))`. |
+| `categories/components/YearFilter.tsx:24`                                                                                                             | effect syncs `?year=` into settings                                     | Read `search().year ?? area.categoryYearFilter` where it's used; persist on user change only.                                                                                                                         |
+| `_components/icon/FavoriteIcon.tsx:20` + `_favoritePulse.ts`                                                                                          | module-level "claim the pulse" handshake through an effect              | Pulse driven by the favorite action's optimistic state (§2.3).                                                                                                                                                        |
+
+Most of the rest are true side effects (Highcharts, Google Maps, Panzoom, IntersectionObserver, `document.documentElement` theme). They become two-phase effects whose compute names exactly what they depend on. This deletes the `void elSize.width; void elSize.height; …` dependency-listing hacks (`ViewGrid.tsx:232`, `_panZoom.ts:38`) and every `on(…)`.
+
+### 2.3 Mutations, favorites and optimistic UI
+
+Today, favorites write through the cache with `patchById` on success and pulse an icon through a module-level handshake.
+
+With solid-query 6 + 2.0, the favorite toggle becomes an action that writes optimistically to the projection: the heart flips in the same frame, and the write reverts on its own if the server rejects it. A "saving…" affordance is a co-written `createOptimistic(false)` flag, not `isPending`. That removes the success-path cache surgery for the simple toggles (`setIsFavorite`, roles, GPS override clear) and makes the UI correct under failure, which today relies on refetch.
+
+`refresh(x)` replaces `refetch()`. `affects(x); refresh(x)` replaces "refetch and show a spinner".
+
+### 2.4 Loading and error boundaries replace `AsyncBoundary`
+
+`_components/state/AsyncBoundary.tsx` (12 users) hand-implements loading / failed / empty / loaded because 1.x queries couldn't suspend safely. Its own comment explains why it can't use `children()`.
+
+In 2.0:
+
+```tsx
+<Errored
+    fallback={(err, reset) => (
+        <ErrorMessage title="Could not load people" error={err()} onRetry={reset} />
+    )}
+>
+    <Loading fallback={<SkeletonGrid />}>
+        <Show when={people.data.length} fallback={<EmptyLibrary />}>
+            …
+        </Show>
+    </Loading>
+</Errored>
+```
+
+- No `when={people.isSuccess}`, no `queries={[…]}` list, no `findQueryError`/`refetchQueries` helper. The boundary knows what is pending and what failed because the reads inside it told it. `reset` re-runs the failed reads.
+- **Revalidation never brings the skeleton back.** `<Loading>` only covers branches that never rendered. This is the guarantee the `_queries.ts` workaround was fighting for, now by construction.
+- `<Loading on={id()}>` re-arms the skeleton deliberately when stepping to a different person or category, instead of showing the old one.
+- `<Reveal>` can order the inspector's lazy cards so they don't pop in out of sequence.
+
+Keep `AsyncBoundary` as a thin composition of `Errored` + `Loading` + empty state if the shared look is worth one component, but it should drop to about 15 lines with no query plumbing.
+
+**Placement rule to adopt:** one `<Errored>` + `<Loading>` per independently loading screen region (page body, inspector card, sidebar). Never read the same query both inside and outside a boundary, or the fallback can never show (dev code `LOADING_ON_OUTSIDE_HOLD`).
+
+### 2.5 Auth bootstrap
+
+`AuthProvider` uses `createResource` + `<Show when={auth0Client()}>` and writes `isLoggedIn`/`user` into a store from inside the fetcher. In 2.0:
+
+```ts
+const session = createMemo(async () => { const client = await createAuth0Client(…); …; return { client, isLoggedIn, user }; });
+```
+
+with `index.tsx` putting a `<Loading fallback={<Splash/>}>` above the router. State is derived from `session()` rather than copied into a store, and `useAuthContext` drops its null check. Also fix while here: `setState({ isLoggedIn }); setState({ user: … })` is two separate commits today.
+
+### 2.6 Settings persistence
+
+The four settings providers do:
+
+```ts
+setState(update);
+saveJson(KEY, state); // ← in 2.0 this saves the PREVIOUS state
+```
+
+Replace with one effect per provider, and make the setters plain draft writes:
+
+```ts
+createEffect(
+    () => JSON.stringify(snapshot(state)),
+    json => localStorage.setItem(KEY, json)
+);
+```
+
+This is shorter, correct by construction, and saves once per frame rather than once per call.
+
+### 2.7 Context
+
+- 38 `.Provider` usages → `<XContext value={…}>`.
+- 18 `useXContext` wrappers that re-throw on a missing provider → delete. A default-less `createContext<T>()` already throws `ContextNotFoundError`, and `useContext` is typed `T`. Keep the named hook only where it does more than `useContext`.
+- Move any module-scope reactive state into providers (lint rule `no-module-scope-reactive-primitive` finds it). `_favoritePulse.ts` is a candidate.
+
+### 2.8 DOM and JSX
+
+- `classList` (65) → `class={["base", { active: x() }]}`. Also replace template-literal class building. The `prefer-structured-class` lint rule finds it.
+- `use:swipe` / `use:tap` → `ref={swipe(opts)}` / `ref={[swipe(a), tap(b)]}`. Drop the "reference the directives so the bundler keeps them" hack in `MainItem.tsx:15`.
+- `mergeProps` defaults (`Layout`, `PageHeader`, `StickyHeader`) → `merge({ pinned: true }, props)`. `splitProps` (`Tooltip`, `ToolbarLink`, `PrimaryNavLink`) → `omit(props, …)`.
+- `NavGroup.tsx:55` `<Index>` → `<For keyed={false}>`.
+- `Inspector.tsx:141` `<Suspense><Dynamic>` → `<Loading>` + the `dynamic()` factory.
+- `onMount` (`_scrollRestore.ts`, `ViewGrid.tsx`, `ViewMap.tsx`, `MinimapCard.tsx`, `ShortcutDialog.tsx`, `CategoryListItem.tsx`, `_imageReveal.ts`) → `onSettled`. `ViewMap`/`MinimapCard`'s `isMounted` signal + `createResource` dance collapses into an `onSettled` that awaits the maps loader.
+
+### 2.9 Dependencies: Kobalte and solid-virtual stay, so they gate the switch
+
+Decided: keep both and wait for their Solid 2 releases. How much each one blocks differs:
+
+- **Kobalte: soft blocker.** 7 files use 6 primitives (`dialog` ×3, `alert-dialog`, `dropdown-menu`, `popover`, `tooltip`, `polymorphic`). `2.0.0-alpha.4` already imports from `solid-js` and `@solidjs/web` in the 2.0 shape. Its peer is pinned to exactly `2.0.0-rc.16`, so on 2.0.1 bun will warn, and anything that changed between rc.16 and 2.0.1 may break at runtime. **Plan:** install the alpha on the `solid2` branch and smoke-test the 7 files (open/close, focus return, Esc, menu selection that navigates, which is hazard §3.2). If it works, carry on and move to the first Kobalte 2 release whose peer covers 2.0.x. If it doesn't, those 7 files wait. Kobalte 2 is a major version, so expect its own API changes. Check its changelog when it lands.
+- **@tanstack/solid-virtual: was a hard blocker, now shimmed.** `3.13.53` (latest, 2026-11-03; no 2.0 prerelease on any tag) imports `solid-js/store`, `createComputed` and `mergeProps`, none of which exist in 2.0, so it can't even be resolved, and almost every grid renders through `ListingSurface.tsx`. **Done (Phase 0):** `src/_components/listing/_virtualizer.ts` is the package's adapter rewritten in this repo with the same signature and mechanics (index-keyed store, proxy over the core instance), depending only on `@tanstack/virtual-core`, which has no Solid dependency. It is deliberately just the adapter: the listing rules from the virtualization memory (`initialOffset`, the `shouldAdjustScrollPositionOnItemSizeChange` instance property, connected scroll element) stay in `ListingSurface`. Phase 2 ports it to 2.0 like any other file (`createRenderEffect(compute, apply)`, draft/`reconcile` store write, `onSettled`). **Removal:** when `@tanstack/solid-virtual` publishes a Solid 2 peer, add it back, change the one import in `ListingSurface.tsx`, delete the shim, and re-verify the virtualization rules in a browser.
+- **@solid-primitives**: bump to the 2.0 majors. Re-check `WindowSizeContext`/`MediaBreakpointContext`. Several of them may become one-liners or disappear, and the vitest `server.deps.inline` workaround may no longer be needed.
+
+---
+
+## 3. Silent hazards: behavior that changes without a compile error
+
+These are what will bite. Each needs an audit pass, not just a lint run.
+
+1. **Reads lag writes.** Any `set…(); …read…` in the same handler sees the old value. Known instance: settings save (§2.6). Audit every handler that writes then reads, especially in services (`BaseMediaService`, `PagedMediaService`, `SlideshowService`, `_navigation.ts`) and in tests. Fix by computing the new value locally, or by moving the read into a derivation. Don't reach for `flush()` in app code.
+2. **Writes held with async work.** Writes in the same frame as a navigation or refetch land with it. Closing a menu/dialog then calling `onSelect` that navigates will leave the menu open until the navigation commits. Use `onFlush(() => setOpen(false))` (`FilterMenu`, `ItemActions`, dialogs).
+3. **Effects never compare.** If compute returns an equal value, apply still runs. Put a memo in front of anything expensive (Highcharts `setData`, map `updateMap`, Panzoom reset).
+4. **Top-level reads in component bodies and `<For>`/`<Show>` callbacks freeze.** Dev warns `STRICT_READ_UNTRACKED`. `const x = props.y` at the top of a component was already a bug in 1.x, but 2.0 also covers flow callbacks.
+5. **Event handlers bind once.** `onClick={cond() ? a : b}` never updates. Grep for ternaries in `on*=`.
+6. **Refs run before the element is attached.** This directly affects the "disconnected scroll element" pitfall: anything reading layout or `ownerDocument.defaultView` in a ref must move to `onSettled`. `useScrollElement()` must keep returning `null` until connected.
+7. **`createRoot` is owned by its parent by default.** `ShortcutWrapper.tsx:66` creates roots per shortcut binding. Check that their lifetime is still what's intended, or use `runWithOwner(null, …)` explicitly.
+8. **Boolean attributes are presence/absence.** `aria-*="false"` must be passed as the string `"false"`, or the attribute disappears.
+9. **Inputs aren't strictly controlled.** `value={x()}` re-writes whenever _any_ dynamic attribute in the same template re-runs. Search, place search, clan name, metadata editor and bulk-edit forms need the draft-signal pattern (`onInput` → draft, commit on change/submit). Dev warns `UNCOMMITTED_INPUT_OVERWRITTEN`.
+10. **`undefined` overrides in `merge`.** Defaults merged under props that are explicitly `undefined` now lose.
+
+---
+
+## 4. Phased plan
+
+The library peers make a big-bang switch unavoidable for the core: nothing compiles until everything is on 2.0. So: do everything possible on 1.x first, then make the switch as short as possible, then exploit.
+
+### Phase 0: On Solid 1, on the `solid2` branch (each step independent, each one leaves the app working)
+
+Each of these is valid on Solid 1 and shrinks the switch.
+
+0. ~~Temporary virtualizer shim over `virtual-core` (§2.9).~~ Done.
+1. Settings persistence via one effect per provider (§2.6). This already works in 1.x.
+2. Turn derive-by-effect sites into memos where 1.x can express it (§2.2). The writable-derived ones wait for 2.0.
+3. Remove `on()`: write the effects with explicit reads up top. Same semantics, and the 2.0 split becomes mechanical.
+4. Name every component-level `onCleanup` next to its setup, so it can move into `onSettled` mechanically.
+5. Fix the 1.x-legal half of the hazards: ternary event handlers, `tabIndex`, `aria-*={false}`.
+6. Fix the "reads lag writes" cases found so far (§3.1) by computing the new value locally. That is correct in both versions.
+
+Kobalte is not touched in Phase 0 (Decision 1).
+
+### Phase 1: Toolchain (branch `solid2`, will not compile until Phase 2 lands)
+
+- `bun add solid-js@^2 @solidjs/web@^2 @tanstack/solid-query@rc @tanstack/solid-query-devtools@rc @tanstack/solid-router@rc @kobalte/core@alpha @solid-primitives/keyboard@^2 @solid-primitives/media@^4 @solid-primitives/resize-observer@^4`
+- `@tanstack/virtual-core` stays as a direct dependency while the shim exists (§2.9). It goes back to being transitive once `@tanstack/solid-virtual` returns.
+- `bun remove vite-plugin-solid`; `bun add -d @solidjs/vite-plugin @solidjs/diagnostics @solidjs/testing-library@next eslint-plugin-solid@^0.20`
+- `tsconfig.json`: `"jsxImportSource": "@solidjs/web"`. Keep `skipLibCheck` for now, and recheck whether Kobalte 2's declarations still need it.
+- `vite.config.ts`: `@solidjs/vite-plugin`, enable `diagnostics` in dev. Revisit the vitest `resolve.conditions` and `server.deps.inline` workarounds.
+- `eslint.config.mjs`: `eslint-plugin-solid/configs/v2-strict`.
+- Register the Solid skills in `skills-lock.json`.
+
+### Phase 2: Mechanical port (goal: `typecheck` + `lint` clean)
+
+In this order, since each makes the next one's errors legible:
+
+1. Imports: `solid-js/web` → `@solidjs/web`, `solid-js/store` → `solid-js`.
+2. Renames: `ErrorBoundary` → `Errored`, `Suspense` → `Loading`, `mergeProps`/`splitProps` → `merge`/`omit`, `onMount` → `onSettled`, `Index` → `For keyed={false}`, `unwrap` → `snapshot`, `.Provider` → value-as-provider.
+3. JSX: `classList` → `class`, `use:` → ref factories, attribute casing.
+4. Every `setStore`/`setState` → draft form.
+5. Every `createEffect` → `(compute, apply)`. Delete the ones §2.2 replaces instead of converting them.
+6. `createResource` (3) → async memo / `onSettled`.
+7. Query results: v6 types (`data` is no longer `T | undefined` once under a boundary). Expect type errors to point at every place that guarded `data` manually.
+
+### Phase 3: Behavior port (goal: tests green, zero dev diagnostics)
+
+- Audit §3 hazards 1–10.
+- Tests: add `flush()` after writes. Wrap reactive unit tests in `createRoot`. Add `expectNoDiagnostics(await captureArtifact(…))` to the screen-level tests (people grid, category grid, media view, bulk edit, settings). That gives a regression net for owned writes, untracked reads and outside-hold boundaries, not just for DOM output.
+- Browser pass with the dev server's diagnostics endpoint on: browse category → photo → back (scroll restore), favorite, hover preload, inspector cards, map, bulk edit, settings. jsdom cannot catch scroll or virtualization regressions (see the virtualization memory).
+
+### Phase 4: Exploit (goal: delete code)
+
+- §2.1: delete `_queries.ts`, `_shareUnchanged.ts`, and their tests.
+- §2.4: `Errored`/`Loading` boundaries, collapse `AsyncBoundary`, delete `_queryError.ts` helpers.
+- §2.3: favorites/roles/GPS as optimistic actions; delete `_favoritePulse.ts` and the success-path `patchById` calls that optimistic writes cover.
+- §2.5: auth as an async memo.
+- §2.7: delete context wrappers.
+- `createProjection` for list-shaped derived state (bulk edit, selection sets in people grid) so per-item reactivity replaces whole-list recomputation.
+
+### Phase 5: Measure
+
+Before and after, same machine, production build:
+
+- Bundle: total JS and the entry chunk. Expect a drop from the deleted workarounds, less any growth in Kobalte 2 or the new virtual adapter.
+- Traces (Chrome DevTools performance): toggle favorite in a 500-item grid, hover-preload a stale category, step through 20 photos, Back to `year=all` categories. Use `whyDidRun`/`costs` from the diagnostics endpoint to confirm only the expected nodes re-ran.
+- Correctness: the two flash bugs in the solid-query memory and the scroll-restore cases must stay fixed **without** their workarounds.
+
+---
+
+## 5. Open questions
+
+Kobalte, virtualizer, boundary granularity and lint strictness are decided (see Decisions at the top).
+
+1. **RC dependencies.** Router 2 and Query 6 are RCs (Query's was published 2026-11-18). Ship `solid2` on RCs, or hold the merge to `dev` until both reach 2.0.0 / 6.0.0? Recommendation: do Phases 0–3 now, merge once both are final. Phase 0 commits are valid on Solid 1, so they can be cherry-picked to `dev` at any point.
