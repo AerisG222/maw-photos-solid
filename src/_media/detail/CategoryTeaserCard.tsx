@@ -1,10 +1,11 @@
-import { Component, createEffect, on, Show } from "solid-js";
+import { Component, Show, createMemo } from "solid-js";
 
 import { Media } from "../../_models/Media";
 import { Category } from "../../_models/Category";
 import { getMediaTeaserUrl } from "../../_models/utils/MediaUtils";
 import { useCategoriesContext } from "../../_contexts/api/CategoriesContext";
 import { describeError, getRefusalMessage } from "../../_contexts/api/ApiError";
+import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 interface Props {
     activeCategory: Category | undefined;
@@ -28,14 +29,14 @@ const CategoryTeaserCard: Component<Props> = props => {
         }
     };
 
-    // a refusal belongs to the photo it was for, not to the next one
-    createEffect(
-        on(
-            () => props.activeMedia?.id,
-            () => setCategoryTeaserMutation.reset(),
-            { defer: true }
-        )
-    );
+    /*
+       A refusal belongs to the photo it was for, not to the next one. Keyed on
+       a memo of the id, not the media object: favoriting swaps in a patched
+       copy of the same photo, which cleared the refusal while it still applied.
+    */
+    const mediaId = createMemo(() => props.activeMedia?.id);
+
+    createSplitEffect(mediaId, () => setCategoryTeaserMutation.reset(), { defer: true });
 
     // a restricted photo is refused as a teaser, which everyone who can see the
     // category is shown

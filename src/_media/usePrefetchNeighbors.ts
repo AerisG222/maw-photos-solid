@@ -1,4 +1,4 @@
-import { createEffect, on } from "solid-js";
+import { createMemo } from "solid-js";
 import { useQueryClient } from "@tanstack/solid-query";
 
 import { useAuthContext } from "../_contexts/AuthContext";
@@ -11,6 +11,7 @@ import { Media } from "../_models/Media";
 import { MediaView } from "../_models/MediaView";
 import { getMainMediaUrl } from "../_models/utils/MediaUtils";
 import { IMediaService } from "./services/IMediaService";
+import { createSplitEffect } from "../_reactivity/createSplitEffect";
 
 /*
    The photos either side of the open one, made ready before they are asked
@@ -69,23 +70,25 @@ export const usePrefetchNeighbors = (props: { mediaService: IMediaService; view:
         }
     };
 
-    createEffect(
-        on(
-            () => props.mediaService.getActiveMedia()?.id,
-            id => {
-                if (!id || !auth.isLoggedIn) {
-                    return;
-                }
+    /*
+       A memo of the id, so this runs on stepping to another photo and not when
+       the same one is replaced by a patched copy - favoriting it, say - which
+       asked for both neighbors again for nothing.
+    */
+    const activeId = createMemo(() => props.mediaService.getActiveMedia()?.id);
 
-                const { previous, next } = props.mediaService.getNeighbors();
+    createSplitEffect(activeId, id => {
+        if (!id || !auth.isLoggedIn) {
+            return;
+        }
 
-                // next first: it is the way a slideshow, and most readers, are going
-                for (const neighbor of [next, previous]) {
-                    if (neighbor) {
-                        prepare(neighbor);
-                    }
-                }
+        const { previous, next } = props.mediaService.getNeighbors();
+
+        // next first: it is the way a slideshow, and most readers, are going
+        for (const neighbor of [next, previous]) {
+            if (neighbor) {
+                prepare(neighbor);
             }
-        )
-    );
+        }
+    });
 };

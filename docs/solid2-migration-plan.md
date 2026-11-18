@@ -250,9 +250,9 @@ The library peers make a big-bang switch unavoidable for the core: nothing compi
 Each of these is valid on Solid 1 and shrinks the switch.
 
 0. ~~Temporary virtualizer shim over `virtual-core` (§2.9).~~ Done.
-1. Settings persistence via one effect per provider (§2.6). This already works in 1.x.
+1. ~~Settings persistence via one effect per provider (§2.6).~~ Done: `src/_contexts/settings/_persisted.ts`.
 2. Turn derive-by-effect sites into memos where 1.x can express it (§2.2). The writable-derived ones wait for 2.0.
-3. Remove `on()`: write the effects with explicit reads up top. Same semantics, and the 2.0 split becomes mechanical.
+3. ~~Remove `on()`.~~ Done. Effects are written with `createSplitEffect(compute, apply, { defer })` from `src/_reactivity/createSplitEffect.ts`, a **temporary bridge** with Solid 2's `createEffect` signature and semantics (no comparison; `apply` untracked, may return a cleanup) implemented on 1.x. Three sites keyed on `() => props.activeMedia?.id` now key on a memo of the id, so favoriting (which swaps in a patched copy) no longer clears mutation errors in `AccessCard`/`CategoryTeaserCard` or re-runs neighbor prefetch. Remaining single-argument effects can move to the bridge as they are touched.
 4. Name every component-level `onCleanup` next to its setup, so it can move into `onSettled` mechanically.
 5. Fix the 1.x-legal half of the hazards: ternary event handlers, `tabIndex`, `aria-*={false}`.
 6. Fix the "reads lag writes" cases found so far (§3.1) by computing the new value locally. That is correct in both versions.
@@ -277,7 +277,7 @@ In this order, since each makes the next one's errors legible:
 2. Renames: `ErrorBoundary` → `Errored`, `Suspense` → `Loading`, `mergeProps`/`splitProps` → `merge`/`omit`, `onMount` → `onSettled`, `Index` → `For keyed={false}`, `unwrap` → `snapshot`, `.Provider` → value-as-provider.
 3. JSX: `classList` → `class`, `use:` → ref factories, attribute casing.
 4. Every `setStore`/`setState` → draft form.
-5. Every `createEffect` → `(compute, apply)`. Delete the ones §2.2 replaces instead of converting them.
+5. Every `createEffect` → `(compute, apply)`. Delete the ones §2.2 replaces instead of converting them. Imports of `createSplitEffect` become `createEffect` from `solid-js`, and the bridge file is deleted.
 6. `createResource` (3) → async memo / `onSettled`.
 7. Query results: v6 types (`data` is no longer `T | undefined` once under a boundary). Expect type errors to point at every place that guarded `data` manually.
 

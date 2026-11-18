@@ -4,13 +4,13 @@ import {
     createEffect,
     createRoot,
     createUniqueId,
-    on,
     onCleanup
 } from "solid-js";
 import { createShortcut } from "@solid-primitives/keyboard";
 
 import { useShortcutContext } from "../../_contexts/ShortcutContext";
 import { isEditableTarget } from "./_util";
+import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 interface Props {
     name: string;
@@ -55,50 +55,47 @@ const ShortcutWrapper: ParentComponent<Props> = props => {
        rebuilt underneath its own key (a toolbar slot read twice, say) then left
        the old binding listening, and one press acted twice.
     */
-    createEffect(
-        on(
-            () => props.shortcutKeys,
-            keys => {
-                if (!keys) {
-                    return;
-                }
-
-                const dispose = createRoot(dispose => {
-                    /*
-                       `preventDefault: false`, and done here instead.
-
-                       The primitive cancels the keystroke *before* it calls back,
-                       so declining to act was not enough: a letter bound to a
-                       toolbar button was swallowed by every text field in the
-                       application, which is a shortcut eating the thing it was
-                       supposed to stay out of the way of. Canceling it here
-                       means only a press that actually does something does so.
-                    */
-                    createShortcut(
-                        keys,
-                        event => {
-                            // somebody typing into a field is not pressing a button
-                            if (isEditableTarget(document.activeElement)) {
-                                return;
-                            }
-
-                            // a control drawn as unavailable must not answer its key
-                            if (props.disabled) {
-                                return;
-                            }
-
-                            event?.preventDefault();
-                            props.clickHandler();
-                        },
-                        { preventDefault: false }
-                    );
-
-                    return dispose;
-                });
-
-                onCleanup(dispose);
+    createSplitEffect(
+        () => props.shortcutKeys,
+        keys => {
+            if (!keys) {
+                return;
             }
-        )
+
+            // the cleanup handed back, so replacing the keys disposes this binding
+            return createRoot(dispose => {
+                /*
+                   `preventDefault: false`, and done here instead.
+
+                   The primitive cancels the keystroke *before* it calls back,
+                   so declining to act was not enough: a letter bound to a
+                   toolbar button was swallowed by every text field in the
+                   application, which is a shortcut eating the thing it was
+                   supposed to stay out of the way of. Canceling it here
+                   means only a press that actually does something does so.
+                */
+                createShortcut(
+                    keys,
+                    event => {
+                        // somebody typing into a field is not pressing a button
+                        if (isEditableTarget(document.activeElement)) {
+                            return;
+                        }
+
+                        // a control drawn as unavailable must not answer its key
+                        if (props.disabled) {
+                            return;
+                        }
+
+                        event?.preventDefault();
+                        props.clickHandler();
+                    },
+                    { preventDefault: false }
+                );
+
+                return dispose;
+            });
+        }
     );
 
     createEffect(() => {

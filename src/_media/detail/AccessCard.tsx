@@ -1,4 +1,13 @@
-import { Component, createEffect, createSignal, For, Match, on, Show, Switch } from "solid-js";
+import {
+    Component,
+    createEffect,
+    createSignal,
+    For,
+    Match,
+    Show,
+    Switch,
+    createMemo
+} from "solid-js";
 
 import { describeError } from "../../_contexts/api/ApiError";
 import { useMediaContext } from "../../_contexts/api/MediaContext";
@@ -13,6 +22,7 @@ import ErrorMessage from "../../_components/error/ErrorMessage";
 import Loading from "../../_components/loading/Loading";
 import ConfirmDialog from "../../_components/overlay/ConfirmDialog";
 import RolePicker from "../access/RolePicker";
+import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 interface Props {
     activeMedia: Media | undefined;
@@ -55,16 +65,20 @@ const AccessCard: Component<Props> = props => {
         }
     });
 
-    // a refusal belongs to the photo it was for, not to the next one
-    createEffect(
-        on(
-            () => props.activeMedia?.id,
-            () => {
-                setMediaRolesMutation.reset();
-                clearMediaRolesMutation.reset();
-            },
-            { defer: true }
-        )
+    /*
+       A refusal belongs to the photo it was for, not to the next one. Keyed on
+       a memo of the id, not the media object: favoriting swaps in a patched
+       copy of the same photo, which cleared the refusal while it still applied.
+    */
+    const mediaId = createMemo(() => props.activeMedia?.id);
+
+    createSplitEffect(
+        mediaId,
+        () => {
+            setMediaRolesMutation.reset();
+            clearMediaRolesMutation.reset();
+        },
+        { defer: true }
     );
 
     const isDirty = () => !sameRoles(selected(), stored());

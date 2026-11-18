@@ -1,4 +1,4 @@
-import { Accessor, createEffect, createMemo, createSignal, on, onCleanup } from "solid-js";
+import { Accessor, createEffect, createMemo, createSignal, onCleanup } from "solid-js";
 
 import { peopleInFaces } from "./_peopleInFaces";
 import { useMediaContext } from "../../_contexts/api/MediaContext";
@@ -7,6 +7,7 @@ import { DetectedFace } from "../../_models/DetectedFace";
 import { Media } from "../../_models/Media";
 import { Person } from "../../_models/Person";
 import { Uuid } from "../../_models/Uuid";
+import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 interface HighlightedFace {
     face: DetectedFace;
@@ -117,24 +118,22 @@ export const useFaceHighlight = (
     /*
        A new photo invalidates the previous one's dimensions and any highlight.
 
-       By a memo of the id, not a read of it. `on` runs whenever anything its
-       accessor read has changed, and that accessor read the whole media object -
+       By a memo of the id, not a read of it. An effect runs whenever anything
+       its compute read has changed, and that accessor read the whole media object -
        so favoriting the photo, which swaps in a patched copy of the same one,
        cleared the dimensions. The image was the same element, already loaded,
        so nothing measured it again and every box disappeared.
     */
     const currentId = createMemo(() => media()?.id);
 
-    createEffect(
-        on(
-            currentId,
-            () => {
-                setNatural(undefined);
-                setHovered(undefined);
-                setPinned(undefined);
-            },
-            { defer: true }
-        )
+    createSplitEffect(
+        currentId,
+        () => {
+            setNatural(undefined);
+            setHovered(undefined);
+            setPinned(undefined);
+        },
+        { defer: true }
     );
 
     const togglePinned = (personId: Uuid) =>

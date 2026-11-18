@@ -1,4 +1,4 @@
-import { For, JSX, Show, createEffect, createMemo, createSignal, on, onCleanup } from "solid-js";
+import { For, JSX, Show, createEffect, createMemo, createSignal, onCleanup } from "solid-js";
 
 import {
     currentScrollOffset,
@@ -8,6 +8,7 @@ import {
 import { chunkIntoRows, columnsFor } from "./_rows";
 import { createScrollMargin } from "./_scrollMargin";
 import { createVirtualizer } from "./_virtualizer";
+import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 /*
    Enough rows to cover a tall screen before anything is measured, and enough
@@ -110,12 +111,10 @@ const ListingSurface = <T,>(props: Props<T>) => {
        so a new one - labels turned on or off - has to be handed over. Drawn rows
        are measured again as they are drawn.
     */
-    createEffect(
-        on(
-            () => props.estimatedRowHeight,
-            () => virtualizer.measure(),
-            { defer: true }
-        )
+    createSplitEffect(
+        () => props.estimatedRowHeight,
+        () => virtualizer.measure(),
+        { defer: true }
     );
 
     /*

@@ -1,13 +1,6 @@
-import {
-    createContext,
-    createEffect,
-    createMemo,
-    JSX,
-    on,
-    ParentComponent,
-    useContext
-} from "solid-js";
+import { createContext, createMemo, JSX, ParentComponent, useContext } from "solid-js";
 import { createStore } from "solid-js/store";
+import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 export interface VisualEffectsState {
     // filters
@@ -208,12 +201,12 @@ export const useResetEffectsOnMediaChange = (subject: () => unknown) => {
     const [, { reset }] = useVisualEffectsContext();
 
     /*
-       A memo, so this follows the subject's value. `on` alone runs whenever
-       the accessor's own reads change - and callers pass the media's id read
+       A memo, so this follows the subject's value. An effect alone runs
+       whenever the accessor's own reads change - and callers pass the media's id read
        off the media object, which favoriting replaces with a patched copy of
        the same photo, undoing a rotation nobody asked to undo.
     */
     const current = createMemo(subject);
 
-    createEffect(on(current, () => reset(), { defer: true }));
+    createSplitEffect(current, () => reset(), { defer: true });
 };

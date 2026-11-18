@@ -51,13 +51,18 @@ const mount = (cards: InspectorCardIdType[], inspectorOpen = true) => {
     });
 
     const [active, setActive] = createSignal(media("open"));
+    const asked = { neighbors: 0 };
     const service = {
         getActiveMedia: () => active(),
         // each photo's neighbors named after it, so a new photo has new ones
-        getNeighbors: () => ({
-            previous: media(`${active().id}-previous`),
-            next: media(`${active().id}-next`)
-        }),
+        getNeighbors: () => {
+            asked.neighbors++;
+
+            return {
+                previous: media(`${active().id}-previous`),
+                next: media(`${active().id}-next`)
+            };
+        },
         getActiveCategory: () => undefined,
         canChooseCategoryTeaser: () => false
     } as unknown as IMediaService;
@@ -74,7 +79,7 @@ const mount = (cards: InspectorCardIdType[], inspectorOpen = true) => {
         </QueryClientProvider>
     ));
 
-    return { setActive };
+    return { setActive, asked };
 };
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 20));
@@ -119,5 +124,17 @@ describe("the photos either side of the open one", () => {
 
         expect(fetched.some(url => url.endsWith("media/another-next/comments"))).toBe(true);
         expect(fetched.some(url => url.endsWith("media/another-previous/comments"))).toBe(true);
+    });
+
+    // favoriting replaces the open photo with a patched copy of itself
+    test("but not again when the same photo is replaced by a copy of itself", async () => {
+        const { setActive, asked } = mount([InspectorCardComments]);
+        await settle();
+        const before = asked.neighbors;
+
+        setActive({ ...media("open"), isFavorite: true } as Media);
+        await settle();
+
+        expect(asked.neighbors).toBe(before);
     });
 });
