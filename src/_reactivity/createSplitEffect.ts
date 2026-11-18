@@ -38,7 +38,8 @@ export function createSplitEffect<T>(
 
         previous = value;
 
-        if (cleanup) {
+        // only a function is a cleanup - an arrow that happens to return a setter's value is not
+        if (typeof cleanup === "function") {
             onCleanup(cleanup);
         }
     });

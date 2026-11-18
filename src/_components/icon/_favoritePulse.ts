@@ -22,6 +22,14 @@ const [pending, setPending] = createSignal<Uuid | undefined>();
 // called from a mutation once the save succeeded and its refetch has landed
 export const pulseFavorite = (id: Uuid) => setPending(id);
 
+/*
+   Whether a pulse is waiting for this item, without taking it. An icon asks
+   this where it tracks and claims in its effect's other half: claiming writes,
+   and Solid 2 allows writes only there.
+*/
+export const isFavoritePulsePending = (id: Uuid | undefined) =>
+    id !== undefined && pending() === id;
+
 // true exactly once, for the first icon matching the saved item
 export const claimFavoritePulse = (id: Uuid | undefined) => {
     if (id !== undefined && pending() === id) {

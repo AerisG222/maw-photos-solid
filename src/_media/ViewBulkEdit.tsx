@@ -1,4 +1,4 @@
-import { Component, For, Show, createEffect, createMemo, createSignal, onCleanup } from "solid-js";
+import { Component, For, Show, createMemo, createSignal, onCleanup } from "solid-js";
 import { useGoTo } from "./services/_navigation";
 
 import { Media } from "../_models/Media";
@@ -34,6 +34,7 @@ import SkeletonGrid from "../_components/loading/SkeletonGrid";
 import BulkEditPreview from "./bulk-edit/BulkEditPreview";
 import { findMissingGps } from "./bulk-edit/_missingGps";
 import { usePanelShape } from "../_components/overlay/SidePanel";
+import { createSplitEffect } from "../_reactivity/createSplitEffect";
 
 /*
    A photo on offer for selection. Most come from the category's media; a photo
@@ -92,8 +93,8 @@ const ViewBulkEdit: Component<Props> = props => {
        category/_routeTree.tsx - leave, rather than render something that cannot
        do its job.
     */
-    createEffect(() => {
-        if (!docked()) {
+    createSplitEffect(docked, isDocked => {
+        if (!isDocked) {
             goTo(props.mediaService.getEntryLinkByView(MediaViewGrid), { replace: true });
         }
     });
@@ -456,19 +457,23 @@ const ViewBulkEdit: Component<Props> = props => {
        selected that is still here - the two land separately, and the second
        should not throw away a selection made after the first.
     */
-    createEffect(() => {
-        const hidden = (restrictions.data ?? []).filter(r => !r.isVisibleToYou);
-        const list = props.mediaService.getMediaList();
+    createSplitEffect(
+        () =>
+            [
+                props.mediaService.getMediaList(),
+                (restrictions.data ?? []).filter(r => !r.isVisibleToYou)
+            ] as const,
+        ([list, hidden]) => {
+            setMedia(prev => {
+                const selected = new Set(prev.filter(m => m.isSelected).map(m => m.id));
 
-        setMedia(prev => {
-            const selected = new Set(prev.filter(m => m.isSelected).map(m => m.id));
-
-            return [
-                ...list.map(m => buildSelectableMedia(m, selected.has(m.id))),
-                ...hidden.map(r => buildHiddenMedia(r, selected.has(r.mediaId)))
-            ];
-        });
-    });
+                return [
+                    ...list.map(m => buildSelectableMedia(m, selected.has(m.id))),
+                    ...hidden.map(r => buildHiddenMedia(r, selected.has(r.mediaId)))
+                ];
+            });
+        }
+    );
 
     /*
        A photo hidden from you only appears under the restricted filter. It is

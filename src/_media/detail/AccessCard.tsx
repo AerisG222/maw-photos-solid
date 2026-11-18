@@ -1,13 +1,4 @@
-import {
-    Component,
-    createEffect,
-    createSignal,
-    For,
-    Match,
-    Show,
-    Switch,
-    createMemo
-} from "solid-js";
+import { Component, createSignal, For, Match, Show, Switch, createMemo } from "solid-js";
 
 import { describeError } from "../../_contexts/api/ApiError";
 import { useMediaContext } from "../../_contexts/api/MediaContext";
@@ -59,11 +50,14 @@ const AccessCard: Component<Props> = props => {
     */
     const reset = () => setSelected(isRestricted() ? [...stored()] : [AdminRole]);
 
-    createEffect(() => {
-        if (restriction.data) {
-            reset();
+    createSplitEffect(
+        () => restriction.data,
+        stored => {
+            if (stored) {
+                reset();
+            }
         }
-    });
+    );
 
     /*
        A refusal belongs to the photo it was for, not to the next one. Keyed on

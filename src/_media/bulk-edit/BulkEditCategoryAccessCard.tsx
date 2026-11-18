@@ -1,8 +1,9 @@
-import { Component, createEffect, createSignal, For, Show } from "solid-js";
+import { Component, createSignal, For, Show } from "solid-js";
 
 import { sameRoles } from "../access/_restriction";
 
 import RolePicker from "../access/RolePicker";
+import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 interface Props {
     // every role there is, or undefined while they load
@@ -31,11 +32,14 @@ const BulkEditCategoryAccessCard: Component<Props> = props => {
     const reset = () => setSelected([...stored()]);
 
     // back to what is stored whenever that changes - on load, and after a save
-    createEffect(() => {
-        if (props.categoryRoles) {
-            reset();
+    createSplitEffect(
+        () => props.categoryRoles,
+        roles => {
+            if (roles) {
+                reset();
+            }
         }
-    });
+    );
 
     const isDirty = () => !sameRoles(selected(), stored());
     const canSave = () => selected().length > 0 && isDirty() && !props.isPending;

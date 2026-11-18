@@ -1,9 +1,10 @@
-import { Component, createEffect, createSignal } from "solid-js";
+import { Component, createSignal } from "solid-js";
 
 import { Uuid } from "../../_models/Uuid";
-import { claimFavoritePulse } from "./_favoritePulse";
+import { claimFavoritePulse, isFavoritePulsePending } from "./_favoritePulse";
 
 import Icon from "./Icon";
+import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 interface Props {
     isFavorite: boolean;
@@ -17,11 +18,14 @@ const FavoriteIcon: Component<Props> = props => {
 
     // celebrate the save, not the click - fires once the mutation has confirmed
     // and the refreshed value is on screen
-    createEffect(() => {
-        if (claimFavoritePulse(props.subjectId)) {
-            setPopping(true);
+    createSplitEffect(
+        () => isFavoritePulsePending(props.subjectId),
+        waiting => {
+            if (waiting && claimFavoritePulse(props.subjectId)) {
+                setPopping(true);
+            }
         }
-    });
+    );
 
     const favoriteIconClass = () => {
         const klass = [];

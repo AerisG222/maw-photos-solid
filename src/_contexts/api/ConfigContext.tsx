@@ -1,4 +1,4 @@
-import { createContext, createEffect, Match, ParentComponent, Switch, useContext } from "solid-js";
+import { createContext, Match, ParentComponent, Switch, useContext } from "solid-js";
 import { UseQueryResult } from "@tanstack/solid-query";
 import { useQuery } from "./_queries";
 
@@ -10,6 +10,7 @@ import { accountStatusQueryOptions, scalesQueryOptions } from "./_configQueries"
 
 import Loading from "../../_components/loading/Loading";
 import ErrorMessage from "../../_components/error/ErrorMessage";
+import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 export interface ConfigService {
     scalesQuery: () => UseQueryResult<Scale[], Error>;
@@ -92,11 +93,14 @@ export const ConfigProvider: ParentComponent = props => {
     // publishing account status is a side effect, so it belongs in an effect -
     // it previously ran inside the <Show> predicate below, which is a tracked
     // computation and no place to be writing state
-    createEffect(() => {
-        if (accountStatus.isSuccess && accountStatus.data) {
-            setAccountStatus(accountStatus.data);
+    createSplitEffect(
+        () => (accountStatus.isSuccess ? accountStatus.data : undefined),
+        status => {
+            if (status) {
+                setAccountStatus(status);
+            }
         }
-    });
+    );
 
     /*
        Boot gate. Previously this was a single boolean, so "still loading" and

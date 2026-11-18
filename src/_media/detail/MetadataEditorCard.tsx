@@ -1,10 +1,11 @@
-import { Component, createEffect, createSignal, onCleanup, Show } from "solid-js";
+import { Component, createSignal, onCleanup, Show } from "solid-js";
 
 import { GpsOverride, copyGps, isValidLatLng, parseGps } from "../../_models/utils/GpsUtils";
 import { GpsCoordinate } from "../../_models/GpsCoordinate";
 import { useMediaContext } from "../../_contexts/api/MediaContext";
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
+import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 interface Props {
     activeCategory: Category | undefined;
@@ -114,12 +115,15 @@ const MetadataEditorCard: Component<Props> = props => {
         return result.copied ? "Copied" : "Copy Failed";
     };
 
-    createEffect(() => {
-        // update inputs when navigating between media
-        if (props.activeMedia!.id) {
-            updateOverrideInputsFromApi();
+    // back to what is stored on stepping to another photo, and when that changes - its answer arriving, or a save
+    createSplitEffect(
+        () => [props.activeMedia!.id, gps.data?.override] as const,
+        ([id]) => {
+            if (id) {
+                updateOverrideInputsFromApi();
+            }
         }
-    });
+    );
 
     const saveAndMoveNext = async (evt: Event) => {
         await save(evt);

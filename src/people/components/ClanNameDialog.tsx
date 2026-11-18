@@ -1,10 +1,11 @@
-import { Component, Show, createEffect, createSignal } from "solid-js";
+import { Component, Show, createSignal } from "solid-js";
 
 import { ApiError } from "../../_contexts/api/ApiError";
 import { ClanRules } from "../_clanRules";
 
 import Dialog from "../../_components/overlay/Dialog";
 import { isEnterToSubmit } from "../../_components/input/_enterToSubmit";
+import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 interface Props {
     open: boolean;
@@ -30,13 +31,16 @@ const ClanNameDialog: Component<Props> = props => {
 
     let input: HTMLInputElement | undefined;
 
-    createEffect(() => {
-        if (props.open) {
-            setName(props.initialName);
-            // the dialog takes focus to itself on open; put it in the field
-            queueMicrotask(() => input?.focus());
+    createSplitEffect(
+        () => (props.open ? { initial: props.initialName } : undefined),
+        opened => {
+            if (opened) {
+                setName(opened.initial);
+                // the dialog takes focus to itself on open; put it in the field
+                queueMicrotask(() => input?.focus());
+            }
         }
-    });
+    );
 
     const trimmed = () => name().trim();
     const canSubmit = () =>

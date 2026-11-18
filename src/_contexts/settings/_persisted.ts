@@ -1,5 +1,5 @@
-import { createEffect } from "solid-js";
 import { createStore } from "solid-js/store";
+import { createSplitEffect } from "../../_reactivity/createSplitEffect";
 
 /*
    A settings store that keeps itself in localStorage.
@@ -22,11 +22,10 @@ import { createStore } from "solid-js/store";
 export const createPersistedStore = <T extends object>(key: string, initial: T) => {
     const [state, setState] = createStore<T>(initial);
 
-    createEffect(() => {
-        const json = JSON.stringify(state);
-
-        localStorage.setItem(key, json);
-    });
+    createSplitEffect(
+        () => JSON.stringify(state),
+        json => localStorage.setItem(key, json)
+    );
 
     // the updater form, because it is also the one Solid 2 accepts
     const update = (change: Partial<T>) => setState(current => ({ ...current, ...change }));

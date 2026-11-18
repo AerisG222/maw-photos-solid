@@ -1,4 +1,4 @@
-import { Component, Show, createEffect, createSignal } from "solid-js";
+import { Component, Show, createSignal } from "solid-js";
 import ListingSurface from "../_components/listing/ListingSurface";
 import { placeRowHeight } from "../_components/listing/_rows";
 import { useListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
@@ -30,6 +30,7 @@ import SkeletonGrid from "../_components/loading/SkeletonGrid";
 import Toolbar from "./components/Toolbar";
 import { usePlaceChain } from "./usePlaceChain";
 import { placesRoute } from "./_routeTree";
+import { createSplitEffect } from "../_reactivity/createSplitEffect";
 
 /*
    Browsing by where a photograph was taken, and - for an administrator with edit
@@ -122,11 +123,17 @@ const Browse: Component = () => {
        is on either: that answers about the whole tree, and a redirect would throw
        the answer away.
     */
-    createEffect(() => {
-        if (!editing() && !search() && place.data && isLeafPlace(place.data)) {
-            goTo(feedLink({ kind: "place", id: place.data.id }), { replace: true });
+    createSplitEffect(
+        () =>
+            !editing() && !search() && place.data && isLeafPlace(place.data)
+                ? place.data.id
+                : undefined,
+        leaf => {
+            if (leaf) {
+                goTo(feedLink({ kind: "place", id: leaf }), { replace: true });
+            }
         }
-    });
+    );
 
     const findPlace = (id: Uuid | undefined): Place | undefined => {
         if (!id) {
