@@ -1,5 +1,4 @@
 import { For, JSX, Show, createEffect, createMemo, createSignal, on, onCleanup } from "solid-js";
-import { createVirtualizer } from "@tanstack/solid-virtual";
 
 import {
     currentScrollOffset,
@@ -8,6 +7,7 @@ import {
 } from "../layout/ScrollContainerContext";
 import { chunkIntoRows, columnsFor } from "./_rows";
 import { createScrollMargin } from "./_scrollMargin";
+import { createVirtualizer } from "./_virtualizer";
 
 /*
    Enough rows to cover a tall screen before anything is measured, and enough
