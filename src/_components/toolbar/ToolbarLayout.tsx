@@ -73,7 +73,7 @@ const ToolbarLayout: ParentComponent<Props> = props => {
                                 class="flex items-center gap-1 px-3 py-2 cursor-pointer text-secondary hover:text-secondary-content hover:bg-secondary transition-colors duration-150 ease-out"
                                 onClick={() => setSheetOpen(true)}
                                 aria-label="More controls"
-                                aria-expanded={sheetOpen()}
+                                aria-expanded={sheetOpen() ? "true" : "false"}
                             >
                                 <Icon classes="icon-[ic--round-more-horiz] text-lg" />
                             </Tooltip>

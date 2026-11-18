@@ -81,7 +81,10 @@ const ToolbarButton: Component<Props> = props => {
                    on", so it is a pressed state rather than a selected one.
                 */
                 aria-label={props.name}
-                aria-pressed={props.active}
+                // a string: Solid 2 drops a boolean attribute that is false, and "false" means "not pressed"
+                aria-pressed={
+                    props.active === undefined ? undefined : props.active ? "true" : "false"
+                }
                 onClick={handleClick}
             >
                 <Icon classes={iconClasses()} />

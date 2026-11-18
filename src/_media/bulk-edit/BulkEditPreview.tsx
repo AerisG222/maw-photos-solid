@@ -128,7 +128,7 @@ const BulkEditPreview: Component<Props> = props => {
                 <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
                     <KobalteDialog.Content
                         ref={content}
-                        tabIndex={-1}
+                        tabindex={-1}
                         class="bg-base-100 rounded-box p-4 elev-overlay flex flex-col max-h-full max-w-full outline-none"
                         onKeyDown={onKeyDown}
                         onKeyUp={onKeyUp}

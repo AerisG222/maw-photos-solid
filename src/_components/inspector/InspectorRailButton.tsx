@@ -55,7 +55,10 @@ const SidebarButton: Component<Props> = props => {
                     "gap-2 whitespace-nowrap": props.withLabel
                 }}
                 aria-label={props.name}
-                aria-pressed={props.active}
+                // a string: Solid 2 drops a boolean attribute that is false, and "false" means "not pressed"
+                aria-pressed={
+                    props.active === undefined ? undefined : props.active ? "true" : "false"
+                }
                 onClick={handleClick}
             >
                 <Icon classes={iconClasses()} />
