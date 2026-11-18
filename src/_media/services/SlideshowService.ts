@@ -1,7 +1,18 @@
 import { createSignal } from "solid-js";
 import { INavigable } from "./INavigable";
 
-const [intervalId, setIntervalId] = createSignal<number | undefined>(undefined);
+/*
+   One slideshow for the whole app, however many services are made for it.
+
+   The timer is a plain variable, not a signal. Nothing draws it - it is only
+   ever handed back to `clearInterval` - and it has to be read back the moment
+   it is written: in Solid 2 a signal still answers with its old value until the
+   frame ends, so a start and a stop in one frame would have cleared the old
+   timer and left the new one running. Only whether it is playing is something
+   the page shows, so that is the signal.
+*/
+let timer: number | undefined;
+const [playing, setPlaying] = createSignal(false);
 
 export class SlideshowService {
     constructor(
@@ -9,41 +20,39 @@ export class SlideshowService {
         private displayDurationSeconds: number
     ) {}
 
-    /* eslint-disable solid/reactivity -- start, stop and toggle are called from
-       click handlers and isPlaying is read from JSX, so every read below is
-       already inside a scope the rule cannot see from here */
     start = () => {
-        if (intervalId()) {
-            clearInterval(intervalId());
+        if (timer !== undefined) {
+            clearInterval(timer);
         }
 
-        setIntervalId(
-            window.setInterval(() => {
-                if (this.navigable.isActiveMediaLast()) {
-                    this.stop();
-                    return;
-                }
+        timer = window.setInterval(() => {
+            if (this.navigable.isActiveMediaLast()) {
+                this.stop();
+                return;
+            }
 
-                this.navigable.moveNext();
-            }, this.displayDurationSeconds * 1000)
-        );
+            this.navigable.moveNext();
+        }, this.displayDurationSeconds * 1000);
+
+        setPlaying(true);
     };
 
     stop = () => {
-        if (intervalId()) {
-            clearInterval(intervalId());
-            setIntervalId(undefined);
+        if (timer !== undefined) {
+            clearInterval(timer);
+            timer = undefined;
+            setPlaying(false);
         }
     };
 
+    // asks the timer rather than the signal, so two toggles in one frame stop where they started
     toggle = () => {
-        if (this.isPlaying()) {
+        if (timer !== undefined) {
             this.stop();
         } else {
             this.start();
         }
     };
 
-    isPlaying = () => intervalId() !== undefined;
-    /* eslint-enable solid/reactivity */
+    isPlaying = playing;
 }
