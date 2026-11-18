@@ -1,5 +1,4 @@
 import { createContext, ParentComponent, useContext } from "solid-js";
-import { createStore } from "solid-js/store";
 
 import { InspectorCardIdType, allInspectorCards } from "../../_models/InspectorCard";
 import { MapTypeIdType } from "../../_models/MapType";
@@ -7,7 +6,8 @@ import { MapZoomLevelIdType } from "../../_models/MapZoomLevel";
 import { MediaView } from "../../_models/MediaView";
 import { MediaSettingsState } from "./_state";
 import { loadMediaSettings } from "./_migrate";
-import { KEY_SETTINGS_V2_MEDIA, saveJson } from "./_storage";
+import { KEY_SETTINGS_V2_MEDIA } from "./_storage";
+import { createPersistedStore } from "./_persisted";
 
 export type { MediaSettingsState } from "./_state";
 export { defaultMediaSettings } from "./_state";
@@ -29,12 +29,7 @@ export type MediaSettingsContextValue = [
 const MediaSettingsContext = createContext<MediaSettingsContextValue>();
 
 export const MediaSettingsProvider: ParentComponent = props => {
-    const [state, setState] = createStore(loadMediaSettings());
-
-    const updateState = (update: Partial<MediaSettingsState>) => {
-        setState(update);
-        saveJson(KEY_SETTINGS_V2_MEDIA, state);
-    };
+    const [state, updateState] = createPersistedStore(KEY_SETTINGS_V2_MEDIA, loadMediaSettings());
 
     const setView = (view: MediaView) => updateState({ view });
 

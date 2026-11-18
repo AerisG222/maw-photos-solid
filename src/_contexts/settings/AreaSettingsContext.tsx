@@ -1,12 +1,12 @@
 import { createContext, ParentComponent, useContext } from "solid-js";
-import { createStore } from "solid-js/store";
 
 import type { CategoryFilters } from "../../categories/_search";
 import { CategoryViewModeIdType } from "../../_models/CategoryViewMode";
 import { MediaFilters } from "../../_models/MediaFilters";
 import { AreaSettingsState, FeedListing } from "./_state";
 import { loadAreaSettings } from "./_migrate";
-import { KEY_SETTINGS_V2_AREA, saveJson } from "./_storage";
+import { KEY_SETTINGS_V2_AREA } from "./_storage";
+import { createPersistedStore } from "./_persisted";
 
 export type { AreaSettingsState, FeedListing } from "./_state";
 export { defaultAreaSettings } from "./_state";
@@ -34,12 +34,7 @@ export type AreaSettingsContextValue = [
 const AreaSettingsContext = createContext<AreaSettingsContextValue>();
 
 export const AreaSettingsProvider: ParentComponent = props => {
-    const [state, setState] = createStore(loadAreaSettings());
-
-    const updateState = (update: Partial<AreaSettingsState>) => {
-        setState(update);
-        saveJson(KEY_SETTINGS_V2_AREA, state);
-    };
+    const [state, updateState] = createPersistedStore(KEY_SETTINGS_V2_AREA, loadAreaSettings());
 
     const setCategoriesView = (categoriesView: CategoryViewModeIdType) =>
         updateState({ categoriesView });

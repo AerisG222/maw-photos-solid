@@ -1,10 +1,10 @@
 import { createContext, ParentComponent, useContext } from "solid-js";
-import { createStore } from "solid-js/store";
 
 import { PersonSortIdType } from "../../_models/PersonSort";
 import { LabelArea, ListingSettingsState } from "./_state";
 import { loadListingSettings } from "./_migrate";
-import { KEY_SETTINGS_V2_LISTING, saveJson } from "./_storage";
+import { KEY_SETTINGS_V2_LISTING } from "./_storage";
+import { createPersistedStore } from "./_persisted";
 
 export type { LabelArea, ListingSettingsState } from "./_state";
 export { defaultListingSettings } from "./_state";
@@ -21,12 +21,10 @@ export type ListingSettingsContextValue = [
 const ListingSettingsContext = createContext<ListingSettingsContextValue>();
 
 export const ListingSettingsProvider: ParentComponent = props => {
-    const [state, setState] = createStore(loadListingSettings());
-
-    const updateState = (update: Partial<ListingSettingsState>) => {
-        setState(update);
-        saveJson(KEY_SETTINGS_V2_LISTING, state);
-    };
+    const [state, updateState] = createPersistedStore(
+        KEY_SETTINGS_V2_LISTING,
+        loadListingSettings()
+    );
 
     const setShowLabels = (area: LabelArea, showLabels: boolean) =>
         updateState({ labels: { ...state.labels, [area]: showLabels } });

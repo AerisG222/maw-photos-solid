@@ -6,7 +6,6 @@ import {
     ParentComponent,
     useContext
 } from "solid-js";
-import { createStore } from "solid-js/store";
 
 import {
     DARK_SCHEME_QUERY,
@@ -18,7 +17,8 @@ import {
 } from "../../_models/Theme";
 import { AppSettingsState, defaultAppSettings } from "./_state";
 import { loadMigrated } from "./_migrate";
-import { KEY_SETTINGS_V2_APP, saveJson } from "./_storage";
+import { KEY_SETTINGS_V2_APP } from "./_storage";
+import { createPersistedStore } from "./_persisted";
 
 export type { AppSettingsState } from "./_state";
 export { defaultAppSettings } from "./_state";
@@ -40,7 +40,10 @@ export type AppSettingsContextValue = [
 const AppSettingsContext = createContext<AppSettingsContextValue>();
 
 export const AppSettingsProvider: ParentComponent = props => {
-    const [state, setState] = createStore(loadMigrated(KEY_SETTINGS_V2_APP, defaultAppSettings));
+    const [state, updateState] = createPersistedStore(
+        KEY_SETTINGS_V2_APP,
+        loadMigrated(KEY_SETTINGS_V2_APP, defaultAppSettings)
+    );
 
     /*
        Tracked rather than read once: someone on `system` who changes their
@@ -57,11 +60,6 @@ export const AppSettingsProvider: ParentComponent = props => {
     }
 
     const resolvedTheme = () => resolveTheme(state.theme, systemDark());
-
-    const updateState = (update: Partial<AppSettingsState>) => {
-        setState(update);
-        saveJson(KEY_SETTINGS_V2_APP, state);
-    };
 
     const setTheme = (theme: ThemeIdType) => updateState({ theme });
     const toggleTheme = () => updateState({ theme: getToggledTheme(resolvedTheme()) });
