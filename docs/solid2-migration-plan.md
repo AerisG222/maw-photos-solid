@@ -251,11 +251,15 @@ Each of these is valid on Solid 1 and shrinks the switch.
 
 0. ~~Temporary virtualizer shim over `virtual-core` (§2.9).~~ Done.
 1. ~~Settings persistence via one effect per provider (§2.6).~~ Done: `src/_contexts/settings/_persisted.ts`.
-2. Turn derive-by-effect sites into memos where 1.x can express it (§2.2). The writable-derived ones wait for 2.0.
-3. ~~Remove `on()`.~~ Done. Effects are written with `createSplitEffect(compute, apply, { defer })` from `src/_reactivity/createSplitEffect.ts`, a **temporary bridge** with Solid 2's `createEffect` signature and semantics (no comparison; `apply` untracked, may return a cleanup) implemented on 1.x. Three sites keyed on `() => props.activeMedia?.id` now key on a memo of the id, so favoriting (which swaps in a patched copy) no longer clears mutation errors in `AccessCard`/`CategoryTeaserCard` or re-runs neighbor prefetch. Remaining single-argument effects can move to the bridge as they are touched.
-4. Name every component-level `onCleanup` next to its setup, so it can move into `onSettled` mechanically.
-5. Fix the 1.x-legal half of the hazards: ternary event handlers, `tabIndex`, `aria-*={false}`.
-6. Fix the "reads lag writes" cases found so far (§3.1) by computing the new value locally. That is correct in both versions.
+2. ~~Derive-by-effect sites that 1.x can express.~~ Done for `WindowSizeContext` (the primitive is passed through; no store, no effect). The rest are deliberately left as split effects that write in `apply`, which Solid 2 allows: the form resets, place search and clan naming become writable derived `createSignal(() => …)` in Phase 4; account status moves with the auth rework (§2.5); bulk edit's list needs selection split out into a projection (§2.2), since a plain derivation would rebuild every tile on every click.
+3. ~~Remove `on()` and convert every effect.~~ Done. **No single-argument `createEffect` remains.** All effects use `createSplitEffect(compute, apply, { defer })` from `src/_reactivity/createSplitEffect.ts`, a **temporary bridge** with Solid 2's `createEffect` signature and semantics (no comparison; `apply` untracked, may return a cleanup) implemented on 1.x. Phase 2 turns its imports into `createEffect` from `solid-js` and deletes it. Along the way:
+    - Effects keyed on `() => props.activeMedia?.id` now key on a memo of the id, so favoriting (which swaps in a patched copy) no longer clears mutation errors in `AccessCard`/`CategoryTeaserCard` or re-runs neighbor prefetch.
+    - The listing redirects read new pure service predicates (`isActiveMediaMissing`, `needsFirstMedia`) in compute and navigate in apply, since a navigation is a write.
+    - Where a helper's reads were the real dependencies (`MetadataEditorCard`'s GPS override, `ViewMap`'s active photo), the compute names them.
+    - Bugs found: `MinimapCard` tested the `effectiveGps` accessor instead of its value (a photo with no location got a marker at 0,0); `ViewMap` could start a second map if photos were stepped through while it loaded.
+4. Component-level `onCleanup` → `onSettled`: folded into Phase 2. With effects already split, it is a mechanical rename of `onMount` plus moving the matching `onCleanup` into the returned function.
+5. ~~1.x-legal hazards.~~ Done. No ternary event handlers exist; `tabIndex` → `tabindex`; boolean `aria-pressed`/`aria-expanded` pass `"true"`/`"false"`.
+6. ~~"Reads lag writes" audit (§3.1).~~ Done, by a script over every `[x, setX]` pair plus a manual pass over the media services. Fixed: settings save (item 1) and `SlideshowService`, whose timer id now lives in a plain variable. Known and left: `_favoritePulse.ts` claims (reads then writes) from an effect. It is now in `apply`, so it is legal, but two icons for one item in one frame would both pulse. It is deleted in Phase 4 with the optimistic favorite action (§2.3).
 
 Kobalte is not touched in Phase 0 (Decision 1).
 
