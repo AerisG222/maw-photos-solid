@@ -110,7 +110,7 @@ This section is the "take full advantage" half. Each item names today's workarou
 
 **Plan:**
 
-- Delete `_queries.ts` and import from `@tanstack/solid-query` directly. Remove the ESLint import restriction if one enforces it, and update the memory note.
+- ~~Delete `_queries.ts` and import from `@tanstack/solid-query` directly.~~ **Superseded (613db3d).** Done in Phase 2, and it hung the categories grid on its skeleton: in v6 reading `data` on a *disabled* query suspends on a promise that never settles, and an admin-only query is disabled for everyone else. `_contexts/api/_queryHooks.ts` now wraps `useQuery`/`useInfiniteQuery`/`useQueries` so `data` reads as undefined until `isSuccess`/`isRefetchError`, keeping the contract every screen was written for. It stays until a region moves onto `<Loading>` on purpose; such a region reads the raw hooks knowingly (§2.4).
 - Delete `_shareUnchanged.ts` and `reconcile: shareUnchanged` in `queryClient.ts`. **Verify one thing first:** a `Date` field (e.g. `Category.effectiveDate`) re-parsed on every fetch. The projection keeps the tile's proxy (it is keyed by `id`), so at worst that single property notifies; the tile is not rebuilt. If the extra notification ever shows up in a trace, the fix is to keep dates as ISO strings in the cache and parse in a memo, not to bring back `shareUnchanged`.
 - Router 2's `Match` no longer wraps every match in a boundary of its own. So "a stray read suspends the whole page" stops being a router concern and becomes a choice: **this app decides where `<Loading>` boundaries go** (§2.4).
 
@@ -300,15 +300,21 @@ In this order, since each makes the next one's errors legible:
 
 - App faults: `onCleanup` inside `onSettled` (now returned), the virtualizer shim's first render-effect run writing inside the component body (deferred), an optional context with no default (Solid 2 throws; it gets `null`), store reads in an effect's apply (moved into the write or the compute).
 - Harness: vitest inlines `@solid-primitives/*`. Loaded by Node they reached `@solidjs/web`'s server build, so `isServer` was true and every breakpoint read as a phone. `src/_testing/setup.ts` flushes after each fired event (testing-library's `eventWrapper`); native `.click()` calls in tests go through `fireEvent`. Remaining `flush()`s mark writes that are separate frames in the page.
-- Not yet done: the `captureArtifact` diagnostics tests and the browser pass below. Known dev warnings outside our code: Kobalte's Tooltip reads `placement` untracked; router 2's `Link` reads its merged props untracked.
+**Found in the browser, fixed with tests:**
 
-- Audit §3 hazards 1–10.
-- Tests: add `flush()` after writes. Wrap reactive unit tests in `createRoot`. Add `expectNoDiagnostics(await captureArtifact(…))` to the screen-level tests (people grid, category grid, media view, bulk edit, settings). That gives a regression net for owned writes, untracked reads and outside-hold boundaries, not just for DOM output.
-- Browser pass with the dev server's diagnostics endpoint on: browse category → photo → back (scroll restore), favorite, hover preload, inspector cards, map, bulk edit, settings. jsdom cannot catch scroll or virtualization regressions (see the virtualization memory).
+- 6484492: STRICT_READ_UNTRACKED on every nav link. Router 2's `useLinkProps` lists its options' keys at setup, so a `merge(() => props.link)` proxy is read untracked; `_router/followLink.ts` hands it a fixed getter set. `createRouter` runs `unowned` (`runWithOwner(null)` does not end the strict-read window; `untrack` does).
+- 613db3d: the categories grid stuck on its skeleton. See §2.1: `_queryHooks.ts`.
+- b000615: toolbar links lost their padding and highlight. Phase 2 turned `classList` into a `class` written after the spread, which in Solid 2 replaces the spread's class outright; now one class array.
+
+**§3 audit (3eed2e4):** hazards 2, 5, 7, 8, 9 and 10 have no instances. No menu navigates on select; every text input already types into a draft signal; `merge` defaults are never overridden by an explicit `undefined`; `ShortcutWrapper`'s roots are already parented explicitly. Hazard 3 had two: the map re-panned and reopened its popup whenever the listing was rebuilt (now a value-compared memo), and the summary treemap's data was not a memo.
+
+**Diagnostics net (d7817ab), in place of per-screen `captureArtifact` tests:** `src/_testing/diagnostics.ts` captures Solid's diagnostics around *every* test and fails any test that leaves one, so all ~500 tests are the regression net rather than five screens. Library reports nothing here can repair are listed there with the reason. Today that is one: Kobalte Tooltip seeds a signal from `placement` in its body. A test that provokes a report on purpose calls `expectDiagnostics(code)`. What it found and fixed: `<Link {...props.link}>` everywhere (now `_router/RouteLink.tsx`, with a pinned test that fails once the router stops needing it), `<For>` callbacks in `ListingSurface`, the virtualizer shim, `usePrefetchNeighbors`, `useGoTo`.
+
+**Still to do:** the browser pass with the dev server's diagnostics endpoint on: browse category → photo → back (scroll restore), favorite, hover preload (watch for a grid flash: v6 reconcile is unverified), inspector cards, map (drag away, let it refetch, it must stay put), bulk edit, settings, place dialogs (close promptly after a save). jsdom cannot catch scroll or virtualization regressions (see the virtualization memory).
 
 ### Phase 4: Exploit (goal: delete code)
 
-- §2.1: delete `_queries.ts`, `_shareUnchanged.ts`, and their tests.
+- §2.1: ~~delete `_queries.ts`, `_shareUnchanged.ts`~~ done in Phase 2; `_queryHooks.ts` replaced the first on purpose (see §2.1) and shrinks as regions move onto `<Loading>`.
 - §2.4: `Errored`/`Loading` boundaries, collapse `AsyncBoundary`, delete `_queryError.ts` helpers.
 - §2.3: favorites/roles/GPS as optimistic actions; delete `_favoritePulse.ts` and the success-path `patchById` calls that optimistic writes cover.
 - §2.5: auth as an async memo.
