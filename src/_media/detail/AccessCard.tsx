@@ -44,35 +44,40 @@ const AccessCard: Component<Props> = props => {
     // eslint-disable-next-line solid/reactivity -- an accessor handed to a query factory, which reads it inside its own tracked options
     const restriction = mediaRolesQuery(() => props.activeMedia?.id);
 
-    const [selected, setSelected] = createSignal<string[]>([]);
     const [isConfirmingLockout, setIsConfirmingLockout] = createSignal(false);
 
     const stored = () => restriction.data ?? [];
     const isRestricted = () => stored().length > 0;
 
     /*
-       Back to what is stored whenever that changes - a different photo, or a
-       save landing. An unrestricted photo starts with the admin role ticked,
-       since the first thing a restriction should not do is hide the photo from
-       the person setting it.
-    */
-    const reset = () => setSelected(isRestricted() ? [...stored()] : [AdminRole]);
-
-    createEffect(
-        () => restriction.data,
-        stored => {
-            if (stored) {
-                reset();
-            }
-        }
-    );
-
-    /*
-       A refusal belongs to the photo it was for, not to the next one. Keyed on
-       a memo of the id, not the media object: favoriting swaps in a patched
-       copy of the same photo, which cleared the refusal while it still applied.
+       Keyed on a memo of the id, not the media object: favoriting swaps in a
+       patched copy of the same photo, which is not a different photo.
     */
     const mediaId = createMemo(() => props.activeMedia?.id);
+
+    // what is stored, as the boxes start: see `selected`
+    const initialSelection = () => (isRestricted() ? [...stored()] : [AdminRole]);
+
+    /*
+       What is ticked: what is stored, edited by ticking. Back to what is stored
+       whenever that changes - a different photo, or a save landing - and kept
+       as it is while an answer is on its way. An unrestricted photo starts
+       with the admin role ticked, since the first thing a restriction should
+       not do is hide the photo from the person setting it.
+
+       The photo is read for itself: between two unrestricted photos the
+       stored answer reconciles to the same empty list and says nothing has
+       changed, and what was ticked for one stayed ticked for the next.
+    */
+    const [selected, setSelected] = createSignal<string[]>(prev => {
+        void mediaId();
+
+        return restriction.data ? initialSelection() : (prev ?? [AdminRole]);
+    });
+
+    const reset = () => setSelected(initialSelection());
+
+    // a refusal belongs to the photo it was for, not to the next one
 
     createEffect(
         mediaId,

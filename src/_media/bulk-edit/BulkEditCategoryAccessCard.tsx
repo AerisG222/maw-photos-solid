@@ -1,4 +1,4 @@
-import { Component, createSignal, For, Show, createEffect } from "solid-js";
+import { Component, createSignal, For, Show } from "solid-js";
 
 import { sameRoles } from "../access/_restriction";
 
@@ -24,21 +24,14 @@ interface Props {
    Unlike the cards above it, it acts on the category, not the selection.
 */
 const BulkEditCategoryAccessCard: Component<Props> = props => {
-    const [selected, setSelected] = createSignal<string[]>([]);
-
     const stored = () => props.categoryRoles ?? [];
 
-    const reset = () => setSelected([...stored()]);
-
-    // back to what is stored whenever that changes - on load, and after a save
-    createEffect(
-        () => props.categoryRoles,
-        roles => {
-            if (roles) {
-                reset();
-            }
-        }
+    // what is ticked: what is stored, edited by ticking - and back to it whenever that changes, on load and after a save
+    const [selected, setSelected] = createSignal<string[]>(prev =>
+        props.categoryRoles ? [...props.categoryRoles] : (prev ?? [])
     );
+
+    const reset = () => setSelected([...stored()]);
 
     const isDirty = () => !sameRoles(selected(), stored());
     const canSave = () => selected().length > 0 && isDirty() && !props.isPending;
