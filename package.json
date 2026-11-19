@@ -20,7 +20,7 @@
         "@eslint/js": "^10.0.1",
         "@iconify-json/ic": "^1.2.4",
         "@iconify/tailwind4": "^1.2.3",
-        "@solidjs/diagnostics": "^2.0.1",
+        "@solidjs/diagnostics": "^2.0.3",
         "@solidjs/testing-library": "1.0.0-rc.2",
         "@solidjs/vite-plugin": "^3.0.1",
         "@tailwindcss/vite": "^4.3.5",
@@ -50,12 +50,12 @@
         "@solid-primitives/keyboard": "^2.0.0",
         "@solid-primitives/media": "^4.0.0",
         "@solid-primitives/resize-observer": "^4.0.0",
-        "@solidjs/web": "^2.0.1",
+        "@solidjs/web": "^2.0.3",
         "@tanstack/solid-query": "6.0.0-rc.6",
-        "@tanstack/solid-router": "2.0.0-rc.10",
+        "@tanstack/solid-router": "2.0.0-rc.11",
         "@tanstack/virtual-core": "^3.19.11",
         "date-fns": "^4.4.0",
         "highcharts": "^13.1.1",
-        "solid-js": "^2.0.1"
+        "solid-js": "^2.0.3"
     }
 }
