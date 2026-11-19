@@ -5,10 +5,9 @@ import {
     useMutation,
     UseMutationResult,
     useQueryClient,
-    UseQueryResult,
-    useInfiniteQuery,
-    useQuery
+    UseQueryResult
 } from "@tanstack/solid-query";
+import { useInfiniteQuery, useQuery } from "./_queryHooks";
 
 import { useAuthContext } from "../AuthContext";
 import { queryKeys } from "./_queryKeys";

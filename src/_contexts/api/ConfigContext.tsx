@@ -1,5 +1,6 @@
 import { createContext, Match, ParentComponent, Switch, useContext, createEffect } from "solid-js";
-import { UseQueryResult, useQuery } from "@tanstack/solid-query";
+import { UseQueryResult } from "@tanstack/solid-query";
+import { useQuery } from "./_queryHooks";
 
 import { Scale } from "../../_models/Scale";
 import { useAuthContext } from "../AuthContext";
