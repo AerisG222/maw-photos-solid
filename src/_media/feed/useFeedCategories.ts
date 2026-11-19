@@ -1,6 +1,6 @@
 import { useGoTo } from "../services/_navigation";
 
-import { findQueryError, hasPages, refetchQueries } from "../../_components/error/_queryError";
+import { suspending } from "../../_contexts/api/_queryHooks";
 import { useClansContext } from "../../_contexts/api/ClansContext";
 import { usePeopleContext } from "../../_contexts/api/PeopleContext";
 import { usePlacesContext } from "../../_contexts/api/PlacesContext";
@@ -44,13 +44,21 @@ export const useFeedCategories = () => {
         return subject.isPlace() ? placeQuery : personQuery;
     };
 
-    const categories = () => {
-        const result = query();
+    /*
+       Read through `suspending`, so this is for a QueryBoundary: the first page
+       is waited on there, and a failure with nothing to show is the boundary's.
+       Only the query this feed is about is read - the other two are switched
+       off, and reading one would wait for good.
+    */
+    const categories = () => suspending(query()).data.pages.flatMap(page => page?.results ?? []);
 
-        return hasPages(result)
-            ? (result.data?.pages ?? []).flatMap(page => page?.results ?? [])
-            : [];
-    };
+    // what the listing is an answer to: another subject or filter is another answer
+    const answers = () => [
+        subject.subject().kind,
+        subject.subject().id,
+        subject.favoritesOnly(),
+        subject.mediaType()
+    ];
 
     // the url still accounts for what is on screen
     const search = (favorites: boolean, type: MediaTypeFilter | undefined) => ({
@@ -77,8 +85,6 @@ export const useFeedCategories = () => {
         setFavoritesOnly,
         setMediaType,
         clearFilters,
-        isLoading: () => query().isLoading,
-        loadError: () => findQueryError([query()]),
-        retryLoad: () => refetchQueries([query()])
+        answers
     };
 };

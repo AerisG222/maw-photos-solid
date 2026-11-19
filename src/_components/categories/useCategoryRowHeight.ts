@@ -8,8 +8,14 @@ import { categoryRowHeight } from "../listing/_rows";
 const THUMBNAIL_HEIGHT = getThumbnailSize(ThumbnailSizeDefault).height;
 
 // how tall a row of CategoryCards is, which follows whether their labels are shown
-export const useCategoryRowHeight = (area: LabelArea, options?: { hideYear?: boolean }) => {
+// the area as an accessor where it follows the route - a feed's depends on its subject
+export const useCategoryRowHeight = (
+    area: LabelArea | (() => LabelArea),
+    options?: { hideYear?: boolean }
+) => {
     const [listing] = useListingSettingsContext();
+    const labelArea = typeof area === "function" ? area : () => area;
 
-    return () => categoryRowHeight(THUMBNAIL_HEIGHT, listing.labels[area], !options?.hideYear);
+    return () =>
+        categoryRowHeight(THUMBNAIL_HEIGHT, listing.labels[labelArea()], !options?.hideYear);
 };

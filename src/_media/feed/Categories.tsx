@@ -11,7 +11,7 @@ import { feedLabelArea } from "./useFeedPreferences";
 import { useCategoryRowHeight } from "../../_components/categories/useCategoryRowHeight";
 import CategoryCard from "../../_components/categories/CategoryCard";
 import EmptyClanMessage from "./EmptyClanMessage";
-import AsyncBoundary from "../../_components/state/AsyncBoundary";
+import QueryBoundary from "../../_components/state/QueryBoundary";
 import EmptyState from "../../_components/state/EmptyState";
 import Layout from "../../_components/layout/Layout";
 import PlaceChain from "../../places/components/PlaceChain";
@@ -32,7 +32,7 @@ const Categories: Component = () => {
     const feed = useFeedCategories();
     const { setIsFavoriteMutation } = useCategoriesContext();
     const chain = usePlaceChain(feed.placeId);
-    const rowHeight = useCategoryRowHeight(feedLabelArea(feed.subject()));
+    const rowHeight = useCategoryRowHeight(() => feedLabelArea(feed.subject()));
 
     const setIsFavorite = favoriteSetter(setIsFavoriteMutation);
 
@@ -72,60 +72,61 @@ const Categories: Component = () => {
                 when={!feed.subjectIsEmpty()}
                 fallback={<EmptyClanMessage name={feed.subjectName()} />}
             >
-                <AsyncBoundary
-                    error={feed.loadError()}
-                    onRetry={feed.retryLoad}
+                <QueryBoundary
                     errorTitle={`Could not load categories for this ${feed.subjectKindName()}`}
-                    when={!feed.isLoading()}
                     skeleton={<SkeletonGrid />}
-                    isEmpty={feed.categories().length === 0}
-                    empty={
-                        <EmptyState
-                            icon="icon-[ic--round-collections]"
-                            title={
-                                feed.mediaType()
-                                    ? "No categories match these filters"
-                                    : feed.favoritesOnly()
-                                      ? "No favorites here yet"
-                                      : "There is nothing to show here"
-                            }
-                            detail={
-                                feed.favoritesOnly() && !feed.mediaType()
-                                    ? `None of the categories ${feed.categoryScope()} have been marked as a favorite.`
-                                    : undefined
-                            }
-                            actionLabel={
-                                feed.favoritesOnly() || feed.mediaType()
-                                    ? "Clear filters"
-                                    : undefined
-                            }
-                            onAction={feed.clearFilters}
-                        />
-                    }
+                    on={feed.answers()}
                 >
-                    <ListingSurface
-                        animate
-                        class="mb-4"
-                        estimatedRowHeight={rowHeight()}
-                        items={feed.categories()}
-                    >
-                        {(category, index) => (
-                            <CategoryCard
-                                area={feedLabelArea(feed.subject())}
-                                category={category}
-                                eager={index <= EAGER_THRESHOLD}
-                                setIsFavorite={setIsFavorite}
+                    <Show
+                        when={feed.categories().length > 0}
+                        fallback={
+                            <EmptyState
+                                icon="icon-[ic--round-collections]"
+                                title={
+                                    feed.mediaType()
+                                        ? "No categories match these filters"
+                                        : feed.favoritesOnly()
+                                          ? "No favorites here yet"
+                                          : "There is nothing to show here"
+                                }
+                                detail={
+                                    feed.favoritesOnly() && !feed.mediaType()
+                                        ? `None of the categories ${feed.categoryScope()} have been marked as a favorite.`
+                                        : undefined
+                                }
+                                actionLabel={
+                                    feed.favoritesOnly() || feed.mediaType()
+                                        ? "Clear filters"
+                                        : undefined
+                                }
+                                onAction={feed.clearFilters}
                             />
-                        )}
-                    </ListingSurface>
+                        }
+                    >
+                        <ListingSurface
+                            animate
+                            class="mb-4"
+                            estimatedRowHeight={rowHeight()}
+                            items={feed.categories()}
+                        >
+                            {(category, index) => (
+                                <CategoryCard
+                                    area={feedLabelArea(feed.subject())}
+                                    category={category}
+                                    eager={index <= EAGER_THRESHOLD}
+                                    setIsFavorite={setIsFavorite}
+                                />
+                            )}
+                        </ListingSurface>
 
-                    <LoadMore
-                        hasMore={feed.query().hasNextPage}
-                        isLoading={feed.query().isFetchingNextPage}
-                        failed={feed.query().isFetchNextPageError}
-                        onLoad={() => void feed.query().fetchNextPage()}
-                    />
-                </AsyncBoundary>
+                        <LoadMore
+                            hasMore={feed.query().hasNextPage}
+                            isLoading={feed.query().isFetchingNextPage}
+                            failed={feed.query().isFetchNextPageError}
+                            onLoad={() => void feed.query().fetchNextPage()}
+                        />
+                    </Show>
+                </QueryBoundary>
             </Show>
         </Layout>
     );
