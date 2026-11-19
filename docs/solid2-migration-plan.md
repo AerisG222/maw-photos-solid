@@ -321,6 +321,21 @@ In this order, since each makes the next one's errors legible:
 - §2.7: delete context wrappers.
 - `createProjection` for list-shaped derived state (bulk edit, selection sets in people grid) so per-item reactivity replaces whole-list recomputation.
 
+**Progress (2026-11-19):**
+
+- §2.2 done where it applied, each with a test that fails on the old code:
+  - Writable derived signals for PlaceSearchBar, ClanNameDialog, MetadataEditorCard, AccessCard, BulkEditCategoryAccessCard and CommentsCard (c1d5a5a, 42b0cb8, 1ca9ef8).
+  - Three of those also read the photo id in the compute. solid-query 6 reconciles a new answer in place, so between two photos with the same empty answer nothing notifies. Typed GPS, ticked roles and a half-written comment had carried over to the next photo; the comment could be posted beneath the wrong photo.
+  - YearFilter: listing reads the address (`useCategoryYear`), and the copy into settings stays as the persistence side effect (5c25ee0).
+  - Account status is read from its query in AuthProvider. The query client now sits above it (1d515a2).
+  - Bulk edit: selection is an id store beside a keyed `createProjection` of the photos (65adb14).
+  - The redirect effects are already split effects on runtime state (breakpoint, loaded data), so nothing moves to `beforeLoad`.
+  - People grid selection stays a `Set` signal: a toggle rechecks each card's flag but redraws none.
+- §2.7 done: 18 context hooks are plain `useContext` (dc6c7aa). Solid 2 throws for a missing provider.
+- **Open, needs a decision and a browser:**
+  - §2.3 optimistic favorites: the heart would flip on click, not on the confirmed save. Deleting `_favoritePulse` rests on tiles keeping identity across refetch under v6, which is not yet seen in a browser.
+  - §2.4 `<Loading>`/`<Errored>` per region in place of `AsyncBoundary`.
+
 ### Phase 5: Measure
 
 Before and after, same machine, production build:
