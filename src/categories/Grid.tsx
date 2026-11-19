@@ -1,4 +1,4 @@
-import { Component, For } from "solid-js";
+import { Component, For, Show } from "solid-js";
 
 import { useCategoriesByYear } from "./hooks/useCategoriesByYear";
 
@@ -10,11 +10,11 @@ import NoCategoriesMatch from "./components/NoCategoriesMatch";
 import Layout from "../_components/layout/Layout";
 import PageHeader from "../_components/layout/PageHeader";
 import SkeletonGrid from "../_components/loading/SkeletonGrid";
-import AsyncBoundary from "../_components/state/AsyncBoundary";
+import QueryBoundary from "../_components/state/QueryBoundary";
 import { favoriteSetter } from "../_models/utils/FavoriteUtils";
 
 const GridView: Component = () => {
-    const { categoriesToDisplay, noMatches, loadError, retryLoad, setIsFavoriteMutation } =
+    const { categoriesToDisplay, noMatches, answers, setIsFavoriteMutation } =
         useCategoriesByYear();
 
     const setIsFavorite = favoriteSetter(setIsFavoriteMutation);
@@ -39,31 +39,29 @@ const GridView: Component = () => {
             {/* outside the boundary: the name and the filters do not wait for the data */}
             <PageHeader title="Categories" pinned={false} actions={<CategoryFilterBar />} />
 
-            <AsyncBoundary
-                error={loadError()}
-                onRetry={retryLoad}
+            <QueryBoundary
                 errorTitle="Could not load categories"
-                when={categoriesToDisplay()}
                 skeleton={<SkeletonGrid />}
-                isEmpty={noMatches()}
-                empty={<NoCategoriesMatch />}
+                on={answers()}
             >
-                <For
-                    each={Object.keys(categoriesToDisplay()!)
-                        .map(x => parseInt(x, 10))
-                        .sort()
-                        .reverse()}
-                >
-                    {(year, idx) => (
-                        <YearGrid
-                            year={year}
-                            categories={categoriesToDisplay()![year] ?? []}
-                            enableEagerLoading={idx() <= 3}
-                            setIsFavorite={setIsFavorite}
-                        />
-                    )}
-                </For>
-            </AsyncBoundary>
+                <Show when={!noMatches()} fallback={<NoCategoriesMatch />}>
+                    <For
+                        each={Object.keys(categoriesToDisplay())
+                            .map(x => parseInt(x, 10))
+                            .sort()
+                            .reverse()}
+                    >
+                        {(year, idx) => (
+                            <YearGrid
+                                year={year}
+                                categories={categoriesToDisplay()[year] ?? []}
+                                enableEagerLoading={idx() <= 3}
+                                setIsFavorite={setIsFavorite}
+                            />
+                        )}
+                    </For>
+                </Show>
+            </QueryBoundary>
         </Layout>
     );
 };

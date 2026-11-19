@@ -2,10 +2,8 @@ import { createMemo } from "solid-js";
 
 import { Category } from "../../_models/Category";
 import { useCategoriesContext } from "../../_contexts/api/CategoriesContext";
-import { UseQueryResult } from "@tanstack/solid-query";
-import { CategoryIdsForYearResult } from "../../_contexts/api/models/CategoryIdsForYearResult";
 import { Uuid } from "../../_models/Uuid";
-import { findQueryError, refetchQueries } from "../../_components/error/_queryError";
+import { suspending } from "../../_contexts/api/_queryHooks";
 import { useMediaContext } from "../../_contexts/api/MediaContext";
 import { countCategoryFilters, filterCategories } from "../_filters";
 import { useCleanCategoriesSearch } from "./useCategoryFilters";
@@ -58,50 +56,49 @@ export const useCategoriesByYear = () => {
     */
     const restricted = restrictedMediaQuery(() => !!filters().restricted);
 
-    const allCategoriesReady = () =>
-        allCategories.length > 0 && !allCategories.some(result => result.isPending);
-
-    const categoryIdsWithoutGpsReady = () =>
-        categoryIdsWithoutGps.length > 0 && !categoryIdsWithoutGps.some(result => result.isPending);
-
-    const getCategoryIdsWithoutGpsForYear = (
-        year: number,
-        categoryIdsWithoutGpsResult: UseQueryResult<CategoryIdsForYearResult, Error>[]
-    ) => categoryIdsWithoutGpsResult.find(x => x.data?.year === year)?.data?.categoryIds;
-
     /*
        Each filter holds the screen back until its own data is in, rather than
        showing every category and then shrinking. A year left with nothing is
        dropped while filtering, rather than a heading over an empty space.
+
+       Every query is read through `suspending`, so this is for a QueryBoundary:
+       until the years, each year's categories and whatever the filters need have
+       all landed it waits, and any of them failing is the boundary's to show -
+       and its retry runs the one that failed. The year list is waited on too,
+       for "all": until it lands there are no years to ask for, and an empty
+       listing would read as a library with nothing in it.
     */
     const categoriesToDisplay = createMemo(() => {
-        if (!allCategoriesReady()) {
-            return undefined;
+        if (year() === "all") {
+            void suspending(years).data;
         }
 
-        if (filters().noGps && !categoryIdsWithoutGpsReady()) {
-            return undefined;
-        }
+        const withoutGps = filters().noGps
+            ? new Map(
+                  categoryIdsWithoutGps.map(result => {
+                      const { data } = suspending(result);
 
-        if (filters().restricted && !restricted.isSuccess) {
-            return undefined;
-        }
+                      return [data.year, data.categoryIds] as const;
+                  })
+              )
+            : undefined;
 
-        const restrictedCategoryIds = new Set<Uuid>((restricted.data ?? []).map(r => r.categoryId));
+        const restrictedCategoryIds = new Set<Uuid>(
+            filters().restricted ? suspending(restricted).data.map(r => r.categoryId) : []
+        );
         const isFiltering = countCategoryFilters(filters()) > 0;
 
         return allCategories.reduce<Record<number, Category[]>>((acc, result) => {
-            if (result.data) {
-                const categories = filterCategories(
-                    result.data.categories,
-                    filters(),
-                    getCategoryIdsWithoutGpsForYear(result.data.year, categoryIdsWithoutGps),
-                    restrictedCategoryIds
-                );
+            const { data } = suspending(result);
+            const categories = filterCategories(
+                data.categories,
+                filters(),
+                withoutGps?.get(data.year),
+                restrictedCategoryIds
+            );
 
-                if (categories.length > 0 || !isFiltering) {
-                    acc[result.data.year] = categories;
-                }
+            if (categories.length > 0 || !isFiltering) {
+                acc[data.year] = categories;
             }
 
             return acc;
@@ -109,36 +106,15 @@ export const useCategoriesByYear = () => {
     });
 
     // filtered down to nothing, rather than a library with nothing in it
-    const noMatches = () => {
-        const display = categoriesToDisplay();
-
-        return (
-            !!display && Object.keys(display).length === 0 && countCategoryFilters(filters()) > 0
-        );
-    };
+    const noMatches = () =>
+        Object.keys(categoriesToDisplay()).length === 0 && countCategoryFilters(filters()) > 0;
 
     /*
-       The screen is fed by the year list plus one query per year, so any of
-       them failing leaves `categoriesToDisplay` undefined - indistinguishable
-       from still loading unless the failure is surfaced separately.
+       What the listing is an answer to. Another year, or a filter that needs data
+       of its own, is another answer - its skeleton rather than the last one's
+       categories. The other filters only narrow what is already here.
     */
-    const loadError = () =>
-        findQueryError([
-            years,
-            ...allCategories,
-            // only consulted while the missing-gps filter is on
-            ...(filters().noGps ? categoryIdsWithoutGps : []),
-            // and this while the restricted filter is
-            ...(filters().restricted ? [restricted] : [])
-        ]);
+    const answers = () => [year(), !!filters().noGps, !!filters().restricted];
 
-    const retryLoad = () =>
-        refetchQueries([
-            years,
-            ...allCategories,
-            ...categoryIdsWithoutGps,
-            ...(filters().restricted ? [restricted] : [])
-        ]);
-
-    return { categoriesToDisplay, noMatches, loadError, retryLoad, setIsFavoriteMutation };
+    return { categoriesToDisplay, noMatches, answers, setIsFavoriteMutation };
 };
