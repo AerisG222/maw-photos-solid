@@ -274,12 +274,5 @@ export const PlacesProvider: ParentComponent = props => {
     );
 };
 
-export const usePlacesContext = () => {
-    const ctx = useContext(PlacesContext);
-
-    if (ctx) {
-        return ctx;
-    }
-
-    throw new Error("Places context not provided by ancestor component!");
-};
+// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
+export const usePlacesContext = () => useContext(PlacesContext);

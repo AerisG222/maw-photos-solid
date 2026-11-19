@@ -153,12 +153,5 @@ export const SearchProvider: ParentComponent = props => {
     );
 };
 
-export const useSearchContext = () => {
-    const ctx = useContext(SearchContext);
-
-    if (ctx) {
-        return ctx;
-    }
-
-    throw new Error("Search context not provided by ancestor component!");
-};
+// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
+export const useSearchContext = () => useContext(SearchContext);

@@ -178,12 +178,5 @@ export const ClansProvider: ParentComponent = props => {
     );
 };
 
-export const useClansContext = () => {
-    const ctx = useContext(ClansContext);
-
-    if (ctx) {
-        return ctx;
-    }
-
-    throw new Error("Clans context not provided by ancestor component!");
-};
+// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
+export const useClansContext = () => useContext(ClansContext);

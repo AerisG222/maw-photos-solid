@@ -32,12 +32,5 @@ export const FullscreenProvider: ParentComponent = props => {
     );
 };
 
-export const useFullscreenContext = () => {
-    const ctx = useContext(FullscreenContext);
-
-    if (ctx) {
-        return ctx;
-    }
-
-    throw new Error("Fullscreen context not provided by ancestor component!");
-};
+// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
+export const useFullscreenContext = () => useContext(FullscreenContext);

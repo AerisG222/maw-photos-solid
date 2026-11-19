@@ -24,12 +24,5 @@ export const WindowSizeProvider: ParentComponent = props => {
     return <WindowSizeContext value={[size, {}]}>{props.children}</WindowSizeContext>;
 };
 
-export const useWindowSizeContext = () => {
-    const ctx = useContext(WindowSizeContext);
-
-    if (ctx) {
-        return ctx;
-    }
-
-    throw new Error("Window Size context not provided by ancestor component!");
-};
+// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
+export const useWindowSizeContext = () => useContext(WindowSizeContext);

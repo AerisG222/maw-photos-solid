@@ -207,15 +207,8 @@ export const AuthProvider: ParentComponent = props => {
     );
 };
 
-export const useAuthContext = () => {
-    const ctx = useContext(AuthContext);
-
-    if (ctx) {
-        return ctx;
-    }
-
-    throw new Error("Auth context not provided by ancestor component!");
-};
+// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
+export const useAuthContext = () => useContext(AuthContext);
 
 function isRedirect(url: string) {
     const [, query] = url.split("?");

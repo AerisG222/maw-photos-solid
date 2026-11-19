@@ -49,12 +49,5 @@ export const ListingSettingsProvider: ParentComponent = props => {
     );
 };
 
-export const useListingSettingsContext = () => {
-    const ctx = useContext(ListingSettingsContext);
-
-    if (ctx) {
-        return ctx;
-    }
-
-    throw new Error("ListingSettings context not provided by ancestor component!");
-};
+// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
+export const useListingSettingsContext = () => useContext(ListingSettingsContext);

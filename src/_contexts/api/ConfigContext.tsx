@@ -140,12 +140,5 @@ export const ConfigProvider: ParentComponent = props => {
     );
 };
 
-export const useConfigContext = () => {
-    const ctx = useContext(ConfigContext);
-
-    if (ctx) {
-        return ctx;
-    }
-
-    throw new Error("Config context not provided by ancestor component!");
-};
+// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
+export const useConfigContext = () => useContext(ConfigContext);

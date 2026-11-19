@@ -146,12 +146,5 @@ export const PeopleProvider: ParentComponent = props => {
     );
 };
 
-export const usePeopleContext = () => {
-    const ctx = useContext(PeopleContext);
-
-    if (ctx) {
-        return ctx;
-    }
-
-    throw new Error("People context not provided by ancestor component!");
-};
+// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
+export const usePeopleContext = () => useContext(PeopleContext);

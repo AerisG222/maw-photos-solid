@@ -63,12 +63,5 @@ export const MediaBreakpointProvider: ParentComponent = props => {
     );
 };
 
-export const useMediaBreakpointContext = () => {
-    const ctx = useContext(MediaBreakpointContext);
-
-    if (ctx) {
-        return ctx;
-    }
-
-    throw new Error("MediaBreakpoint context not provided by ancestor component!");
-};
+// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
+export const useMediaBreakpointContext = () => useContext(MediaBreakpointContext);

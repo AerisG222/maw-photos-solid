@@ -88,12 +88,5 @@ export const AppSettingsProvider: ParentComponent = props => {
     );
 };
 
-export const useAppSettingsContext = () => {
-    const ctx = useContext(AppSettingsContext);
-
-    if (ctx) {
-        return ctx;
-    }
-
-    throw new Error("AppSettings context not provided by ancestor component!");
-};
+// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
+export const useAppSettingsContext = () => useContext(AppSettingsContext);

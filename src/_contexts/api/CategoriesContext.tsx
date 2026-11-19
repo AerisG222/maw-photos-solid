@@ -416,12 +416,5 @@ export const CategoriesProvider: ParentComponent = props => {
     );
 };
 
-export const useCategoriesContext = () => {
-    const ctx = useContext(CategoriesContext);
-
-    if (ctx) {
-        return ctx;
-    }
-
-    throw new Error("Categories context not provided by ancestor component!");
-};
+// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
+export const useCategoriesContext = () => useContext(CategoriesContext);

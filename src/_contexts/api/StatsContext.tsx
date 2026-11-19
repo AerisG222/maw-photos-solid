@@ -37,12 +37,5 @@ export const StatsProvider: ParentComponent = props => {
     );
 };
 
-export const useStatsContext = () => {
-    const ctx = useContext(StatsContext);
-
-    if (ctx) {
-        return ctx;
-    }
-
-    throw new Error("Stats context not provided by ancestor component!");
-};
+// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
+export const useStatsContext = () => useContext(StatsContext);

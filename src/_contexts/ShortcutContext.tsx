@@ -109,12 +109,5 @@ export const ShortcutProvider: ParentComponent = props => {
     );
 };
 
-export const useShortcutContext = () => {
-    const ctx = useContext(ShortcutContext);
-
-    if (ctx) {
-        return ctx;
-    }
-
-    throw new Error("Shortcut context not provided by ancestor component!");
-};
+// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
+export const useShortcutContext = () => useContext(ShortcutContext);

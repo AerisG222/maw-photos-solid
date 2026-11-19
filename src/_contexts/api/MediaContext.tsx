@@ -542,12 +542,5 @@ export const MediaProvider: ParentComponent = props => {
     );
 };
 
-export const useMediaContext = () => {
-    const ctx = useContext(MediaContext);
-
-    if (ctx) {
-        return ctx;
-    }
-
-    throw new Error("Media context not provided by ancestor component!");
-};
+// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
+export const useMediaContext = () => useContext(MediaContext);

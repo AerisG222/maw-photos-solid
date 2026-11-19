@@ -101,12 +101,5 @@ export const AreaSettingsProvider: ParentComponent = props => {
     );
 };
 
-export const useAreaSettingsContext = () => {
-    const ctx = useContext(AreaSettingsContext);
-
-    if (ctx) {
-        return ctx;
-    }
-
-    throw new Error("AreaSettings context not provided by ancestor component!");
-};
+// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
+export const useAreaSettingsContext = () => useContext(AreaSettingsContext);

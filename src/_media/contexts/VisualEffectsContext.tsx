@@ -217,15 +217,8 @@ export const VisualEffectsProvider: ParentComponent = props => {
     );
 };
 
-export const useVisualEffectsContext = () => {
-    const ctx = useContext(VisualEffectsContext);
-
-    if (ctx) {
-        return ctx;
-    }
-
-    throw new Error("VisualEffects context not provided by ancestor component!");
-};
+// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
+export const useVisualEffectsContext = () => useContext(VisualEffectsContext);
 
 /*
    Clear the adjustments when the photograph changes.
