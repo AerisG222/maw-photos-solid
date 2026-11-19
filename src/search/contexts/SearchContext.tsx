@@ -16,7 +16,6 @@ import { useAreaSettingsContext } from "../../_contexts/settings/AreaSettingsCon
 import { KEY_UI_RECENT_SEARCHES, loadJson } from "../../_contexts/settings/_storage";
 import { rememberSearch } from "../_recentSearches";
 import { MediaFilters } from "../../_models/MediaFilters";
-import { hasPages } from "../../_components/error/_queryError";
 
 export interface SearchState {
     readonly term: string;
@@ -42,12 +41,6 @@ export type SearchContextValue = [
             query: Accessor<string>,
             filters?: Accessor<MediaFilters>
         ) => UseInfiniteQueryResult<InfiniteData<SearchResults<Category> | undefined>, Error>;
-        allSearchResults: (
-            searchQuery: UseInfiniteQueryResult<
-                InfiniteData<SearchResults<Category> | undefined>,
-                Error
-            >
-        ) => Category[];
         setIsFavoriteMutation: UseMutationResult<
             Response,
             Error,
@@ -111,25 +104,6 @@ export const SearchProvider: ParentComponent = props => {
         }
     };
 
-    const allSearchResults = (
-        searchQuery: UseInfiniteQueryResult<
-            InfiniteData<SearchResults<Category> | undefined>,
-            Error
-        >
-    ) => {
-        const cats: Category[] = [];
-
-        if (hasPages(searchQuery)) {
-            for (const page of searchQuery.data?.pages ?? []) {
-                if (page) {
-                    cats.push(...page.results);
-                }
-            }
-        }
-
-        return cats;
-    };
-
     return (
         <SearchContext
             value={[
@@ -143,7 +117,6 @@ export const SearchProvider: ParentComponent = props => {
                     removeRecentSearch,
                     clearRecentSearches,
                     categorySearchQuery,
-                    allSearchResults,
                     setIsFavoriteMutation
                 }
             ]}

@@ -1,4 +1,4 @@
-import { Accessor, Component } from "solid-js";
+import { Accessor, Component, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
 import { useSearchContext } from "./contexts/SearchContext";
@@ -10,9 +10,9 @@ import Layout from "../_components/layout/Layout";
 import SearchBar from "./components/SearchBar";
 import SearchFilterMenu from "./components/SearchFilterMenu";
 import { useSearchFilters } from "./useSearchFilters";
-import AsyncBoundary from "../_components/state/AsyncBoundary";
+import QueryBoundary from "../_components/state/QueryBoundary";
 import LoadMore from "../_components/listing/LoadMore";
-import { hasPages } from "../_components/error/_queryError";
+import { suspending } from "../_contexts/api/_queryHooks";
 import EmptyState from "../_components/state/EmptyState";
 
 export type SetIsFavorite = (category: Category, isFavorite: boolean) => void;
@@ -39,8 +39,7 @@ interface Props {
    the query now exist once, and a view only says how to lay out what came back.
 */
 const SearchPage: Component<Props> = props => {
-    const [state, { categorySearchQuery, allSearchResults, setIsFavoriteMutation }] =
-        useSearchContext();
+    const [state, { categorySearchQuery, setIsFavoriteMutation }] = useSearchContext();
     const { filters, activeCount, clear } = useSearchFilters();
     /*
        One subscription, re-keyed by the term. Rebuilding the query inside an
@@ -48,6 +47,14 @@ const SearchPage: Component<Props> = props => {
        and every leaked observer kept its query active for later invalidations.
     */
     const searchQuery = categorySearchQuery(() => state.activeTerm, filters);
+    /*
+       The same query, read under the QueryBoundary below: the first page of each
+       term is waited on there, and a failure with nothing to show is the
+       boundary's. A page after the first that fails leaves the pages already
+       here, with LoadMore offering to try again.
+    */
+    const listed = suspending(searchQuery);
+    const results = () => listed.data.pages.flatMap(page => page?.results ?? []);
 
     const setIsFavorite = favoriteSetter(setIsFavoriteMutation);
 
@@ -56,39 +63,43 @@ const SearchPage: Component<Props> = props => {
             <SearchBar filterMenu={<SearchFilterMenu />} />
 
             {/*
-                the toolbar and search bar stay put so the term can be retried or
-                edited. The ready check also covers "no term yet": that query
-                never runs, so it sits pending-but-idle forever and would
-                otherwise skeleton an empty page.
+                The toolbar and search bar stay put so the term can be retried or
+                edited. No term yet is no query - it never runs, and reading it
+                would wait for good - so the results are not there to read.
             */}
-            <AsyncBoundary
-                queries={[searchQuery]}
-                errorTitle="Search could not be completed"
-                when={!state.activeTerm || hasPages(searchQuery)}
-                skeleton={props.skeleton}
-                isEmpty={!!state.activeTerm && allSearchResults(searchQuery).length === 0}
-                empty={
-                    <EmptyState
-                        icon="icon-[ic--round-search-off]"
-                        title={
-                            activeCount() > 0
-                                ? "No categories match these filters"
-                                : "No categories match that search"
+            <Show when={state.activeTerm}>
+                <QueryBoundary
+                    errorTitle="Search could not be completed"
+                    skeleton={props.skeleton}
+                    // another term is another answer: its skeleton, not the last one's results
+                    on={state.activeTerm}
+                >
+                    <Show
+                        when={results().length > 0}
+                        fallback={
+                            <EmptyState
+                                icon="icon-[ic--round-search-off]"
+                                title={
+                                    activeCount() > 0
+                                        ? "No categories match these filters"
+                                        : "No categories match that search"
+                                }
+                                actionLabel={activeCount() > 0 ? "Clear filters" : undefined}
+                                onAction={clear}
+                            />
                         }
-                        actionLabel={activeCount() > 0 ? "Clear filters" : undefined}
-                        onAction={clear}
-                    />
-                }
-            >
-                {props.results(() => allSearchResults(searchQuery), setIsFavorite)}
+                    >
+                        {props.results(results, setIsFavorite)}
 
-                <LoadMore
-                    hasMore={searchQuery.hasNextPage}
-                    isLoading={searchQuery.isFetchingNextPage}
-                    failed={searchQuery.isFetchNextPageError}
-                    onLoad={() => void searchQuery.fetchNextPage()}
-                />
-            </AsyncBoundary>
+                        <LoadMore
+                            hasMore={searchQuery.hasNextPage}
+                            isLoading={searchQuery.isFetchingNextPage}
+                            failed={searchQuery.isFetchNextPageError}
+                            onLoad={() => void searchQuery.fetchNextPage()}
+                        />
+                    </Show>
+                </QueryBoundary>
+            </Show>
         </Layout>
     );
 };
