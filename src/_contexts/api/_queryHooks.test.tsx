@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { render, screen, waitFor } from "@solidjs/testing-library";
-import { Loading } from "solid-js";
+import { Loading, createMemo, createRoot, createSignal, flush } from "solid-js";
 import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
 
-import { useQueries, useQuery } from "./_queryHooks";
+import QueryBoundary from "../../_components/state/QueryBoundary";
+import { suspending, useQueries, useQuery } from "./_queryHooks";
 
 /*
    Against the real solid-query, not a mock: what is under test is how its
@@ -72,5 +73,83 @@ describe("the query hooks the contexts use", () => {
         ));
 
         await waitFor(() => expect(screen.getByText("years 2020,2021")).toBeTruthy());
+    });
+});
+
+describe("a settled query handed to a region under a QueryBoundary", () => {
+    const wait = () => new Promise(resolve => setTimeout(resolve, 10));
+
+    it("waits on the first answer, and a refetch holds nothing written meanwhile", async () => {
+        let asked = 0;
+        let answerRefetch!: () => void;
+        const queryClient = new QueryClient();
+        const [filter, setFilter] = createRoot(() => createSignal(""));
+
+        const Region = () => {
+            const names = suspending(
+                useQuery(() => ({
+                    queryKey: ["names"],
+                    queryFn: () => {
+                        asked++;
+
+                        return asked === 1
+                            ? Promise.resolve(["ann", "bob"])
+                            : new Promise<string[]>(resolve => {
+                                  answerRefetch = () => resolve(["ann", "bob", "bea"]);
+                              });
+                    }
+                }))
+            );
+            const shown = createMemo(() => names.data.filter(name => name.includes(filter())));
+
+            return <p data-testid="names">{shown().join(",")}</p>;
+        };
+
+        render(() => (
+            <QueryClientProvider client={queryClient}>
+                <QueryBoundary errorTitle="Could not load names" skeleton={<p>skeleton</p>}>
+                    <Region />
+                </QueryBoundary>
+            </QueryClientProvider>
+        ));
+
+        expect(screen.getByText("skeleton")).toBeTruthy();
+        await screen.findByText("ann,bob");
+
+        void queryClient.invalidateQueries({ queryKey: ["names"] });
+        await wait();
+
+        // typed while the people are being asked for again - after a favorite, say
+        setFilter("b");
+        flush();
+        expect(screen.getByTestId("names").textContent).toBe("bob");
+
+        answerRefetch();
+        await waitFor(() => expect(screen.getByTestId("names").textContent).toBe("bob,bea"));
+    });
+
+    it("throws a failure with nothing to show to the boundary", async () => {
+        const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+        const Region = () => {
+            const names = suspending(
+                useQuery(() => ({
+                    queryKey: ["down"],
+                    queryFn: () => Promise.reject<string[]>(new Error("down"))
+                }))
+            );
+
+            return <p>{names.data.join(",")}</p>;
+        };
+
+        render(() => (
+            <QueryClientProvider client={queryClient}>
+                <QueryBoundary errorTitle="Could not load names" skeleton={<p>skeleton</p>}>
+                    <Region />
+                </QueryBoundary>
+            </QueryClientProvider>
+        ));
+
+        expect(await screen.findByText("Could not load names")).toBeTruthy();
     });
 });

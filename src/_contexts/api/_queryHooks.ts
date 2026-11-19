@@ -3,6 +3,7 @@ import {
     useQueries as useQueriesBase,
     useQuery as useQueryBase
 } from "@tanstack/solid-query";
+import { latest } from "solid-js";
 
 /*
    solid-query's hooks, with `data` reading as undefined until there is data.
@@ -33,9 +34,16 @@ interface QueryState {
 
 const hasData = (result: QueryState) => result.isSuccess || result.isRefetchError;
 
+// the library's own result behind a settled one - see `suspending`
+const RAW = Symbol("raw query result");
+
 const settled = <T extends object>(result: T): T =>
     new Proxy(result, {
         get: (target, key, receiver) => {
+            if (key === RAW) {
+                return target;
+            }
+
             if (key === "data") {
                 const state = target as unknown as QueryState;
 
@@ -91,3 +99,26 @@ const useQueriesSettled = (options: QueriesArgs[0], client?: QueriesArgs[1]) => 
 };
 
 export const useQueries = useQueriesSettled as unknown as typeof useQueriesBase;
+
+/*
+   A query result for a region that has moved under a QueryBoundary: there,
+   reading `data` before the first answer waits for it, and a failure with
+   nothing to show throws to the boundary. Read it nowhere else - outside a
+   boundary that wait holds the whole screen.
+
+   Read through `latest`, so a refetch holds nothing. Read plainly, a query
+   being asked again is pending, and Solid holds any write whose readers
+   depend on it until the answer lands: favoriting somebody refetches the
+   people, and typing in the name filter meanwhile did nothing until it had.
+   The region shows what it has, and the new answer when it comes.
+*/
+export const suspending = <T extends { readonly data: unknown }>(result: T): T => {
+    const raw = ((result as Record<symbol, unknown>)[RAW] as T | undefined) ?? result;
+
+    return new Proxy(raw, {
+        get: (target, key, receiver) =>
+            key === "data"
+                ? latest(() => target.data)
+                : (Reflect.get(target, key, receiver) as unknown)
+    });
+};

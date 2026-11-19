@@ -6,6 +6,7 @@ import { personRowHeight } from "../_components/listing/_rows";
 import { afterSuccess } from "../_contexts/api/afterSuccess";
 import { useClansContext } from "../_contexts/api/ClansContext";
 import { usePeopleContext } from "../_contexts/api/PeopleContext";
+import { suspending } from "../_contexts/api/_queryHooks";
 import { useListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
 import { Clan } from "../_models/Clan";
 import { Person } from "../_models/Person";
@@ -16,7 +17,7 @@ import { EAGER_THRESHOLD } from "../_models/utils/Constants";
 import ClanNameDialog from "./components/ClanNameDialog";
 import ConfirmDialog from "../_components/overlay/ConfirmDialog";
 import ClanSection from "./components/ClanSection";
-import AsyncBoundary from "../_components/state/AsyncBoundary";
+import QueryBoundary from "../_components/state/QueryBoundary";
 import Layout from "../_components/layout/Layout";
 import PageHeader from "../_components/layout/PageHeader";
 import { useAreaSettingsContext } from "../_contexts/settings/AreaSettingsContext";
@@ -70,7 +71,8 @@ const GridView: Component = () => {
     const [renaming, setRenaming] = createSignal<Clan | undefined>();
     const [deleting, setDeleting] = createSignal<Clan | undefined>();
 
-    const people = peopleQuery();
+    // under the QueryBoundary below: read before it lands, the list waits for it
+    const people = suspending(peopleQuery());
     const clans = clansQuery();
 
     /*
@@ -98,7 +100,7 @@ const GridView: Component = () => {
 
     const peopleToDisplay = createMemo(() => {
         const term = filter().trim().toLocaleLowerCase();
-        const candidates = people.data ?? [];
+        const candidates = people.data;
         const all = favoritesOnly() ? candidates.filter(p => p.isFavorite) : candidates;
         const matches = term
             ? all.filter(person => person.name.toLocaleLowerCase().includes(term))
@@ -258,52 +260,50 @@ const GridView: Component = () => {
                 </Show>
             </PageHeader>
 
-            <AsyncBoundary
-                queries={[people]}
-                errorTitle="Could not load people"
-                when={people.isSuccess}
-                skeleton={<SkeletonGrid />}
-                isEmpty={people.data?.length === 0}
-                empty={<EmptyLibrary />}
-            >
-                <Show when={!isPicking()}>
-                    <ClanSection
-                        clans={clans}
-                        onCreate={startCreate}
-                        onEditMembers={startEditMembers}
-                        onRename={startRename}
-                        onDelete={setDeleting}
-                    />
-                </Show>
-
-                <Show
-                    when={peopleToDisplay().length > 0}
-                    fallback={
-                        <NoMatches
-                            favoritesOnly={favoritesOnly()}
-                            clear={() => setFavoritesOnly(false)}
+            <QueryBoundary errorTitle="Could not load people" skeleton={<SkeletonGrid />}>
+                <Show when={people.data.length > 0} fallback={<EmptyLibrary />}>
+                    <Show when={!isPicking()}>
+                        <ClanSection
+                            clans={clans}
+                            onCreate={startCreate}
+                            onEditMembers={startEditMembers}
+                            onRename={startRename}
+                            onDelete={setDeleting}
                         />
-                    }
-                >
-                    <ListingSurface
-                        animate
-                        class="mb-4"
-                        estimatedRowHeight={personRowHeight(THUMBNAIL_WIDTH, listing.labels.people)}
-                        items={peopleToDisplay()}
-                    >
-                        {(person, index) => (
-                            <PersonCard
-                                person={person}
-                                eager={index <= EAGER_THRESHOLD}
-                                selectable={isPicking()}
-                                selected={selected().has(person.id)}
-                                setIsFavorite={setIsFavorite}
-                                toggleSelected={toggleSelected}
+                    </Show>
+
+                    <Show
+                        when={peopleToDisplay().length > 0}
+                        fallback={
+                            <NoMatches
+                                favoritesOnly={favoritesOnly()}
+                                clear={() => setFavoritesOnly(false)}
                             />
-                        )}
-                    </ListingSurface>
+                        }
+                    >
+                        <ListingSurface
+                            animate
+                            class="mb-4"
+                            estimatedRowHeight={personRowHeight(
+                                THUMBNAIL_WIDTH,
+                                listing.labels.people
+                            )}
+                            items={peopleToDisplay()}
+                        >
+                            {(person, index) => (
+                                <PersonCard
+                                    person={person}
+                                    eager={index <= EAGER_THRESHOLD}
+                                    selectable={isPicking()}
+                                    selected={selected().has(person.id)}
+                                    setIsFavorite={setIsFavorite}
+                                    toggleSelected={toggleSelected}
+                                />
+                            )}
+                        </ListingSurface>
+                    </Show>
                 </Show>
-            </AsyncBoundary>
+            </QueryBoundary>
 
             <ClanNameDialog
                 open={naming() !== "off"}
