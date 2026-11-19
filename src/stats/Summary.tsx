@@ -12,7 +12,7 @@ import Layout from "../_components/layout/Layout";
 import StatBar from "./components/StatBar";
 import StatLayout from "./components/StatLayout";
 import Treemap from "./components/Treemap";
-import AsyncBoundary from "../_components/state/AsyncBoundary";
+import QueryBoundary from "../_components/state/QueryBoundary";
 import SkeletonChart from "../_components/state/SkeletonChart";
 import Header from "./components/Header";
 import { statsSummaryRoute, statsYearRoute } from "./_routeTree";
@@ -77,46 +77,35 @@ const ViewCombined: Component = () => {
         return undefined;
     };
 
-    // a memo, as Year's is: the chart redraws on every new array it is handed
-    const treeData = createMemo(() => {
-        if (stats.isSuccess && stats.data) {
-            const res = [];
-
-            for (const stat of stats.data) {
-                res.push({ name: stat.year?.toString(), value: getSumForYear(stat) });
-            }
-
-            return res;
-        }
-
-        return [];
-    });
+    /*
+       Memos, so the chart is handed a new array only when the numbers change -
+       it redraws on every one. They read the answer outright: under the
+       boundary below, a read before it lands waits for it.
+    */
+    const treeData = createMemo(() =>
+        stats.data.map(stat => ({ name: stat.year?.toString(), value: getSumForYear(stat) }))
+    );
 
     const statbarData = createMemo(() => {
-        let yearCount = 0;
         let categoryCount = 0;
         let mediaCount = 0;
         let mediaSize = 0;
         let duration = 0;
 
-        if (stats.isSuccess && stats.data) {
-            yearCount = stats.data.length;
+        for (const stat of stats.data) {
+            categoryCount += stat.categoryCount;
 
-            for (const stat of stats.data) {
-                categoryCount += stat.categoryCount;
-
-                for (const mediaTypeStat of stat.mediaTypeStats) {
-                    if (searchType() === mediaTypeStat.mediaType || searchType() === "all") {
-                        mediaCount += mediaTypeStat.mediaCount;
-                        mediaSize += mediaTypeStat.fileSize;
-                        duration += mediaTypeStat.duration;
-                    }
+            for (const mediaTypeStat of stat.mediaTypeStats) {
+                if (searchType() === mediaTypeStat.mediaType || searchType() === "all") {
+                    mediaCount += mediaTypeStat.mediaCount;
+                    mediaSize += mediaTypeStat.fileSize;
+                    duration += mediaTypeStat.duration;
                 }
             }
         }
 
         return {
-            yearCount,
+            yearCount: stats.data.length,
             categoryCount,
             mediaCount,
             mediaSize,
@@ -146,10 +135,8 @@ const ViewCombined: Component = () => {
                 />
             }
         >
-            <AsyncBoundary
-                queries={[stats]}
+            <QueryBoundary
                 errorTitle="Could not load statistics"
-                when={stats.isSuccess}
                 skeleton={<SkeletonChart />}
             >
                 <StatLayout>
@@ -169,7 +156,7 @@ const ViewCombined: Component = () => {
                         />
                     </div>
                 </StatLayout>
-            </AsyncBoundary>
+            </QueryBoundary>
         </Layout>
     );
 };

@@ -1,6 +1,11 @@
 import { Accessor, createContext, ParentComponent, useContext } from "solid-js";
-import { UseQueryResult } from "@tanstack/solid-query";
-import { useQuery } from "./_queryHooks";
+/*
+   The library's own hook, not `_queryHooks`: both statistics screens read
+   these inside a QueryBoundary, so a first read is meant to suspend and a
+   failure to throw to it. Anything reading them outside one would hold the
+   screen - see `_queryHooks.ts`.
+*/
+import { UseQueryResult, useQuery } from "@tanstack/solid-query";
 
 import { useAuthContext } from "../AuthContext";
 import { statsByYearQueryOptions, statsForYearQueryOptions } from "./_statsQueries";

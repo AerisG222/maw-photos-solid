@@ -13,7 +13,7 @@ import StatBar from "./components/StatBar";
 import Treemap from "./components/Treemap";
 import StatLayout from "./components/StatLayout";
 import Header from "./components/Header";
-import AsyncBoundary from "../_components/state/AsyncBoundary";
+import QueryBoundary from "../_components/state/QueryBoundary";
 import SkeletonChart from "../_components/state/SkeletonChart";
 import { statsYearRoute } from "./_routeTree";
 
@@ -41,21 +41,20 @@ const ViewYear: Component = () => {
         let mediaSize = 0;
         let duration = 0;
 
-        if (stats.isSuccess && stats.data) {
-            for (const stat of stats.data) {
-                for (const mediaTypeStat of stat.mediaTypeStats) {
-                    if (searchType() === mediaTypeStat.mediaType || searchType() === "all") {
-                        mediaCount += mediaTypeStat.mediaCount;
-                        mediaSize += mediaTypeStat.fileSize;
-                        duration += mediaTypeStat.duration;
-                    }
+        // read outright: under the boundary below, a read before the answer waits for it
+        for (const stat of stats.data) {
+            for (const mediaTypeStat of stat.mediaTypeStats) {
+                if (searchType() === mediaTypeStat.mediaType || searchType() === "all") {
+                    mediaCount += mediaTypeStat.mediaCount;
+                    mediaSize += mediaTypeStat.fileSize;
+                    duration += mediaTypeStat.duration;
                 }
             }
         }
 
         return {
             yearCount: 1,
-            categoryCount: stats.data?.length ?? 0,
+            categoryCount: stats.data.length,
             mediaCount,
             mediaSize,
             duration
@@ -104,19 +103,9 @@ const ViewYear: Component = () => {
         throw Error("Unexpected mode!");
     };
 
-    const treeData = createMemo(() => {
-        if (stats.isSuccess && stats.data) {
-            const res = [];
-
-            for (const stat of stats.data) {
-                res.push({ name: stat.categoryName, value: getSumForCategory(stat) });
-            }
-
-            return res;
-        }
-
-        return [];
-    });
+    const treeData = createMemo(() =>
+        stats.data.map(stat => ({ name: stat.categoryName, value: getSumForCategory(stat) }))
+    );
 
     return (
         <Layout
@@ -132,11 +121,11 @@ const ViewYear: Component = () => {
                 this screen previously rendered an empty treemap both while the
                 statistics were still arriving and after they had failed
             */}
-            <AsyncBoundary
-                queries={[stats]}
+            <QueryBoundary
                 errorTitle="Could not load statistics"
-                when={stats.isSuccess}
                 skeleton={<SkeletonChart />}
+                // another year is another answer: its skeleton, not the last year's chart
+                on={params().year}
             >
                 <StatLayout>
                     <Header year={params().year} search={search()} />
@@ -154,7 +143,7 @@ const ViewYear: Component = () => {
                         />
                     </div>
                 </StatLayout>
-            </AsyncBoundary>
+            </QueryBoundary>
         </Layout>
     );
 };
