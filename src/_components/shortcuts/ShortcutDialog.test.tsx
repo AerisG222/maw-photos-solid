@@ -1,3 +1,4 @@
+import { flush } from "solid-js";
 import { cleanup, render } from "@solidjs/testing-library";
 import { afterEach, expect, test } from "vitest";
 
@@ -29,9 +30,11 @@ test("pressing ? opens the reference", () => {
         </ShortcutProvider>
     ));
 
+    flush();
     expect(document.body.textContent).not.toContain("Active Shortcuts");
 
     show(true);
 
+    flush();
     expect(document.body.textContent).toContain("Active Shortcuts");
 });

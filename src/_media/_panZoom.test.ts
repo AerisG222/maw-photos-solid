@@ -1,4 +1,4 @@
-import { createRoot, createSignal } from "solid-js";
+import { createRoot, createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { RESTING_SCALE, createPanZoom } from "./_panZoom";
@@ -51,9 +51,9 @@ const fire = (type: string, event: object = {}) =>
 const clickEvent = () => ({ preventDefault: vi.fn(), stopPropagation: vi.fn() });
 
 /*
-   Built outside the assertions, because Solid runs effects *after* the
-   `createRoot` callback returns - asserting inside it sees a component that has
-   not wired anything up yet.
+   Built outside the assertions and flushed, because Solid runs effects at the
+   end of the frame - asserting straight away sees a component that has not
+   wired anything up yet.
 */
 const build = (subject: () => unknown = () => "photo-1") => {
     const target = element();
@@ -65,6 +65,7 @@ const build = (subject: () => unknown = () => "photo-1") => {
         dispose = d;
         api = createPanZoom(() => target, subject);
     });
+    flush();
 
     return { api, dispose };
 };
@@ -160,10 +161,12 @@ describe("the zoom", () => {
         const { api, dispose } = build(subject);
 
         fire("panzoomzoom", { detail: { scale: 3 } });
+        flush();
         expect(api.isZoomed()).toBe(true);
 
         setSubject("photo-2");
 
+        flush();
         expect(api.isZoomed()).toBe(false);
         dispose();
     });
@@ -183,6 +186,7 @@ describe("the zoom", () => {
 
         options.handleStartEvent?.(event as unknown as Event);
 
+        flush();
         expect(event.preventDefault).not.toHaveBeenCalled();
         dispose();
     });
@@ -192,6 +196,8 @@ describe("the zoom", () => {
         const { dispose } = build();
 
         fire("panzoomzoom", { detail: { scale: 3 } });
+        // the zoom lands at the end of its frame; the drag that follows is a later one
+        flush();
 
         const event = { preventDefault: vi.fn(), stopPropagation: vi.fn() };
 
@@ -223,12 +229,14 @@ describe("an element not yet in the page", () => {
             );
         });
 
+        flush();
         expect(options.handleStartEvent).toBeUndefined();
 
         target.isConnected = true;
         await new Promise(resolve => requestAnimationFrame(resolve));
         await new Promise(resolve => requestAnimationFrame(resolve));
 
+        flush();
         expect(options.handleStartEvent).toBeDefined();
 
         dispose();

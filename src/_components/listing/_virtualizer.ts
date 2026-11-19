@@ -93,11 +93,20 @@ export function createVirtualizer<S extends Element, I extends Element>(
         return unmount;
     });
 
-    // options read in the compute; applying them publishes, which writes, so it waits for the apply
-    createRenderEffect(resolve, resolved => {
-        instance.setOptions(resolved);
-        publish(instance);
-    });
+    /*
+       Options read in the compute; applying them publishes, which writes, so it
+       waits for the apply. Deferred: the first run would only re-apply what the
+       instance was built with, and that run happens inside the component body,
+       where Solid 2 refuses the write.
+    */
+    createRenderEffect(
+        resolve,
+        resolved => {
+            instance.setOptions(resolved);
+            publish(instance);
+        },
+        { defer: true }
+    );
 
     return virtualizer;
 }

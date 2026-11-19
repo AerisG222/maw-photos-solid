@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 
 import LoadMore from "./LoadMore";
@@ -55,10 +55,12 @@ describe("asking for the next page", () => {
     test("waits until the end is near", () => {
         renderLoadMore();
 
+        flush();
         expect(onLoad).not.toHaveBeenCalled();
 
         report(true);
 
+        flush();
         expect(onLoad).toHaveBeenCalledOnce();
     });
 
@@ -68,6 +70,7 @@ describe("asking for the next page", () => {
         setIsLoading(true);
         report(true);
 
+        flush();
         expect(onLoad).not.toHaveBeenCalled();
     });
 
@@ -75,9 +78,13 @@ describe("asking for the next page", () => {
     test("asks again if the end is still near when a page lands", () => {
         const { setIsLoading } = renderLoadMore();
 
+        // each its own frame, as in the page: written in one, they would cancel out
         report(true);
+        flush();
         setIsLoading(true);
+        flush();
         setIsLoading(false);
+        flush();
 
         expect(onLoad).toHaveBeenCalledTimes(2);
     });
@@ -88,6 +95,7 @@ describe("asking for the next page", () => {
         setHasMore(false);
         report(true);
 
+        flush();
         expect(onLoad).not.toHaveBeenCalled();
     });
 });
@@ -103,6 +111,7 @@ describe("a page that fails", () => {
         setFailed(true);
         setIsLoading(false);
 
+        flush();
         expect(onLoad).not.toHaveBeenCalled();
     });
 
@@ -110,6 +119,7 @@ describe("a page that fails", () => {
         const { setFailed } = renderLoadMore();
 
         setFailed(true);
+        flush();
         fireEvent.click(screen.getByRole("button", { name: "Retry" }));
 
         expect(onLoad).toHaveBeenCalledOnce();

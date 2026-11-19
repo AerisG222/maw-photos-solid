@@ -1,3 +1,4 @@
+import { flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { INavigable } from "./INavigable";
@@ -26,6 +27,7 @@ describe("the slideshow", () => {
         slideshow.start();
         vi.advanceTimersByTime(4000);
 
+        flush();
         expect(slideshow.isPlaying()).toBe(true);
         expect(nav.moveNext).toHaveBeenCalledTimes(2);
     });
@@ -39,6 +41,7 @@ describe("the slideshow", () => {
         slideshow.start();
         vi.advanceTimersByTime(1000);
 
+        flush();
         expect(nav.moveNext).toHaveBeenCalledTimes(1);
     });
 
@@ -50,6 +53,7 @@ describe("the slideshow", () => {
         slideshow.stop();
         vi.advanceTimersByTime(3000);
 
+        flush();
         expect(slideshow.isPlaying()).toBe(false);
         expect(nav.moveNext).not.toHaveBeenCalled();
     });
@@ -62,6 +66,7 @@ describe("the slideshow", () => {
         slideshow.toggle();
         vi.advanceTimersByTime(3000);
 
+        flush();
         expect(slideshow.isPlaying()).toBe(false);
         expect(nav.moveNext).not.toHaveBeenCalled();
     });
@@ -72,6 +77,7 @@ describe("the slideshow", () => {
         slideshow.start();
         vi.advanceTimersByTime(1000);
 
+        flush();
         expect(slideshow.isPlaying()).toBe(false);
     });
 });

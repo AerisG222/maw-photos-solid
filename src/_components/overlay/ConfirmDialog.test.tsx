@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@solidjs/testing-library";
+import { cleanup, render, screen, fireEvent } from "@solidjs/testing-library";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import ConfirmDialog from "./ConfirmDialog";
@@ -56,11 +56,11 @@ describe("ConfirmDialog", () => {
             </ConfirmDialog>
         ));
 
-        screen.getByText("Delete").click();
+        fireEvent.click(screen.getByText("Delete"));
         expect(onConfirm).toHaveBeenCalledOnce();
         expect(onCancel).not.toHaveBeenCalled();
 
-        screen.getByText("Cancel").click();
+        fireEvent.click(screen.getByText("Cancel"));
         expect(onCancel).toHaveBeenCalledOnce();
     });
 
@@ -79,7 +79,7 @@ describe("ConfirmDialog", () => {
             </ConfirmDialog>
         ));
 
-        screen.getByText("Delete").click();
+        fireEvent.click(screen.getByText("Delete"));
 
         expect(onConfirm).not.toHaveBeenCalled();
     });

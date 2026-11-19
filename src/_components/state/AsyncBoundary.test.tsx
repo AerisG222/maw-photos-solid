@@ -1,4 +1,4 @@
-import { render } from "@solidjs/testing-library";
+import { render, fireEvent } from "@solidjs/testing-library";
 import type { JSX } from "@solidjs/web";
 
 import { describe, expect, test, vi } from "vitest";
@@ -87,7 +87,7 @@ describe("AsyncBoundary", () => {
             ]
         });
 
-        getByRole("button").click();
+        fireEvent.click(getByRole("button"));
 
         expect(failed).toHaveBeenCalledOnce();
         expect(healthy).toHaveBeenCalledOnce();
@@ -97,7 +97,7 @@ describe("AsyncBoundary", () => {
         const onRetry = vi.fn();
         const { getByRole } = boundary({ error: new Error("nope"), onRetry });
 
-        getByRole("button").click();
+        fireEvent.click(getByRole("button"));
 
         expect(onRetry).toHaveBeenCalledOnce();
     });

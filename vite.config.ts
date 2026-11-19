@@ -31,6 +31,15 @@ export default defineConfig({
         globals: true,
         isolate: false,
         setupFiles: ["src/_testing/setup.ts"],
+        /*
+           The Solid plugin runs solid-js and @solidjs/web through Vite, along
+           with the packages it can tell are built on them. The primitives'
+           helpers it cannot tell, and loaded by Node they reach @solidjs/web's
+           server build: `isServer` is true there, so every one that answers
+           the browser differently - breakpoints, window size - kept its server
+           fallback, and every test screen was a phone.
+        */
+        server: { deps: { inline: [/[\\/]node_modules[\\/]@solid-primitives[\\/]/] } },
         // transforming the tree is the largest share of a run, and it is the
         // same work every time - vitest 5 will keep it between runs if asked
         fsModuleCache: true

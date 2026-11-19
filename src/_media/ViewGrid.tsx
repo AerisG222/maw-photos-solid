@@ -213,8 +213,10 @@ const ViewGrid: Component<Props> = props => {
         };
 
         window.addEventListener("keydown", onKeyDown);
-        onCleanup(() => window.removeEventListener("keydown", onKeyDown));
+
+        return () => window.removeEventListener("keydown", onKeyDown);
     });
+
     const [sizeTarget, setSizeTarget] = createSignal<HTMLElement | undefined>(undefined);
     const elSize = createElementSize(sizeTarget);
     const windowSize = createWindowSize();

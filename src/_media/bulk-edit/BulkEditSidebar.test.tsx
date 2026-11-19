@@ -1,4 +1,5 @@
-import { cleanup, render, screen, within } from "@solidjs/testing-library";
+import { flush } from "solid-js";
+import { cleanup, render, screen, within, fireEvent } from "@solidjs/testing-library";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { MediaBreakpointProvider } from "../../_contexts/MediaBreakpointContext";
@@ -107,6 +108,7 @@ describe("the bulk edit tools", () => {
     test("sit alongside, as part of the page", () => {
         sidebar();
 
+        flush();
         expect(screen.getByRole("complementary", { name: "Bulk Edit Tools" })).toBeInTheDocument();
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
@@ -115,12 +117,14 @@ describe("the bulk edit tools", () => {
     test("offer no way to dismiss them", () => {
         sidebar();
 
+        flush();
         expect(screen.queryByLabelText("Close Bulk Edit Tools")).not.toBeInTheDocument();
     });
 
     test("and still carry the tools", () => {
         sidebar();
 
+        flush();
         expect(screen.getByText("Select All")).toBeInTheDocument();
         expect(screen.getByText("GPS")).toBeInTheDocument();
     });
@@ -128,6 +132,7 @@ describe("the bulk edit tools", () => {
     test("offer every filter as one choice", () => {
         sidebar();
 
+        flush();
         expect(screen.getByLabelText("All Photos")).toBeChecked();
         expect(screen.getByLabelText("Photos without GPS Data")).not.toBeChecked();
         expect(screen.getByLabelText("Photos with a GPS Override")).not.toBeChecked();
@@ -141,6 +146,7 @@ describe("the bulk edit tools", () => {
     test("point out restricted photos hidden from you", () => {
         sidebar({ hiddenCount: 2 });
 
+        flush();
         expect(
             screen.getByText(/2 restricted photos here are hidden from you/)
         ).toBeInTheDocument();
@@ -149,6 +155,7 @@ describe("the bulk edit tools", () => {
     test("stop pointing once they are on screen", () => {
         sidebar({ hiddenCount: 2, filter: "restricted" });
 
+        flush();
         expect(screen.queryByText(/hidden from you/)).not.toBeInTheDocument();
     });
 
@@ -156,6 +163,7 @@ describe("the bulk edit tools", () => {
     test("hold back clearing overrides until something is selected", () => {
         sidebar();
 
+        flush();
         expect(screen.getByRole("button", { name: "Clear Override" })).toBeDisabled();
     });
 
@@ -163,14 +171,16 @@ describe("the bulk edit tools", () => {
         const onClearOverride = vi.fn();
 
         sidebar({ selectedCount: 2, onClearOverride });
-        screen.getByRole("button", { name: "Clear Override" }).click();
+        fireEvent.click(screen.getByRole("button", { name: "Clear Override" }));
 
+        flush();
         expect(onClearOverride).toHaveBeenCalledOnce();
     });
 
     test("hold back restricting and unrestricting until something is selected", () => {
         sidebar();
 
+        flush();
         expect(screen.getByRole("button", { name: "Restrict" })).toBeDisabled();
         expect(screen.getByRole("button", { name: "Unrestrict" })).toBeDisabled();
     });
@@ -185,20 +195,23 @@ describe("the bulk edit tools", () => {
 
         sidebar({ selectedCount: 2, onRestrict });
 
+        flush();
         expect(photoAccess().getByLabelText("admin")).toBeChecked();
         expect(photoAccess().getByLabelText("friend")).not.toBeChecked();
 
-        photoAccess().getByLabelText("friend").click();
-        screen.getByRole("button", { name: "Restrict" }).click();
+        fireEvent.click(photoAccess().getByLabelText("friend"));
+        fireEvent.click(screen.getByRole("button", { name: "Restrict" }));
 
+        flush();
         expect(onRestrict).toHaveBeenCalledWith(["admin", "friend"]);
     });
 
     test("cannot restrict to no roles at all", () => {
         sidebar({ selectedCount: 2 });
 
-        photoAccess().getByLabelText("admin").click();
+        fireEvent.click(photoAccess().getByLabelText("admin"));
 
+        flush();
         expect(screen.getByRole("button", { name: "Restrict" })).toBeDisabled();
     });
 
@@ -206,14 +219,16 @@ describe("the bulk edit tools", () => {
         const onClearRestriction = vi.fn();
 
         sidebar({ selectedCount: 2, onClearRestriction });
-        screen.getByRole("button", { name: "Unrestrict" }).click();
+        fireEvent.click(screen.getByRole("button", { name: "Unrestrict" }));
 
+        flush();
         expect(onClearRestriction).toHaveBeenCalledOnce();
     });
 
     test("say why a restriction was refused", () => {
         sidebar({ restrictionMessages: ["There is no role named nope."] });
 
+        flush();
         expect(screen.getByText("There is no role named nope.")).toBeInTheDocument();
     });
 });
@@ -222,6 +237,7 @@ describe("the category access card", () => {
     test("says who the category is shared with, and ticks them", () => {
         sidebar({ categoryRoles: ["admin", "friend"] });
 
+        flush();
         expect(categoryAccess().getByText("admin, friend")).toBeInTheDocument();
         expect(categoryAccess().getByLabelText("admin")).toBeChecked();
         expect(categoryAccess().getByLabelText("friend")).toBeChecked();
@@ -234,20 +250,23 @@ describe("the category access card", () => {
 
         sidebar({ selectedCount: 0, onSaveCategoryRoles });
 
+        flush();
         expect(categoryAccess().getByRole("button", { name: "Save" })).toBeDisabled();
 
-        categoryAccess().getByLabelText("demo").click();
-        categoryAccess().getByRole("button", { name: "Save" }).click();
+        fireEvent.click(categoryAccess().getByLabelText("demo"));
+        fireEvent.click(categoryAccess().getByRole("button", { name: "Save" }));
 
+        flush();
         expect(onSaveCategoryRoles).toHaveBeenCalledWith(["admin", "demo", "friend"]);
     });
 
     test("puts the roles back on cancel", () => {
         sidebar();
 
-        categoryAccess().getByLabelText("friend").click();
-        categoryAccess().getByRole("button", { name: "Cancel" }).click();
+        fireEvent.click(categoryAccess().getByLabelText("friend"));
+        fireEvent.click(categoryAccess().getByRole("button", { name: "Cancel" }));
 
+        flush();
         expect(categoryAccess().getByLabelText("friend")).toBeChecked();
         expect(categoryAccess().getByRole("button", { name: "Save" })).toBeDisabled();
     });
@@ -256,14 +275,16 @@ describe("the category access card", () => {
     test("cannot be shared with no one", () => {
         sidebar({ categoryRoles: ["admin"] });
 
-        categoryAccess().getByLabelText("admin").click();
+        fireEvent.click(categoryAccess().getByLabelText("admin"));
 
+        flush();
         expect(categoryAccess().getByRole("button", { name: "Save" })).toBeDisabled();
     });
 
     test("say why a change was refused", () => {
         sidebar({ categoryRolesMessages: ["There is no role named nope."] });
 
+        flush();
         expect(categoryAccess().getByText("There is no role named nope.")).toBeInTheDocument();
     });
 
@@ -271,6 +292,7 @@ describe("the category access card", () => {
         test("count the selection", () => {
             sidebar({ selectedCount: 3 });
 
+            flush();
             expect(screen.getByText(/selected$/)).toHaveTextContent("3 photos selected");
             expect(screen.getAllByText("Applies to 3 selected photos.")).toHaveLength(2);
         });
@@ -278,6 +300,7 @@ describe("the category access card", () => {
         test("in the singular for one", () => {
             sidebar({ selectedCount: 1 });
 
+            flush();
             expect(screen.getByText(/selected$/)).toHaveTextContent("1 photo selected");
             expect(screen.getAllByText("Applies to 1 selected photo.")).toHaveLength(2);
         });
@@ -285,6 +308,7 @@ describe("the category access card", () => {
         test("ask for a selection when there is none", () => {
             sidebar({ selectedCount: 0 });
 
+            flush();
             expect(screen.getAllByText("Select photos to apply this to.")).toHaveLength(2);
         });
 
@@ -292,6 +316,7 @@ describe("the category access card", () => {
         test("warn about selected photos the filter is hiding", () => {
             sidebar({ selectedCount: 3, selectedNotShownCount: 2 });
 
+            flush();
             expect(screen.getByText(/not shown by this filter/)).toHaveTextContent(
                 "2 of them are not shown by this filter."
             );
@@ -300,6 +325,7 @@ describe("the category access card", () => {
         test("and say nothing about them when there are none", () => {
             sidebar({ selectedCount: 3 });
 
+            flush();
             expect(screen.queryByText(/not shown by this filter/)).not.toBeInTheDocument();
         });
     });

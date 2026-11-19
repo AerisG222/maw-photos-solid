@@ -48,14 +48,18 @@ export const ShortcutProvider: ParentComponent = props => {
        controls mounted alongside the incoming one's, and taking the application
        down over a transient overlap would be worse than the fault it is
        reporting.
+
+       Given the list from inside the write, which is the list as it now stands:
+       outside it, Solid 2 still shows the list as of the last frame, missing
+       anything registered alongside this in the same one.
     */
-    const warnOnCollision = (shortcutInfo: ShortcutInfo) => {
+    const warnOnCollision = (shortcuts: ShortcutInfo[], shortcutInfo: ShortcutInfo) => {
         if (!import.meta.env.DEV) {
             return;
         }
 
         const key = normalize(shortcutInfo.shortcut);
-        const held = state.shortcuts.find(
+        const held = shortcuts.find(
             existing =>
                 normalize(existing.shortcut) === key &&
                 existing.description !== shortcutInfo.description
@@ -70,8 +74,8 @@ export const ShortcutProvider: ParentComponent = props => {
 
     const addShortcut = (shortcutInfo: ShortcutInfo) => {
         if (shortcutInfo) {
-            warnOnCollision(shortcutInfo);
             setState(s => {
+                warnOnCollision(s.shortcuts, shortcutInfo);
                 s.shortcuts.push(shortcutInfo);
             });
         }
@@ -82,13 +86,14 @@ export const ShortcutProvider: ParentComponent = props => {
             return;
         }
 
-        const idx = state.shortcuts.findIndex(s => s.id === id);
+        // looked up inside the write, against the list as it now stands - see warnOnCollision
+        setState(s => {
+            const idx = s.shortcuts.findIndex(shortcut => shortcut.id === id);
 
-        if (idx >= 0) {
-            setState(s => {
+            if (idx >= 0) {
                 s.shortcuts.splice(idx, 1);
-            });
-        }
+            }
+        });
     };
 
     const setShowDialog = (doShow: boolean) => {

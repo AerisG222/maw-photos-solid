@@ -8,11 +8,13 @@ import { Accessor, createContext, ParentComponent, useContext } from "solid-js";
    DOM looking for something with `overflow-y: auto`, which works until a
    wrapper is added and then fails silently and invisibly.
 
-   Undefined where there is no Layout above, which is every test that renders a
-   listing on its own. A virtualised listing falls back to drawing everything,
-   which is what it did before and is right for a handful of items.
+   Null where there is no Layout above, which is every test that renders a
+   listing on its own - given as the default, since Solid 2 throws on reading a
+   context with neither a provider nor a default. A virtualised listing falls
+   back to drawing everything, which is what it did before and is right for a
+   handful of items.
 */
-const ScrollContainerContext = createContext<Accessor<HTMLElement | undefined>>();
+const ScrollContainerContext = createContext<Accessor<HTMLElement | undefined> | null>(null);
 
 export const ScrollContainerProvider: ParentComponent<{
     element: Accessor<HTMLElement | undefined>;

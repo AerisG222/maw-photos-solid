@@ -32,18 +32,14 @@ const ShortcutWrapper: ParentComponent<Props> = props => {
         }
     };
 
-    const registerShortcut = () => {
-        if (id || !props.shortcutKeys) {
+    const registerShortcut = (shortcut: string[], description: string) => {
+        if (id) {
             return;
         }
 
         id = createUniqueId();
 
-        addShortcut({
-            id,
-            shortcut: props.shortcutKeys,
-            description: props.name
-        });
+        addShortcut({ id, shortcut, description });
     };
 
     /*
@@ -106,13 +102,17 @@ const ShortcutWrapper: ParentComponent<Props> = props => {
         }
     );
 
+    // what goes in the help dialog, read where it tracks; undefined while the control is unavailable
     createEffect(
-        () => !!props.shortcutKeys && !props.disabled,
-        listed => {
-            if (!listed) {
+        () =>
+            props.shortcutKeys && !props.disabled
+                ? { keys: props.shortcutKeys, name: props.name }
+                : undefined,
+        listing => {
+            if (!listing) {
                 clearShortcut();
-            } else if (!id) {
-                registerShortcut();
+            } else {
+                registerShortcut(listing.keys, listing.name);
             }
         }
     );

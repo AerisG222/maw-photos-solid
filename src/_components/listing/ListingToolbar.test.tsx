@@ -1,3 +1,4 @@
+import { flush } from "solid-js";
 import { cleanup, render } from "@solidjs/testing-library";
 import { afterEach, describe, expect, test } from "vitest";
 
@@ -32,12 +33,14 @@ describe("ListingToolbar", () => {
     test("offers only what the listing asked for", () => {
         mount(() => <ListingToolbar labels="categories" faces />);
 
+        flush();
         expect(controls()).toEqual(["Toggle Labels (T)", "Toggle Face Highlighting (Q)"]);
     });
 
     test("always in the same order, whichever subset it is", () => {
         mount(() => <ListingToolbar labels="categories" sort faces />);
 
+        flush();
         expect(controls().map(t => t.split(" (")[0])).toEqual([
             "Sorted by Name",
             "Toggle Labels",
@@ -88,6 +91,7 @@ describe("ListingToolbar", () => {
 
         press("Toggle Labels");
 
+        flush();
         expect(lit()).not.toEqual(before);
         // both moved, not just the one that was pressed
         expect(new Set(lit()).size).toBe(1);

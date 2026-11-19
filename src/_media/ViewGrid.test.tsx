@@ -1,5 +1,5 @@
 import { cleanup, render, screen } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 
 import { FullscreenProvider } from "../_contexts/FullscreenContext";
@@ -95,6 +95,7 @@ describe("a grid that is still loading", () => {
 
         setIsLoading(false);
 
+        flush();
         expect(screen.getByText("nothing here")).toBeTruthy();
         expect(screen.getByTestId("toolbar")).toBe(during);
     });
@@ -102,6 +103,7 @@ describe("a grid that is still loading", () => {
     test("reports a failure in place of the photos, with the toolbar still there", () => {
         renderGrid({ isLoading: false, loadError: new Error("nope") });
 
+        flush();
         expect(screen.getByTestId("toolbar")).toBeTruthy();
         expect(screen.queryByText("nothing here")).toBeNull();
     });

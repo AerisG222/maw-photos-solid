@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
+import { cleanup, fireEvent, render, screen, waitFor } from "@solidjs/testing-library";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { Media } from "../../_models/Media";
@@ -110,10 +110,11 @@ describe("the bulk edit preview", () => {
        opening, and space on a button presses it - so the first space closed the
        preview rather than selecting, until a click moved focus elsewhere.
     */
-    test("opens with nothing pressable focused", () => {
+    // focus is moved once the dialog has opened, a moment after it is drawn
+    test("opens with nothing pressable focused", async () => {
         preview(1);
 
-        expect(document.activeElement).toBe(dialog());
+        await waitFor(() => expect(document.activeElement).toBe(dialog()));
     });
 
     // Next keeps focus after a click, and the close button can be tabbed to

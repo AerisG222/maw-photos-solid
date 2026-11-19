@@ -12,27 +12,28 @@ const ShortcutDialog: Component = () => {
     const [shortcutContext, { addShortcut, removeShortcut, setShowDialog }] = useShortcutContext();
     const id = createUniqueId();
 
+    // listed once the dialog is in place: a write, so not from the component body
     onSettled(() => {
         addShortcut({
             id: id,
             shortcut: ["?"],
             description: "Show this help dialog"
         });
-
-        // see the note in ShortcutWrapper on owning preventDefault
-        createShortcut(
-            ["Shift", "?"],
-            event => {
-                if (isEditableTarget(document.activeElement)) {
-                    return;
-                }
-
-                event?.preventDefault();
-                setShowDialog(true);
-            },
-            { preventDefault: false }
-        );
     });
+
+    // bound in the body, so it is the component's to dispose; see ShortcutWrapper on preventDefault
+    createShortcut(
+        ["Shift", "?"],
+        event => {
+            if (isEditableTarget(document.activeElement)) {
+                return;
+            }
+
+            event?.preventDefault();
+            setShowDialog(true);
+        },
+        { preventDefault: false }
+    );
 
     onCleanup(() => {
         removeShortcut(id);

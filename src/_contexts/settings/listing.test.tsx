@@ -1,3 +1,4 @@
+import { flush } from "solid-js";
 import { render } from "@solidjs/testing-library";
 import { beforeEach, describe, expect, test } from "vitest";
 
@@ -32,9 +33,11 @@ describe("the listing settings", () => {
         const [settings, actions] = mount(useListingSettingsContext);
 
         actions.setShowLabels("people", false);
+        flush();
         expect(settings.labels.people).toBe(false);
 
         actions.setHighlightFaces(true);
+        flush();
         expect(settings.highlightFaces).toBe(true);
     });
 
@@ -43,6 +46,7 @@ describe("the listing settings", () => {
 
         actions.setShowLabels("places", false);
 
+        flush();
         expect(settings.labels).toEqual({ ...defaultListingSettings.labels, places: false });
         expect(mount(useListingSettingsContext)[0].labels.places).toBe(false);
     });
@@ -68,6 +72,7 @@ describe("the listing settings", () => {
                 placeFeeds: false,
                 places: true
             });
+            flush();
             expect(settings.peopleSort).toBe("mediaCount");
         });
     });

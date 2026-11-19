@@ -1,4 +1,4 @@
-import { createRoot } from "solid-js";
+import { createRoot, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 
 import { createPersistedStore } from "./_persisted";
@@ -16,18 +16,22 @@ const stored = () => JSON.parse(localStorage.getItem(KEY) ?? "null") as Shape | 
 
 /*
    Made inside a root and then used outside it, the way the app does: the
-   provider mounts, and settings change later, from event handlers. A root holds
-   its effects until it returns, so changes made inside it would not show what a
-   user's click does.
+   provider mounts, and settings change later, from event handlers. Solid 2
+   lands writes - and runs the effects after them - at the end of the frame, so
+   each step is flushed before it is looked at.
 */
 let dispose: () => void = () => undefined;
 
-const mount = () =>
-    createRoot(d => {
+const mount = () => {
+    const persisted = createRoot(d => {
         dispose = d;
 
         return createPersistedStore(KEY, structuredClone(initial));
     });
+    flush();
+
+    return persisted;
+};
 
 describe("a persisted settings store", () => {
     beforeEach(() => {
@@ -46,6 +50,7 @@ describe("a persisted settings store", () => {
         const [state, update] = mount();
 
         update({ count: 1 });
+        flush();
 
         expect(state.count).toBe(1);
         expect(stored()?.count).toBe(1);
@@ -55,6 +60,7 @@ describe("a persisted settings store", () => {
         const [, update] = mount();
 
         update({ nested: { on: true, name: "b" } });
+        flush();
 
         expect(stored()?.nested).toEqual({ on: true, name: "b" });
     });
@@ -65,6 +71,7 @@ describe("a persisted settings store", () => {
         update({ count: 1 });
         update({ count: 2 });
         update({ nested: { on: true, name: "a" } });
+        flush();
 
         expect(stored()).toEqual({ count: 2, nested: { on: true, name: "a" } });
     });
@@ -74,6 +81,7 @@ describe("a persisted settings store", () => {
 
         dispose();
         update({ count: 5 });
+        flush();
 
         expect(stored()?.count).toBe(0);
     });

@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@solidjs/testing-library";
+import { cleanup, render, screen, fireEvent } from "@solidjs/testing-library";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import Dialog from "./Dialog";
@@ -73,7 +73,7 @@ describe("Dialog", () => {
             </Dialog>
         ));
 
-        screen.getByText("Cancel").click();
+        fireEvent.click(screen.getByText("Cancel"));
 
         expect(onClose).toHaveBeenCalledOnce();
     });
@@ -91,7 +91,7 @@ describe("Dialog", () => {
             </Dialog>
         ));
 
-        screen.getByText("Create").click();
+        fireEvent.click(screen.getByText("Create"));
 
         expect(onSubmit).toHaveBeenCalledOnce();
     });

@@ -1,5 +1,5 @@
 import { cleanup, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, test } from "vitest";
 
 import {
@@ -46,10 +46,12 @@ describe("visual effects", () => {
         const { state, actions, setSubject } = mount();
 
         actions().rotateClockwise();
+        flush();
         expect(state().rotation).toBe(90);
 
         setSubject("photo-2");
 
+        flush();
         expect(state().rotation).toBe(0);
     });
 
@@ -61,6 +63,7 @@ describe("visual effects", () => {
 
         setSubject("photo-2");
 
+        flush();
         expect(state().sepia).toBe(0);
         expect(state().grayscale).toBe(0);
     });
@@ -71,6 +74,7 @@ describe("visual effects", () => {
 
         actions().setSepia(80);
 
+        flush();
         expect(state().sepia).toBe(80);
     });
 
@@ -80,6 +84,7 @@ describe("visual effects", () => {
         actions().flipHorizontal();
         setSubject("photo-1");
 
+        flush();
         expect(state().flipHorizontal).toBe(true);
     });
 
@@ -110,10 +115,12 @@ describe("visual effects", () => {
         api[1].rotateClockwise();
         setMedia({ id: "photo-1", isFavorite: true });
 
+        flush();
         expect(api[0].rotation).toBe(90);
 
         setMedia({ id: "photo-2", isFavorite: true });
 
+        flush();
         expect(api[0].rotation).toBe(0);
     });
 });
