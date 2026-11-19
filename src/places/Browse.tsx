@@ -9,12 +9,13 @@ import { PlacesSearch } from "./_search";
 import { feedLink } from "../_media/feed/_routes";
 import { useGoTo } from "../_media/services/_navigation";
 import { PlaceFilter, usePlacesContext } from "../_contexts/api/PlacesContext";
+import { suspending } from "../_contexts/api/_queryHooks";
 import { useAuthContext } from "../_contexts/AuthContext";
 import { isLeafPlace, Place } from "../_models/Place";
 import { isUuid, Uuid } from "../_models/Uuid";
 import { EAGER_THRESHOLD } from "../_models/utils/Constants";
 
-import AsyncBoundary from "../_components/state/AsyncBoundary";
+import QueryBoundary from "../_components/state/QueryBoundary";
 import ErrorMessage from "../_components/error/ErrorMessage";
 import EmptyState from "../_components/state/EmptyState";
 import Layout from "../_components/layout/Layout";
@@ -94,6 +95,13 @@ const Browse: Component = () => {
     });
 
     const places = placesQuery(filter);
+    /*
+       The same query, for the grid under the QueryBoundary below: read there,
+       the first answer and each new level's are waited on, and a failure is the
+       boundary's to show. Everything above the grid reads `places` instead and
+       goes on as before, never waiting on it.
+    */
+    const listed = suspending(places);
     const place = placeQuery(placeId);
     const chain = usePlaceChain(placeId);
 
@@ -272,42 +280,45 @@ const Browse: Component = () => {
                     </p>
                 </Show>
 
-                <AsyncBoundary
-                    queries={[places]}
+                <QueryBoundary
                     errorTitle="Could not load places"
-                    when={places.isSuccess}
                     skeleton={<SkeletonGrid />}
-                    isEmpty={places.data?.length === 0}
-                    empty={
-                        <EmptyState
-                            icon="icon-[ic--round-place]"
-                            title={emptyMessage().title}
-                            detail={emptyMessage().detail}
-                        />
-                    }
+                    // another level, or another search, is another answer: its skeleton, not the last one's tiles
+                    on={[placeId(), search()]}
                 >
-                    {/* a place card is wider than a tile - see ListingSurface */}
-                    <ListingSurface
-                        animate
-                        class="mb-4"
-                        itemWidth={240}
-                        estimatedRowHeight={placeRowHeight(listing.labels.places)}
-                        items={places.data ?? []}
-                    >
-                        {(item, index) => (
-                            <PlaceCard
-                                place={item}
-                                link={tileLink(item)}
-                                leadsToMedia={!editing() && isLeafPlace(item)}
-                                showAncestry={!!search()}
-                                eager={index <= EAGER_THRESHOLD}
-                                onChooseCover={
-                                    editing() ? chosen => setCoverForId(chosen.id) : undefined
-                                }
+                    <Show
+                        when={listed.data.length > 0}
+                        fallback={
+                            <EmptyState
+                                icon="icon-[ic--round-place]"
+                                title={emptyMessage().title}
+                                detail={emptyMessage().detail}
                             />
-                        )}
-                    </ListingSurface>
-                </AsyncBoundary>
+                        }
+                    >
+                        {/* a place card is wider than a tile - see ListingSurface */}
+                        <ListingSurface
+                            animate
+                            class="mb-4"
+                            itemWidth={240}
+                            estimatedRowHeight={placeRowHeight(listing.labels.places)}
+                            items={listed.data}
+                        >
+                            {(item, index) => (
+                                <PlaceCard
+                                    place={item}
+                                    link={tileLink(item)}
+                                    leadsToMedia={!editing() && isLeafPlace(item)}
+                                    showAncestry={!!search()}
+                                    eager={index <= EAGER_THRESHOLD}
+                                    onChooseCover={
+                                        editing() ? chosen => setCoverForId(chosen.id) : undefined
+                                    }
+                                />
+                            )}
+                        </ListingSurface>
+                    </Show>
+                </QueryBoundary>
             </Show>
 
             {/*
