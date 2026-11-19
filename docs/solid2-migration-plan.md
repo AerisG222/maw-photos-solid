@@ -285,7 +285,22 @@ In this order, since each makes the next one's errors legible:
 6. `createResource` (3) → async memo / `onSettled`.
 7. Query results: v6 types (`data` is no longer `T | undefined` once under a boundary). Expect type errors to point at every place that guarded `data` manually.
 
+**Done (beaa068).** typecheck and v2-strict lint clean. Departures from the list above, each found on the way:
+
+- A Solid 2 store **writes through to the object it was created from**, and a setter that returns a partial object deletes the keys it leaves out. Providers seeded from module-level defaults now `structuredClone` them (`createPersistedStore` too), and every write mutates the draft. `_contexts/_writable.ts` types the providers' own stores writable.
+- solid-query 6 has one promise-returning `mutate` (awaiting it still rejects); `mutate(vars, { onSuccess })` became `afterSuccess(mutate(vars), fn)` (`_contexts/api/afterSuccess.ts`). Its `reconcile` is per-query only and already defaults to `"id"`.
+- Auth (§2.5) became a plain promise plus signals rather than an async memo: nothing above it to show a fallback, and a `<Loading>` there would hold the whole app on every first-load query. Its failure is thrown from a memo to the app's `Errored`. §2.5 in Phase 4 should be reconsidered with that in mind.
+- Router 2 writes signals while it is built, so `createRouter` runs `unowned` (`_router/_unowned.ts`); the app's router is made inside `AuthProvider`.
+- Router 2's `buildLocation({ href })` ignores `href`. `useGoTo` takes it apart first; before that, an effect keeping the address navigated on every run (the old freeze).
+- Router 2's `Link` joins `class` as strings, so a class passed to it stays a string (`PlaceChain`).
+
 ### Phase 3: Behavior port (goal: tests green, zero dev diagnostics)
+
+**Tests green (c239f8c): 487/487.** What it took:
+
+- App faults: `onCleanup` inside `onSettled` (now returned), the virtualizer shim's first render-effect run writing inside the component body (deferred), an optional context with no default (Solid 2 throws; it gets `null`), store reads in an effect's apply (moved into the write or the compute).
+- Harness: vitest inlines `@solid-primitives/*`. Loaded by Node they reached `@solidjs/web`'s server build, so `isServer` was true and every breakpoint read as a phone. `src/_testing/setup.ts` flushes after each fired event (testing-library's `eventWrapper`); native `.click()` calls in tests go through `fireEvent`. Remaining `flush()`s mark writes that are separate frames in the page.
+- Not yet done: the `captureArtifact` diagnostics tests and the browser pass below. Known dev warnings outside our code: Kobalte's Tooltip reads `placement` untracked; router 2's `Link` reads its merged props untracked.
 
 - Audit §3 hazards 1–10.
 - Tests: add `flush()` after writes. Wrap reactive unit tests in `createRoot`. Add `expectNoDiagnostics(await captureArtifact(…))` to the screen-level tests (people grid, category grid, media view, bulk edit, settings). That gives a regression net for owned writes, untracked reads and outside-hold boundaries, not just for DOM output.
