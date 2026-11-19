@@ -47,7 +47,13 @@ const settled = <T extends object>(result: T): T =>
             if (key === "data") {
                 const state = target as unknown as QueryState;
 
-                return hasData(state) ? state.data : undefined;
+                /*
+                   Through `latest`: a query being asked again is pending, and
+                   read plainly it held every write whose readers depend on it
+                   until the answer landed - typing in a filter while a favorite
+                   refetched the list did nothing until it had.
+                */
+                return hasData(state) ? latest(() => state.data) : undefined;
             }
 
             return Reflect.get(target, key, receiver) as unknown;

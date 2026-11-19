@@ -195,3 +195,50 @@ describe("a region under a QueryBoundary whose query changes key", () => {
         await screen.findByText("paris");
     });
 });
+
+describe("the settled hooks during a refetch", () => {
+    it("hold nothing written meanwhile - a filter typed while a favorite refetches the list", async () => {
+        let asked = 0;
+        let answerRefetch!: () => void;
+        const queryClient = new QueryClient();
+        const [filter, setFilter] = createRoot(() => createSignal(""));
+
+        const List = () => {
+            const names = useQuery(() => ({
+                queryKey: ["listed"],
+                queryFn: () => {
+                    asked++;
+
+                    return asked === 1
+                        ? Promise.resolve(["ann", "bob"])
+                        : new Promise<string[]>(resolve => {
+                              answerRefetch = () => resolve(["ann", "bob", "bea"]);
+                          });
+                }
+            }));
+            const shown = createMemo(() =>
+                (names.data ?? []).filter(name => name.includes(filter()))
+            );
+
+            return <p data-testid="listed">{shown().join(",")}</p>;
+        };
+
+        render(() => (
+            <QueryClientProvider client={queryClient}>
+                <List />
+            </QueryClientProvider>
+        ));
+
+        await screen.findByText("ann,bob");
+
+        void queryClient.invalidateQueries({ queryKey: ["listed"] });
+        await new Promise(resolve => setTimeout(resolve, 10));
+
+        setFilter("b");
+        flush();
+        expect(screen.getByTestId("listed").textContent).toBe("bob");
+
+        answerRefetch();
+        await waitFor(() => expect(screen.getByTestId("listed").textContent).toBe("bob,bea"));
+    });
+});
