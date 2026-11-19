@@ -125,11 +125,19 @@ const ToolbarLink: Component<Props> = props => {
                         handleClick();
                         followLink(evt);
                     }}
-                    class={
+                    /*
+                       The router's class - layout, hover, and its own idea of
+                       active - with the forced highlight added to it. One
+                       `class`, not two: written after the spread, a second one
+                       would replace the router's outright (Solid 1's
+                       `classList` sat beside it instead).
+                    */
+                    class={[
+                        linkProps.class,
                         props.active === undefined
                             ? {}
                             : { [ACTIVE_CLASS]: props.active, [INACTIVE_CLASS]: !props.active }
-                    }
+                    ]}
                     /*
                        The name span is hidden below `md`, so without this the
                        link is an icon and a tooltip. `aria-current` is the

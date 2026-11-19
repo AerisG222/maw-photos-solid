@@ -102,4 +102,26 @@ describe("NavGroup", () => {
 
         expect(titles()).toEqual([]);
     });
+
+    /*
+       The router's class carries the layout - padding, hover - and a forced
+       highlight is added to it, not swapped in for it. Under Solid 2 a second
+       `class` written after the router's spread replaced it, and every toolbar
+       link collapsed to a bare icon.
+    */
+    test("keeps the link's own layout, with a forced highlight added to it", () => {
+        mount([entry("Grid", { active: true }), entry("Map", { active: false }), entry("Feed")]);
+
+        const [grid, map, feed] = [...document.querySelectorAll("a")];
+
+        for (const link of [grid, map, feed]) {
+            expect(link?.classList).toContain("px-3");
+            expect(link?.classList).toContain("py-2");
+        }
+
+        expect(grid?.classList).toContain("bg-primary");
+        expect(grid?.classList).toContain("text-primary-content");
+        expect(map?.classList).toContain("text-primary");
+        expect(map?.classList).not.toContain("bg-primary");
+    });
 });
