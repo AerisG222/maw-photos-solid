@@ -100,20 +100,42 @@ const useQueriesSettled = (options: QueriesArgs[0], client?: QueriesArgs[1]) => 
 
 export const useQueries = useQueriesSettled as unknown as typeof useQueriesBase;
 
+interface SuspendingOptions {
+    /*
+       What a refetch does to what is already on screen.
+
+       "hold", the default: the answer is read plainly, so a query being asked
+       again is pending, and Solid holds any write whose readers depend on it
+       until the new answer lands. A new key is pending the same way, which is
+       what lets a boundary's `on` bring the skeleton back for it - another
+       level of the places tree, another year.
+
+       "show-latest": read through `latest`, so a refetch holds nothing. For a
+       region whose key does not change and that filters or sorts its answer
+       as the reader types - the people grid. Read plainly there, the refetch
+       after a favorite held the name filter until it landed. Not for a region
+       whose key changes: `latest` keeps the last key's answer up, and the
+       skeleton never comes back.
+    */
+    whileRefetching?: "hold" | "show-latest";
+}
+
 /*
    A query result for a region that has moved under a QueryBoundary: there,
    reading `data` before the first answer waits for it, and a failure with
    nothing to show throws to the boundary. Read it nowhere else - outside a
-   boundary that wait holds the whole screen.
-
-   Read through `latest`, so a refetch holds nothing. Read plainly, a query
-   being asked again is pending, and Solid holds any write whose readers
-   depend on it until the answer lands: favoriting somebody refetches the
-   people, and typing in the name filter meanwhile did nothing until it had.
-   The region shows what it has, and the new answer when it comes.
+   boundary that wait holds the whole screen. A screen that also reads the
+   query outside its boundary keeps the settled result for those reads.
 */
-export const suspending = <T extends { readonly data: unknown }>(result: T): T => {
+export const suspending = <T extends { readonly data: unknown }>(
+    result: T,
+    options: SuspendingOptions = {}
+): T => {
     const raw = ((result as Record<symbol, unknown>)[RAW] as T | undefined) ?? result;
+
+    if (options.whileRefetching !== "show-latest") {
+        return raw;
+    }
 
     return new Proxy(raw, {
         get: (target, key, receiver) =>

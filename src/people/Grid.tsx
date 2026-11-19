@@ -71,8 +71,12 @@ const GridView: Component = () => {
     const [renaming, setRenaming] = createSignal<Clan | undefined>();
     const [deleting, setDeleting] = createSignal<Clan | undefined>();
 
-    // under the QueryBoundary below: read before it lands, the list waits for it
-    const people = suspending(peopleQuery());
+    /*
+       Under the QueryBoundary below: read before it lands, the list waits for
+       it. A refetch - after a favorite - keeps the list as it is, so the name
+       filter still answers while it is out.
+    */
+    const people = suspending(peopleQuery(), { whileRefetching: "show-latest" });
     const clans = clansQuery();
 
     /*

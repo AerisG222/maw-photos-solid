@@ -79,7 +79,7 @@ describe("the query hooks the contexts use", () => {
 describe("a settled query handed to a region under a QueryBoundary", () => {
     const wait = () => new Promise(resolve => setTimeout(resolve, 10));
 
-    it("waits on the first answer, and a refetch holds nothing written meanwhile", async () => {
+    it("waits on the first answer, and with show-latest a refetch holds nothing written meanwhile", async () => {
         let asked = 0;
         let answerRefetch!: () => void;
         const queryClient = new QueryClient();
@@ -98,7 +98,8 @@ describe("a settled query handed to a region under a QueryBoundary", () => {
                                   answerRefetch = () => resolve(["ann", "bob", "bea"]);
                               });
                     }
-                }))
+                })),
+                { whileRefetching: "show-latest" }
             );
             const shown = createMemo(() => names.data.filter(name => name.includes(filter())));
 
@@ -151,5 +152,46 @@ describe("a settled query handed to a region under a QueryBoundary", () => {
         ));
 
         expect(await screen.findByText("Could not load names")).toBeTruthy();
+    });
+});
+
+describe("a region under a QueryBoundary whose query changes key", () => {
+    it("shows the skeleton for the new key where the boundary names it", async () => {
+        const [level, setLevel] = createRoot(() => createSignal("top"));
+        const answers = new Map<string, (names: string[]) => void>();
+        const queryClient = new QueryClient();
+
+        const Region = () => {
+            const names = suspending(
+                useQuery(() => ({
+                    queryKey: ["level", level()],
+                    queryFn: ({ queryKey }) =>
+                        new Promise<string[]>(resolve => answers.set(queryKey[1]!, resolve))
+                }))
+            );
+
+            return <p data-testid="level">{names.data.join(",")}</p>;
+        };
+
+        render(() => (
+            <QueryClientProvider client={queryClient}>
+                <QueryBoundary errorTitle="Could not load" skeleton={<p>skeleton</p>} on={level()}>
+                    <Region />
+                </QueryBoundary>
+            </QueryClientProvider>
+        ));
+
+        await waitFor(() => expect(answers.has("top")).toBe(true));
+        answers.get("top")!(["france", "spain"]);
+        await screen.findByText("france,spain");
+
+        // drilling in: the skeleton, not the level just left
+        setLevel("france");
+        flush();
+        await waitFor(() => expect(screen.getByText("skeleton")).toBeTruthy());
+
+        await waitFor(() => expect(answers.has("france")).toBe(true));
+        answers.get("france")!(["paris"]);
+        await screen.findByText("paris");
     });
 });
