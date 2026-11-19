@@ -110,7 +110,7 @@ This section is the "take full advantage" half. Each item names today's workarou
 
 **Plan:**
 
-- ~~Delete `_queries.ts` and import from `@tanstack/solid-query` directly.~~ **Superseded (613db3d).** Done in Phase 2, and it hung the categories grid on its skeleton: in v6 reading `data` on a *disabled* query suspends on a promise that never settles, and an admin-only query is disabled for everyone else. `_contexts/api/_queryHooks.ts` now wraps `useQuery`/`useInfiniteQuery`/`useQueries` so `data` reads as undefined until `isSuccess`/`isRefetchError`, keeping the contract every screen was written for. It stays until a region moves onto `<Loading>` on purpose; such a region reads the raw hooks knowingly (§2.4).
+- ~~Delete `_queries.ts` and import from `@tanstack/solid-query` directly.~~ **Superseded (613db3d).** Done in Phase 2, and it hung the categories grid on its skeleton: in v6 reading `data` on a _disabled_ query suspends on a promise that never settles, and an admin-only query is disabled for everyone else. `_contexts/api/_queryHooks.ts` now wraps `useQuery`/`useInfiniteQuery`/`useQueries` so `data` reads as undefined until `isSuccess`/`isRefetchError`, keeping the contract every screen was written for. It stays until a region moves onto `<Loading>` on purpose; such a region reads the raw hooks knowingly (§2.4).
 - Delete `_shareUnchanged.ts` and `reconcile: shareUnchanged` in `queryClient.ts`. **Verify one thing first:** a `Date` field (e.g. `Category.effectiveDate`) re-parsed on every fetch. The projection keeps the tile's proxy (it is keyed by `id`), so at worst that single property notifies; the tile is not rebuilt. If the extra notification ever shows up in a trace, the fix is to keep dates as ISO strings in the cache and parse in a memo, not to bring back `shareUnchanged`.
 - Router 2's `Match` no longer wraps every match in a boundary of its own. So "a stray read suspends the whole page" stops being a router concern and becomes a choice: **this app decides where `<Loading>` boundaries go** (§2.4).
 
@@ -300,7 +300,7 @@ In this order, since each makes the next one's errors legible:
 
 - App faults: `onCleanup` inside `onSettled` (now returned), the virtualizer shim's first render-effect run writing inside the component body (deferred), an optional context with no default (Solid 2 throws; it gets `null`), store reads in an effect's apply (moved into the write or the compute).
 - Harness: vitest inlines `@solid-primitives/*`. Loaded by Node they reached `@solidjs/web`'s server build, so `isServer` was true and every breakpoint read as a phone. `src/_testing/setup.ts` flushes after each fired event (testing-library's `eventWrapper`); native `.click()` calls in tests go through `fireEvent`. Remaining `flush()`s mark writes that are separate frames in the page.
-**Found in the browser, fixed with tests:**
+  **Found in the browser, fixed with tests:**
 
 - 6484492: STRICT_READ_UNTRACKED on every nav link. Router 2's `useLinkProps` lists its options' keys at setup, so a `merge(() => props.link)` proxy is read untracked; `_router/followLink.ts` hands it a fixed getter set. `createRouter` runs `unowned` (`runWithOwner(null)` does not end the strict-read window; `untrack` does).
 - 613db3d: the categories grid stuck on its skeleton. See §2.1: `_queryHooks.ts`.
@@ -308,7 +308,7 @@ In this order, since each makes the next one's errors legible:
 
 **§3 audit (3eed2e4):** hazards 2, 5, 7, 8, 9 and 10 have no instances. No menu navigates on select; every text input already types into a draft signal; `merge` defaults are never overridden by an explicit `undefined`; `ShortcutWrapper`'s roots are already parented explicitly. Hazard 3 had two: the map re-panned and reopened its popup whenever the listing was rebuilt (now a value-compared memo), and the summary treemap's data was not a memo.
 
-**Diagnostics net (d7817ab), in place of per-screen `captureArtifact` tests:** `src/_testing/diagnostics.ts` captures Solid's diagnostics around *every* test and fails any test that leaves one, so all ~500 tests are the regression net rather than five screens. Library reports nothing here can repair are listed there with the reason. Today that is one: Kobalte Tooltip seeds a signal from `placement` in its body. A test that provokes a report on purpose calls `expectDiagnostics(code)`. What it found and fixed: `<Link {...props.link}>` everywhere (now `_router/RouteLink.tsx`, with a pinned test that fails once the router stops needing it), `<For>` callbacks in `ListingSurface`, the virtualizer shim, `usePrefetchNeighbors`, `useGoTo`.
+**Diagnostics net (d7817ab), in place of per-screen `captureArtifact` tests:** `src/_testing/diagnostics.ts` captures Solid's diagnostics around _every_ test and fails any test that leaves one, so all ~500 tests are the regression net rather than five screens. Library reports nothing here can repair are listed there with the reason. Today that is one: Kobalte Tooltip seeds a signal from `placement` in its body. A test that provokes a report on purpose calls `expectDiagnostics(code)`. What it found and fixed: `<Link {...props.link}>` everywhere (now `_router/RouteLink.tsx`, with a pinned test that fails once the router stops needing it), `<For>` callbacks in `ListingSurface`, the virtualizer shim, `usePrefetchNeighbors`, `useGoTo`.
 
 **Still to do:** the browser pass with the dev server's diagnostics endpoint on: browse category → photo → back (scroll restore), favorite, hover preload (watch for a grid flash: v6 reconcile is unverified), inspector cards, map (drag away, let it refetch, it must stay put), bulk edit, settings, place dialogs (close promptly after a save). jsdom cannot catch scroll or virtualization regressions (see the virtualization memory).
 
@@ -324,17 +324,30 @@ In this order, since each makes the next one's errors legible:
 **Progress (2026-11-19):**
 
 - §2.2 done where it applied, each with a test that fails on the old code:
-  - Writable derived signals for PlaceSearchBar, ClanNameDialog, MetadataEditorCard, AccessCard, BulkEditCategoryAccessCard and CommentsCard (c1d5a5a, 42b0cb8, 1ca9ef8).
-  - Three of those also read the photo id in the compute. solid-query 6 reconciles a new answer in place, so between two photos with the same empty answer nothing notifies. Typed GPS, ticked roles and a half-written comment had carried over to the next photo; the comment could be posted beneath the wrong photo.
-  - YearFilter: listing reads the address (`useCategoryYear`), and the copy into settings stays as the persistence side effect (5c25ee0).
-  - Account status is read from its query in AuthProvider. The query client now sits above it (1d515a2).
-  - Bulk edit: selection is an id store beside a keyed `createProjection` of the photos (65adb14).
-  - The redirect effects are already split effects on runtime state (breakpoint, loaded data), so nothing moves to `beforeLoad`.
-  - People grid selection stays a `Set` signal: a toggle rechecks each card's flag but redraws none.
+    - Writable derived signals for PlaceSearchBar, ClanNameDialog, MetadataEditorCard, AccessCard, BulkEditCategoryAccessCard and CommentsCard (c1d5a5a, 42b0cb8, 1ca9ef8).
+    - Three of those also read the photo id in the compute. solid-query 6 reconciles a new answer in place, so between two photos with the same empty answer nothing notifies. Typed GPS, ticked roles and a half-written comment had carried over to the next photo; the comment could be posted beneath the wrong photo.
+    - YearFilter: listing reads the address (`useCategoryYear`), and the copy into settings stays as the persistence side effect (5c25ee0).
+    - Account status is read from its query in AuthProvider. The query client now sits above it (1d515a2).
+    - Bulk edit: selection is an id store beside a keyed `createProjection` of the photos (65adb14).
+    - The redirect effects are already split effects on runtime state (breakpoint, loaded data), so nothing moves to `beforeLoad`.
+    - People grid selection stays a `Set` signal: a toggle rechecks each card's flag but redraws none.
 - §2.7 done: 18 context hooks are plain `useContext` (dc6c7aa). Solid 2 throws for a missing provider.
 - **Open, needs a decision and a browser:**
-  - §2.3 optimistic favorites: the heart would flip on click, not on the confirmed save. Deleting `_favoritePulse` rests on tiles keeping identity across refetch under v6, which is not yet seen in a browser.
-  - §2.4 `<Loading>`/`<Errored>` per region in place of `AsyncBoundary`.
+    - §2.3 optimistic favorites: the heart would flip on click, not on the confirmed save. Deleting `_favoritePulse` rests on tiles keeping identity across refetch under v6, which is not yet seen in a browser.
+- §2.4 in progress. `QueryBoundary` (`_components/state/`) is `Errored` + `Loading` + `ErrorMessage`. Its retry refetches whichever query threw the caught error. A region reads its queries through `suspending()` from `_queryHooks.ts`; everything outside the region keeps the settled reads. Converted so far, each with a test for first load, key change, empty and retry:
+    - Stats summary and year (f1df7e8)
+    - People grid (27c1f40)
+    - Places listing (bf9bd35)
+    - Search results (69c6a53)
+    - Category grid and list (978ce2a)
+    - Feed categories (93f26bc)
+- Findings from these conversions:
+    - A raw read in a region holds every write whose readers depend on it while a refetch is in flight. solid-query 6 returns the in-flight promise whenever `fetchStatus` is not idle, and that includes fetching the next page. A filter typed during a refetch was held.
+        - The settled hooks now read `latest(() => data)`.
+        - `suspending(q, { whileRefetching: "show-latest" })` does the same for a region whose key never changes (the people grid).
+        - A region whose key changes keeps plain holds and `<Loading on={key}>`. With `latest`, the old key's answer still shows and the skeleton never re-arms.
+    - A disabled query must not be read in a region, because it waits forever. Search mounts its region only once there is a term. The category listings read the no-GPS and restricted lists only while their filters are on.
+- Left: the media views (category, feed and random grids, bulk edit, and the map's own boundary). They get `isLoading`/`loadError` from the services hooks, and the services read settled queries for the detail view, the slideshow and the redirect effects. After those, `AsyncBoundary` and the `_queryError.ts` helpers can go.
 
 ### Phase 5: Measure
 
