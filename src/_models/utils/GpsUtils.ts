@@ -52,3 +52,7 @@ export const copyGps = async (gps: GpsCoordinate) => {
 // google maps itself at this spot - street view, directions and all - with no api or key involved
 export const getGoogleMapsUrl = (gps: GpsCoordinate) =>
     `https://www.google.com/maps/search/?api=1&query=${formatGps(gps)}`;
+
+// the same place, or both none - for comparing answers that are rebuilt each time they are asked for
+export const sameGps = (a: GpsCoordinate | undefined, b: GpsCoordinate | undefined) =>
+    a === b || (!!a && !!b && a.latitude === b.latitude && a.longitude === b.longitude);

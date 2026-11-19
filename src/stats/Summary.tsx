@@ -77,7 +77,8 @@ const ViewCombined: Component = () => {
         return undefined;
     };
 
-    const treeData = () => {
+    // a memo, as Year's is: the chart redraws on every new array it is handed
+    const treeData = createMemo(() => {
         if (stats.isSuccess && stats.data) {
             const res = [];
 
@@ -89,7 +90,7 @@ const ViewCombined: Component = () => {
         }
 
         return [];
-    };
+    });
 
     const statbarData = createMemo(() => {
         let yearCount = 0;

@@ -1,4 +1,4 @@
-import { Component, Show, createSignal, onCleanup, createEffect } from "solid-js";
+import { Component, Show, createEffect, createMemo, createSignal, onCleanup } from "solid-js";
 import { Cluster, MarkerClusterer, SuperClusterAlgorithm } from "@googlemaps/markerclusterer";
 import { MapTypeIdType } from "../_models/MapType";
 import { MapZoomLevelIdType } from "../_models/MapZoomLevel";
@@ -6,7 +6,7 @@ import { ResolvedThemeIdType, ThemeDark } from "../_models/Theme";
 
 import { Media } from "../_models/Media";
 import { getMediaTeaserUrl } from "../_models/utils/MediaUtils";
-import { getGoogleMapsUrl } from "../_models/utils/GpsUtils";
+import { getGoogleMapsUrl, sameGps } from "../_models/utils/GpsUtils";
 import { pathEndColor, pathSegmentColors, pathStartColor } from "./_pathGradient";
 import { IMapsMediaService } from "./services/IMapsMediaService";
 import { SlideshowService } from "./services/SlideshowService";
@@ -687,8 +687,15 @@ const ViewMap: Component<Props> = props => {
         }
     );
 
-    // the active photo and where it is, once there are markers to find it among
-    createEffect(
+    /*
+       The active photo and where it is, once there are markers to find it among.
+
+       Compared by value: the list it is found in is rebuilt whenever the listing
+       changes - a refetch that brings in one more photo - and an effect re-runs
+       its apply whatever its compute returns. Without this, that panned the map
+       back from wherever it had been dragged and reopened the photo's popup.
+    */
+    const active = createMemo(
         () =>
             markersAdded()
                 ? {
@@ -696,12 +703,17 @@ const ViewMap: Component<Props> = props => {
                       id: props.mediaService.getActiveMedia()?.id
                   }
                 : undefined,
-        active => {
-            if (active) {
-                updateMap(active.location, active.id);
-            }
+        {
+            equals: (a, b) =>
+                a === b || (!!a && !!b && a.id === b.id && sameGps(a.location, b.location))
         }
     );
+
+    createEffect(active, spot => {
+        if (spot) {
+            updateMap(spot.location, spot.id);
+        }
+    });
 
     createEffect(
         () => (markersAdded() ? props.mapState.mapShowPath : undefined),
