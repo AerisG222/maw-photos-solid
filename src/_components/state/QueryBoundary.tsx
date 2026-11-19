@@ -25,8 +25,9 @@ interface Props {
    show throws to here. Once the region has drawn, a refetch keeps it on screen
    rather than bringing the skeleton back.
 
-   The successor to `AsyncBoundary`, one region at a time. It keeps no list of
-   queries: retry asks again for the one whose failure it caught.
+   It keeps no list of queries - AsyncBoundary, before it, did - so retry asks
+   again for the one whose failure it caught. Empty is the region's own
+   `<Show>`, read from the data once it is there.
 */
 const QueryBoundary = (props: Props) => {
     const queryClient = useQueryClient();
