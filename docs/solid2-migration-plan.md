@@ -334,7 +334,7 @@ In this order, since each makes the next one's errors legible:
 - §2.7 done: 18 context hooks are plain `useContext` (dc6c7aa). Solid 2 throws for a missing provider.
 - **Open, needs a decision and a browser:**
     - §2.3 optimistic favorites: the heart would flip on click, not on the confirmed save. Deleting `_favoritePulse` rests on tiles keeping identity across refetch under v6, which is not yet seen in a browser.
-- §2.4 in progress. `QueryBoundary` (`_components/state/`) is `Errored` + `Loading` + `ErrorMessage`. Its retry refetches whichever query threw the caught error. A region reads its queries through `suspending()` from `_queryHooks.ts`; everything outside the region keeps the settled reads. Converted so far, each with a test for first load, key change, empty and retry:
+- §2.4 done for every screen region. `QueryBoundary` (`_components/state/`) is `Errored` + `Loading` + `ErrorMessage`. Its retry refetches whichever query threw the caught error. A region reads its queries through `suspending()` from `_queryHooks.ts`; everything outside the region keeps the settled reads. Converted so far, each with a test for first load, key change, empty and retry:
     - Stats summary and year (f1df7e8)
     - People grid (27c1f40)
     - Places listing (bf9bd35)
@@ -347,7 +347,12 @@ In this order, since each makes the next one's errors legible:
         - `suspending(q, { whileRefetching: "show-latest" })` does the same for a region whose key never changes (the people grid).
         - A region whose key changes keeps plain holds and `<Loading on={key}>`. With `latest`, the old key's answer still shows and the skeleton never re-arms.
     - A disabled query must not be read in a region, because it waits forever. Search mounts its region only once there is a term. The category listings read the no-GPS and restricted lists only while their filters are on.
-- Left: the media views (category, feed and random grids, bulk edit, and the map's own boundary). They get `isLoading`/`loadError` from the services hooks, and the services read settled queries for the detail view, the slideshow and the redirect effects. After those, `AsyncBoundary` and the `_queryError.ts` helpers can go.
+- Media views (9294d92): the category, feed and random grids and bulk edit. Their content is read from the media services, which read settled queries for the open photo, the slideshow and the redirects. So each services hook gains `awaitLoaded`, built on `awaitQueries()` in `_queryHooks.ts`, and a `loadKey` for `on`. The view reads `awaitLoaded` under a QueryBoundary around the content area only. `awaitQueries` skips a query that is switched off, so a slug matching nothing still settles on an empty grid.
+- `AsyncBoundary` deleted (5c1eafc).
+- Deliberately left:
+    - The map keeps `isLoading`/`loadError`. It shows both over a map element that has to stay mounted.
+    - `hasPages` (paged media service, place cover dialogs) and the map's `findQueryError`/`refetchQueries` stay in `_queryError.ts`.
+- Dependencies updated to solid-js, @solidjs/web and @solidjs/diagnostics 2.0.3, and router rc.11 (27189be). The only change seen was the order of a link's attributes.
 
 ### Phase 5: Measure
 
