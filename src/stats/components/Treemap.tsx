@@ -1,4 +1,4 @@
-import { Component, onCleanup, createEffect } from "solid-js";
+import { Component, createEffect, onCleanup, untrack } from "solid-js";
 // Import the ESM build explicitly, core and modules alike. highcharts 13.0.1 added a
 // "module" field, so the bare "highcharts" specifier now resolves to esm/highcharts.js in a
 // bundle while "highcharts/modules/*" stay UMD - and those UMD modules compose against a
@@ -22,7 +22,7 @@ const Treemap: Component<Props> = props => {
     const labelFormat = (x: Highcharts.Point) =>
         `<b>${x.name}</b><br/>${props.formatFunc(x.value!)}`;
 
-    const createChart = () =>
+    const createChart = (data: Props["data"]) =>
         Highcharts.chart(el!, {
             accessibility: {
                 enabled: false
@@ -123,7 +123,7 @@ const Treemap: Component<Props> = props => {
                             }
                         }
                     ],
-                    data: props.data
+                    data
                 }
             ]
         });
@@ -136,7 +136,8 @@ const Treemap: Component<Props> = props => {
             if (chart) {
                 chart.series[0]?.setData(data, true);
             } else {
-                chart = createChart();
+                // the name, the height and the click handler are the chart's from the start; read once, as it is made
+                chart = untrack(() => createChart(data));
             }
         }
     );
