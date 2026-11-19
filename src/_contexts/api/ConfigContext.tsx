@@ -1,4 +1,4 @@
-import { createContext, Match, ParentComponent, Switch, useContext, createEffect } from "solid-js";
+import { createContext, Match, ParentComponent, Switch, useContext } from "solid-js";
 import { UseQueryResult } from "@tanstack/solid-query";
 import { useQuery } from "./_queryHooks";
 
@@ -20,7 +20,7 @@ export interface ConfigService {
 const ConfigContext = createContext<ConfigService>();
 
 export const ConfigProvider: ParentComponent = props => {
-    const [authContext, { getToken, setAccountStatus }] = useAuthContext();
+    const [authContext, { getToken }] = useAuthContext();
     const [windowSizeContext] = useWindowSizeContext();
 
     /*
@@ -88,18 +88,6 @@ export const ConfigProvider: ParentComponent = props => {
 
         return results;
     };
-
-    // publishing account status is a side effect, so it belongs in an effect -
-    // it previously ran inside the <Show> predicate below, which is a tracked
-    // computation and no place to be writing state
-    createEffect(
-        () => (accountStatus.isSuccess ? accountStatus.data : undefined),
-        status => {
-            if (status) {
-                setAccountStatus(status);
-            }
-        }
-    );
 
     /*
        Boot gate. Previously this was a single boolean, so "still loading" and

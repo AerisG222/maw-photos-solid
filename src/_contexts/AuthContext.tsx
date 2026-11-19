@@ -15,6 +15,8 @@ import { AccountStatus } from "../_models/AccountStatus";
 import { createAssetSession as createAssetSessionCookie, deleteAssetSession } from "./api/_shared";
 import { AssetSession, createAssetSession } from "./assetSession";
 import { Writable } from "./_writable";
+import { accountStatusQueryOptions } from "./api/_configQueries";
+import { useQuery } from "./api/_queryHooks";
 
 export interface AuthState {
     readonly isLoggedIn: boolean;
@@ -22,9 +24,11 @@ export interface AuthState {
     readonly user: User | undefined;
 }
 
-const defaultAuth: AuthState = {
+// what sign-in itself holds; the account status is read from its query
+type SignInState = Omit<AuthState, "accountStatus">;
+
+const defaultAuth: SignInState = {
     isLoggedIn: false,
-    accountStatus: undefined,
     user: undefined
 };
 
@@ -33,7 +37,6 @@ export type AuthContextValue = [
     actions: {
         login: (returnUrl?: string) => Promise<void>;
         logout: (returnUrl?: string) => Promise<void>;
-        setAccountStatus: (accountStatus: AccountStatus) => void;
         getToken: () => Promise<string | undefined>;
     }
 ];
@@ -43,7 +46,7 @@ const AuthContext = createContext<AuthContextValue>();
 // inspiration: https://github.com/rturnq/solid-auth0/blob/master/src/components.tsx
 export const AuthProvider: ParentComponent = props => {
     const redirectUrl = `${window.location.origin}`;
-    const [state, setState] = createStore<Writable<AuthState>>(structuredClone(defaultAuth));
+    const [state, setState] = createStore<Writable<SignInState>>(structuredClone(defaultAuth));
 
     let assetSession: AssetSession | undefined;
 
@@ -179,12 +182,29 @@ export const AuthProvider: ParentComponent = props => {
         });
     };
 
-    const setAccountStatus = (accountStatus: AccountStatus) =>
-        setState(s => {
-            s.accountStatus = accountStatus;
-        });
-
     const getToken = async () => await auth0Client()?.getTokenSilently();
+
+    /*
+       Who the signed-in account is, as the api answers - the same query the
+       boot gate and the router's guards ask. Read from it rather than copied
+       into this state from an effect, which left it a frame behind the answer.
+    */
+    const accountStatus = useQuery(() => ({
+        ...accountStatusQueryOptions(getToken),
+        enabled: state.isLoggedIn
+    }));
+
+    const auth: AuthState = {
+        get isLoggedIn() {
+            return state.isLoggedIn;
+        },
+        get user() {
+            return state.user;
+        },
+        get accountStatus() {
+            return accountStatus.data;
+        }
+    };
 
     onCleanup(() => void assetSession?.stop());
 
@@ -192,11 +212,10 @@ export const AuthProvider: ParentComponent = props => {
         <Show when={ready()}>
             <AuthContext
                 value={[
-                    state,
+                    auth,
                     {
                         login,
                         logout,
-                        setAccountStatus,
                         getToken
                     }
                 ]}
