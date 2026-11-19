@@ -1,4 +1,4 @@
-import { Component, createSignal, onCleanup, Show, createEffect } from "solid-js";
+import { Component, createSignal, onCleanup, Show } from "solid-js";
 
 import { GpsOverride, copyGps, isValidLatLng, parseGps } from "../../_models/utils/GpsUtils";
 import { GpsCoordinate } from "../../_models/GpsCoordinate";
@@ -14,19 +14,33 @@ interface Props {
 
 const MetadataEditorCard: Component<Props> = props => {
     const { gpsQuery, setGpsOverrideMutation, clearGpsOverrideMutation } = useMediaContext(); // todo: add to service
-    const [override, setOverride] = createSignal<GpsOverride>({ lat: undefined, lng: undefined });
-
     // eslint-disable-next-line solid/reactivity -- an accessor handed to a query factory, which reads it inside its own tracked options
     const gps = gpsQuery(() => props.activeMedia!.id);
 
-    const updateOverrideInputsFromApi = () => {
+    // the override as stored, in the boxes' terms
+    const stored = (): GpsOverride => {
         const ov = gps.data?.override;
-        setOverride(
-            ov
-                ? { lat: ov.latitude?.toString(), lng: ov.longitude?.toString() }
-                : { lat: undefined, lng: undefined }
-        );
+
+        return ov
+            ? { lat: ov.latitude?.toString(), lng: ov.longitude?.toString() }
+            : { lat: undefined, lng: undefined };
     };
+
+    /*
+       What is in the boxes: what is stored, edited by typing or a paste. Back
+       to what is stored on stepping to another photo and whenever that changes
+       - its answer arriving, or a save.
+    */
+    const [override, setOverride] = createSignal<GpsOverride>(() => {
+        /*
+           The photo, read for itself: between two photos that both have no
+           override, the stored answer reconciles to the same nothing and says
+           nothing has changed - and what was typed for one stayed for the next.
+        */
+        void props.activeMedia?.id;
+
+        return stored();
+    });
 
     const onPaste = (evt: ClipboardEvent) => {
         const clipboardData = evt.clipboardData;
@@ -49,7 +63,7 @@ const MetadataEditorCard: Component<Props> = props => {
     const cancel = (evt: Event) => {
         evt.preventDefault();
 
-        updateOverrideInputsFromApi();
+        setOverride(stored());
     };
 
     const save = async (evt: Event) => {
@@ -113,16 +127,6 @@ const MetadataEditorCard: Component<Props> = props => {
 
         return result.copied ? "Copied" : "Copy Failed";
     };
-
-    // back to what is stored on stepping to another photo, and when that changes - its answer arriving, or a save
-    createEffect(
-        () => [props.activeMedia!.id, gps.data?.override] as const,
-        ([id]) => {
-            if (id) {
-                updateOverrideInputsFromApi();
-            }
-        }
-    );
 
     const saveAndMoveNext = async (evt: Event) => {
         await save(evt);

@@ -1,0 +1,80 @@
+import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
+import { createRoot, createSignal, createStore, flush } from "solid-js";
+import { afterEach, describe, expect, test, vi } from "vitest";
+
+import { Media } from "../../_models/Media";
+import { Uuid } from "../../_models/Uuid";
+
+/*
+   The query stood in for the way solid-query 6 answers: one store for its
+   data, each new answer reconciled into it. So stepping between two photos
+   that both have no override changes nothing the card can see in the answer.
+*/
+const [answer, setAnswer] = createRoot(() =>
+    createStore<{ override?: { latitude: number; longitude: number } }>({})
+);
+
+vi.mock("../../_contexts/api/MediaContext", () => ({
+    useMediaContext: () => ({
+        gpsQuery: () => ({ isSuccess: true, data: answer }),
+        setGpsOverrideMutation: { mutate: vi.fn() },
+        clearGpsOverrideMutation: { mutate: vi.fn() }
+    })
+}));
+
+const storeOverride = (override?: { latitude: number; longitude: number }) =>
+    setAnswer(s => {
+        s.override = override;
+    });
+
+import MetadataEditorCard from "./MetadataEditorCard";
+
+afterEach(cleanup);
+
+const media = (id: string) => ({ id: id as Uuid }) as unknown as Media;
+
+const mount = () => {
+    const [active, setActive] = createSignal(media("a"));
+
+    render(() => (
+        <MetadataEditorCard
+            activeCategory={undefined}
+            activeMedia={active()}
+            requestMoveNext={() => undefined}
+        />
+    ));
+
+    flush();
+
+    const latitude = () => screen.getAllByPlaceholderText<HTMLInputElement>("Override")[0]!;
+
+    return { setActive, latitude };
+};
+
+describe("the GPS override boxes", () => {
+    test("show what is stored, and follow it when it changes", () => {
+        storeOverride({ latitude: 1.5, longitude: 2.5 });
+        const { latitude } = mount();
+
+        flush();
+        expect(latitude().value).toBe("1.5");
+
+        storeOverride({ latitude: 3, longitude: 4 });
+        flush();
+
+        expect(latitude().value).toBe("3");
+    });
+
+    test("start again on another photo, even where neither has an override", () => {
+        storeOverride(undefined);
+        const { setActive, latitude } = mount();
+
+        fireEvent.input(latitude(), { target: { value: "12.25" } });
+        expect(latitude().value).toBe("12.25");
+
+        setActive(media("b"));
+        flush();
+
+        expect(latitude().value).toBe("");
+    });
+});

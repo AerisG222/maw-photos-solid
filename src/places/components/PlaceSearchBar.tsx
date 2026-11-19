@@ -1,4 +1,4 @@
-import { Component, createSignal, createEffect } from "solid-js";
+import { Component, createSignal } from "solid-js";
 
 import SearchField from "../../_components/input/SearchField";
 
@@ -20,17 +20,13 @@ interface Props {
    the term is put in the address so a hunt survives a reload.
 */
 const PlaceSearchBar: Component<Props> = props => {
-    // seeded by the effect below rather than at creation, so the one path that
-    // fills this box is the term in the address - on first render, on a reload,
-    // and on following a link back to a search that was already running
-    const [term, setTerm] = createSignal("");
-
-    createEffect(
-        () => props.search,
-        search => {
-            setTerm(search);
-        }
-    );
+    /*
+       What is typed, derived from the term in the address: that is the one
+       path that fills this box - on first render, on a reload, and on
+       following a link back to a search that was already running - and typing
+       edits it until the address changes again.
+    */
+    const [term, setTerm] = createSignal(() => props.search);
 
     const submit = () => props.onSearch(term().trim());
 

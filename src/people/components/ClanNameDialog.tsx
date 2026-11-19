@@ -26,16 +26,22 @@ interface Props {
    markup with a different heading.
 */
 const ClanNameDialog: Component<Props> = props => {
-    const [name, setName] = createSignal(props.initialName);
+    /*
+       The starting name each time the dialog opens, edited by typing. While it
+       closes it keeps what it had, rather than emptying in front of the reader
+       on the way out.
+    */
+    const [name, setName] = createSignal<string>(prev =>
+        props.open ? props.initialName : (prev ?? props.initialName)
+    );
 
     let input: HTMLInputElement | undefined;
 
+    // the dialog takes focus to itself on open; put it in the field
     createEffect(
-        () => (props.open ? { initial: props.initialName } : undefined),
-        opened => {
-            if (opened) {
-                setName(opened.initial);
-                // the dialog takes focus to itself on open; put it in the field
+        () => props.open,
+        open => {
+            if (open) {
                 queueMicrotask(() => input?.focus());
             }
         }
