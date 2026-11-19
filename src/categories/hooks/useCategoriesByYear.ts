@@ -1,5 +1,4 @@
 import { createMemo } from "solid-js";
-import { useAreaSettingsContext } from "../../_contexts/settings/AreaSettingsContext";
 
 import { Category } from "../../_models/Category";
 import { useCategoriesContext } from "../../_contexts/api/CategoriesContext";
@@ -10,9 +9,10 @@ import { findQueryError, refetchQueries } from "../../_components/error/_queryEr
 import { useMediaContext } from "../../_contexts/api/MediaContext";
 import { countCategoryFilters, filterCategories } from "../_filters";
 import { useCleanCategoriesSearch } from "./useCategoryFilters";
+import { useCategoryYear } from "./useCategoryYear";
 
 export const useCategoriesByYear = () => {
-    const [area] = useAreaSettingsContext();
+    const year = useCategoryYear();
     const filters = useCleanCategoriesSearch();
     const {
         yearsQuery,
@@ -32,11 +32,13 @@ export const useCategoriesByYear = () => {
        `useQueries` instead keeps a single subscription that re-targets itself.
     */
     const yearsToLoad = () => {
-        if (area.categoryYearFilter === "all") {
+        const listed = year();
+
+        if (listed === "all") {
             return years.isSuccess ? years.data : [];
         }
 
-        return [area.categoryYearFilter];
+        return [listed];
     };
 
     /*
