@@ -12,7 +12,15 @@ interface Props {
 
 const CommentsCard: Component<Props> = props => {
     const { commentsQuery, addCommentMutation } = useMediaContext();
-    const [commentText, setCommentText] = createSignal("");
+    /*
+       What is typed, for this photo: empty again on stepping to another one,
+       so a half-written comment is never posted beneath the wrong photo.
+    */
+    const [commentText, setCommentText] = createSignal(() => {
+        void props.activeMedia?.id;
+
+        return "";
+    });
 
     // eslint-disable-next-line solid/reactivity -- an accessor handed to a query factory, which reads it inside its own tracked options
     const comments = commentsQuery(() => props.activeMedia!.id);
