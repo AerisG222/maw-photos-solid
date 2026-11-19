@@ -16,7 +16,11 @@ const mutation = () => ({ isPending: false, error: null, reset: vi.fn(), mutate:
 
 vi.mock("../../_contexts/api/MediaContext", () => ({
     useMediaContext: () => ({
-        rolesQuery: () => ({ isSuccess: true, isError: false, data: ["admin", "friend", "family"] }),
+        rolesQuery: () => ({
+            isSuccess: true,
+            isError: false,
+            data: ["admin", "friend", "family"]
+        }),
         mediaRolesQuery: () => ({
             isSuccess: true,
             isError: false,
@@ -35,7 +39,8 @@ afterEach(cleanup);
 
 const media = (id: string) => ({ id: id as Uuid }) as unknown as Media;
 
-const ticked = (role: string) => screen.getByRole<HTMLInputElement>("checkbox", { name: role }).checked;
+const ticked = (role: string) =>
+    screen.getByRole<HTMLInputElement>("checkbox", { name: role }).checked;
 
 describe("who may see the photo", () => {
     test("starts again on another photo, even where neither is restricted", () => {

@@ -1,6 +1,6 @@
 import { useSearch } from "@tanstack/solid-router";
 
-import { findQueryError, refetchQueries } from "../../_components/error/_queryError";
+import { awaitQueries } from "../../_contexts/api/_queryHooks";
 import { useClansContext } from "../../_contexts/api/ClansContext";
 import { usePeopleContext } from "../../_contexts/api/PeopleContext";
 import { usePlacesContext } from "../../_contexts/api/PlacesContext";
@@ -138,15 +138,24 @@ export const useFeedServices = (view: MediaView) => {
     };
 
     /*
-       Only the media feed can block the screen. The category follows whichever
-       item is active and the person, clan and place reads only supply a display
-       name, so none of them failing is a reason to withhold the photos.
+       For the grid's QueryBoundary. Only the media feed holds the screen: the
+       category follows whichever item is active and the person, clan and place
+       reads only supply a display name, so none of them failing is a reason to
+       withhold the photos.
     */
-    const loadError = () => findQueryError([mq()]);
-    const retryLoad = () =>
-        refetchQueries([mq(), categoryResult, subject.people, subject.clans, subject.place]);
+    const awaitLoaded = () => awaitQueries([mq()]);
 
+    // settled, for the redirect that must not decide before the first page is in
     const isLoading = () => mq().isLoading;
+
+    // another subject, filter or shuffle is another answer: its skeleton, not the last one's photos
+    const loadKey = () => [
+        subject.subject().kind,
+        subject.subject().id,
+        favoritesOnly(),
+        mediaType(),
+        seed()
+    ];
 
     return {
         ...subject,
@@ -158,8 +167,8 @@ export const useFeedServices = (view: MediaView) => {
         clearFilters,
         setShuffled,
         isLoading,
-        loadError,
-        retryLoad
+        awaitLoaded,
+        loadKey
     };
 };
 

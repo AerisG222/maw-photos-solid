@@ -10,6 +10,7 @@ import { SlideshowService } from "../../_media/services/SlideshowService";
 import { MediaView, MediaViewBulkEdit } from "../../_models/MediaView";
 import { CategoryMapsMediaService } from "../services/CategoryMapsMediaService";
 import { findQueryError, refetchQueries } from "../../_components/error/_queryError";
+import { awaitQueries } from "../../_contexts/api/_queryHooks";
 
 export const useCategoryMapServices = (view: MediaView) => {
     const goTo = useGoTo();
@@ -44,6 +45,11 @@ export const useCategoryMapServices = (view: MediaView) => {
     */
     const slideshowService = new SlideshowService(mediaService, mediaSettings.slideshowSeconds);
 
+    /*
+       The map answers loading and failure over its own element, which has to
+       stay mounted - see ViewMap - so it keeps these. Bulk edit waits under a
+       QueryBoundary instead, on the same queries.
+    */
     const loadError = () => findQueryError([categoriesQuery, cq, mq, gpsList]);
     const retryLoad = () => refetchQueries([categoriesQuery, cq, mq, gpsList]);
 
@@ -54,5 +60,16 @@ export const useCategoryMapServices = (view: MediaView) => {
             !!categoryId() &&
             (cq.isPending || mq.isPending || gpsList.isPending));
 
-    return { mediaService, slideshowService, isLoading, loadError, retryLoad };
+    const awaitLoaded = () => awaitQueries([categoriesQuery, cq, mq, gpsList]);
+    const loadKey = () => categoryId();
+
+    return {
+        mediaService,
+        slideshowService,
+        isLoading,
+        loadError,
+        retryLoad,
+        awaitLoaded,
+        loadKey
+    };
 };

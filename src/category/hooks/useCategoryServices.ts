@@ -9,7 +9,7 @@ import { useMediaSettingsContext } from "../../_contexts/settings/MediaSettingsC
 import { SlideshowService } from "../../_media/services/SlideshowService";
 import { MediaView } from "../../_models/MediaView";
 import { CategoryMediaService } from "../services/CategoryMediaService";
-import { findQueryError, refetchQueries } from "../../_components/error/_queryError";
+import { awaitQueries } from "../../_contexts/api/_queryHooks";
 
 export const useCategoryServices = (view: MediaView) => {
     const goTo = useGoTo();
@@ -36,24 +36,16 @@ export const useCategoryServices = (view: MediaView) => {
 
     const slideshowService = new SlideshowService(mediaService, mediaSettings.slideshowSeconds);
 
-    // the view renders nothing until the category resolves, so without this a
-    // failure anywhere in the chain is just a permanently blank screen
-    const loadError = () => findQueryError([categoriesQuery, cq, mq]);
-    const retryLoad = () => refetchQueries([categoriesQuery, cq, mq]);
-
     /*
-       These queries run in sequence: the year list yields the id that unlocks
-       the category and its media, so `cq.isLoading` alone reports false both
-       before the id exists and in the instant between it arriving and the fetch
-       starting - each a blank gap. Tracking the whole chain keeps it continuous.
-
-       A slug matching nothing never produces an id, so this settles on false
-       rather than spinning forever; the view falls through and renders empty,
-       exactly as it did before.
+       For the grid's QueryBoundary: the year's categories, then the category
+       and its media. These run in sequence - the year list yields the id that
+       unlocks the other two - and the two are switched off until it does, so a
+       slug matching nothing settles on an empty grid rather than a skeleton.
     */
-    const isLoading = () =>
-        categoriesQuery.isLoading ||
-        (categoriesQuery.isSuccess && !!categoryId() && (cq.isPending || mq.isPending));
+    const awaitLoaded = () => awaitQueries([categoriesQuery, cq, mq]);
 
-    return { mediaService, slideshowService, isLoading, loadError, retryLoad };
+    // another category is another answer: its skeleton, not the last one's photos
+    const loadKey = () => categoryId();
+
+    return { mediaService, slideshowService, awaitLoaded, loadKey };
 };

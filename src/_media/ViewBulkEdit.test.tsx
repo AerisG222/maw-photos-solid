@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render } from "@solidjs/testing-library";
 import { createRoot, createSignal, flush } from "solid-js";
+import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { FullscreenProvider } from "../_contexts/FullscreenContext";
@@ -30,7 +31,9 @@ vi.mock("./bulk-edit/BulkEditSidebar", () => ({
         return null;
     }
 }));
-vi.mock("../_components/overlay/SidePanel", () => ({ usePanelShape: () => ({ docked: () => true }) }));
+vi.mock("../_components/overlay/SidePanel", () => ({
+    usePanelShape: () => ({ docked: () => true })
+}));
 vi.mock("./services/_navigation", () => ({ useGoTo: () => () => undefined }));
 
 // the restrictions answer, which lands after the media - see the projection in the view
@@ -85,12 +88,18 @@ const mount = () => {
     setRestricted([]);
     flush();
 
+    // the boundary around the photos retries through the client
+    const queryClient = new QueryClient();
+
     render(() => (
-        <WithRouter>
-            <FullscreenProvider>
-                <ViewBulkEdit mediaService={service} />
-            </FullscreenProvider>
-        </WithRouter>
+        <QueryClientProvider client={queryClient}>
+            <WithRouter>
+                <FullscreenProvider>
+                    {/* the service is handed its photos directly, so there is nothing to wait for */}
+                    <ViewBulkEdit mediaService={service} awaitLoaded={() => undefined} />
+                </FullscreenProvider>
+            </WithRouter>
+        </QueryClientProvider>
     ));
     flush();
 };

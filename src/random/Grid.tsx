@@ -6,8 +6,7 @@ import { useRandomServices } from "./hooks/useRandomService";
 import ViewGrid from "../_media/ViewGrid";
 
 const Grid: Component = () => {
-    const { mediaService, slideshowService, isLoading, loadError, retryLoad } =
-        useRandomServices(MediaViewGrid);
+    const { mediaService, slideshowService, awaitLoaded } = useRandomServices(MediaViewGrid);
 
     createEffect(
         () => mediaService.isActiveMediaMissing(),
@@ -29,9 +28,7 @@ const Grid: Component = () => {
             slideshowService={slideshowService}
             showBreadcrumbsOnGrid={false}
             showBreadcrumbsOnMedia={true}
-            isLoading={isLoading()}
-            loadError={loadError()}
-            onRetry={retryLoad}
+            awaitLoaded={awaitLoaded}
             errorTitle="Could not load random media"
         />
     );

@@ -40,7 +40,7 @@ import { BulkEditFilter } from "./bulk-edit/BulkEditFilterCard";
 import ConfirmDialog from "../_components/overlay/ConfirmDialog";
 import Icon from "../_components/icon/Icon";
 import IconButton from "../_components/icon/IconButton";
-import AsyncBoundary from "../_components/state/AsyncBoundary";
+import QueryBoundary from "../_components/state/QueryBoundary";
 import SkeletonGrid from "../_components/loading/SkeletonGrid";
 import BulkEditPreview from "./bulk-edit/BulkEditPreview";
 import { findMissingGps } from "./bulk-edit/_missingGps";
@@ -63,10 +63,14 @@ interface SelectableMedia {
 
 interface Props {
     mediaService: IMapsMediaService;
-    // answered in the content area, so the toolbar and sidebar stay - see ViewGrid
-    isLoading?: boolean;
-    loadError?: unknown;
-    onRetry?: () => void;
+    /*
+       Read inside the content area's QueryBoundary: waits for what the service
+       is reading, and throws its failure there - see awaitQueries. The toolbar
+       and the side panels are outside it, so they are up from the first frame.
+    */
+    awaitLoaded: () => void;
+    // what the content is an answer to; another one brings the skeleton back
+    loadKey?: unknown;
 }
 
 const ViewBulkEdit: Component<Props> = props => {
@@ -631,13 +635,13 @@ const ViewBulkEdit: Component<Props> = props => {
                     />
                 }
             >
-                <AsyncBoundary
-                    error={props.loadError}
-                    onRetry={props.onRetry}
+                <QueryBoundary
                     errorTitle="Could not load this category"
-                    when={!props.isLoading}
                     skeleton={<SkeletonGrid />}
+                    on={props.loadKey}
                 >
+                    {props.awaitLoaded()}
+
                     <StickyCategoryHeader category={props.mediaService.getActiveCategory()} />
 
                     <div ref={grid} class="listing-flow mb-4">
@@ -748,7 +752,7 @@ const ViewBulkEdit: Component<Props> = props => {
                             )}
                         </For>
                     </div>
-                </AsyncBoundary>
+                </QueryBoundary>
 
                 <BulkEditPreview
                     items={previewItems()}

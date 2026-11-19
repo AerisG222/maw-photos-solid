@@ -5,7 +5,7 @@ import { useMediaSettingsContext } from "../../_contexts/settings/MediaSettingsC
 import { SlideshowService } from "../../_media/services/SlideshowService";
 import { MediaView } from "../../_models/MediaView";
 import { RandomMediaService } from "../services/RandomMediaService";
-import { findQueryError, refetchQueries } from "../../_components/error/_queryError";
+import { awaitQueries } from "../../_contexts/api/_queryHooks";
 import { MEDIA_PAGE_SIZE } from "../../_models/utils/Constants";
 import { useAddressedCategory } from "../../_media/useAddressedCategory";
 
@@ -32,18 +32,13 @@ export const useRandomServices = (view: MediaView) => {
     cq = useAddressedCategory(params, () => mediaService.getActiveMedia()?.categoryId).category;
     const slideshowService = new SlideshowService(mediaService, mediaSettings.slideshowSeconds);
 
-    // the category lookup follows the active media, so only the media feed
-    // failing should block the screen - a missing category is not fatal here
-    const loadError = () => findQueryError([mq]);
-    const retryLoad = () => refetchQueries([mq, cq]);
-
     /*
-       True only while the first page is still in flight. Later pages arrive
-       while there is already a grid to look at, so a plain `isFetching` would
-       skeleton over it - this has to mean "there is nothing to show yet", not
-       "a request is running".
+       For the grid's QueryBoundary. Only the media feed holds the screen: the
+       category lookup follows the active media, and a missing category is not
+       fatal here. Later pages arrive while there is already a grid to look at,
+       so they never bring the skeleton back.
     */
-    const isLoading = () => mq.isLoading;
+    const awaitLoaded = () => awaitQueries([mq]);
 
-    return { mediaService, slideshowService, isLoading, loadError, retryLoad };
+    return { mediaService, slideshowService, awaitLoaded };
 };

@@ -1,9 +1,11 @@
-import { cleanup, render, screen } from "@solidjs/testing-library";
-import { createSignal, flush } from "solid-js";
+import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
+import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
+import { createRoot, createSignal } from "solid-js";
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 
 import { FullscreenProvider } from "../_contexts/FullscreenContext";
 import { WithRouter } from "../_router/testing";
+import { awaitQueries, useQuery } from "../_contexts/api/_queryHooks";
 import { IMediaService } from "./services/IMediaService";
 import { SlideshowService } from "./services/SlideshowService";
 import ViewGrid from "./ViewGrid";
@@ -47,7 +49,10 @@ afterAll(() => {
     globalThis.ResizeObserver = realResizeObserver;
 });
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    setFeed("ann");
+});
 
 const service = {
     getMediaList: () => [],
@@ -62,49 +67,101 @@ const service = {
 
 const slideshow = { stop: () => undefined } as unknown as SlideshowService;
 
-const renderGrid = (state: { isLoading: boolean; loadError?: unknown }) =>
+// what the grid waits on, answered by each test its own way - the service itself is handed nothing
+let fetchMedia: (key: string) => Promise<unknown[]>;
+
+// which feed the grid is showing - a test moves it
+const [feed, setFeed] = createRoot(() => createSignal("ann"));
+
+const Harness = () => {
+    const media = useQuery(() => ({
+        queryKey: ["media", feed()],
+        queryFn: ({ queryKey }) => fetchMedia(queryKey[1]!),
+        retry: false
+    }));
+
+    return (
+        <ViewGrid
+            mediaService={service}
+            slideshowService={slideshow}
+            showBreadcrumbsOnGrid={false}
+            showBreadcrumbsOnMedia={false}
+            awaitLoaded={() => awaitQueries([media])}
+            loadKey={feed()}
+            emptyState={<p>nothing here</p>}
+        />
+    );
+};
+
+const renderGrid = () => {
+    const queryClient = new QueryClient();
+
     render(() => (
-        <WithRouter>
-            <FullscreenProvider>
-                <ViewGrid
-                    mediaService={service}
-                    slideshowService={slideshow}
-                    showBreadcrumbsOnGrid={false}
-                    showBreadcrumbsOnMedia={false}
-                    isLoading={state.isLoading}
-                    loadError={state.loadError}
-                    emptyState={<p>nothing here</p>}
-                />
-            </FullscreenProvider>
-        </WithRouter>
+        <QueryClientProvider client={queryClient}>
+            <WithRouter>
+                <FullscreenProvider>
+                    <Harness />
+                </FullscreenProvider>
+            </WithRouter>
+        </QueryClientProvider>
     ));
+};
 
 describe("a grid that is still loading", () => {
-    test("keeps the same toolbar from the first frame to the last", () => {
-        const [isLoading, setIsLoading] = createSignal(true);
+    test("keeps the same toolbar from the first frame to the last", async () => {
+        let answer!: (media: unknown[]) => void;
+        fetchMedia = () => new Promise(resolve => (answer = resolve));
 
-        renderGrid({
-            get isLoading() {
-                return isLoading();
-            }
-        });
+        renderGrid();
 
-        const during = screen.getByTestId("toolbar");
+        const during = await screen.findByTestId("toolbar");
 
         expect(screen.queryByText("nothing here")).toBeNull();
 
-        setIsLoading(false);
+        answer([]);
 
-        flush();
-        expect(screen.getByText("nothing here")).toBeTruthy();
+        expect(await screen.findByText("nothing here")).toBeTruthy();
         expect(screen.getByTestId("toolbar")).toBe(during);
     });
 
-    test("reports a failure in place of the photos, with the toolbar still there", () => {
-        renderGrid({ isLoading: false, loadError: new Error("nope") });
+    test("reports a failure in place of the photos, with the toolbar still there, and retries", async () => {
+        let attempts = 0;
+        fetchMedia = () => {
+            attempts++;
 
-        flush();
+            return attempts === 1 ? Promise.reject(new Error("nope")) : Promise.resolve([]);
+        };
+
+        renderGrid();
+
+        expect(await screen.findByText("Could not load these photos")).toBeTruthy();
         expect(screen.getByTestId("toolbar")).toBeTruthy();
         expect(screen.queryByText("nothing here")).toBeNull();
+
+        fireEvent.click(screen.getByRole("button", { name: /try again/i }));
+
+        expect(await screen.findByText("nothing here")).toBeTruthy();
+    });
+
+    test("another feed brings the skeleton back, rather than the last feed's photos", async () => {
+        const answers = new Map<string, (media: unknown[]) => void>();
+        fetchMedia = key => new Promise(resolve => answers.set(key, resolve));
+
+        renderGrid();
+
+        await vi.waitFor(() => expect(answers.has("ann")).toBe(true));
+        answers.get("ann")!([]);
+
+        expect(await screen.findByText("nothing here")).toBeTruthy();
+
+        setFeed("bob");
+
+        await vi.waitFor(() => expect(answers.has("bob")).toBe(true));
+
+        expect(screen.queryByText("nothing here")).toBeNull();
+
+        answers.get("bob")!([]);
+
+        expect(await screen.findByText("nothing here")).toBeTruthy();
     });
 });

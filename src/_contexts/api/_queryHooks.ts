@@ -150,3 +150,25 @@ export const suspending = <T extends { readonly data: unknown }>(
                 : (Reflect.get(target, key, receiver) as unknown)
     });
 };
+
+/*
+   For a region whose content is read from somewhere other than the queries
+   themselves - the media views read a service, which reads the settled
+   results. Read in the region's JSX, under a QueryBoundary: it waits until
+   every query that is switched on has an answer, and throws the first failure
+   to the boundary.
+
+   A query that is switched off is skipped rather than read, because reading
+   one waits for good: a category address whose slug matches nothing never
+   produces an id, so its category and media are never asked for, and the
+   region shows what the service has - nothing - rather than a skeleton.
+*/
+export const awaitQueries = (
+    queries: readonly { readonly data: unknown; readonly isEnabled: boolean }[]
+) => {
+    for (const query of queries) {
+        if (query.isEnabled) {
+            void suspending(query).data;
+        }
+    }
+};

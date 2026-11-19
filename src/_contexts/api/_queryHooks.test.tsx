@@ -4,7 +4,7 @@ import { Loading, createMemo, createRoot, createSignal, flush } from "solid-js";
 import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
 
 import QueryBoundary from "../../_components/state/QueryBoundary";
-import { suspending, useQueries, useQuery } from "./_queryHooks";
+import { awaitQueries, suspending, useQueries, useQuery } from "./_queryHooks";
 
 /*
    Against the real solid-query, not a mock: what is under test is how its
@@ -240,5 +240,47 @@ describe("the settled hooks during a refetch", () => {
 
         answerRefetch();
         await waitFor(() => expect(screen.getByTestId("listed").textContent).toBe("bob,bea"));
+    });
+});
+
+describe("awaiting queries for a region that reads something else", () => {
+    it("waits on a query that is switched on, and skips one that is not", async () => {
+        const queryClient = new QueryClient();
+        let answer!: (names: string[]) => void;
+
+        const Region = () => {
+            const names = useQuery(() => ({
+                queryKey: ["awaited"],
+                queryFn: () => new Promise<string[]>(resolve => (answer = resolve))
+            }));
+            // an id never produced - reading this one would wait for good
+            const off = useQuery(() => ({
+                queryKey: ["off"],
+                queryFn: () => Promise.resolve("never"),
+                enabled: false
+            }));
+
+            return (
+                <>
+                    {awaitQueries([names, off])}
+                    <p>content</p>
+                </>
+            );
+        };
+
+        render(() => (
+            <QueryClientProvider client={queryClient}>
+                <QueryBoundary errorTitle="Could not load names" skeleton={<p>skeleton</p>}>
+                    <Region />
+                </QueryBoundary>
+            </QueryClientProvider>
+        ));
+
+        expect(screen.getByText("skeleton")).toBeTruthy();
+
+        answer(["ann"]);
+
+        expect(await screen.findByText("content")).toBeTruthy();
+        expect(screen.queryByText("skeleton")).toBeNull();
     });
 });

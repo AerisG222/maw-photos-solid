@@ -32,8 +32,8 @@ const Grid: Component = () => {
         clearFilters,
         setShuffled,
         isLoading,
-        loadError,
-        retryLoad
+        awaitLoaded,
+        loadKey
     } = useFeedServices(MediaViewGrid);
     const chain = usePlaceChain(placeId);
 
@@ -118,9 +118,8 @@ const Grid: Component = () => {
                 }
                 showBreadcrumbsOnGrid={false}
                 showBreadcrumbsOnMedia={true}
-                isLoading={isLoading()}
-                loadError={loadError()}
-                onRetry={retryLoad}
+                awaitLoaded={awaitLoaded}
+                loadKey={loadKey()}
                 errorTitle={`Could not load media for this ${subjectKindName()}`}
             />
         </Show>

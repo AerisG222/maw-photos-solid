@@ -6,16 +6,10 @@ import { useCategoryMapServices } from "./hooks/useCategoryMapServices";
 import ViewBulkEdit from "../_media/ViewBulkEdit";
 
 const BulkEdit: Component = () => {
-    const { mediaService, isLoading, loadError, retryLoad } =
-        useCategoryMapServices(MediaViewBulkEdit);
+    const { mediaService, awaitLoaded, loadKey } = useCategoryMapServices(MediaViewBulkEdit);
 
     return (
-        <ViewBulkEdit
-            mediaService={mediaService}
-            isLoading={isLoading()}
-            loadError={loadError()}
-            onRetry={retryLoad}
-        />
+        <ViewBulkEdit mediaService={mediaService} awaitLoaded={awaitLoaded} loadKey={loadKey()} />
     );
 };
 

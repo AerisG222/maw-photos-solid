@@ -23,7 +23,7 @@ import Layout from "../_components/layout/Layout";
 import MediaGrid from "../_media/MediaGrid";
 import LoadMore from "../_components/listing/LoadMore";
 import { needsMoreMedia } from "./_needsMoreMedia";
-import AsyncBoundary from "../_components/state/AsyncBoundary";
+import QueryBoundary from "../_components/state/QueryBoundary";
 import SkeletonGrid from "../_components/loading/SkeletonGrid";
 import Icon from "../_components/icon/Icon";
 import MainItem from "./MainItem";
@@ -63,14 +63,15 @@ interface Props {
     showBreadcrumbsOnGrid: boolean;
     showBreadcrumbsOnMedia: boolean;
     /*
-       For a grid still on its way, or that never arrived. Answered in the
-       content area, so the toolbar and the Inspector are up from the first
-       frame - gating the whole Layout on loading meant the chrome vanished on
-       the way into every category and was drawn again when the photos landed.
+       For a grid still on its way, or that never arrived. Read inside the
+       content area's QueryBoundary - see awaitQueries - so the toolbar and the
+       Inspector are up from the first frame: gating the whole Layout on loading
+       meant the chrome vanished on the way into every category and was drawn
+       again when the photos landed. The open photo is outside it too.
     */
-    isLoading?: boolean;
-    loadError?: unknown;
-    onRetry?: () => void;
+    awaitLoaded: () => void;
+    // what the grid is an answer to; another one brings the skeleton back
+    loadKey?: unknown;
     errorTitle?: string;
 }
 
@@ -377,13 +378,13 @@ const ViewGrid: Component<Props> = props => {
                 </Show>
 
                 <div ref={sizeDiv}>
-                    <AsyncBoundary
-                        error={props.loadError}
-                        onRetry={props.onRetry}
+                    <QueryBoundary
                         errorTitle={props.errorTitle ?? "Could not load these photos"}
-                        when={!props.isLoading}
                         skeleton={<SkeletonGrid />}
+                        on={props.loadKey}
                     >
+                        {props.awaitLoaded()}
+
                         <Show when={props.showBreadcrumbsOnGrid}>
                             <StickyCategoryHeader
                                 category={props.mediaService.getActiveCategory()}
@@ -410,7 +411,7 @@ const ViewGrid: Component<Props> = props => {
                             failed={props.mediaService.requestMoreFailed()}
                             onLoad={() => props.mediaService.requestMore()}
                         />
-                    </AsyncBoundary>
+                    </QueryBoundary>
                 </div>
             </Layout>
         </Show>

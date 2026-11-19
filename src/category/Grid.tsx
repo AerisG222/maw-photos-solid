@@ -9,7 +9,7 @@ import EmptyState from "../_components/state/EmptyState";
 import ViewGrid from "../_media/ViewGrid";
 
 const Grid: Component = () => {
-    const { mediaService, slideshowService, isLoading, loadError, retryLoad } =
+    const { mediaService, slideshowService, awaitLoaded, loadKey } =
         useCategoryServices(MediaViewGrid);
     const { activeCount, clear } = useCategoryMediaFilters();
 
@@ -44,9 +44,8 @@ const Grid: Component = () => {
                     />
                 </Show>
             }
-            isLoading={isLoading()}
-            loadError={loadError()}
-            onRetry={retryLoad}
+            awaitLoaded={awaitLoaded}
+            loadKey={loadKey()}
             errorTitle="Could not load this category"
         />
     );
