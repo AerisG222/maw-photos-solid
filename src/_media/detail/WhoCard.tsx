@@ -1,5 +1,4 @@
 import { Component, For, Match, Show, Switch, createMemo } from "solid-js";
-import { Link } from "@tanstack/solid-router";
 
 import { useMediaContext } from "../../_contexts/api/MediaContext";
 import { usePeopleContext } from "../../_contexts/api/PeopleContext";
@@ -10,6 +9,7 @@ import { peopleInFaces } from "../faces/_peopleInFaces";
 import ErrorMessage from "../../_components/error/ErrorMessage";
 import Icon from "../../_components/icon/Icon";
 import Loading from "../../_components/loading/Loading";
+import RouteLink from "../../_router/RouteLink";
 
 interface Props {
     activeMedia: Media | undefined;
@@ -69,8 +69,8 @@ const WhoCard: Component<Props> = props => {
                         <For each={found().people}>
                             {person => (
                                 <li>
-                                    <Link
-                                        {...feedLink({ kind: "person", id: person.id })}
+                                    <RouteLink
+                                        link={feedLink({ kind: "person", id: person.id })}
                                         class="flex items-center gap-2 rounded-field px-2 py-1 hover:bg-base-300 hover:text-primary"
                                     >
                                         <Show
@@ -90,7 +90,7 @@ const WhoCard: Component<Props> = props => {
                                         </Show>
 
                                         <span class="min-w-0 grow truncate">{person.name}</span>
-                                    </Link>
+                                    </RouteLink>
                                 </li>
                             )}
                         </For>

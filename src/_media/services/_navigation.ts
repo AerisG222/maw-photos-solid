@@ -1,4 +1,4 @@
-import { Accessor } from "solid-js";
+import { Accessor, untrack } from "solid-js";
 import { LinkOptions, useNavigate, useParams, useRouter } from "@tanstack/solid-router";
 
 import { Media } from "../../_models/Media";
@@ -70,22 +70,29 @@ export const useGoTo = (): GoTo => {
         };
     };
 
-    return (link, options) => {
-        const target = router.buildLocation(
-            asBuildable(link) as Parameters<typeof router.buildLocation>[0]
-        );
-        const trim = (href: string) => href.replace(/\/+(?=$|\?|#)/, "");
+    /*
+       Untracked: building the target and comparing it reads the router's
+       state, which is a question about this moment. Called from an effect's
+       apply - the services navigate from effects - those reads were reported
+       as ones that would not update, which is the point.
+    */
+    return (link, options) =>
+        untrack(() => {
+            const target = router.buildLocation(
+                asBuildable(link) as Parameters<typeof router.buildLocation>[0]
+            );
+            const trim = (href: string) => href.replace(/\/+(?=$|\?|#)/, "");
 
-        if (trim(target.href) === trim(router.latestLocation.href)) {
-            return;
-        }
+            if (trim(target.href) === trim(router.latestLocation.href)) {
+                return;
+            }
 
-        void navigate({
-            ...link,
-            replace: options?.replace,
-            ...(options?.state ? { state: options.state } : {})
-        } as Parameters<typeof navigate>[0]);
-    };
+            void navigate({
+                ...link,
+                replace: options?.replace,
+                ...(options?.state ? { state: options.state } : {})
+            } as Parameters<typeof navigate>[0]);
+        });
 };
 
 /*

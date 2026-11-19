@@ -1,4 +1,4 @@
-import { createMemo, createEffect } from "solid-js";
+import { createEffect, createMemo, untrack } from "solid-js";
 import { useQueryClient } from "@tanstack/solid-query";
 
 import { useAuthContext } from "../_contexts/AuthContext";
@@ -76,18 +76,26 @@ export const usePrefetchNeighbors = (props: { mediaService: IMediaService; view:
     */
     const activeId = createMemo(() => props.mediaService.getActiveMedia()?.id);
 
-    createEffect(activeId, id => {
-        if (!id || !auth.isLoggedIn) {
-            return;
-        }
-
-        const { previous, next } = props.mediaService.getNeighbors();
-
-        // next first: it is the way a slideshow, and most readers, are going
-        for (const neighbor of [next, previous]) {
-            if (neighbor) {
-                prepare(neighbor);
+    /*
+       The neighbors, the sign-in and the open cards are read as they stand when
+       the photo changes, and on purpose do not re-run it themselves - so read
+       untracked, rather than left for Solid to report as reads that will not
+       update.
+    */
+    createEffect(activeId, id =>
+        untrack(() => {
+            if (!id || !auth.isLoggedIn) {
+                return;
             }
-        }
-    });
+
+            const { previous, next } = props.mediaService.getNeighbors();
+
+            // next first: it is the way a slideshow, and most readers, are going
+            for (const neighbor of [next, previous]) {
+                if (neighbor) {
+                    prepare(neighbor);
+                }
+            }
+        })
+    );
 };

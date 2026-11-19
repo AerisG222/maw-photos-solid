@@ -46,11 +46,19 @@ type Options<S extends Element, I extends Element> = PartialKeys<
 export function createVirtualizer<S extends Element, I extends Element>(
     options: Options<S, I>
 ): Virtualizer<S, I> {
-    const publish = (instance: Virtualizer<S, I>) => {
-        instance._willUpdate();
-        setVirtualItems(reconcile(instance.getVirtualItems(), "index"));
-        setTotalSize(instance.getTotalSize());
-    };
+    /*
+       The instance is imperative: building it, mounting it and publishing from
+       it call the caller's `getScrollElement` and `initialOffset`, which read
+       signals. Those are one-shot reads by design - the compute below is what
+       tracks - so every call into it is made untracked rather than left to
+       warn from the component body or an effect's apply.
+    */
+    const publish = (instance: Virtualizer<S, I>) =>
+        untrack(() => {
+            instance._willUpdate();
+            setVirtualItems(reconcile(instance.getVirtualItems(), "index"));
+            setTotalSize(instance.getTotalSize());
+        });
 
     /*
        Spreading the caller's options reads each getter on it - `count`,
@@ -68,10 +76,10 @@ export function createVirtualizer<S extends Element, I extends Element>(
         }
     });
 
-    const instance = new Virtualizer<S, I>(untrack(resolve));
+    const instance = untrack(() => new Virtualizer<S, I>(resolve()));
 
-    const [virtualItems, setVirtualItems] = createStore(instance.getVirtualItems());
-    const [totalSize, setTotalSize] = createSignal(instance.getTotalSize());
+    const [virtualItems, setVirtualItems] = createStore(untrack(() => instance.getVirtualItems()));
+    const [totalSize, setTotalSize] = createSignal(untrack(() => instance.getTotalSize()));
 
     const virtualizer = new Proxy(instance, {
         get(target, property) {
@@ -86,12 +94,14 @@ export function createVirtualizer<S extends Element, I extends Element>(
         }
     });
 
-    onSettled(() => {
-        const unmount = instance._didMount();
-        instance._willUpdate();
+    onSettled(() =>
+        untrack(() => {
+            const unmount = instance._didMount();
+            instance._willUpdate();
 
-        return unmount;
-    });
+            return unmount;
+        })
+    );
 
     /*
        Options read in the compute; applying them publishes, which writes, so it

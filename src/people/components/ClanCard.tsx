@@ -1,5 +1,4 @@
 import { Component, For, Show } from "solid-js";
-import { Link } from "@tanstack/solid-router";
 
 import { Clan } from "../../_models/Clan";
 import { Person } from "../../_models/Person";
@@ -7,6 +6,7 @@ import { feedLink } from "../../_media/feed/_routes";
 
 import Icon from "../../_components/icon/Icon";
 import Tooltip from "../../_components/tooltip/Tooltip";
+import RouteLink from "../../_router/RouteLink";
 
 // enough faces to recognize the clan at a glance; the rest are counted
 const FACES_SHOWN = 5;
@@ -57,8 +57,8 @@ const ClanCard: Component<Props> = props => {
                 the clan itself. Browsing is the common errand, so it gets the
                 large target.
             */}
-            <Link
-                {...feedLink({ kind: "clan", id: props.clan.id })}
+            <RouteLink
+                link={feedLink({ kind: "clan", id: props.clan.id })}
                 class="flex flex-col gap-2 hover:text-primary transition-colors duration-200 ease-out"
                 title={`View media for ${props.clan.name}`}
             >
@@ -90,7 +90,7 @@ const ClanCard: Component<Props> = props => {
                         </Show>
                     </div>
                 </Show>
-            </Link>
+            </RouteLink>
 
             <div class="flex flex-row gap-1">
                 <button

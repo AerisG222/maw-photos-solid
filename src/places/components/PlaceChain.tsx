@@ -1,10 +1,11 @@
 import { Component, For, Show } from "solid-js";
-import { Link, LinkOptions } from "@tanstack/solid-router";
+import { LinkOptions } from "@tanstack/solid-router";
 
 import { getPlaceKindIcon, PlaceKind } from "../../_models/Place";
 import { Uuid } from "../../_models/Uuid";
 
 import Icon from "../../_components/icon/Icon";
+import RouteLink from "../../_router/RouteLink";
 
 /*
    One rung of the chain. Built by the caller rather than derived here, because
@@ -48,14 +49,14 @@ const PlaceChain: Component<Props> = props => {
 
     return (
         <div class="flex min-h-8 flex-wrap items-center gap-1">
-            <Link
-                {...props.link()}
+            <RouteLink
+                link={props.link()}
                 class="flex items-center gap-1 px-2 py-1 rounded-sm border border-secondary/20
                     hover:border-primary hover:text-primary transition-colors duration-150 ease-out"
             >
                 <Icon classes="icon-[ic--round-travel-explore] text-lg" />
                 <span class="text-sm">All Places</span>
-            </Link>
+            </RouteLink>
 
             <For each={props.links}>
                 {(link, idx) => (
@@ -67,8 +68,8 @@ const PlaceChain: Component<Props> = props => {
                             or a move that reshaped the chain gets read again, and
                             it costs nothing to leave working.
                         */}
-                        <Link
-                            {...props.link(link.id)}
+                        <RouteLink
+                            link={props.link(link.id)}
                             // one class string: TanStack's Link joins `class` with its own as strings, so an array or object would be printed
                             // eslint-disable-next-line solid/prefer-structured-class
                             class={`flex items-center gap-2 pr-2 rounded-sm border transition-colors duration-150 ease-out ${
@@ -101,7 +102,7 @@ const PlaceChain: Component<Props> = props => {
                             <Show when={isCurrent(idx()) && link.mediaCount !== undefined}>
                                 <span class="badge badge-sm opacity-70">{link.mediaCount}</span>
                             </Show>
-                        </Link>
+                        </RouteLink>
                     </>
                 )}
             </For>

@@ -1,6 +1,8 @@
 import { ParentComponent, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { Link, LinkOptions } from "@tanstack/solid-router";
+import { LinkOptions } from "@tanstack/solid-router";
+
+import RouteLink from "../../_router/RouteLink";
 
 import { ThumbnailSizeDefault, getThumbnailSize } from "../../_models/ThumbnailSize";
 import { createImageReveal } from "../loading/_imageReveal";
@@ -83,8 +85,8 @@ const Tile: ParentComponent<Props> = props => {
     const { loaded, reveal, ref: imgRef } = createImageReveal(() => props.src);
 
     return (
-        <Link
-            {...props.link}
+        <RouteLink
+            link={props.link}
             onClick={evt => props.onClick?.(evt)}
             title={props.title}
             // one class string: TanStack's Link passes `class` through, but not `classList`
@@ -169,7 +171,7 @@ const Tile: ParentComponent<Props> = props => {
                     {props.label}
                 </div>
             </Show>
-        </Link>
+        </RouteLink>
     );
 };
 

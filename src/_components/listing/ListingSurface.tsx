@@ -1,4 +1,4 @@
-import { For, Show, createMemo, createSignal, createEffect } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
 import {
@@ -163,14 +163,22 @@ const ListingSurface = <T,>(props: Props<T>) => {
         return () => observer.disconnect();
     });
 
+    /*
+       A tile drawn once, with its index read once - see Props. A `<For>`
+       callback is an owner but not a tracking scope, so the reads are made
+       untracked on purpose rather than left to warn.
+    */
+    const renderItem = (item: T, index: () => number) =>
+        untrack(() => props.children(item, index()));
+
     return (
         <div ref={setElement} class={[props.class, { "rise-in": !!props.animate }]}>
             <Show
                 when={isVirtual()}
                 fallback={
                     <div class="listing-flow">
-                        {/* eslint-disable-next-line solid/reactivity -- the index is a number by design, see Props */}
-                        <For each={props.items}>{(item, i) => props.children(item, i())}</For>
+                        {/* eslint-disable-next-line solid/reactivity -- read once, untracked, in renderItem */}
+                        <For each={props.items}>{(item, i) => renderItem(item, i)}</For>
                     </div>
                 }
             >
@@ -223,8 +231,7 @@ const ListingSurface = <T,>(props: Props<T>) => {
                                 */}
                                 <For each={rows()[virtualRow.index]}>
                                     {(item, i) =>
-                                        // eslint-disable-next-line solid/reactivity -- the index is a number by design, see Props
-                                        props.children(item, virtualRow.index * columns() + i())
+                                        renderItem(item, () => virtualRow.index * columns() + i())
                                     }
                                 </For>
                             </div>
