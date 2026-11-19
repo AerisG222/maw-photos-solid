@@ -1,4 +1,14 @@
-import { Component, For, Show, createMemo, createSignal, onCleanup, createEffect } from "solid-js";
+import {
+    Component,
+    For,
+    Show,
+    createEffect,
+    createMemo,
+    createProjection,
+    createSignal,
+    createStore,
+    onCleanup
+} from "solid-js";
 import { useGoTo } from "./services/_navigation";
 
 import { Media } from "../_models/Media";
@@ -44,7 +54,6 @@ import { usePanelShape } from "../_components/overlay/SidePanel";
 */
 interface SelectableMedia {
     id: Uuid;
-    isSelected: boolean;
     imageUrl: string | undefined;
     slug: string;
     isHiddenFromYou: boolean;
@@ -98,7 +107,14 @@ const ViewBulkEdit: Component<Props> = props => {
             goTo(props.mediaService.getEntryLinkByView(MediaViewGrid), { replace: true });
         }
     });
-    const [media, setMedia] = createSignal<SelectableMedia[]>([]);
+    /*
+       Which photos are chosen, by id, apart from the photos themselves: a
+       toggle changes one flag, and the tile showing it keeps its element. It
+       used to rebuild the list with a fresh object for the photo toggled,
+       which drew that tile again from nothing on every click.
+    */
+    const [selection, setSelection] = createStore<Record<string, true>>({});
+    const isSelected = (id: Uuid) => selection[id] === true;
     const [filter, setFilter] = createSignal<BulkEditFilter>("all");
     const [isConfirmingClear, setIsConfirmingClear] = createSignal(false);
     // the roles waiting on an answer to "hide these from admins?"
@@ -109,26 +125,36 @@ const ViewBulkEdit: Component<Props> = props => {
     // the photo open in the preview, by id so a refetch beneath it does not move it
     const [previewId, setPreviewId] = createSignal<Uuid>();
 
-    const buildSelectableMedia = (media: Media, isSelected: boolean): SelectableMedia => ({
+    const buildSelectableMedia = (media: Media): SelectableMedia => ({
         id: media.id,
         imageUrl: getMediaTeaserUrl(media)!,
         slug: media.slug,
         isHiddenFromYou: false,
-        media,
-        isSelected
+        media
     });
 
-    const buildHiddenMedia = (
-        restricted: RestrictedMedia,
-        isSelected: boolean
-    ): SelectableMedia => ({
+    const buildHiddenMedia = (restricted: RestrictedMedia): SelectableMedia => ({
         id: restricted.mediaId,
         imageUrl: undefined,
         slug: restricted.mediaSlug,
         isHiddenFromYou: true,
-        media: undefined,
-        isSelected
+        media: undefined
     });
+
+    /*
+       Every photo on offer: the category's, then those hidden from you. A
+       projection keyed by id, so as the media or the restrictions arrive -
+       they land separately - a photo already here keeps its object, and its
+       tile, rather than every tile being drawn again.
+    */
+    const media = createProjection<SelectableMedia[]>(
+        () => [
+            ...props.mediaService.getMediaList().map(buildSelectableMedia),
+            ...(restrictions.data ?? []).filter(r => !r.isVisibleToYou).map(buildHiddenMedia)
+        ],
+        [],
+        { key: "id" }
+    );
 
     // the restriction on each restricted photo here, for the badges and the filter
     const restrictionById = () =>
@@ -136,9 +162,7 @@ const ViewBulkEdit: Component<Props> = props => {
 
     const hiddenCount = () => (restrictions.data ?? []).filter(r => !r.isVisibleToYou).length;
     const onSave = async (gps: GpsCoordinate) => {
-        const mediaToUpdate = media()
-            .filter(p => p.isSelected)
-            .map(x => x.id);
+        const mediaToUpdate = selectedIds();
 
         // assume success - make sure photos that may be removed from view are not still tracked as
         // participating in a future edit
@@ -150,16 +174,14 @@ const ViewBulkEdit: Component<Props> = props => {
         });
     };
 
-    const selectedIds = () =>
-        media()
-            .filter(m => m.isSelected)
-            .map(m => m.id);
+    // in the order they are listed, and only those still here
+    const selectedIds = () => media.filter(m => isSelected(m.id)).map(m => m.id);
 
     // chosen, and so in scope for the next edit, but filtered off the screen
     const selectedNotShownCount = () => {
         const shown = new Set(mediaToShow().map(m => m.id));
 
-        return media().filter(m => m.isSelected && !shown.has(m.id)).length;
+        return media.filter(m => isSelected(m.id) && !shown.has(m.id)).length;
     };
 
     const onConfirmClearOverride = async () => {
@@ -318,16 +340,27 @@ const ViewBulkEdit: Component<Props> = props => {
         }
     };
 
-    const setAll = (doSelect: boolean) => {
-        setMedia(media =>
-            media.map(m => {
-                if (m.isSelected === doSelect) {
-                    return m;
+    // one flag for each photo listed
+    const selectIds = (ids: Iterable<Uuid>, doSelect: boolean) =>
+        setSelection(s => {
+            for (const id of ids) {
+                if (doSelect) {
+                    s[id] = true;
+                } else {
+                    delete s[id];
                 }
+            }
+        });
 
-                return { ...m, isSelected: doSelect };
-            })
-        );
+    const setAll = (doSelect: boolean) => {
+        if (doSelect) {
+            selectIds(
+                media.map(m => m.id),
+                true
+            );
+        } else {
+            setSelection(() => ({}));
+        }
     };
 
     // only what is on screen - with the gps filter on, the hidden photos already
@@ -335,9 +368,7 @@ const ViewBulkEdit: Component<Props> = props => {
     const selectAllShown = () => {
         const shown = new Set(mediaToShow().map(m => m.id));
 
-        setMedia(media =>
-            media.map(m => (shown.has(m.id) && !m.isSelected ? { ...m, isSelected: true } : m))
-        );
+        selectIds(shown, true);
     };
 
     const onFilterChange = (next: BulkEditFilter) => {
@@ -424,54 +455,17 @@ const ViewBulkEdit: Component<Props> = props => {
             return;
         }
 
-        const doSelect = anchor.isSelected;
+        const doSelect = isSelected(anchor.id);
         const range = new Set(
             shown
                 .slice(Math.min(anchorIndex, index), Math.max(anchorIndex, index) + 1)
                 .map(m => m.id)
         );
 
-        setMedia(media =>
-            media.map(m =>
-                range.has(m.id) && m.isSelected !== doSelect ? { ...m, isSelected: doSelect } : m
-            )
-        );
+        selectIds(range, doSelect);
     };
 
-    const toggle = (id: Uuid) => {
-        setMedia(prev =>
-            prev.map(m => {
-                if (m.id === id) {
-                    return { ...m, isSelected: !m.isSelected };
-                }
-
-                return m;
-            })
-        );
-    };
-
-    /*
-       Rebuilt as the media or the restrictions arrive, keeping whatever was
-       selected that is still here - the two land separately, and the second
-       should not throw away a selection made after the first.
-    */
-    createEffect(
-        () =>
-            [
-                props.mediaService.getMediaList(),
-                (restrictions.data ?? []).filter(r => !r.isVisibleToYou)
-            ] as const,
-        ([list, hidden]) => {
-            setMedia(prev => {
-                const selected = new Set(prev.filter(m => m.isSelected).map(m => m.id));
-
-                return [
-                    ...list.map(m => buildSelectableMedia(m, selected.has(m.id))),
-                    ...hidden.map(r => buildHiddenMedia(r, selected.has(r.mediaId)))
-                ];
-            });
-        }
-    );
+    const toggle = (id: Uuid) => selectIds([id], !isSelected(id));
 
     /*
        A photo hidden from you only appears under the restricted filter. It is
@@ -484,10 +478,10 @@ const ViewBulkEdit: Component<Props> = props => {
         if (current === "restricted") {
             const restricted = restrictionById();
 
-            return media().filter(m => restricted.has(m.id));
+            return media.filter(m => restricted.has(m.id));
         }
 
-        const visible = media().filter(m => !m.isHiddenFromYou);
+        const visible = media.filter(m => !m.isHiddenFromYou);
 
         if (current === "all") {
             return visible;
@@ -513,7 +507,7 @@ const ViewBulkEdit: Component<Props> = props => {
     const previewItems = () =>
         mediaToShow()
             .filter(m => !!m.media)
-            .map(m => ({ media: m.media!, isSelected: m.isSelected }));
+            .map(m => ({ media: m.media!, isSelected: isSelected(m.id) }));
 
     // closes itself if the photo leaves the grid - a filter change, or a refetch
     const previewIndex = () => {
@@ -666,11 +660,11 @@ const ViewBulkEdit: Component<Props> = props => {
                                            as chosen as before until the pointer left.
                                         */
                                             "border-primary/40 hover:border-primary/70":
-                                                !m.isSelected && !messagesByMedia().has(m.id),
+                                                !isSelected(m.id) && !messagesByMedia().has(m.id),
                                             // chosen: what the next edit will change
                                             "border-primary ring-1 ring-primary":
-                                                m.isSelected && !messagesByMedia().has(m.id),
-                                            "bg-primary/15": m.isSelected,
+                                                isSelected(m.id) && !messagesByMedia().has(m.id),
+                                            "bg-primary/15": isSelected(m.id),
                                             "border-error outline-2 outline-error":
                                                 messagesByMedia().has(m.id)
                                         }
@@ -684,7 +678,7 @@ const ViewBulkEdit: Component<Props> = props => {
                                         <input
                                             type="checkbox"
                                             class="checkbox checkbox-sm my-1"
-                                            checked={m.isSelected}
+                                            checked={isSelected(m.id)}
                                             // the click on the photo around it decides the state - left to
                                             // itself the box would flip even when a shift-click range does not
                                             onClick={evt => evt.preventDefault()}
