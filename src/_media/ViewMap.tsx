@@ -186,13 +186,14 @@ const ViewMap: Component<Props> = props => {
         const pin = buildPin(undefined);
 
         styleCluster(held, pin);
-        content.className = "relative";
+        // daisyUI's indicator hangs the count on the pin's top corner
+        content.className = "indicator";
         content.append(pin.element);
 
         const badge = document.createElement("span");
 
         badge.textContent = String(count);
-        badge.className = "badge badge-sm badge-primary absolute -right-2 -top-2";
+        badge.className = "indicator-item badge badge-sm badge-primary";
         content.append(badge);
 
         const clusterMarker = new AdvancedMarkerElement({
