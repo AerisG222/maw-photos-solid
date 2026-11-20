@@ -16,7 +16,7 @@ Made with the owner. They supersede the recommendations in §2.9, §4 and §5 wh
 | 2   | Virtualizer          | **Temporary shim, then back to `@tanstack/solid-virtual`.** `src/_components/listing/_virtualizer.ts` is a drop-in copy of the package's adapter over `@tanstack/virtual-core`, to be deleted once an official Solid 2 build ships. |
 | 3   | Boundary granularity | **Per region** to start: page body, inspector card, sidebar (§2.4).                                                                                                                                                                 |
 | 4   | Lint                 | **`eslint-plugin-solid/configs/v2-strict`.**                                                                                                                                                                                        |
-| 5   | RC dependencies      | _Open._ Router 2 / Query 6 RCs vs. waiting for final.                                                                                                                                                                               |
+| 5   | RC dependencies      | Wait: `solid2` merges to `dev` once Router 2 and Query 6 ship final releases (decided 2026-11-20).                                                                                                                                  |
 
 What 1 and 2 mean for the schedule (§2.9 has the detail): the solid-virtual blocker is removed by the shim, so the app can run on 2.0 before TanStack ships an adapter. Kobalte is a **soft blocker**: its alpha already targets the 2.0 API and may run on 2.0.1 with a peer warning.
 
@@ -406,4 +406,4 @@ A note for future measurements: a test that moves with `history.pushState` makes
 
 Kobalte, virtualizer, boundary granularity and lint strictness are decided (see Decisions at the top).
 
-1. **RC dependencies.** Router 2 and Query 6 are RCs (Query's was published 2026-11-18). Ship `solid2` on RCs, or hold the merge to `dev` until both reach 2.0.0 / 6.0.0? Recommendation: do Phases 0–3 now, merge once both are final. Phase 0 commits are valid on Solid 1, so they can be cherry-picked to `dev` at any point.
+1. **RC dependencies.** _Decided 2026-11-20: wait for final releases before merging._ Router 2 and Query 6 are RCs (Query's was published 2026-11-18). Ship `solid2` on RCs, or hold the merge to `dev` until both reach 2.0.0 / 6.0.0? Recommendation: do Phases 0–3 now, merge once both are final. Phase 0 commits are valid on Solid 1, so they can be cherry-picked to `dev` at any point.
