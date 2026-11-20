@@ -265,94 +265,93 @@ const ViewGrid: Component<Props> = props => {
     });
 
     return (
-        <Show when={props.mediaService.getMediaList()}>
-            <Layout
-                title={props.title}
-                titleActions={props.titleActions}
-                header={props.header}
-                toolbar={
-                    <Toolbar
-                        mediaService={props.mediaService}
-                        activeCategory={props.mediaService.getActiveCategory()}
-                        activeMedia={props.mediaService.getActiveMedia()}
-                        leading={props.toolbarLeading}
-                        leadingNavCount={props.toolbarLeadingNavCount}
-                    >
-                        <MediaToolbar
-                            view={MediaViewGrid}
-                            mediaService={props.mediaService}
-                            slideshowService={props.slideshowService}
-                            extras={props.toolbarExtras}
-                        />
-                    </Toolbar>
-                }
-                sidebar={
-                    <Inspector
+        <Layout
+            title={props.title}
+            titleActions={props.titleActions}
+            header={props.header}
+            toolbar={
+                <Toolbar
+                    mediaService={props.mediaService}
+                    activeCategory={props.mediaService.getActiveCategory()}
+                    activeMedia={props.mediaService.getActiveMedia()}
+                    leading={props.toolbarLeading}
+                    leadingNavCount={props.toolbarLeadingNavCount}
+                >
+                    <MediaToolbar
                         view={MediaViewGrid}
-                        activeCategory={props.mediaService.getActiveCategory()}
-                        activeMedia={props.mediaService.getActiveMedia()}
-                        mediaElement={mediaElement()}
-                        enableCategoryTeaser={props.mediaService.canChooseCategoryTeaser()}
-                        requestMoveNext={() => props.mediaService.moveNext()}
+                        mediaService={props.mediaService}
+                        slideshowService={props.slideshowService}
+                        extras={props.toolbarExtras}
                     />
-                }
-            >
-                <Show when={props.mediaService.getActiveMedia()}>
-                    {/*
+                </Toolbar>
+            }
+            sidebar={
+                <Inspector
+                    view={MediaViewGrid}
+                    activeCategory={props.mediaService.getActiveCategory()}
+                    activeMedia={props.mediaService.getActiveMedia()}
+                    mediaElement={mediaElement()}
+                    enableCategoryTeaser={props.mediaService.canChooseCategoryTeaser()}
+                    requestMoveNext={() => props.mediaService.moveNext()}
+                />
+            }
+        >
+            <Show when={props.mediaService.getActiveMedia()}>
+                {/*
                        A column, so the photo gets the height the breadcrumb does
                        not. This box is sized to the visible stage; a breadcrumb
                        above a link that then claimed the full height again put
                        everything inside it - the foot of the photo included -
                        that much below the bottom of the screen.
                     */}
-                    <div
-                        class={[
-                            "flex flex-col overflow-hidden",
-                            {
-                                "absolute z-30 bg-base-100/92": !isFullscreen(),
-                                // over everything, including the chrome's own stacking
-                                "fixed inset-0 z-50 bg-base-100": isFullscreen()
+                <div
+                    class={[
+                        "flex flex-col overflow-hidden",
+                        {
+                            "absolute z-30 bg-base-100/92": !isFullscreen(),
+                            // over everything, including the chrome's own stacking
+                            "fixed inset-0 z-50 bg-base-100": isFullscreen()
+                        }
+                    ]}
+                    style={isFullscreen() ? undefined : absoluteDivStyle()}
+                >
+                    <Show when={props.showBreadcrumbsOnMedia && !isFullscreen()}>
+                        <CategoryBreadcrumb
+                            showTitleAsLink={true}
+                            category={props.mediaService.getActiveCategory()}
+                        />
+                    </Show>
+
+                    <RouteLink
+                        link={props.mediaService.getEntryLinkByView(MediaViewGrid)}
+                        class="flex flex-1 min-h-0"
+                        // still a link, for the address it shows and a
+                        // middle click; a plain click closes as Escape does
+                        onClick={evt => {
+                            if (
+                                evt.button !== 0 ||
+                                evt.metaKey ||
+                                evt.ctrlKey ||
+                                evt.shiftKey ||
+                                evt.altKey
+                            ) {
+                                return;
                             }
-                        ]}
-                        style={isFullscreen() ? undefined : absoluteDivStyle()}
+
+                            evt.preventDefault();
+                            closeActiveMedia();
+                        }}
                     >
-                        <Show when={props.showBreadcrumbsOnMedia && !isFullscreen()}>
-                            <CategoryBreadcrumb
-                                showTitleAsLink={true}
-                                category={props.mediaService.getActiveCategory()}
-                            />
-                        </Show>
+                        <MainItem
+                            media={props.mediaService.getActiveMedia()!}
+                            moveNext={() => props.mediaService.moveNext()}
+                            movePrevious={() => props.mediaService.movePrevious()}
+                            setActiveMediaElement={el => setMediaElement(el)}
+                            setIsFavorite={setIsFavorite}
+                        />
+                    </RouteLink>
 
-                        <RouteLink
-                            link={props.mediaService.getEntryLinkByView(MediaViewGrid)}
-                            class="flex flex-1 min-h-0"
-                            // still a link, for the address it shows and a
-                            // middle click; a plain click closes as Escape does
-                            onClick={evt => {
-                                if (
-                                    evt.button !== 0 ||
-                                    evt.metaKey ||
-                                    evt.ctrlKey ||
-                                    evt.shiftKey ||
-                                    evt.altKey
-                                ) {
-                                    return;
-                                }
-
-                                evt.preventDefault();
-                                closeActiveMedia();
-                            }}
-                        >
-                            <MainItem
-                                media={props.mediaService.getActiveMedia()!}
-                                moveNext={() => props.mediaService.moveNext()}
-                                movePrevious={() => props.mediaService.movePrevious()}
-                                setActiveMediaElement={el => setMediaElement(el)}
-                                setIsFavorite={setIsFavorite}
-                            />
-                        </RouteLink>
-
-                        {/*
+                    {/*
                             The one thing on screen that is not the photograph.
 
                             Bottom left, small, and away from the swipe that
@@ -361,60 +360,59 @@ const ViewGrid: Component<Props> = props => {
                             screen - and the toolbar that would otherwise offer
                             one is exactly what fullscreen has taken away.
                         */}
-                        <Show when={isFullscreen()}>
-                            <Tooltip
-                                as="button"
-                                content="Leave fullscreen"
-                                shortcutKeys={["esc"]}
-                                placement="right"
-                                class="fixed bottom-4 left-4 z-50 flex items-center gap-1 rounded-field bg-base-300/70 px-3 py-2 text-base-content opacity-60 transition-opacity duration-150 ease-out hover:opacity-100 focus-visible:opacity-100"
-                                onClick={() => setFullscreen(false)}
-                                aria-label="Leave fullscreen"
-                            >
-                                <Icon classes="icon-[ic--round-fullscreen-exit] text-lg" />
-                            </Tooltip>
-                        </Show>
-                    </div>
-                </Show>
-
-                <div ref={sizeDiv}>
-                    <QueryBoundary
-                        errorTitle={props.errorTitle ?? "Could not load these photos"}
-                        skeleton={<SkeletonGrid />}
-                        on={props.loadKey}
-                    >
-                        {props.awaitLoaded()}
-
-                        <Show when={props.showBreadcrumbsOnGrid}>
-                            <StickyCategoryHeader
-                                category={props.mediaService.getActiveCategory()}
-                                actions={props.titleActions}
-                            />
-                        </Show>
-
-                        <Show
-                            when={props.mediaService.getMediaList().length > 0}
-                            fallback={props.emptyState}
+                    <Show when={isFullscreen()}>
+                        <Tooltip
+                            as="button"
+                            content="Leave fullscreen"
+                            shortcutKeys={["esc"]}
+                            placement="right"
+                            class="fixed bottom-4 left-4 z-50 flex items-center gap-1 rounded-field bg-base-300/70 px-3 py-2 text-base-content opacity-60 transition-opacity duration-150 ease-out hover:opacity-100 focus-visible:opacity-100"
+                            onClick={() => setFullscreen(false)}
+                            aria-label="Leave fullscreen"
                         >
-                            <MediaGrid
-                                mediaLinkBuilder={(media: Media) =>
-                                    props.mediaService.getMediaLinkByView(MediaViewGrid, media)
-                                }
-                                items={props.mediaService.getMediaList()}
-                                setIsFavorite={setIsFavorite}
-                            />
-                        </Show>
-
-                        <LoadMore
-                            hasMore={props.mediaService.canRequestMore()}
-                            isLoading={props.mediaService.isRequestingMore()}
-                            failed={props.mediaService.requestMoreFailed()}
-                            onLoad={() => props.mediaService.requestMore()}
-                        />
-                    </QueryBoundary>
+                            <Icon classes="icon-[ic--round-fullscreen-exit] text-lg" />
+                        </Tooltip>
+                    </Show>
                 </div>
-            </Layout>
-        </Show>
+            </Show>
+
+            <div ref={sizeDiv}>
+                <QueryBoundary
+                    errorTitle={props.errorTitle ?? "Could not load these photos"}
+                    skeleton={<SkeletonGrid />}
+                    on={props.loadKey}
+                >
+                    {props.awaitLoaded()}
+
+                    <Show when={props.showBreadcrumbsOnGrid}>
+                        <StickyCategoryHeader
+                            category={props.mediaService.getActiveCategory()}
+                            actions={props.titleActions}
+                        />
+                    </Show>
+
+                    <Show
+                        when={props.mediaService.getMediaList().length > 0}
+                        fallback={props.emptyState}
+                    >
+                        <MediaGrid
+                            mediaLinkBuilder={(media: Media) =>
+                                props.mediaService.getMediaLinkByView(MediaViewGrid, media)
+                            }
+                            items={props.mediaService.getMediaList()}
+                            setIsFavorite={setIsFavorite}
+                        />
+                    </Show>
+
+                    <LoadMore
+                        hasMore={props.mediaService.canRequestMore()}
+                        isLoading={props.mediaService.isRequestingMore()}
+                        failed={props.mediaService.requestMoreFailed()}
+                        onLoad={() => props.mediaService.requestMore()}
+                    />
+                </QueryBoundary>
+            </div>
+        </Layout>
     );
 };
 
