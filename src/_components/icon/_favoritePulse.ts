@@ -13,27 +13,37 @@ import { Uuid } from "../../_models/Uuid";
    against. Routing the signal through the mutation ties the pop to the click
    itself.
 */
-// in a root of its own, as it belongs to no one component - and goes in Phase 4 of the Solid 2 plan
-const [pending, setPending] = createRoot(() => createSignal<Uuid | undefined>());
+/*
+   Each click is a pulse of its own, so clicking the same heart again pops it
+   again. Which pulses have been taken is kept outside the reactive graph: a
+   heart learns of its pulse where it tracks, and takes it in its effect's
+   other half, where reading the signal again would be a read nothing follows.
+*/
+export interface FavoritePulse {
+    id: Uuid;
+}
+
+// in a root of its own, as it belongs to no one component
+const [latest, setLatest] = createRoot(() => createSignal<FavoritePulse>());
+const taken = new WeakSet<FavoritePulse>();
 
 // called from the favorite mutation as it shows the change - see favoriteMutationOptions
-export const pulseFavorite = (id: Uuid) => setPending(id);
+export const pulseFavorite = (id: Uuid) => setLatest({ id });
 
-/*
-   Whether a pulse is waiting for this item, without taking it. An icon asks
-   this where it tracks and claims in its effect's other half: claiming writes,
-   and Solid 2 allows writes only there.
-*/
-export const isFavoritePulsePending = (id: Uuid | undefined) =>
-    id !== undefined && pending() === id;
+// the latest pulse, if it is for this item - for a heart to ask where it tracks
+export const favoritePulseFor = (id: Uuid | undefined) => {
+    const pulse = latest();
 
-// true exactly once, for the first icon matching the saved item
-export const claimFavoritePulse = (id: Uuid | undefined) => {
-    if (id !== undefined && pending() === id) {
-        setPending(undefined);
+    return id !== undefined && pulse?.id === id ? pulse : undefined;
+};
 
-        return true;
+// true exactly once per pulse, for the first heart to take it
+export const takeFavoritePulse = (pulse: FavoritePulse | undefined) => {
+    if (!pulse || taken.has(pulse)) {
+        return false;
     }
 
-    return false;
+    taken.add(pulse);
+
+    return true;
 };

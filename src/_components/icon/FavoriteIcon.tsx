@@ -1,7 +1,7 @@
-import { Component, createSignal, createEffect } from "solid-js";
+import { Component, createEffect, createMemo, createSignal } from "solid-js";
 
 import { Uuid } from "../../_models/Uuid";
-import { claimFavoritePulse, isFavoritePulsePending } from "./_favoritePulse";
+import { favoritePulseFor, takeFavoritePulse } from "./_favoritePulse";
 
 import Icon from "./Icon";
 
@@ -15,15 +15,18 @@ interface Props {
 const FavoriteIcon: Component<Props> = props => {
     const [popping, setPopping] = createSignal(false);
 
-    // the click's, as the change is shown then - see favoriteMutationOptions
-    createEffect(
-        () => isFavoritePulsePending(props.subjectId),
-        waiting => {
-            if (waiting && claimFavoritePulse(props.subjectId)) {
-                setPopping(true);
-            }
+    /*
+       The click's, as the change is shown then - see favoriteMutationOptions.
+       A memo, so a pulse wakes only the heart it is for rather than every
+       heart on the page.
+    */
+    const myPulse = createMemo(() => favoritePulseFor(props.subjectId));
+
+    createEffect(myPulse, pulse => {
+        if (takeFavoritePulse(pulse)) {
+            setPopping(true);
         }
-    );
+    });
 
     const favoriteIconClass = () => {
         const klass = [];

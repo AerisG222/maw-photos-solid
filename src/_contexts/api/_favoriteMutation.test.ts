@@ -3,7 +3,7 @@ import { createRoot, flush } from "solid-js";
 import { afterEach, describe, expect, test } from "vitest";
 
 import { dismissNotice, notices } from "../../_components/notice/notices";
-import { isFavoritePulsePending } from "../../_components/icon/_favoritePulse";
+import { favoritePulseFor } from "../../_components/icon/_favoritePulse";
 import { shownIsFavorite } from "../../_components/icon/_shownFavorite";
 import { Uuid } from "../../_models/Uuid";
 import { FAVORITE_NOT_SAVED, favoriteMutationOptions } from "./_favoriteMutation";
@@ -87,7 +87,7 @@ describe("a favorite toggle", () => {
         expect(answers).toHaveLength(1);
         expect(shown()).toBe(true);
         flush();
-        expect(isFavoritePulsePending(item.id)).toBe(true);
+        expect(favoritePulseFor(item.id)).toBeDefined();
 
         // and once saved, held by the cache rather than the overlay
         answers[0]!.resolve();
