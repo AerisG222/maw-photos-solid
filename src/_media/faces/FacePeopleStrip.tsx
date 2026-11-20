@@ -3,7 +3,7 @@ import { Component, For, Show } from "solid-js";
 import { FaceHighlight } from "./useFaceHighlight";
 import { Person } from "../../_models/Person";
 
-import Icon from "../../_components/icon/Icon";
+import PersonAvatar from "../../_components/avatar/PersonAvatar";
 
 interface Props {
     highlight: FaceHighlight;
@@ -45,7 +45,7 @@ const FacePeopleStrip: Component<Props> = props => {
                         {person => (
                             <button
                                 class={[
-                                    "shrink-0 rounded-full cursor-pointer transition-transform duration-150 ease-out",
+                                    "flex shrink-0 rounded-full cursor-pointer transition-transform duration-150 ease-out",
                                     {
                                         "ring-2 ring-primary scale-110": isActive(person),
                                         "hover:scale-110": !isActive(person)
@@ -66,21 +66,7 @@ const FacePeopleStrip: Component<Props> = props => {
                                     props.highlight.togglePinned(person.id);
                                 }}
                             >
-                                <Show
-                                    when={person.preferredFaceUrl}
-                                    fallback={
-                                        <span class="flex items-center justify-center w-[32px] h-[32px] rounded-full bg-base-300 text-base-content/50">
-                                            <Icon classes="icon-[ic--round-person]" />
-                                        </span>
-                                    }
-                                >
-                                    <img
-                                        src={person.preferredFaceUrl!}
-                                        alt={person.name}
-                                        class="w-[32px] h-[32px] rounded-full object-cover block"
-                                        loading="lazy"
-                                    />
-                                </Show>
+                                <PersonAvatar person={person} size="w-8" />
                             </button>
                         )}
                     </For>

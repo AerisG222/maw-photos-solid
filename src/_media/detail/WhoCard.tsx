@@ -7,9 +7,9 @@ import { feedLink } from "../feed/_routes";
 import { peopleInFaces } from "../faces/_peopleInFaces";
 
 import ErrorMessage from "../../_components/error/ErrorMessage";
-import Icon from "../../_components/icon/Icon";
 import Loading from "../../_components/loading/Loading";
 import RouteLink from "../../_router/RouteLink";
+import PersonAvatar from "../../_components/avatar/PersonAvatar";
 
 interface Props {
     activeMedia: Media | undefined;
@@ -73,21 +73,8 @@ const WhoCard: Component<Props> = props => {
                                         link={feedLink({ kind: "person", id: person.id })}
                                         class="flex items-center gap-2 rounded-field px-2 py-1 hover:bg-base-300 hover:text-primary"
                                     >
-                                        <Show
-                                            when={person.preferredFaceUrl}
-                                            fallback={
-                                                <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-base-300">
-                                                    <Icon classes="icon-[ic--round-person]" />
-                                                </span>
-                                            }
-                                        >
-                                            <img
-                                                src={person.preferredFaceUrl!}
-                                                // the name is printed beside it
-                                                alt=""
-                                                class="size-8 shrink-0 rounded-full object-cover"
-                                            />
-                                        </Show>
+                                        {/* the name is printed beside it */}
+                                        <PersonAvatar person={person} size="w-8" alt="" />
 
                                         <span class="min-w-0 grow truncate">{person.name}</span>
                                     </RouteLink>

@@ -1,10 +1,10 @@
 import { Component, For, Show } from "solid-js";
 
 import { Clan } from "../../_models/Clan";
-import { Person } from "../../_models/Person";
 import { feedLink } from "../../_media/feed/_routes";
 
 import Icon from "../../_components/icon/Icon";
+import PersonAvatar from "../../_components/avatar/PersonAvatar";
 import Tooltip from "../../_components/tooltip/Tooltip";
 import RouteLink from "../../_router/RouteLink";
 
@@ -17,28 +17,6 @@ interface Props {
     onRename: (clan: Clan) => void;
     onDelete: (clan: Clan) => void;
 }
-
-const MemberFace: Component<{ person: Person }> = props => (
-    <Show
-        when={props.person.preferredFaceUrl}
-        fallback={
-            <span
-                class="w-9 h-9 rounded-full bg-base-300 text-base-content/40 flex items-center justify-center border border-base-100"
-                title={props.person.name}
-            >
-                <Icon classes="icon-[ic--round-person]" />
-            </span>
-        }
-    >
-        <img
-            src={props.person.preferredFaceUrl!}
-            alt={props.person.name}
-            title={props.person.name}
-            class="w-9 h-9 rounded-full object-cover border border-base-100"
-            loading="lazy"
-        />
-    </Show>
-);
 
 const ClanCard: Component<Props> = props => {
     const shown = () => props.clan.members.slice(0, FACES_SHOWN);
@@ -80,13 +58,19 @@ const ClanCard: Component<Props> = props => {
                     }
                 >
                     {/* -space-x pulls the faces into an overlapping row */}
-                    <div class="flex flex-row -space-x-2">
-                        <For each={shown()}>{person => <MemberFace person={person} />}</For>
+                    <div class="avatar-group -space-x-3">
+                        <For each={shown()}>
+                            {person => (
+                                <PersonAvatar person={person} size="w-9" title={person.name} />
+                            )}
+                        </For>
 
                         <Show when={hidden() > 0}>
-                            <span class="w-9 h-9 rounded-full bg-base-300 border border-base-100 text-xs flex items-center justify-center">
-                                +{hidden()}
-                            </span>
+                            <div class="avatar avatar-placeholder">
+                                <div class="w-9 bg-base-300 text-xs">
+                                    <span>+{hidden()}</span>
+                                </div>
+                            </div>
                         </Show>
                     </div>
                 </Show>
