@@ -1,4 +1,4 @@
-import { createSignal, onSettled } from "solid-js";
+import { createSignal, onSettled, untrack } from "solid-js";
 
 /*
    Which image urls have recently been shown.
@@ -56,12 +56,20 @@ export const markRevealed = (url: string | undefined) => {
    again in a comment in every copy.
 */
 export const createImageReveal = (url: () => string | undefined) => {
-    const [loaded, setLoaded] = createSignal(hasRevealed(url()));
+    /*
+       Derived from the url rather than seeded from it once. Seeded, the url was
+       read in the tile's body - for a photo, its type and every one of its files
+       - and Solid reported each of those reads, eight a tile, a thousand on a
+       grid of photos. Derived, a tile handed another picture starts from that
+       picture's own state, and a reveal still sets it until the url changes.
+    */
+    const [loaded, setLoaded] = createSignal(() => hasRevealed(url()));
 
     let el: HTMLImageElement | undefined;
 
+    // also called from onSettled below, so the url it records is read as of now
     const reveal = () => {
-        markRevealed(url());
+        markRevealed(untrack(url));
         setLoaded(true);
     };
 
