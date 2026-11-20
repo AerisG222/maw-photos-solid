@@ -44,7 +44,19 @@ export const createAppQueryClient = () =>
                    tiles drawn from unchanged items stay put. Under Solid Query 5
                    that took a hand-written structural share here.
                 */
-                staleTime: 60 * 1000
+                staleTime: 60 * 1000,
+
+                /*
+                   A stopgap, to come out before the Solid 2 work is done -
+                   see "Open before merge" in docs/solid2-migration-plan.md.
+                   Coming back to the tab refetched everything stale at once,
+                   and on Solid 2 a query keyed by a value read through
+                   `latest` from another query, both asked again together,
+                   left the screen holding for good: the open photo's faces
+                   and the category's media did, and Next addressed the next
+                   photo but never drew it.
+                */
+                refetchOnWindowFocus: false
             },
             // a write should never be replayed automatically
             mutations: { retry: false }

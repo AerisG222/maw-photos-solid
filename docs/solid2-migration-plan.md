@@ -412,3 +412,17 @@ A note for future measurements: a test that moves with `history.pushState` makes
 Kobalte, virtualizer, boundary granularity and lint strictness are decided (see Decisions at the top).
 
 1. **RC dependencies.** _Decided 2026-11-20: wait for final releases before merging._ Router 2 and Query 6 are RCs (Query's was published 2026-11-18). Ship `solid2` on RCs, or hold the merge to `dev` until both reach 2.0.0 / 6.0.0? Recommendation: do Phases 0–3 now, merge once both are final. Phase 0 commits are valid on Solid 1, so they can be cherry-picked to `dev` at any point.
+
+## 6. Open before merge
+
+Items that must be resolved before the Solid 2 work counts as finished.
+
+1. **Queries keyed through `latest` can hold the screen for good (found 2026-11-20).** The settled `data` in `src/_contexts/api/_queryHooks.ts` reads through `latest`. When a value read that way becomes another query's key, and both refetch at once, the screen stops committing: every later navigation is held, even though every query is idle and the router's state stays on the old address.
+    - **Category id:** the year's list feeds the category id, which keys the category media. Fixed in `296e0f0` with a plain read in `useAddressedCategory`.
+    - **Faces:** the open photo, taken from the media list, keys its faces (`WhoCard`, `useFaceHighlight`). Still open.
+    - **Tab return:** a return to the tab after the stale time refetched everything at once and triggered it. **Stopgap:** `refetchOnWindowFocus: false` in `queryClient.ts`. Remove it once this is resolved.
+    - **Tried and rejected:**
+        - Plain reads everywhere crash cards that mount mid-refetch with `PENDING_ASYNC_UNTRACKED_READ`, because solid-query builds its observer from an untracked options read.
+        - `untrack(latest(...))` still holds writes.
+    - **jsdom never reproduces it.** Probe in the browser: `invalidateQueries({ refetchType: "all" })`, then navigate. Compare `__TSR_ROUTER__.state.location` with `location`. Not yet checked: feeds, places, the categories page, random, bulk edit, the map view.
+    - **Next:** reproduce it in isolation and report it to Solid (2.0.3); re-test on each Solid / Query release.
