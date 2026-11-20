@@ -3,6 +3,7 @@ import { Accessor } from "solid-js";
 import { useCategoriesForYear, useCategory } from "../_contexts/api/categories";
 import { MediaParams } from "./services/_navigation";
 import { Uuid } from "../_models/Uuid";
+import { suspending } from "../_contexts/api/_queryHooks";
 
 /*
    The category the address names, by its year and slug.
@@ -31,6 +32,20 @@ export const useAddressedCategory = (
     const categoriesForYear = useCategoriesForYear(year);
 
     /*
+       The year's list read plainly, not through the settled `data`, which
+       reads it through `latest`: the id is the key the category and its media
+       are asked by, and with `latest` here, asking the year's list and the
+       media again at once - as saving a photo's GPS does - left the screen
+       holding for good. The next photo was addressed and never drawn, and the
+       Inspector's cards emptied out. Read plainly, the id waits for the list
+       while it is asked again, which is what a key should do.
+
+       Only once it has an answer: a list not yet loaded, or switched off,
+       would wait for good.
+    */
+    const listed = suspending(categoriesForYear);
+
+    /*
        Everything is read up front, so all of it is tracked. Reading only what
        was needed - the known id, then the year's list - meant a run with no
        list never read the address; and once the photo's own id had switched
@@ -41,7 +56,8 @@ export const useAddressedCategory = (
         const id = known();
         const slug = params().categorySlug;
         const wantedYear = year();
-        const categories = categoriesForYear.data?.categories;
+        const categories =
+            listed.isSuccess || listed.isRefetchError ? listed.data.categories : undefined;
 
         return (
             id ??
