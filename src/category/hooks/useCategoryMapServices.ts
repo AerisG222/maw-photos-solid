@@ -43,7 +43,10 @@ export const useCategoryMapServices = (view: MediaView) => {
        just because nobody had come back to it. Watching it step between markers
        is the best thing this view does.
     */
-    const slideshowService = new SlideshowService(mediaService, mediaSettings.slideshowSeconds);
+    const slideshowService = new SlideshowService(
+        mediaService,
+        () => mediaSettings.slideshowSeconds
+    );
 
     /*
        The map answers loading and failure over its own element, which has to

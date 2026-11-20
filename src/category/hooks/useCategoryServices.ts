@@ -34,7 +34,10 @@ export const useCategoryServices = (view: MediaView) => {
         filteredMedia
     );
 
-    const slideshowService = new SlideshowService(mediaService, mediaSettings.slideshowSeconds);
+    const slideshowService = new SlideshowService(
+        mediaService,
+        () => mediaSettings.slideshowSeconds
+    );
 
     /*
        For the grid's QueryBoundary: the year's categories, then the category

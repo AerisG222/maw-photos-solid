@@ -30,7 +30,10 @@ export const useRandomServices = (view: MediaView) => {
 
     // the open photo's category, from the address until the photo itself has loaded - see useAddressedCategory
     cq = useAddressedCategory(params, () => mediaService.getActiveMedia()?.categoryId).category;
-    const slideshowService = new SlideshowService(mediaService, mediaSettings.slideshowSeconds);
+    const slideshowService = new SlideshowService(
+        mediaService,
+        () => mediaSettings.slideshowSeconds
+    );
 
     /*
        For the grid's QueryBoundary. Only the media feed holds the screen: the

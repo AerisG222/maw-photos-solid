@@ -18,7 +18,8 @@ const [playing, setPlaying] = createRoot(() => createSignal(false));
 export class SlideshowService {
     constructor(
         private navigable: INavigable,
-        private displayDurationSeconds: number
+        // asked at each start, so a change in the settings reaches the next slideshow
+        private displayDurationSeconds: () => number
     ) {}
 
     start = () => {
@@ -33,7 +34,7 @@ export class SlideshowService {
             }
 
             this.navigable.moveNext();
-        }, this.displayDurationSeconds * 1000);
+        }, this.displayDurationSeconds() * 1000);
 
         setPlaying(true);
     };

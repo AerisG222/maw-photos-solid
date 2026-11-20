@@ -92,7 +92,10 @@ export const useFeedServices = (view: MediaView) => {
         () => mediaService.getActiveMedia()?.categoryId
     ).category;
 
-    const slideshowService = new SlideshowService(mediaService, mediaSettings.slideshowSeconds);
+    const slideshowService = new SlideshowService(
+        mediaService,
+        () => mediaSettings.slideshowSeconds
+    );
 
     /*
        One navigation rather than a path change followed by a query change, so
