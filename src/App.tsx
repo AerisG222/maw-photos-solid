@@ -5,6 +5,7 @@ import { useFullscreenContext } from "./_contexts/FullscreenContext";
 import PrimaryNav from "./_components/primary-nav/PrimaryNav";
 import ShortcutDialog from "./_components/shortcuts/ShortcutDialog";
 import AppErrorBoundary from "./_components/error/AppErrorBoundary";
+import Notices from "./_components/notice/Notices";
 
 const App: ParentComponent = props => {
     const [fullscreen] = useFullscreenContext();
@@ -12,6 +13,7 @@ const App: ParentComponent = props => {
     return (
         <>
             <ShortcutDialog />
+            <Notices />
             <div
                 class="grid h-dvh w-full
                     grid-rows-[max-content_minmax(0,1fr)] grid-cols-[100%]
