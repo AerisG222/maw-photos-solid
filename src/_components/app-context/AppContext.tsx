@@ -16,11 +16,9 @@ const SolidQueryDevtools = import.meta.env.DEV
 
 import { AllSettingsProvider } from "../../_contexts/settings/AllSettingsProvider";
 import { CategoriesProvider } from "../../_contexts/api/CategoriesContext";
-import { ClansProvider } from "../../_contexts/api/ClansContext";
 import { FullscreenProvider } from "../../_contexts/FullscreenContext";
 import { MediaBreakpointProvider } from "../../_contexts/MediaBreakpointContext";
 import { MediaProvider } from "../../_contexts/api/MediaContext";
-import { PeopleProvider } from "../../_contexts/api/PeopleContext";
 import { PlacesProvider } from "../../_contexts/api/PlacesContext";
 import { ShortcutProvider } from "../../_contexts/ShortcutContext";
 import { WindowSizeProvider } from "../../_contexts/WindowSizeContext";
@@ -44,15 +42,11 @@ const AppContext: ParentComponent = props => {
                                 <BootGate>
                                     <CategoriesProvider>
                                         <MediaProvider>
-                                            <PeopleProvider>
-                                                <ClansProvider>
-                                                    <PlacesProvider>
-                                                        <FullscreenProvider>
-                                                            {props.children}
-                                                        </FullscreenProvider>
-                                                    </PlacesProvider>
-                                                </ClansProvider>
-                                            </PeopleProvider>
+                                            <PlacesProvider>
+                                                <FullscreenProvider>
+                                                    {props.children}
+                                                </FullscreenProvider>
+                                            </PlacesProvider>
                                         </MediaProvider>
                                     </CategoriesProvider>
                                 </BootGate>

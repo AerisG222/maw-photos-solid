@@ -1,8 +1,8 @@
 import { useContext } from "solid-js";
 import { useParams, useSearch } from "@tanstack/solid-router";
 
-import { ClansContext } from "../../_contexts/api/ClansContext";
-import { PeopleContext } from "../../_contexts/api/PeopleContext";
+import { useClans } from "../../_contexts/api/clans";
+import { usePeople } from "../../_contexts/api/people";
 import { PlacesContext } from "../../_contexts/api/PlacesContext";
 import { Uuid } from "../../_models/Uuid";
 import { FeedSubject } from "./_routes";
@@ -24,8 +24,6 @@ export const useFeedSubject = () => {
     // every feed's params and search, typed - which of the three this is, the params say
     const params = useParams({ strict: false });
     const search = useSearch({ strict: false });
-    const { peopleQuery } = useContext(PeopleContext);
-    const { clansQuery } = useContext(ClansContext);
     const { placeQuery } = useContext(PlacesContext);
 
     const personId = () => params().personId as Uuid | undefined;
@@ -68,8 +66,8 @@ export const useFeedSubject = () => {
     // either subject on its own page costs nothing beyond a lookup. a place is
     // read singly - the tree is browsed a level at a time, so there is no whole
     // list to look one up in
-    const people = peopleQuery();
-    const clans = clansQuery();
+    const people = usePeople();
+    const clans = useClans();
     const place = placeQuery(placeId);
 
     const clan = () => clans.data?.find(c => c.id === clanId());

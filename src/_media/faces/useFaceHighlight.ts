@@ -2,7 +2,7 @@ import { Accessor, createMemo, createSignal, createEffect, useContext } from "so
 
 import { peopleInFaces } from "./_peopleInFaces";
 import { MediaContext } from "../../_contexts/api/MediaContext";
-import { PeopleContext } from "../../_contexts/api/PeopleContext";
+import { usePeople } from "../../_contexts/api/people";
 import { DetectedFace } from "../../_models/DetectedFace";
 import { Media } from "../../_models/Media";
 import { Person } from "../../_models/Person";
@@ -33,7 +33,6 @@ export const useFaceHighlight = (
     enabled: Accessor<boolean>
 ) => {
     const { facesQuery } = useContext(MediaContext);
-    const { peopleQuery } = useContext(PeopleContext);
 
     const [hovered, setHovered] = createSignal<Uuid | undefined>();
     // touch has no hover, so a tap keeps a person highlighted until tapped again
@@ -50,7 +49,7 @@ export const useFaceHighlight = (
 
     // gated for the same reason: this hook mounts with every photo in the app,
     // and the person list is only ever read to name a highlighted face
-    const people = peopleQuery(isEnabled);
+    const people = usePeople(isEnabled);
 
     const activePersonId = () => hovered() ?? pinned();
 

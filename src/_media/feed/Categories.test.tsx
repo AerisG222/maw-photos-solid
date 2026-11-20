@@ -1,6 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
 import { For, createRoot, createSignal } from "solid-js";
-import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { FullscreenProvider } from "../../_contexts/FullscreenContext";
@@ -9,8 +8,7 @@ import { Category } from "../../_models/Category";
 import { SearchResults } from "../../_models/SearchResults";
 import { Uuid } from "../../_models/Uuid";
 import { CategoriesContext } from "../../_contexts/api/CategoriesContext";
-import { PeopleContext } from "../../_contexts/api/PeopleContext";
-import { ClansContext } from "../../_contexts/api/ClansContext";
+import { ApiProvider, answering, failure } from "../../_testing/api";
 import { PlacesContext } from "../../_contexts/api/PlacesContext";
 import Categories from "./Categories";
 
@@ -65,8 +63,8 @@ vi.mock("./_subject", () => ({
     })
 }));
 
-// each person's categories, from a fetch each test answers its own way
-let fetchCategories: (personId: string) => Promise<SearchResults<Category>>;
+// each person's categories, as the API answers them - each test its own way
+let fetchCategories: (personId: string) => unknown;
 
 // the feed's query, keyed and switched on as the real ones are
 const pagedCategories = (id: () => Uuid | undefined) =>
@@ -79,38 +77,45 @@ const pagedCategories = (id: () => Uuid | undefined) =>
         retry: false
     }));
 
-const peopleService = { personCategoriesQuery: pagedCategories } as never;
-const clansService = { clanCategoriesQuery: pagedCategories } as never;
 const placesService = { placeCategoriesQuery: pagedCategories } as never;
 
 afterEach(() => {
     cleanup();
+    vi.unstubAllGlobals();
     setPersonId("ann");
 });
 
 const page = (names: string[]): SearchResults<Category> => ({
-    results: names.map(name => ({ id: name, name }) as unknown as Category),
+    results: names.map(
+        name =>
+            ({
+                id: name,
+                name,
+                effectiveDate: "2020-01-01",
+                modified: "2020-01-01"
+            }) as unknown as Category
+    ),
     hasMoreResults: false,
     nextOffset: 0
 });
 
 const mount = () => {
-    const queryClient = new QueryClient();
+    answering(path => {
+        const person = /^persons\/([^/]+)\/categories/.exec(path)?.[1];
+
+        return person ? fetchCategories(person) : failure(404);
+    });
 
     render(() => (
-        <QueryClientProvider client={queryClient}>
+        <ApiProvider>
             <CategoriesContext value={categoriesService}>
-                <PeopleContext value={peopleService}>
-                    <ClansContext value={clansService}>
-                        <PlacesContext value={placesService}>
-                            <FullscreenProvider>
-                                <Categories />
-                            </FullscreenProvider>
-                        </PlacesContext>
-                    </ClansContext>
-                </PeopleContext>
+                <PlacesContext value={placesService}>
+                    <FullscreenProvider>
+                        <Categories />
+                    </FullscreenProvider>
+                </PlacesContext>
             </CategoriesContext>
-        </QueryClientProvider>
+        </ApiProvider>
     ));
 };
 
@@ -119,14 +124,15 @@ const skeleton = () => screen.queryByTestId("skeleton");
 
 describe("a feed's categories", () => {
     test("waits for the first page, then lists it", async () => {
-        let answer!: (results: SearchResults<Category>) => void;
+        let answer: ((results: SearchResults<Category>) => void) | undefined;
         fetchCategories = () => new Promise(resolve => (answer = resolve));
 
         mount();
 
+        await vi.waitFor(() => expect(answer).toBeDefined());
         expect(skeleton()).toBeInTheDocument();
 
-        answer(page(["Beach", "Snow"]));
+        answer!(page(["Beach", "Snow"]));
 
         expect(await screen.findByText("Snow")).toBeInTheDocument();
         expect(listed()).toEqual(["Beach", "Snow"]);
@@ -139,6 +145,7 @@ describe("a feed's categories", () => {
 
         mount();
 
+        await vi.waitFor(() => expect(answers.has("ann")).toBe(true));
         answers.get("ann")!(page(["Beach"]));
 
         expect(await screen.findByText("Beach")).toBeInTheDocument();
@@ -166,13 +173,7 @@ describe("a feed's categories", () => {
 
     test("says it could not load them, and tries again when asked", async () => {
         let attempts = 0;
-        fetchCategories = () => {
-            attempts++;
-
-            return attempts === 1
-                ? Promise.reject(new Error("down"))
-                : Promise.resolve(page(["Ok"]));
-        };
+        fetchCategories = () => (++attempts === 1 ? failure() : page(["Ok"]));
 
         mount();
 

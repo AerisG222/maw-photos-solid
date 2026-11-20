@@ -2,8 +2,8 @@ import { useContext } from "solid-js";
 import { useSearch } from "@tanstack/solid-router";
 
 import { awaitQueries } from "../../_contexts/api/_queryHooks";
-import { ClansContext } from "../../_contexts/api/ClansContext";
-import { PeopleContext } from "../../_contexts/api/PeopleContext";
+import { useClanMedia } from "../../_contexts/api/clans";
+import { usePersonMedia } from "../../_contexts/api/people";
 import { PlacesContext } from "../../_contexts/api/PlacesContext";
 import { MediaSettingsContext } from "../../_contexts/settings/MediaSettingsContext";
 import { MediaView } from "../../_models/MediaView";
@@ -22,8 +22,6 @@ export const useFeedServices = (view: MediaView) => {
     const params = useMediaParams();
     const [mediaSettings] = useContext(MediaSettingsContext);
     const { rememberFilters, rememberShuffle } = useFeedPreferences();
-    const { personMediaQuery } = useContext(PeopleContext);
-    const { clanMediaQuery } = useContext(ClansContext);
     const { placeMediaQuery } = useContext(PlacesContext);
 
     const subject = useFeedSubject();
@@ -61,8 +59,8 @@ export const useFeedServices = (view: MediaView) => {
        A place's feed is paged, filtered and seeded exactly like a person's, so
        the same filter drives whichever one is live.
     */
-    const personMq = personMediaQuery(personId, filter);
-    const clanMq = clanMediaQuery(clanId, filter);
+    const personMq = usePersonMedia(personId, filter);
+    const clanMq = useClanMedia(clanId, filter);
     const placeMq = placeMediaQuery(placeId, filter);
 
     const mq = () => {

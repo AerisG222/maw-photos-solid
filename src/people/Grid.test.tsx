@@ -1,17 +1,14 @@
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
 import { For } from "solid-js";
-import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { FullscreenProvider } from "../_contexts/FullscreenContext";
-import { useQuery } from "../_contexts/api/_queryHooks";
 import { Person } from "../_models/Person";
 import { Uuid } from "../_models/Uuid";
 import GridView from "./Grid";
 import { ListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
 import { AreaSettingsContext } from "../_contexts/settings/AreaSettingsContext";
-import { PeopleContext } from "../_contexts/api/PeopleContext";
-import { ClansContext } from "../_contexts/api/ClansContext";
+import { ApiProvider, answering, failure } from "../_testing/api";
 
 // the cards, the clans and the toolbar are theirs to test; what is listed is this screen's
 vi.mock("./components/PersonCard", () => ({
@@ -33,46 +30,30 @@ vi.mock("../_media/services/_navigation", () => ({ useGoTo: () => () => undefine
 const listingSettings = [{ peopleSort: "name", labels: { people: true } }] as never;
 const areaSettings = [{}, { setPeopleFavoritesOnly: () => undefined }] as never;
 
-const idle = () => ({ isPending: false, error: null, mutate: vi.fn(), reset: vi.fn() });
+// the people, as the API answers them - each test its own way; there are no clans
+let fetchPeople: () => unknown;
 
-// the people, from a fetch each test answers its own way - through the hooks the contexts use
-let fetchPeople: () => Promise<Person[]>;
-
-const peopleService = {
-    peopleQuery: () =>
-        useQuery(() => ({ queryKey: ["people"], queryFn: () => fetchPeople(), retry: false })),
-    setIsFavoriteMutation: idle()
-} as never;
-const clansService = {
-    clansQuery: () => ({ isSuccess: true, data: [] }),
-    createClanMutation: idle(),
-    renameClanMutation: idle(),
-    setClanPersonsMutation: idle(),
-    deleteClanMutation: idle()
-} as never;
-
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+});
 
 const person = (name: string) =>
     ({ id: name as Uuid, name, isFavorite: false, mediaCount: 1 }) as unknown as Person;
 
 const mount = () => {
-    const queryClient = new QueryClient();
+    answering(path => (path === "persons" ? fetchPeople() : path === "clans" ? [] : failure(404)));
 
     render(() => (
-        <QueryClientProvider client={queryClient}>
+        <ApiProvider>
             <ListingSettingsContext value={listingSettings}>
                 <AreaSettingsContext value={areaSettings}>
-                    <PeopleContext value={peopleService}>
-                        <ClansContext value={clansService}>
-                            <FullscreenProvider>
-                                <GridView />
-                            </FullscreenProvider>
-                        </ClansContext>
-                    </PeopleContext>
+                    <FullscreenProvider>
+                        <GridView />
+                    </FullscreenProvider>
                 </AreaSettingsContext>
             </ListingSettingsContext>
-        </QueryClientProvider>
+        </ApiProvider>
     ));
 };
 
@@ -80,14 +61,15 @@ const listed = () => screen.queryAllByTestId("person").map(card => card.textCont
 
 describe("the people grid", () => {
     test("waits for the people, then lists them, narrowed by name as it is typed", async () => {
-        let answer!: (people: Person[]) => void;
+        let answer: ((people: Person[]) => void) | undefined;
         fetchPeople = () => new Promise(resolve => (answer = resolve));
 
         mount();
 
+        await vi.waitFor(() => expect(answer).toBeDefined());
         expect(listed()).toEqual([]);
 
-        answer([person("Ann"), person("Bob")]);
+        answer!([person("Ann"), person("Bob")]);
 
         expect(await screen.findByText("Bob")).toBeInTheDocument();
         expect(listed()).toEqual(["Ann", "Bob"]);
@@ -101,13 +83,7 @@ describe("the people grid", () => {
 
     test("says it could not load them, and tries again when asked", async () => {
         let attempts = 0;
-        fetchPeople = () => {
-            attempts++;
-
-            return attempts === 1
-                ? Promise.reject(new Error("down"))
-                : Promise.resolve([person("Cy")]);
-        };
+        fetchPeople = () => (++attempts === 1 ? failure() : [person("Cy")]);
 
         mount();
 

@@ -4,8 +4,14 @@ import ListingSurface from "../_components/listing/ListingSurface";
 import { personRowHeight } from "../_components/listing/_rows";
 
 import { afterSuccess } from "../_contexts/api/afterSuccess";
-import { ClansContext } from "../_contexts/api/ClansContext";
-import { PeopleContext } from "../_contexts/api/PeopleContext";
+import {
+    useClans,
+    useCreateClan,
+    useDeleteClan,
+    useRenameClan,
+    useSetClanPersons
+} from "../_contexts/api/clans";
+import { usePeople, usePersonFavorite } from "../_contexts/api/people";
 import { suspending } from "../_contexts/api/_queryHooks";
 import { ListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
 import { Clan } from "../_models/Clan";
@@ -52,14 +58,11 @@ const route = getRouteApi("/people");
 
 const GridView: Component = () => {
     const [listing] = useContext(ListingSettingsContext);
-    const { peopleQuery, setIsFavoriteMutation } = useContext(PeopleContext);
-    const {
-        clansQuery,
-        createClanMutation,
-        renameClanMutation,
-        setClanPersonsMutation,
-        deleteClanMutation
-    } = useContext(ClansContext);
+    const setIsFavoriteMutation = usePersonFavorite();
+    const createClanMutation = useCreateClan();
+    const renameClanMutation = useRenameClan();
+    const setClanPersonsMutation = useSetClanPersons();
+    const deleteClanMutation = useDeleteClan();
 
     const search = route.useSearch();
     const goTo = useGoTo();
@@ -76,8 +79,8 @@ const GridView: Component = () => {
        it. A refetch - after a favorite - keeps the list as it is, so the name
        filter still answers while it is out.
     */
-    const people = suspending(peopleQuery(), { whileRefetching: "show-latest" });
-    const clans = clansQuery();
+    const people = suspending(usePeople(), { whileRefetching: "show-latest" });
+    const clans = useClans();
 
     /*
        Favorites lead either ordering, mirroring the list the API hands back.

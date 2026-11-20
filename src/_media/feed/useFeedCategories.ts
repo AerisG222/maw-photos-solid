@@ -2,8 +2,8 @@ import { useContext } from "solid-js";
 import { useGoTo } from "../services/_navigation";
 
 import { suspending } from "../../_contexts/api/_queryHooks";
-import { ClansContext } from "../../_contexts/api/ClansContext";
-import { PeopleContext } from "../../_contexts/api/PeopleContext";
+import { useClanCategories } from "../../_contexts/api/clans";
+import { usePersonCategories } from "../../_contexts/api/people";
 import { PlacesContext } from "../../_contexts/api/PlacesContext";
 import { useFeedPreferences } from "./useFeedPreferences";
 import { useFeedSubject } from "./_subject";
@@ -21,8 +21,6 @@ import { MediaTypeFilter } from "../../_models/MediaFilters";
 export const useFeedCategories = () => {
     const goTo = useGoTo();
     const { rememberFilters } = useFeedPreferences();
-    const { personCategoriesQuery } = useContext(PeopleContext);
-    const { clanCategoriesQuery } = useContext(ClansContext);
     const { placeCategoriesQuery } = useContext(PlacesContext);
 
     const subject = useFeedSubject();
@@ -33,8 +31,8 @@ export const useFeedCategories = () => {
     const clanId = () => (subject.isClan() ? subject.clanId() : undefined);
     const placeId = () => (subject.isPlace() ? subject.placeId() : undefined);
 
-    const personQuery = personCategoriesQuery(personId, subject.favoritesOnly, subject.mediaType);
-    const clanQuery = clanCategoriesQuery(clanId, subject.favoritesOnly, subject.mediaType);
+    const personQuery = usePersonCategories(personId, subject.favoritesOnly, subject.mediaType);
+    const clanQuery = useClanCategories(clanId, subject.favoritesOnly, subject.mediaType);
     const placeQuery = placeCategoriesQuery(placeId, subject.favoritesOnly, subject.mediaType);
 
     const query = () => {
