@@ -1,17 +1,13 @@
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
 import { For, createRoot, createSignal } from "solid-js";
-import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { FullscreenProvider } from "../_contexts/FullscreenContext";
-import { useQuery } from "../_contexts/api/_queryHooks";
-import { PlaceFilter } from "../_contexts/api/PlacesContext";
+import { PlaceFilter } from "../_contexts/api/places";
 import { Place } from "../_models/Place";
 import { Uuid } from "../_models/Uuid";
-import { AuthContext } from "../_contexts/AuthContext";
-import { PlacesContext } from "../_contexts/api/PlacesContext";
 import { ListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
-import { signedIn } from "../_testing/auth";
+import { ApiProvider, answering, failure } from "../_testing/api";
 import Browse from "./Browse";
 
 // the cards, the chain, the dialogs and the toolbar are theirs to test; what is listed is this screen's
@@ -47,35 +43,35 @@ vi.mock("@tanstack/solid-router", async importOriginal => ({
 vi.mock("../_media/services/_navigation", () => ({ useGoTo: () => () => undefined }));
 vi.mock("./usePlaceChain", () => ({ usePlaceChain: () => () => [] }));
 
-// the places, from a fetch each test answers its own way - through the hooks the contexts use
-let fetchPlaces: (filter: PlaceFilter) => Promise<Place[]>;
+// the places, as the API answers them - each test its own way
+let fetchPlaces: (filter: PlaceFilter) => unknown;
 
 const PARENT = "3f2504e0-4f89-41d3-9a0c-0305e82c3301" as Uuid;
 
-const placesService = {
-    placesQuery: (filter: () => PlaceFilter) =>
-        useQuery(() => ({
-            queryKey: ["places", filter()],
-            queryFn: ({ queryKey }) => fetchPlaces(queryKey[1] as PlaceFilter),
-            retry: false
-        })),
-    // the place a level is - a parent with something inside it, so the page stays put
-    placeQuery: (id: () => Uuid | undefined) =>
-        useQuery(() => ({
-            queryKey: ["place", id()],
-            queryFn: ({ queryKey }) =>
-                Promise.resolve({
-                    id: queryKey[1],
-                    name: "Parent",
-                    childCount: 1
-                } as unknown as Place),
-            enabled: id() !== undefined,
-            retry: false
-        }))
-} as never;
+/*
+   A level of the tree is asked for by its parent; the parent itself is asked
+   for by id, and is a place with something inside it, so the page stays put.
+*/
+const answerPlaces = (path: string) => {
+    const [route, query] = path.split("?");
+
+    if (route === "places") {
+        const asked = new URLSearchParams(query);
+
+        return fetchPlaces({
+            parentId: (asked.get("parent") ?? undefined) as Uuid | undefined,
+            search: asked.get("q") ?? ""
+        });
+    }
+
+    const id = /^places\/([^/]+)$/.exec(route!)?.[1];
+
+    return id ? { id, name: "Parent", childCount: 1 } : failure(404);
+};
 
 afterEach(() => {
     cleanup();
+    vi.unstubAllGlobals();
     setPlaceIdParam(undefined);
 });
 
@@ -83,20 +79,16 @@ const place = (name: string) =>
     ({ id: name as Uuid, name, childCount: 1, mediaCount: 1 }) as unknown as Place;
 
 const mount = () => {
-    const queryClient = new QueryClient();
+    answering(answerPlaces);
 
     render(() => (
-        <QueryClientProvider client={queryClient}>
-            <AuthContext value={signedIn()}>
-                <ListingSettingsContext value={[{ labels: { places: true } }] as never}>
-                    <PlacesContext value={placesService}>
-                        <FullscreenProvider>
-                            <Browse />
-                        </FullscreenProvider>
-                    </PlacesContext>
-                </ListingSettingsContext>
-            </AuthContext>
-        </QueryClientProvider>
+        <ApiProvider>
+            <ListingSettingsContext value={[{ labels: { places: true } }] as never}>
+                <FullscreenProvider>
+                    <Browse />
+                </FullscreenProvider>
+            </ListingSettingsContext>
+        </ApiProvider>
     ));
 };
 
@@ -105,15 +97,16 @@ const skeleton = () => screen.queryByTestId("skeleton");
 
 describe("browsing places", () => {
     test("waits for the top of the tree, then lists it", async () => {
-        let answer!: (places: Place[]) => void;
+        let answer: ((places: Place[]) => void) | undefined;
         fetchPlaces = () => new Promise(resolve => (answer = resolve));
 
         mount();
 
+        await vi.waitFor(() => expect(answer).toBeDefined());
         expect(skeleton()).toBeInTheDocument();
         expect(listed()).toEqual([]);
 
-        answer([place("France"), place("Italy")]);
+        answer!([place("France"), place("Italy")]);
 
         expect(await screen.findByText("Italy")).toBeInTheDocument();
         expect(listed()).toEqual(["France", "Italy"]);
@@ -127,6 +120,7 @@ describe("browsing places", () => {
 
         mount();
 
+        await vi.waitFor(() => expect(answers.has("root")).toBe(true));
         answers.get("root")!([place("France")]);
 
         expect(await screen.findByText("France")).toBeInTheDocument();
@@ -145,7 +139,7 @@ describe("browsing places", () => {
     });
 
     test("says so when a level has nothing in it", async () => {
-        fetchPlaces = () => Promise.resolve([]);
+        fetchPlaces = () => [];
 
         mount();
 
@@ -154,13 +148,7 @@ describe("browsing places", () => {
 
     test("says it could not load them, and tries again when asked", async () => {
         let attempts = 0;
-        fetchPlaces = () => {
-            attempts++;
-
-            return attempts === 1
-                ? Promise.reject(new Error("down"))
-                : Promise.resolve([place("Spain")]);
-        };
+        fetchPlaces = () => (++attempts === 1 ? failure() : [place("Spain")]);
 
         mount();
 

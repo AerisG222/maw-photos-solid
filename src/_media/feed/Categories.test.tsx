@@ -3,13 +3,10 @@ import { For, createRoot, createSignal } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { FullscreenProvider } from "../../_contexts/FullscreenContext";
-import { useInfiniteQuery } from "../../_contexts/api/_queryHooks";
 import { Category } from "../../_models/Category";
 import { SearchResults } from "../../_models/SearchResults";
-import { Uuid } from "../../_models/Uuid";
 import { CategoriesContext } from "../../_contexts/api/CategoriesContext";
 import { ApiProvider, answering, failure } from "../../_testing/api";
-import { PlacesContext } from "../../_contexts/api/PlacesContext";
 import Categories from "./Categories";
 
 // the cards, the chain, the toolbar and the filter menu are theirs to test; what is listed is this screen's
@@ -66,19 +63,6 @@ vi.mock("./_subject", () => ({
 // each person's categories, as the API answers them - each test its own way
 let fetchCategories: (personId: string) => unknown;
 
-// the feed's query, keyed and switched on as the real ones are
-const pagedCategories = (id: () => Uuid | undefined) =>
-    useInfiniteQuery(() => ({
-        queryKey: ["categories", id()],
-        queryFn: ({ queryKey }) => fetchCategories(queryKey[1]!),
-        enabled: id() !== undefined,
-        initialPageParam: 0,
-        getNextPageParam: () => undefined,
-        retry: false
-    }));
-
-const placesService = { placeCategoriesQuery: pagedCategories } as never;
-
 afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
@@ -109,11 +93,9 @@ const mount = () => {
     render(() => (
         <ApiProvider>
             <CategoriesContext value={categoriesService}>
-                <PlacesContext value={placesService}>
-                    <FullscreenProvider>
-                        <Categories />
-                    </FullscreenProvider>
-                </PlacesContext>
+                <FullscreenProvider>
+                    <Categories />
+                </FullscreenProvider>
             </CategoriesContext>
         </ApiProvider>
     ));

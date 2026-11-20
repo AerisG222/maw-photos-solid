@@ -8,7 +8,7 @@ import { placeLink } from "./_routes";
 import { PlacesSearch } from "./_search";
 import { feedLink } from "../_media/feed/_routes";
 import { useGoTo } from "../_media/services/_navigation";
-import { PlaceFilter, PlacesContext } from "../_contexts/api/PlacesContext";
+import { PlaceFilter, usePlace, usePlaces } from "../_contexts/api/places";
 import { suspending } from "../_contexts/api/_queryHooks";
 import { AuthContext } from "../_contexts/AuthContext";
 import { isLeafPlace, Place } from "../_models/Place";
@@ -57,7 +57,6 @@ const Browse: Component = () => {
     const navigate = route.useNavigate();
     const [authContext] = useContext(AuthContext);
     const [listing] = useContext(ListingSettingsContext);
-    const { placesQuery, placeQuery } = useContext(PlacesContext);
 
     // a route parameter matches on shape alone, so a typed url can hand this page
     // a segment that was never an id - treated as the root rather than requested
@@ -94,7 +93,7 @@ const Browse: Component = () => {
         search: search()
     });
 
-    const places = placesQuery(filter);
+    const places = usePlaces(filter);
     /*
        The same query, for the grid under the QueryBoundary below: read there,
        the first answer and each new level's are waited on, and a failure is the
@@ -102,7 +101,7 @@ const Browse: Component = () => {
        goes on as before, never waiting on it.
     */
     const listed = suspending(places);
-    const place = placeQuery(placeId);
+    const place = usePlace(placeId);
     const chain = usePlaceChain(placeId);
 
     /*

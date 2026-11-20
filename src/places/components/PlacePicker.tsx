@@ -1,15 +1,6 @@
-import {
-    Component,
-    For,
-    Match,
-    Show,
-    Switch,
-    createMemo,
-    createSignal,
-    useContext
-} from "solid-js";
+import { Component, For, Match, Show, Switch, createMemo, createSignal } from "solid-js";
 
-import { PlacesContext } from "../../_contexts/api/PlacesContext";
+import { usePlaces } from "../../_contexts/api/places";
 import { describePlaceAncestry, getPlaceKindName, Place, PlaceKind } from "../../_models/Place";
 import { Uuid } from "../../_models/Uuid";
 
@@ -40,7 +31,6 @@ interface Props {
    where a re-parent usually starts.
 */
 const PlacePicker: Component<Props> = props => {
-    const { placesQuery } = useContext(PlacesContext);
     const [term, setTerm] = createSignal("");
     const [search, setSearch] = createSignal("");
 
@@ -49,8 +39,7 @@ const PlacePicker: Component<Props> = props => {
         search: search()
     });
 
-    // eslint-disable-next-line solid/reactivity -- an accessor, and the query re-keys itself when the term changes
-    const places = placesQuery(filter);
+    const places = usePlaces(filter);
 
     const matches = createMemo(() =>
         (places.data ?? []).filter(

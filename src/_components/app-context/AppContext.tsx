@@ -19,7 +19,6 @@ import { CategoriesProvider } from "../../_contexts/api/CategoriesContext";
 import { FullscreenProvider } from "../../_contexts/FullscreenContext";
 import { MediaBreakpointProvider } from "../../_contexts/MediaBreakpointContext";
 import { MediaProvider } from "../../_contexts/api/MediaContext";
-import { PlacesProvider } from "../../_contexts/api/PlacesContext";
 import { ShortcutProvider } from "../../_contexts/ShortcutContext";
 import { WindowSizeProvider } from "../../_contexts/WindowSizeContext";
 
@@ -42,11 +41,9 @@ const AppContext: ParentComponent = props => {
                                 <BootGate>
                                     <CategoriesProvider>
                                         <MediaProvider>
-                                            <PlacesProvider>
-                                                <FullscreenProvider>
-                                                    {props.children}
-                                                </FullscreenProvider>
-                                            </PlacesProvider>
+                                            <FullscreenProvider>
+                                                {props.children}
+                                            </FullscreenProvider>
                                         </MediaProvider>
                                     </CategoriesProvider>
                                 </BootGate>

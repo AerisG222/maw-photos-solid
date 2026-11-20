@@ -1,6 +1,6 @@
-import { Accessor, useContext } from "solid-js";
+import { Accessor } from "solid-js";
 
-import { PlacesContext } from "../_contexts/api/PlacesContext";
+import { usePlaceAncestors, usePlacesById } from "../_contexts/api/places";
 import { PlaceChainLink } from "./components/PlaceChain";
 import { Uuid } from "../_models/Uuid";
 
@@ -17,11 +17,9 @@ import { Uuid } from "../_models/Uuid";
    down populates the chain on the way through and walking back up costs nothing.
 */
 export const usePlaceChain = (placeId: Accessor<Uuid | undefined>) => {
-    const { placesByIdQuery, placeAncestorsQuery } = useContext(PlacesContext);
-
-    const ancestors = placeAncestorsQuery(placeId);
+    const ancestors = usePlaceAncestors(placeId);
     const ancestorIds = () => (ancestors.data ?? []).map(ancestor => ancestor.id);
-    const places = placesByIdQuery(ancestorIds);
+    const places = usePlacesById(ancestorIds);
 
     return (): PlaceChainLink[] =>
         (ancestors.data ?? []).map((ancestor, idx) => ({

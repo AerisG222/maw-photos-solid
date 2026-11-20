@@ -1,7 +1,7 @@
-import { Component, Match, Show, Switch, createMemo, createSignal, useContext } from "solid-js";
+import { Component, Match, Show, Switch, createMemo, createSignal } from "solid-js";
 
 import { ApiError, describeError } from "../../_contexts/api/ApiError";
-import { PlacesContext } from "../../_contexts/api/PlacesContext";
+import { useClearPlaceCover, usePlaceMedia, useSetPlaceCover } from "../../_contexts/api/places";
 import { newMediaSeed } from "../../_models/utils/MediaUtils";
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
@@ -49,7 +49,8 @@ type Browsing = "media" | "categories";
    as it exists, so a second try is one click rather than a re-open.
 */
 const PlaceCoverDialog: Component<Props> = props => {
-    const { placeMediaQuery, setCoverMutation, clearCoverMutation } = useContext(PlacesContext);
+    const setCoverMutation = useSetPlaceCover();
+    const clearCoverMutation = useClearPlaceCover();
     const [browsing, setBrowsing] = createSignal<Browsing>("media");
     const [category, setCategory] = createSignal<Category>();
     const [favoritesOnly, setFavoritesOnly] = createSignal(false);
@@ -61,8 +62,7 @@ const PlaceCoverDialog: Component<Props> = props => {
     const [scroller, setScroller] = createSignal<HTMLElement>();
     const placeId = () => props.place?.id;
     const mediaFilter = () => ({ favoritesOnly: favoritesOnly(), seed: seed() });
-    // eslint-disable-next-line solid/reactivity -- both are accessors, and the query re-keys itself when either changes
-    const media = placeMediaQuery(placeId, mediaFilter);
+    const media = usePlaceMedia(placeId, mediaFilter);
 
     const candidates = createMemo(() => {
         const items: Media[] = [];

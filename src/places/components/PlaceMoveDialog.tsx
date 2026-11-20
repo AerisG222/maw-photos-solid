@@ -1,8 +1,8 @@
-import { Component, Show, createSignal, useContext } from "solid-js";
+import { Component, Show, createSignal } from "solid-js";
 
 import { afterSuccess } from "../../_contexts/api/afterSuccess";
 import { ApiError, describeError } from "../../_contexts/api/ApiError";
-import { PlacesContext } from "../../_contexts/api/PlacesContext";
+import { useSetPlaceParent } from "../../_contexts/api/places";
 import { getParentPlaceKinds, Place, PlaceKindCountry } from "../../_models/Place";
 
 import Dialog from "../../_components/overlay/Dialog";
@@ -25,7 +25,7 @@ interface Props {
    it was just moved out of.
 */
 const PlaceMoveDialog: Component<Props> = props => {
-    const { setParentMutation } = useContext(PlacesContext);
+    const setParentMutation = useSetPlaceParent();
     const [parent, setParent] = createSignal<Place>();
     // separate from "no parent picked yet", which cannot be submitted at all
     const [toRoot, setToRoot] = createSignal(false);

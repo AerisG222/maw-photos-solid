@@ -4,7 +4,7 @@ import { useSearch } from "@tanstack/solid-router";
 import { awaitQueries } from "../../_contexts/api/_queryHooks";
 import { useClanMedia } from "../../_contexts/api/clans";
 import { usePersonMedia } from "../../_contexts/api/people";
-import { PlacesContext } from "../../_contexts/api/PlacesContext";
+import { usePlaceMedia } from "../../_contexts/api/places";
 import { MediaSettingsContext } from "../../_contexts/settings/MediaSettingsContext";
 import { MediaView } from "../../_models/MediaView";
 import { SlideshowService } from "../services/SlideshowService";
@@ -22,7 +22,6 @@ export const useFeedServices = (view: MediaView) => {
     const params = useMediaParams();
     const [mediaSettings] = useContext(MediaSettingsContext);
     const { rememberFilters, rememberShuffle } = useFeedPreferences();
-    const { placeMediaQuery } = useContext(PlacesContext);
 
     const subject = useFeedSubject();
     const { personId, clanId, placeId, isClan, isPlace, favoritesOnly, mediaType } = subject;
@@ -61,7 +60,7 @@ export const useFeedServices = (view: MediaView) => {
     */
     const personMq = usePersonMedia(personId, filter);
     const clanMq = useClanMedia(clanId, filter);
-    const placeMq = placeMediaQuery(placeId, filter);
+    const placeMq = usePlaceMedia(placeId, filter);
 
     const mq = () => {
         if (isClan()) {

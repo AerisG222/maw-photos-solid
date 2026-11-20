@@ -1,8 +1,8 @@
-import { Component, Show, createSignal, useContext } from "solid-js";
+import { Component, Show, createSignal } from "solid-js";
 
 import { afterSuccess } from "../../_contexts/api/afterSuccess";
 import { ApiError, describeError } from "../../_contexts/api/ApiError";
-import { PlacesContext } from "../../_contexts/api/PlacesContext";
+import { useMergePlaces } from "../../_contexts/api/places";
 import { Place } from "../../_models/Place";
 
 import Dialog from "../../_components/overlay/Dialog";
@@ -28,7 +28,7 @@ interface Props {
    which is the one rule the API enforces.
 */
 const PlaceMergeDialog: Component<Props> = props => {
-    const { mergePlacesMutation } = useContext(PlacesContext);
+    const mergePlacesMutation = useMergePlaces();
     const [source, setSource] = createSignal<Place>();
 
     const close = () => {
