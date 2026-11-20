@@ -140,6 +140,8 @@ With solid-query 6 + 2.0, the favorite toggle becomes an action that writes opti
 
 `refresh(x)` replaces `refetch()`. `affects(x); refresh(x)` replaces "refetch and show a spinner".
 
+**Done for favorites (2026-11-20):** photos, categories and people. solid-query 6 runs each `mutate` as a Solid action, which holds every write made during it (cache patches included) until the server answers, and does not hand `onMutate`'s result to `onSuccess`/`onError`. So the click is written to a `createOptimisticStore` overlay (`_components/icon/_shownFavorite.ts`), the caches are patched on success in the frame the overlay drops, and a refusal drops the overlay and shows a notice (`_components/notice`). See `_contexts/api/_favoriteMutation.ts`. Roles and the GPS override clear are left as they were. Found on the way: `Tile` built each badge six times and never disposed the copies (a JSX prop read twice).
+
 ### 2.4 Loading and error boundaries replace `AsyncBoundary`
 
 `_components/state/AsyncBoundary.tsx` (12 users) hand-implements loading / failed / empty / loaded because 1.x queries couldn't suspend safely. Its own comment explains why it can't use `children()`.
