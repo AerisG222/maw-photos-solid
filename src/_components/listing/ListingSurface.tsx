@@ -164,6 +164,56 @@ const ListingSurface = <T,>(props: Props<T>) => {
     });
 
     /*
+       Whether any of this listing is within a screen of what is showing.
+
+       A virtualiser far below the screen still draws its first rows and their
+       overscan, and the categories listing is one virtualiser per year: going
+       to it drew 470 cards for forty-odd years nobody could see, and held the
+       page for close to two seconds. The virtualiser cannot say when such a
+       listing nears the screen - its range is the first row from forty
+       thousand pixels away until it is on screen - so the scroller is asked,
+       once a frame while it moves.
+    */
+    /*
+       Unknown until the first look, which waits for a frame: asked as each
+       listing mounted, forty of them each forced a layout of the page, and
+       starting out "near" drew every year's rows before the answer came.
+    */
+    const [nearView, setNearView] = createSignal(false);
+
+    createEffect(
+        () => [scrollElement(), scrollMargin(), virtualizer.getTotalSize()] as const,
+        ([scroller, margin, height]) => {
+            if (!scroller || margin === undefined) {
+                return;
+            }
+
+            let frame = 0;
+
+            const check = () => {
+                frame = 0;
+
+                const top = scroller.scrollTop;
+                const screen = scroller.clientHeight;
+
+                setNearView(margin < top + 2 * screen && margin + height > top - screen);
+            };
+
+            const onScroll = () => {
+                frame ||= requestAnimationFrame(check);
+            };
+
+            onScroll();
+            scroller.addEventListener("scroll", onScroll, { passive: true });
+
+            return () => {
+                scroller.removeEventListener("scroll", onScroll);
+                cancelAnimationFrame(frame);
+            };
+        }
+    );
+
+    /*
        A tile drawn once, with its index read once - see Props. A `<For>`
        callback is an owner but not a tracking scope, so the reads are made
        untracked on purpose rather than left to warn.
@@ -192,7 +242,7 @@ const ListingSurface = <T,>(props: Props<T>) => {
                     */}
                     <For
                         each={
-                            width() > 0 && scrollMargin() !== undefined
+                            width() > 0 && scrollMargin() !== undefined && nearView()
                                 ? virtualizer.getVirtualItems()
                                 : []
                         }
