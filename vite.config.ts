@@ -14,7 +14,20 @@ declare module "vite" {
 
 export default defineConfig({
     envDir: "environments",
-    plugins: [solidPlugin(), tailwindcssPlugin()],
+    plugins: [
+        solidPlugin({
+            /*
+               Off unless profiling. On by default under `vite dev`, they record
+               every component and effect for the Performance panel, and a grid
+               of a hundred tiles spent most of its time in them: opening the
+               random stack blocked the page for 800ms at a time, so a click to
+               another section waited a second. Set to true to profile; they
+               never reach a build either way.
+            */
+            performanceTracks: false
+        }),
+        tailwindcssPlugin()
+    ],
     server: {
         host: "dev-photos.mikeandwan.us",
         port: 3000,
