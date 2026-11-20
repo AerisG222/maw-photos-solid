@@ -34,11 +34,21 @@ const LoadMore: Component<Props> = props => {
     const [marker, setMarker] = createSignal<HTMLElement>();
     const [isNearEnd, setIsNearEnd] = createSignal(false);
 
+    /*
+       Watched afresh after each page, and not at all while one is on its way.
+       An observer only reports a change, so the answer it last gave - near the
+       end - was still standing the moment a page landed, before its rows had
+       been laid out, and the next page was asked for at once: the random stack
+       loaded four pages where two filled the screen. A new observer reports
+       where the end is now, once the page is drawn.
+    */
     createEffect(
-        () => [marker(), scroller?.() ?? null] as const,
-        ([element, root]) => {
+        () => [marker(), scroller?.() ?? null, props.isLoading] as const,
+        ([element, root, loading]) => {
+            setIsNearEnd(false);
+
             // absent in jsdom, where nothing is laid out to be near anything
-            if (!element || typeof IntersectionObserver === "undefined") {
+            if (loading || !element || typeof IntersectionObserver === "undefined") {
                 return;
             }
 

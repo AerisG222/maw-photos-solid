@@ -74,7 +74,7 @@ describe("asking for the next page", () => {
         expect(onLoad).not.toHaveBeenCalled();
     });
 
-    // the observer only reports a change, and a short page changes nothing
+    // a short page leaves the end near: the observer watching afresh says so, and asks again
     test("asks again if the end is still near when a page lands", () => {
         const { setIsLoading } = renderLoadMore();
 
@@ -85,8 +85,35 @@ describe("asking for the next page", () => {
         flush();
         setIsLoading(false);
         flush();
+        // what a new observer reports on its first look, once the page is drawn
+        report(true);
+        flush();
 
         expect(onLoad).toHaveBeenCalledTimes(2);
+    });
+
+    /*
+       Not on the strength of what was reported before the page arrived: that
+       was before its rows were drawn, and the random stack asked for four
+       pages where two filled the screen.
+    */
+    test("does not ask again on the last report alone when a page lands", () => {
+        const { setIsLoading } = renderLoadMore();
+
+        report(true);
+        flush();
+        setIsLoading(true);
+        flush();
+        setIsLoading(false);
+        flush();
+
+        expect(onLoad).toHaveBeenCalledOnce();
+
+        // the page filled the screen: the end is out of reach
+        report(false);
+        flush();
+
+        expect(onLoad).toHaveBeenCalledOnce();
     });
 
     test("stops when there is nothing left", () => {
