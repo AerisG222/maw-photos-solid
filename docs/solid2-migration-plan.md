@@ -366,6 +366,40 @@ Before and after, same machine, production build:
 - Traces (Chrome DevTools performance): toggle favorite in a 500-item grid, hover-preload a stale category, step through 20 photos, Back to `year=all` categories. Use `whyDidRun`/`costs` from the diagnostics endpoint to confirm only the expected nodes re-ran.
 - Correctness: the two flash bugs in the solid-query memory and the scroll-restore cases must stay fixed **without** their workarounds.
 
+**Results (2026-11-20).** Both builds were measured on the same machine. The base is the merge-base with `dev` (e71c535); the other is `solid2` at 27f7742.
+
+Bundle, production mode, gzip -9:
+
+|                                                 | Base   | solid2 | Change |
+| ----------------------------------------------- | ------ | ------ | ------ |
+| All JS                                          | 418 KB | 467 KB | +49 KB |
+| Loaded up front (`index.html` and its preloads) | 160 KB | 205 KB | +45 KB |
+
+Source maps put all of the growth in the Solid runtime:
+
+- `solid-js` 1.9 was 34 KB raw.
+- Solid 2 is 124 KB raw: `@solidjs/signals` 101 KB (its production build), `@solidjs/web` 19 KB and `solid-js` 4 KB.
+- App code, Kobalte, `query-core` and `solid-prevent-scroll` each shrank a little.
+
+The dev-only census does not reach the production bundle.
+
+Traces were taken on optimized builds in `dev` mode (production runtime, dev API) on the same origin. Timings are from the action to the next frame, with long-animation-frame (LoAF) time alongside:
+
+|                                     | Base                                                  | solid2                           |
+| ----------------------------------- | ----------------------------------------------------- | -------------------------------- |
+| Next photo, 20 steps (median / max) | 26 / 34 ms                                            | 16 / 21 ms, no long frames       |
+| Favorite shown (median)             | 33 ms, after the server answers                       | 17 ms, before it answers         |
+| Back to `year=all` (warm)           | 482 ms; 441 ms LoAF, 391 ms blocking; 627 cards built | 42 ms; 0 ms LoAF; 91 cards built |
+
+Correctness was checked on the minified solid2 build:
+
+- **First favorite, scrolled down:** no grid image removed, scroll held.
+- **Hover preload of 8 categories:** no image removed, scroll held.
+- **`year=all` scrolled to 12000 → category → Back:** same card at the same spot; worst frame 90 ms; no freeze.
+- **Category grid → photo → Back:** restored exactly on the first frame.
+
+A note for future measurements: a test that moves with `history.pushState` makes entries without `__TSR_key`, and those are never restored, so a scripted check gives a false failure. Navigate with links or the router.
+
 ---
 
 ## 5. Open questions
