@@ -19,6 +19,7 @@ import FacePeopleStrip from "./faces/FacePeopleStrip";
 import FavoriteIcon from "../_components/icon/FavoriteIcon";
 import IconButton from "../_components/icon/IconButton";
 import { useFaceHighlight } from "./faces/useFaceHighlight";
+import { shownIsFavorite } from "../_components/icon/_shownFavorite";
 
 interface Props {
     media: Media;
@@ -93,7 +94,7 @@ const MainItem: Component<Props> = props => {
 
     const onClickFavorite = () => {
         if (props.setIsFavorite) {
-            props.setIsFavorite(props.media, !props.media.isFavorite);
+            props.setIsFavorite(props.media, !shownIsFavorite(props.media));
         }
     };
 
@@ -147,7 +148,9 @@ const MainItem: Component<Props> = props => {
                 <div class="absolute top-0 left-0 m-2">
                     <IconButton
                         label={
-                            props.media.isFavorite ? "Remove from favorites" : "Add to favorites"
+                            shownIsFavorite(props.media)
+                                ? "Remove from favorites"
+                                : "Add to favorites"
                         }
                         shortcutKeys={["h"]}
                         styledTooltip
@@ -157,7 +160,7 @@ const MainItem: Component<Props> = props => {
                         onClick={onClickFavorite}
                     >
                         <FavoriteIcon
-                            isFavorite={props.media.isFavorite}
+                            isFavorite={shownIsFavorite(props.media)}
                             subjectId={props.media.id}
                         />
                     </IconButton>

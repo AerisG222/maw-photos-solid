@@ -12,6 +12,7 @@ import FavoriteBadge from "../listing/FavoriteBadge";
 import MediaTypeIcon from "../icon/MediaTypeIcon";
 import Tile from "../listing/Tile";
 import { categoryRoute } from "../../category/_routeTree";
+import { shownIsFavorite } from "../icon/_shownFavorite";
 
 interface Props {
     category: Category;
@@ -33,7 +34,8 @@ interface Props {
 const CategoryCard: Component<Props> = props => {
     const [listing] = useListingSettingsContext();
 
-    const onClickFavorite = () => props.setIsFavorite(props.category, !props.category.isFavorite);
+    const onClickFavorite = () =>
+        props.setIsFavorite(props.category, !shownIsFavorite(props.category));
 
     return (
         <Tile
@@ -72,7 +74,7 @@ const CategoryCard: Component<Props> = props => {
                 ),
                 topRight: (
                     <FavoriteBadge
-                        isFavorite={props.category.isFavorite}
+                        isFavorite={shownIsFavorite(props.category)}
                         subjectId={props.category.id}
                         onToggle={onClickFavorite}
                     />

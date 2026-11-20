@@ -20,7 +20,7 @@ import { IsFavoriteRequest } from "../../_models/IsFavoriteRequest";
 import { CategoryTeaserRequest } from "../../_models/CategoryTeaserRequest";
 import { CategoryRolesRequest } from "../../_models/CategoryRolesRequest";
 import { CategoryIdsForYearResult } from "./models/CategoryIdsForYearResult";
-import { pulseFavorite } from "../../_components/icon/_favoritePulse";
+import { favoriteMutationOptions } from "./_favoriteMutation";
 import { patchById } from "./_cacheUtils";
 import { queryKeys, queryKeyMatches } from "./_queryKeys";
 import { MediaFilters } from "../../_models/MediaFilters";
@@ -288,15 +288,13 @@ export const CategoriesProvider: ParentComponent = props => {
         );
     };
 
-    const setIsFavoriteMutation = useMutation(() => ({
-        mutationFn: (isFavoriteReq: IsFavoriteRequest<Category>) => postIsFavorite(isFavoriteReq),
-        onSuccess: (response, request) => {
-            applyCategoryIsFavorite(request.item.id, request.isFavorite);
+    // see favoriteMutationOptions: made once, as it keeps track of the toggles in flight
+    const favoriteOptions = favoriteMutationOptions<Category>({
+        post: postIsFavorite,
+        apply: applyCategoryIsFavorite
+    });
 
-            // the value is now on screen, so let its heart celebrate
-            pulseFavorite(request.item.id);
-        }
-    }));
+    const setIsFavoriteMutation = useMutation(() => favoriteOptions);
 
     const setCategoryTeaserMutation = useMutation(() => ({
         mutationFn: (teaserReq: CategoryTeaserRequest) => postCategoryTeaser(teaserReq),

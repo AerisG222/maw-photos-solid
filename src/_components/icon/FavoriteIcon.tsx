@@ -15,8 +15,7 @@ interface Props {
 const FavoriteIcon: Component<Props> = props => {
     const [popping, setPopping] = createSignal(false);
 
-    // celebrate the save, not the click - fires once the mutation has confirmed
-    // and the refreshed value is on screen
+    // the click's, as the change is shown then - see favoriteMutationOptions
     createEffect(
         () => isFavoritePulsePending(props.subjectId),
         waiting => {

@@ -7,6 +7,7 @@ import { useListingSettingsContext } from "../../_contexts/settings/ListingSetti
 import FavoriteBadge from "../../_components/listing/FavoriteBadge";
 import Icon from "../../_components/icon/Icon";
 import Tile from "../../_components/listing/Tile";
+import { shownIsFavorite } from "../../_components/icon/_shownFavorite";
 
 interface Props {
     person: Person;
@@ -27,7 +28,7 @@ const PersonCard: Component<Props> = props => {
     // a plain <img> with no auth handling of its own
     const faceUrl = () => props.person.preferredFaceUrl ?? undefined;
 
-    const onClickFavorite = () => props.setIsFavorite(props.person, !props.person.isFavorite);
+    const onClickFavorite = () => props.setIsFavorite(props.person, !shownIsFavorite(props.person));
 
     const onClick = (evt: MouseEvent) => {
         if (props.selectable) {
@@ -79,7 +80,7 @@ const PersonCard: Component<Props> = props => {
                 */
                 topRight: (
                     <FavoriteBadge
-                        isFavorite={props.person.isFavorite}
+                        isFavorite={shownIsFavorite(props.person)}
                         subjectId={props.person.id}
                         onToggle={onClickFavorite}
                     />

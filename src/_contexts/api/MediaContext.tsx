@@ -27,7 +27,7 @@ import { MediaRolesRequest } from "../../_models/MediaRolesRequest";
 import { BulkMediaRolesRequest } from "../../_models/BulkMediaRolesRequest";
 import { BulkClearMediaRolesRequest } from "../../_models/BulkClearMediaRolesRequest";
 import { RestrictedMedia } from "../../_models/RestrictedMedia";
-import { pulseFavorite } from "../../_components/icon/_favoritePulse";
+import { favoriteMutationOptions } from "./_favoriteMutation";
 import { patchById } from "./_cacheUtils";
 import {
     commentsQueryOptions,
@@ -367,15 +367,13 @@ export const MediaProvider: ParentComponent = props => {
         );
     };
 
-    const setIsFavoriteMutation = useMutation(() => ({
-        mutationFn: (isFavoriteReq: IsFavoriteRequest<Media>) => postIsFavorite(isFavoriteReq),
-        onSuccess: (response, request) => {
-            applyMediaIsFavorite(request.item.id, request.isFavorite);
+    // see favoriteMutationOptions: made once, as it keeps track of the toggles in flight
+    const favoriteOptions = favoriteMutationOptions<Media>({
+        post: postIsFavorite,
+        apply: applyMediaIsFavorite
+    });
 
-            // the value is now on screen, so let its heart celebrate
-            pulseFavorite(request.item.id);
-        }
-    }));
+    const setIsFavoriteMutation = useMutation(() => favoriteOptions);
 
     const setGpsOverrideMutation = useMutation(() => ({
         mutationFn: (gpsOverrideRequest: GpsOverrideRequest) => postGpsOverride(gpsOverrideRequest),

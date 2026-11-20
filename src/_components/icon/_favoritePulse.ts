@@ -3,24 +3,20 @@ import { createRoot, createSignal } from "solid-js";
 import { Uuid } from "../../_models/Uuid";
 
 /*
-   Which item's favorite save just landed, if any.
+   Which item was just marked or unmarked, if any - set as the heart is
+   clicked, since the change is shown then rather than once it is saved.
 
-   This cannot be a value watch inside FavoriteIcon. Saving invalidates the
-   query with `refetchType: "all"`, so in the grids the refreshed data gives
-   every item a new identity and the reference-keyed <For> replaces the whole
-   tile - the icon that would have observed the change no longer exists, and its
-   replacement mounts with the new value and nothing to compare against. In the
-   detail view the opposite happens: the icon instance is reused across
-   navigation, so watching the value there fires when a different photo is
-   swapped in rather than when anything was saved.
-
-   Routing the signal through the mutation instead means the pop is tied to the
-   save itself, and survives the tile being rebuilt underneath it.
+   This is not a value watch inside FavoriteIcon. In the detail view the icon
+   is reused across navigation, so watching the value there would fire when a
+   different photo is swapped in rather than when anything was clicked, and a
+   tile drawn again would mount with the new value and nothing to compare it
+   against. Routing the signal through the mutation ties the pop to the click
+   itself.
 */
 // in a root of its own, as it belongs to no one component - and goes in Phase 4 of the Solid 2 plan
 const [pending, setPending] = createRoot(() => createSignal<Uuid | undefined>());
 
-// called from a mutation once the save succeeded and its refetch has landed
+// called from the favorite mutation as it shows the change - see favoriteMutationOptions
 export const pulseFavorite = (id: Uuid) => setPending(id);
 
 /*

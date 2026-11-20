@@ -12,6 +12,7 @@ import FavoriteIcon from "../icon/FavoriteIcon";
 import IconButton from "../icon/IconButton";
 import MediaTypeIcon from "../icon/MediaTypeIcon";
 import { categoryRoute } from "../../category/_routeTree";
+import { shownIsFavorite } from "../icon/_shownFavorite";
 
 interface Props {
     category: Category;
@@ -42,7 +43,7 @@ const CategoryListItem: Component<Props> = props => {
 
     const onClickFavorite = () => {
         if (props.setIsFavorite) {
-            props.setIsFavorite(props.category, !props.category.isFavorite);
+            props.setIsFavorite(props.category, !shownIsFavorite(props.category));
         }
     };
 
@@ -96,12 +97,14 @@ const CategoryListItem: Component<Props> = props => {
             <span class="grow" />
 
             <IconButton
-                label={props.category.isFavorite ? "Remove from favorites" : "Add to favorites"}
+                label={
+                    shownIsFavorite(props.category) ? "Remove from favorites" : "Add to favorites"
+                }
                 onClick={onClickFavorite}
                 buttonClasses="btn-lg mr-4"
             >
                 <FavoriteIcon
-                    isFavorite={props.category.isFavorite}
+                    isFavorite={shownIsFavorite(props.category)}
                     subjectId={props.category.id}
                     extraClasses="hover:text-primary"
                 />

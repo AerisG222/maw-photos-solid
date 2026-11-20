@@ -5,6 +5,7 @@ import { Media } from "../../_models/Media";
 import { useMediaContext } from "../../_contexts/api/MediaContext";
 
 import ShortcutWrapper from "../../_components/shortcuts/ShortcutWrapper";
+import { shownIsFavorite } from "../../_components/icon/_shownFavorite";
 
 interface Props {
     // absent means no photograph is open, and there is nothing to mark
@@ -38,7 +39,7 @@ const FavoriteShortcut: Component<Props> = props => {
             return;
         }
 
-        const req: IsFavoriteRequest<Media> = { item: media, isFavorite: !media.isFavorite };
+        const req: IsFavoriteRequest<Media> = { item: media, isFavorite: !shownIsFavorite(media) };
 
         void setIsFavoriteMutation.mutate(req);
     };

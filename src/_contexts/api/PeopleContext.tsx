@@ -19,7 +19,7 @@ import {
 } from "./_peopleQueries";
 import { putApi, runWithAccessToken } from "./_shared";
 import { patchById } from "./_cacheUtils";
-import { pulseFavorite } from "../../_components/icon/_favoritePulse";
+import { favoriteMutationOptions } from "./_favoriteMutation";
 import { IsFavoriteRequest } from "../../_models/IsFavoriteRequest";
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
@@ -122,15 +122,13 @@ export const PeopleProvider: ParentComponent = props => {
         );
     };
 
-    const setIsFavoriteMutation = useMutation(() => ({
-        mutationFn: (req: IsFavoriteRequest<Person>) => postIsFavorite(req),
-        onSuccess: (response, request) => {
-            applyPersonIsFavorite(request.item.id, request.isFavorite);
+    // see favoriteMutationOptions: made once, as it keeps track of the toggles in flight
+    const favoriteOptions = favoriteMutationOptions<Person>({
+        post: postIsFavorite,
+        apply: applyPersonIsFavorite
+    });
 
-            // the value is now on screen, so let its heart celebrate
-            pulseFavorite(request.item.id);
-        }
-    }));
+    const setIsFavoriteMutation = useMutation(() => favoriteOptions);
 
     return (
         <PeopleContext

@@ -7,6 +7,7 @@ import { getMediaTeaserUrl } from "../_models/utils/MediaUtils";
 import FavoriteBadge from "../_components/listing/FavoriteBadge";
 import MediaTypeIcon from "../_components/icon/MediaTypeIcon";
 import Tile from "../_components/listing/Tile";
+import { shownIsFavorite } from "../_components/icon/_shownFavorite";
 
 interface Props {
     // where the tile leads - built with `linkOptions`, so it is checked
@@ -22,7 +23,7 @@ interface Props {
    corners.
 */
 const MediaLink: Component<Props> = props => {
-    const onClickFavorite = () => props.setIsFavorite?.(props.media, !props.media.isFavorite);
+    const onClickFavorite = () => props.setIsFavorite?.(props.media, !shownIsFavorite(props.media));
 
     return (
         <Tile
@@ -41,7 +42,7 @@ const MediaLink: Component<Props> = props => {
                 ),
                 topRight: (
                     <FavoriteBadge
-                        isFavorite={props.media.isFavorite}
+                        isFavorite={shownIsFavorite(props.media)}
                         subjectId={props.media.id}
                         onToggle={onClickFavorite}
                     />
