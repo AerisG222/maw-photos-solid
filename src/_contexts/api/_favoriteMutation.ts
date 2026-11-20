@@ -27,19 +27,21 @@ export const FAVORITE_NOT_SAVED = "That favorite could not be saved, so it has b
    refused. solid-query hands these callbacks the request but not what
    `onMutate` returned, so the request itself is what tells the clicks apart.
 
-   Made once per provider and handed to `useMutation` as is - its bookkeeping
-   has to outlive the mutation's options being read again.
+   The clicks in flight are kept here, for every screen at once: each screen
+   makes a mutation of its own, and a photo favorited from the grid and again
+   from its shortcut is still one item with one latest click. Photos,
+   categories and people are told apart by their ids, which never collide.
 */
+const inFlight = new Map<Uuid, { latest: IsFavoriteRequest<{ id: Uuid }>; saved?: boolean }>();
+
+const isLatest = (request: IsFavoriteRequest<{ id: Uuid }>) =>
+    inFlight.get(request.item.id)?.latest === request;
+
 export const favoriteMutationOptions = <T extends { id: Uuid }>(options: {
     post: (request: IsFavoriteRequest<T>) => Promise<Response>;
     // writes the flag into every cache that holds the item
     apply: (id: Uuid, isFavorite: boolean) => void;
 }) => {
-    const inFlight = new Map<Uuid, { latest: IsFavoriteRequest<T>; saved?: boolean }>();
-
-    const isLatest = (request: IsFavoriteRequest<T>) =>
-        inFlight.get(request.item.id)?.latest === request;
-
     return {
         mutationFn: options.post,
         onMutate: (request: IsFavoriteRequest<T>) => {

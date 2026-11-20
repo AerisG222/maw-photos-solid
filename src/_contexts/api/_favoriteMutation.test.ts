@@ -25,29 +25,36 @@ const harness = () => {
     const answers: { resolve: () => void; reject: () => void }[] = [];
     let stored = false;
 
-    const options = favoriteMutationOptions<Item>({
-        post: () =>
-            new Promise<Response>((resolve, reject) =>
-                answers.push({
-                    resolve: () => resolve(new Response()),
-                    reject: () => reject(new Error("refused"))
-                })
-            ),
-        apply: (_id, isFavorite) => {
-            stored = isFavorite;
-        }
-    });
-
     const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
-    const mutation = createRoot(() =>
-        useMutation(
-            () => options,
-            () => queryClient
-        )
-    );
 
-    const click = (isFavorite: boolean) =>
-        mutation.mutate({ item, isFavorite }).catch(() => undefined);
+    // as a screen makes one: its own options, its own mutation
+    const screen = () => {
+        const options = favoriteMutationOptions<Item>({
+            post: () =>
+                new Promise<Response>((resolve, reject) =>
+                    answers.push({
+                        resolve: () => resolve(new Response()),
+                        reject: () => reject(new Error("refused"))
+                    })
+                ),
+            apply: (_id, isFavorite) => {
+                stored = isFavorite;
+            }
+        });
+        const mutation = createRoot(() =>
+            useMutation(
+                () => options,
+                () => queryClient
+            )
+        );
+
+        return (isFavorite: boolean) =>
+            mutation.mutate({ item, isFavorite }).catch(() => undefined);
+    };
+
+    const click = screen();
+    // the same item favorited from somewhere else - a grid, then its shortcut
+    const clickElsewhere = screen();
 
     // for TanStack and the action to move on
     const settle = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -62,7 +69,7 @@ const harness = () => {
         stored = isFavorite;
     };
 
-    return { answers, click, settle, shown, start };
+    return { answers, click, clickElsewhere, settle, shown, start };
 };
 
 const shownNotices = () => {
@@ -123,6 +130,26 @@ describe("a favorite toggle", () => {
         answers[1]!.resolve();
         await second;
         expect(shown()).toBe(false);
+    });
+
+    test("clicked on two screens, is still one item with one latest click", async () => {
+        const { click, clickElsewhere, settle, shown, answers } = harness();
+
+        const first = click(true);
+        await settle();
+        const second = clickElsewhere(false);
+        await settle();
+
+        answers[0]!.reject();
+        await first;
+        expect(shown()).toBe(false);
+        expect(shownNotices()).toEqual([]);
+
+        answers[1]!.resolve();
+        await second;
+        expect(shown()).toBe(false);
+        // nor afterwards: a notice written during the later click waits for it to land
+        expect(shownNotices()).toEqual([]);
     });
 
     test("an earlier click answering after a later one does not undo it", async () => {
