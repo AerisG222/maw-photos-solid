@@ -19,13 +19,13 @@ const SkeletonChart: Component<Props> = props => {
 
     return (
         <div class="mb-4" aria-hidden="true">
-            <div class="skeleton-tile h-3 w-32 rounded-sm mt-3 mb-6" />
+            <div class="skeleton h-3 w-32 rounded-sm mt-3 mb-6" />
 
             <div class="flex items-end justify-center gap-2 h-64">
                 <For each={bars()}>
                     {idx => (
                         <div
-                            class="skeleton-tile w-8 rounded-sm"
+                            class="skeleton w-8 rounded-sm"
                             style={{
                                 height: `${height(idx)}%`,
                                 "animation-delay": `${Math.min(idx, STAGGER_LIMIT) * STAGGER_STEP_MS}ms`

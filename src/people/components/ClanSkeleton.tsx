@@ -21,7 +21,7 @@ const ClanSkeleton: Component<Props> = props => {
                 {card => (
                     <div class="flex flex-col gap-2 border-1 rounded-sm bg-base-200 border-secondary/20 p-3 min-w-[220px]">
                         <div
-                            class="skeleton-tile h-4 w-32 rounded-sm"
+                            class="skeleton h-4 w-32 rounded-sm"
                             style={{ "animation-delay": `${card * STAGGER_STEP_MS}ms` }}
                         />
 
@@ -29,7 +29,7 @@ const ClanSkeleton: Component<Props> = props => {
                             <For each={faces}>
                                 {face => (
                                     <span
-                                        class="skeleton-tile w-[36px] h-[36px] rounded-full border-1 border-base-100"
+                                        class="skeleton w-[36px] h-[36px] rounded-full border-1 border-base-100"
                                         style={{
                                             "animation-delay": `${(card + face) * STAGGER_STEP_MS}ms`
                                         }}
@@ -39,7 +39,7 @@ const ClanSkeleton: Component<Props> = props => {
                         </div>
 
                         <div
-                            class="skeleton-tile h-6 w-40 rounded-sm"
+                            class="skeleton h-6 w-40 rounded-sm"
                             style={{ "animation-delay": `${card * STAGGER_STEP_MS}ms` }}
                         />
                     </div>

@@ -20,13 +20,13 @@ const SkeletonGrid: Component<Props> = props => {
 
     return (
         <div class="mb-4" aria-hidden="true">
-            <div class="skeleton-tile h-3 w-16 rounded-sm mt-3 mb-3" />
+            <div class="skeleton h-3 w-16 rounded-sm mt-3 mb-3" />
 
             <div class="listing-flow">
                 <For each={tiles()}>
                     {idx => (
                         <div
-                            class="skeleton-tile rounded-sm border-1 border-secondary/20"
+                            class="skeleton rounded-sm border-1 border-secondary/20"
                             style={{
                                 width: `${size.width}px`,
                                 height: `${size.height}px`,

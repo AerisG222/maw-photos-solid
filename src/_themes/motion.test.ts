@@ -49,21 +49,17 @@ describe("entrance animations", () => {
     });
 
     /*
-       The blanket reduced-motion rule caps animations at one iteration of
-       0.01ms, which is not enough for the skeletons. Their shimmer moves a
-       `background-position` across a gradient that is transparent at both ends;
-       capped, it still runs, and with no fill mode it lands back at the
-       element's own `0% 0%` - parking a bright band across every placeholder
-       and leaving it there. A frozen highlight reads as a rendering fault
-       rather than as something loading.
+       The skeletons are daisyUI's, which animate only where reduced motion was
+       not asked for. The blanket rule above caps an animation rather than
+       removing it, and a capped shimmer once parked a bright band across every
+       placeholder - so this holds daisyUI to animating nothing at all there.
     */
-    test("the skeleton shimmer becomes a flat tint, not a frozen band", () => {
-        const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
-        const rule = /\.skeleton-tile\s*\{([^}]*)\}/.exec(reduced);
+    test("the skeleton shimmer runs only where motion is welcome", () => {
+        const skeleton = readFileSync("node_modules/daisyui/components/skeleton.css", "utf8");
+        const welcome = /@media \(prefers-reduced-motion:no-preference\)\{animation:[^}]*skeleton/;
 
-        expect(rule, "reduced motion does not neutralise .skeleton-tile").toBeTruthy();
-        expect(rule![1]).toMatch(/background-image:\s*none/);
-        expect(rule![1]).toMatch(/animation:\s*none/);
+        expect(skeleton, "daisyUI's skeleton animates whatever the reader asked").toMatch(welcome);
+        expect(skeleton.replace(welcome, "")).not.toMatch(/animation:[^}]*skeleton/);
     });
 
     /*

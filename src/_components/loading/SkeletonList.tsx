@@ -19,13 +19,13 @@ const SkeletonList: Component<Props> = props => {
 
     return (
         <div class="mb-4" aria-hidden="true">
-            <div class="skeleton-tile h-3 w-16 rounded-sm mt-3 mb-3" />
+            <div class="skeleton h-3 w-16 rounded-sm mt-3 mb-3" />
 
             <For each={rows()}>
                 {idx => (
                     <div class="flex items-center gap-3 p-1 border-b-1 border-b-secondary/10">
                         <div
-                            class="skeleton-tile shrink-0 rounded-sm"
+                            class="skeleton shrink-0 rounded-sm"
                             style={{
                                 width: `${size().width}px`,
                                 height: `${size().height}px`,
@@ -33,7 +33,7 @@ const SkeletonList: Component<Props> = props => {
                             }}
                         />
                         <div
-                            class="skeleton-tile h-3 rounded-sm grow max-w-64"
+                            class="skeleton h-3 rounded-sm grow max-w-64"
                             style={{
                                 "animation-delay": `${Math.min(idx, STAGGER_LIMIT) * STAGGER_STEP_MS}ms`
                             }}
