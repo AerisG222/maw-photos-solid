@@ -1,4 +1,4 @@
-import { ParentComponent, Show } from "solid-js";
+import { ParentComponent, Show, createMemo } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { LinkOptions } from "@tanstack/solid-router";
 
@@ -84,6 +84,18 @@ const Tile: ParentComponent<Props> = props => {
 
     const { loaded, reveal, ref: imgRef } = createImageReveal(() => props.src);
 
+    /*
+       Read once. A JSX prop is a getter, so every read of `props.badges`
+       evaluated the caller's object again and made every badge in it again -
+       each corner read twice, for its Show and its body. The extra copies were
+       never on the page and never disposed, and still answered to everything
+       they read: six hearts per tile, and the first of the six, not the one
+       on screen, took the pulse.
+    */
+    const badges = createMemo(() => props.badges);
+    // the same, for the label, which is read for its Show and its body
+    const label = createMemo(() => props.label);
+
     return (
         <RouteLink
             link={props.link}
@@ -137,38 +149,38 @@ const Tile: ParentComponent<Props> = props => {
                     />
                 </Show>
 
-                <Show when={props.badges?.topLeft}>
+                <Show when={badges()?.topLeft}>
                     <div class="col-start-1 row-start-1 z-10 justify-self-start self-start">
-                        {props.badges?.topLeft}
+                        {badges()?.topLeft}
                     </div>
                 </Show>
 
-                <Show when={props.badges?.topRight}>
+                <Show when={badges()?.topRight}>
                     <div class="col-start-2 row-start-1 z-10 justify-self-end self-start">
-                        {props.badges?.topRight}
+                        {badges()?.topRight}
                     </div>
                 </Show>
 
-                <Show when={props.badges?.bottomLeft}>
+                <Show when={badges()?.bottomLeft}>
                     <div class="col-start-1 row-start-2 z-10 justify-self-start self-end">
-                        {props.badges?.bottomLeft}
+                        {badges()?.bottomLeft}
                     </div>
                 </Show>
 
-                <Show when={props.badges?.bottomRight}>
+                <Show when={badges()?.bottomRight}>
                     <div class="col-start-2 row-start-2 z-10 justify-self-end self-end">
-                        {props.badges?.bottomRight}
+                        {badges()?.bottomRight}
                     </div>
                 </Show>
             </div>
 
-            <Show when={props.label}>
+            <Show when={label()}>
                 {/* one line, of a fixed height - see TILE_TEXT_LINE */}
                 <div
                     class="truncate px-1 text-center leading-6"
                     style={{ "max-width": `${width()}px` }}
                 >
-                    {props.label}
+                    {label()}
                 </div>
             </Show>
         </RouteLink>
