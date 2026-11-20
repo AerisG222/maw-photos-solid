@@ -1,7 +1,7 @@
 import { Accessor } from "solid-js";
 import { LinkOptions } from "@tanstack/solid-router";
 
-import { GoTo, MediaParams } from "./_navigation";
+import { GoTo, MediaParams, Redirect } from "./_navigation";
 
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
@@ -69,6 +69,16 @@ export abstract class BaseMediaService {
             this.getMediaLinkByView(view, media),
             stepping || options?.replace ? { replace: true, state: true } : undefined
         );
+    };
+
+    // as navigateToMedia moves with `replace`, keeping the entry's state
+    protected redirectToMedia = (media: Media | undefined): Redirect => ({
+        link: this.getMediaLinkByView(this.view, media),
+        options: { replace: true, state: true }
+    });
+
+    redirect = ({ link, options }: Redirect) => {
+        this.goTo(link, options);
     };
 
     getCurrIndex = (list: Media[], currId: Uuid) => list?.findIndex(x => x.id === currId);

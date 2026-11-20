@@ -9,10 +9,10 @@ const Grid: Component = () => {
     const { mediaService, slideshowService, awaitLoaded } = useRandomServices(MediaViewGrid);
 
     createEffect(
-        () => mediaService.isActiveMediaMissing(),
-        missing => {
-            if (missing) {
-                mediaService.navigateToViewIfMediaNotInList();
+        () => mediaService.missingMediaRedirect(),
+        to => {
+            if (to) {
+                mediaService.redirect(to);
             }
         }
     );

@@ -37,6 +37,18 @@ export type GoTo = (
 ) => void;
 
 /*
+   A move the address has to make by itself - off a photo that is not in the
+   list, or onto the first one - worked out apart from making it. The screens
+   ask for it in an effect's tracked half, so everything it was worked out
+   from is followed, and make it in the other half, where a navigation can be
+   written. See `BaseMediaService.redirect`.
+*/
+export interface Redirect {
+    link: LinkOptions;
+    options: { replace: true; state?: true };
+}
+
+/*
    Navigate by typed link, where going where you already are does nothing.
 
    TanStack Router reloads the whole match instead, handing every reader a new

@@ -30,19 +30,19 @@ export class CategoryMapsMediaService extends CategoryMediaService implements IM
         (this.mediaWithGps().length > 0 ||
             (this.gpsListQuery().isSuccess && this.isActiveMediaMissing()));
 
-    override navigateToFirstMediaIfNeeded = () => {
-        const activeMedia = this.getActiveMedia();
-
-        if (!activeMedia) {
-            const first = this.mediaWithGps()[0];
-
-            if (first) {
-                this.navigateToMedia(this.view, first.media, { replace: true });
-            } else if (this.gpsListQuery().isSuccess) {
-                // nothing left to open, so the photo a filter hid has to go from the address
-                this.navigateToViewIfMediaNotInList();
-            }
+    override firstMediaRedirect = () => {
+        if (this.getActiveMedia()) {
+            return undefined;
         }
+
+        const first = this.mediaWithGps()[0];
+
+        if (first) {
+            return this.redirectToMedia(first.media);
+        }
+
+        // nothing left to open, so the photo a filter hid has to go from the address
+        return this.gpsListQuery().isSuccess ? this.missingMediaRedirect() : undefined;
     };
 
     /*

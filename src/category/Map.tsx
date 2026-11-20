@@ -18,10 +18,10 @@ const Map: Component = () => {
     const { filters } = useCategoryMediaFilters();
 
     createEffect(
-        () => mediaService.needsFirstMedia(),
-        needed => {
-            if (needed) {
-                mediaService.navigateToFirstMediaIfNeeded();
+        () => mediaService.firstMediaRedirect(),
+        to => {
+            if (to) {
+                mediaService.redirect(to);
             }
         }
     );

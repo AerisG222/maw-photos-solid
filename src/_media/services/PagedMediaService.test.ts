@@ -61,11 +61,10 @@ describe("a paged stack of media", () => {
             pages(true, [media("a"), media("b")])
         );
 
-        expect(service.needsFirstMedia()).toBe(true);
-
-        service.navigateToFirstMediaIfNeeded();
+        service.redirect(service.firstMediaRedirect()!);
 
         expect(goTo).toHaveBeenCalledOnce();
         expect(goTo.mock.calls[0]?.[0]).toMatchObject({ params: { mediaSlug: "a" } });
+        expect(goTo.mock.calls[0]?.[1]).toEqual({ replace: true, state: true });
     });
 });

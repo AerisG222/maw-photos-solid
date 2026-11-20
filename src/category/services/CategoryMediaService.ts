@@ -2,7 +2,7 @@ import { Accessor } from "solid-js";
 import { UseQueryResult } from "@tanstack/solid-query";
 
 import { BaseMediaService } from "../../_media/services/BaseMediaService";
-import { GoTo, MediaParams } from "../../_media/services/_navigation";
+import { GoTo, MediaParams, Redirect } from "../../_media/services/_navigation";
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
 import { MediaView } from "../../_models/MediaView";
@@ -28,18 +28,12 @@ export class CategoryMediaService extends BaseMediaService implements IMediaServ
         super(goTo, params, view);
     }
 
-    navigateToView = (view: MediaView) => {
-        this.goTo(this.getEntryLinkByView(view), { replace: true });
-    };
-
     needsFirstMedia = () => !this.params().mediaSlug && this.getMediaList().length > 0;
 
-    navigateToFirstMediaIfNeeded = () => {
+    firstMediaRedirect = (): Redirect | undefined => {
         const first = this.getMediaList()[0];
 
-        if (this.needsFirstMedia() && first) {
-            this.navigateToMedia(this.view, first, { replace: true });
-        }
+        return this.needsFirstMedia() && first ? this.redirectToMedia(first) : undefined;
     };
 
     // read once and narrowed from that read: calling the accessor twice hands
@@ -65,11 +59,11 @@ export class CategoryMediaService extends BaseMediaService implements IMediaServ
     isActiveMediaMissing = () =>
         this.mediaListQuery().isSuccess && !!this.params().mediaSlug && !this.getActiveMedia();
 
-    navigateToViewIfMediaNotInList = () => {
-        if (this.isActiveMediaMissing()) {
-            this.navigateToView(this.view);
-        }
-    };
+    // back to the listing itself
+    missingMediaRedirect = (): Redirect | undefined =>
+        this.isActiveMediaMissing()
+            ? { link: this.getEntryLinkByView(this.view), options: { replace: true } }
+            : undefined;
 
     // the category is the one the address names, which every category route has
     getEntryLinkByView = (view: MediaView) =>

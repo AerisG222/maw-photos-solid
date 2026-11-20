@@ -15,10 +15,10 @@ const Grid: Component = () => {
 
     // a photo a filter has just hidden closes rather than leaving an address to nothing
     createEffect(
-        () => mediaService.isActiveMediaMissing(),
-        missing => {
-            if (missing) {
-                mediaService.navigateToViewIfMediaNotInList();
+        () => mediaService.missingMediaRedirect(),
+        to => {
+            if (to) {
+                mediaService.redirect(to);
             }
         }
     );

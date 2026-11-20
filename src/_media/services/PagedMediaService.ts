@@ -39,20 +39,15 @@ export abstract class PagedMediaService<TPage> extends BaseMediaService {
 
     isActiveMediaMissing = () => !this.getActiveMedia();
 
-    navigateToViewIfMediaNotInList = () => {
-        if (this.isActiveMediaMissing()) {
-            this.navigateToMedia(this.view, undefined, { replace: true });
-        }
-    };
+    missingMediaRedirect = () =>
+        this.isActiveMediaMissing() ? this.redirectToMedia(undefined) : undefined;
 
     needsFirstMedia = () => !this.getActiveMedia() && this.getMediaList().length > 0;
 
-    navigateToFirstMediaIfNeeded = () => {
+    firstMediaRedirect = () => {
         const first = this.getMediaList()[0];
 
-        if (this.needsFirstMedia() && first) {
-            this.navigateToMedia(this.view, first, { replace: true });
-        }
+        return this.needsFirstMedia() && first ? this.redirectToMedia(first) : undefined;
     };
 
     getActiveCategory = () => this.categoryQuery().data;

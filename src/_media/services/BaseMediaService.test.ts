@@ -41,17 +41,16 @@ describe("an empty list of media", () => {
 
         service.moveNext();
         service.movePrevious();
-        service.navigateToFirstMediaIfNeeded();
 
         expect(goTo).not.toHaveBeenCalled();
-        expect(service.needsFirstMedia()).toBe(false);
+        expect(service.firstMediaRedirect()).toBeUndefined();
     });
 });
 
 /*
-   The questions the listing screens' effects ask before they navigate - asked
+   The moves the listing screens' effects ask for before they navigate - asked
    apart from the navigation so the asking can be tracked and the navigating
-   cannot. Each must agree with what its navigate method then does.
+   cannot.
 */
 describe("whether a category listing has to move", () => {
     const media = [
@@ -72,26 +71,28 @@ describe("whether a category listing has to move", () => {
     };
 
     test("needs its first photo only when the address names none", () => {
-        expect(build().service.needsFirstMedia()).toBe(true);
-        expect(build("one").service.needsFirstMedia()).toBe(false);
+        expect(build().service.firstMediaRedirect()?.link).toMatchObject({
+            params: { mediaSlug: "one" }
+        });
+        expect(build("one").service.firstMediaRedirect()).toBeUndefined();
     });
 
     test("finds an address naming a photo it does not have", () => {
         const { service, goTo } = build("gone");
 
-        expect(service.isActiveMediaMissing()).toBe(true);
+        const to = service.missingMediaRedirect();
 
-        service.navigateToViewIfMediaNotInList();
-        expect(goTo).toHaveBeenCalledOnce();
+        expect(to?.options).toEqual({ replace: true });
+
+        service.redirect(to!);
+        expect(goTo).toHaveBeenCalledExactlyOnceWith(to!.link, { replace: true });
     });
 
     test("is not missing the photo it has, nor one never asked for", () => {
         const { service, goTo } = build("one");
 
-        expect(service.isActiveMediaMissing()).toBe(false);
-        expect(build().service.isActiveMediaMissing()).toBe(false);
-
-        service.navigateToViewIfMediaNotInList();
+        expect(service.missingMediaRedirect()).toBeUndefined();
+        expect(build().service.missingMediaRedirect()).toBeUndefined();
         expect(goTo).not.toHaveBeenCalled();
     });
 });

@@ -6,6 +6,7 @@ import { LinkOptions } from "@tanstack/solid-router";
 import { MediaViewRoute } from "../../_models/MediaViewRoute";
 import { MediaView } from "../../_models/MediaView";
 import { INavigable } from "./INavigable";
+import { Redirect } from "./_navigation";
 
 export interface IMediaService extends INavigable {
     getMediaList(): Media[];
@@ -13,13 +14,16 @@ export interface IMediaService extends INavigable {
     getActiveMedia(): Media | undefined;
     navigateToMedia(view: MediaView, media: Media): void;
     /*
-       Whether nothing is open and there is something to open - the question
-       navigateToFirstMediaIfNeeded acts on, asked without acting. Effects read
-       this in their tracked half and navigate in the other: a navigation is a
-       write, and Solid 2 refuses writes while it is working out what changed.
+       Where the address goes when nothing is open and there is something to
+       open, or nowhere. Effects ask this in their tracked half and hand it to
+       `redirect` in the other: a navigation is a write, and Solid 2 refuses
+       writes while it is working out what changed - and anything read in the
+       other half would not be followed.
     */
-    needsFirstMedia(): boolean;
-    navigateToFirstMediaIfNeeded(): void;
+    firstMediaRedirect(): Redirect | undefined;
+    // the same, off a photo the address names that is not in the list
+    missingMediaRedirect(): Redirect | undefined;
+    redirect(to: Redirect): void;
     // the views a toolbar can offer here, and the typed link into each
     getAvailableViews(): MediaViewRoute[];
     getEntryLinkByView(view: MediaView): LinkOptions;

@@ -42,10 +42,10 @@ const Grid: Component = () => {
        deep link to a specific photo before there was any list to find it in.
     */
     createEffect(
-        () => !isLoading() && mediaService.isActiveMediaMissing(),
-        missing => {
-            if (missing) {
-                mediaService.navigateToViewIfMediaNotInList();
+        () => (isLoading() ? undefined : mediaService.missingMediaRedirect()),
+        to => {
+            if (to) {
+                mediaService.redirect(to);
             }
         }
     );
