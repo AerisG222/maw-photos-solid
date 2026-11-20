@@ -1,4 +1,4 @@
-import { Component, createSignal, onCleanup, Show, useContext } from "solid-js";
+import { Component, createSignal, createUniqueId, onCleanup, Show, useContext } from "solid-js";
 
 import { GpsOverride, copyGps, isValidLatLng, parseGps } from "../../_models/utils/GpsUtils";
 import { GpsCoordinate } from "../../_models/GpsCoordinate";
@@ -137,13 +137,16 @@ const MetadataEditorCard: Component<Props> = props => {
         return isValidLatLng(override().lat) && isValidLatLng(override().lng);
     };
 
-    const getValidationClass = (val: string) => {
-        const nullOrEmpty = val === undefined || val === "";
-
-        return {
-            "input-error": nullOrEmpty ? false : !isValidLatLng(val)
-        };
-    };
+    /*
+       Something typed that is not a number. Said with aria-invalid, which daisyUI's
+       `validator` colors from and a screen reader announces, and explained by the
+       hint beneath, which shows only then. Empty is not invalid: nothing is
+       overridden until both boxes hold a number.
+    */
+    const isInvalid = (val: string | undefined) =>
+        !!val && !isValidLatLng(val) ? "true" : "false";
+    const latHint = createUniqueId();
+    const lngHint = createUniqueId();
 
     const getButtonClass = () => {
         return {
@@ -164,6 +167,7 @@ const MetadataEditorCard: Component<Props> = props => {
                             type="text"
                             class="input input-sm"
                             placeholder="Recorded"
+                            aria-label="Recorded latitude"
                             value={gps.data?.recorded?.latitude ?? ""}
                             disabled
                         />
@@ -171,8 +175,11 @@ const MetadataEditorCard: Component<Props> = props => {
                     <div>
                         <input
                             type="text"
-                            class={["input input-sm", getValidationClass(override().lat!)]}
+                            class="input input-sm validator"
                             placeholder="Override"
+                            aria-label="Override latitude"
+                            aria-invalid={isInvalid(override().lat)}
+                            aria-describedby={latHint}
                             onPaste={onPaste}
                             value={override().lat ?? ""}
                             onInput={evt =>
@@ -182,6 +189,9 @@ const MetadataEditorCard: Component<Props> = props => {
                                 }))
                             }
                         />
+                        <p id={latHint} class="validator-hint hidden">
+                            A number, such as 41.69
+                        </p>
                     </div>
 
                     <div>
@@ -192,6 +202,7 @@ const MetadataEditorCard: Component<Props> = props => {
                             type="text"
                             class="input input-sm"
                             placeholder="Recorded"
+                            aria-label="Recorded longitude"
                             value={gps.data?.recorded?.longitude ?? ""}
                             disabled
                         />
@@ -199,8 +210,11 @@ const MetadataEditorCard: Component<Props> = props => {
                     <div>
                         <input
                             type="text"
-                            class={["input input-sm", getValidationClass(override().lng!)]}
+                            class="input input-sm validator"
                             placeholder="Override"
+                            aria-label="Override longitude"
+                            aria-invalid={isInvalid(override().lng)}
+                            aria-describedby={lngHint}
                             onPaste={onPaste}
                             value={override().lng ?? ""}
                             onInput={evt =>
@@ -210,6 +224,9 @@ const MetadataEditorCard: Component<Props> = props => {
                                 }))
                             }
                         />
+                        <p id={lngHint} class="validator-hint hidden">
+                            A number, such as 41.69
+                        </p>
                     </div>
 
                     {/* each under the column it copies, as latitude,longitude */}

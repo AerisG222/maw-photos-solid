@@ -77,4 +77,28 @@ describe("the GPS override boxes", () => {
 
         expect(latitude().value).toBe("");
     });
+
+    /*
+       Once colored red and nothing more: a screen reader heard nothing amiss, and
+       nobody was told what the box wanted.
+    */
+    test("say so when what is typed is not a number, and what they want instead", () => {
+        storeOverride(undefined);
+        mount();
+
+        const box = screen.getByRole("textbox", { name: "Override latitude" });
+
+        expect(box).toHaveAttribute("aria-invalid", "false");
+
+        fireEvent.input(box, { target: { value: "north" } });
+        flush();
+
+        expect(box).toHaveAttribute("aria-invalid", "true");
+        expect(box).toHaveAccessibleDescription("A number, such as 41.69");
+
+        fireEvent.input(box, { target: { value: "41.69" } });
+        flush();
+
+        expect(box).toHaveAttribute("aria-invalid", "false");
+    });
 });
