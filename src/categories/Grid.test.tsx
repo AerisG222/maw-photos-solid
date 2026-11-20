@@ -7,6 +7,9 @@ import { FullscreenProvider } from "../_contexts/FullscreenContext";
 import { useQueries, useQuery } from "../_contexts/api/_queryHooks";
 import { Category } from "../_models/Category";
 import { CategoryFilters } from "./_search";
+import GridView from "./Grid";
+import { CategoriesContext } from "../_contexts/api/CategoriesContext";
+import { MediaContext } from "../_contexts/api/MediaContext";
 
 // the toolbars, the filter bar and each year's tiles are theirs to test; which years are listed is this screen's
 vi.mock("./components/Toolbar", () => ({ default: () => <nav /> }));
@@ -36,41 +39,35 @@ let fetchYears: () => Promise<number[]>;
 let fetchYear: (year: number) => Promise<Category[]>;
 let fetchWithoutGps: (year: number) => Promise<string[]>;
 
-vi.mock("../_contexts/api/CategoriesContext", () => ({
-    useCategoriesContext: () => ({
-        yearsQuery: () =>
-            useQuery(() => ({ queryKey: ["years"], queryFn: () => fetchYears(), retry: false })),
-        categoriesForAllYearsQuery: (years: () => number[]) =>
-            useQueries(() => ({
-                queries: years().map(y => ({
-                    queryKey: ["year", y],
-                    queryFn: async () => ({ year: y, categories: await fetchYear(y) }),
-                    retry: false
-                }))
-            })),
-        categoriesWithoutGpsForAllYearsQuery: (years: () => number[]) =>
-            useQueries(() => ({
-                queries: years().map(y => ({
-                    queryKey: ["noGps", y],
-                    queryFn: async () => ({ year: y, categoryIds: await fetchWithoutGps(y) }),
-                    retry: false
-                }))
-            })),
-        setIsFavoriteMutation: { mutate: vi.fn() }
-    })
-}));
-vi.mock("../_contexts/api/MediaContext", () => ({
-    useMediaContext: () => ({
-        restrictedMediaQuery: (enabled: () => boolean) =>
-            useQuery(() => ({
-                queryKey: ["restricted"],
-                queryFn: () => Promise.resolve([]),
-                enabled: enabled()
+const categoriesService = {
+    yearsQuery: () =>
+        useQuery(() => ({ queryKey: ["years"], queryFn: () => fetchYears(), retry: false })),
+    categoriesForAllYearsQuery: (years: () => number[]) =>
+        useQueries(() => ({
+            queries: years().map(y => ({
+                queryKey: ["year", y],
+                queryFn: async () => ({ year: y, categories: await fetchYear(y) }),
+                retry: false
             }))
-    })
-}));
-
-import GridView from "./Grid";
+        })),
+    categoriesWithoutGpsForAllYearsQuery: (years: () => number[]) =>
+        useQueries(() => ({
+            queries: years().map(y => ({
+                queryKey: ["noGps", y],
+                queryFn: async () => ({ year: y, categoryIds: await fetchWithoutGps(y) }),
+                retry: false
+            }))
+        })),
+    setIsFavoriteMutation: { mutate: vi.fn() }
+} as never;
+const mediaService = {
+    restrictedMediaQuery: (enabled: () => boolean) =>
+        useQuery(() => ({
+            queryKey: ["restricted"],
+            queryFn: () => Promise.resolve([]),
+            enabled: enabled()
+        }))
+} as never;
 
 afterEach(() => {
     cleanup();
@@ -85,9 +82,13 @@ const mount = () => {
 
     render(() => (
         <QueryClientProvider client={queryClient}>
-            <FullscreenProvider>
-                <GridView />
-            </FullscreenProvider>
+            <CategoriesContext value={categoriesService}>
+                <MediaContext value={mediaService}>
+                    <FullscreenProvider>
+                        <GridView />
+                    </FullscreenProvider>
+                </MediaContext>
+            </CategoriesContext>
         </QueryClientProvider>
     ));
 };

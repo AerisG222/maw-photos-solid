@@ -93,7 +93,7 @@ export interface PlacesService {
     setParentMutation: UseMutationResult<Place, Error, SetPlaceParentRequest, unknown>;
 }
 
-const PlacesContext = createContext<PlacesService>();
+export const PlacesContext = createContext<PlacesService>();
 
 export const PlacesProvider: ParentComponent = props => {
     const [authContext, { getToken }] = useAuthContext();

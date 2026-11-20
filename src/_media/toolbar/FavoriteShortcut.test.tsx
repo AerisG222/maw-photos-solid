@@ -1,21 +1,20 @@
 import { cleanup, render } from "@solidjs/testing-library";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 
 import { Media } from "../../_models/Media";
 import { MediaTypePhoto } from "../../_models/MediaType";
 import { Uuid } from "../../_models/Uuid";
 import { ShortcutProvider, useShortcutContext } from "../../_contexts/ShortcutContext";
+import { MediaContext } from "../../_contexts/api/MediaContext";
 import FavoriteShortcut from "./FavoriteShortcut";
 
 const mutated: { item: Media; isFavorite: boolean }[] = [];
 
-vi.mock("../../_contexts/api/MediaContext", () => ({
-    useMediaContext: () => ({
-        setIsFavoriteMutation: {
-            mutate: (req: { item: Media; isFavorite: boolean }) => mutated.push(req)
-        }
-    })
-}));
+const mediaService = {
+    setIsFavoriteMutation: {
+        mutate: (req: { item: Media; isFavorite: boolean }) => mutated.push(req)
+    }
+} as never;
 
 /*
    Favoriting was the one action with no keyboard route at all - which is a
@@ -46,10 +45,12 @@ const mount = (activeMedia: Media | undefined) => {
     };
 
     render(() => (
-        <ShortcutProvider>
-            <FavoriteShortcut activeMedia={activeMedia} />
-            <Probe />
-        </ShortcutProvider>
+        <MediaContext value={mediaService}>
+            <ShortcutProvider>
+                <FavoriteShortcut activeMedia={activeMedia} />
+                <Probe />
+            </ShortcutProvider>
+        </MediaContext>
     ));
 
     return () => shortcuts[0].shortcuts.flatMap(s => s.shortcut);
@@ -97,9 +98,11 @@ describe("the favorite key", () => {
 
     test("it draws nothing", () => {
         const { container } = render(() => (
-            <ShortcutProvider>
-                <FavoriteShortcut activeMedia={media(false)} />
-            </ShortcutProvider>
+            <MediaContext value={mediaService}>
+                <ShortcutProvider>
+                    <FavoriteShortcut activeMedia={media(false)} />
+                </ShortcutProvider>
+            </MediaContext>
         ));
 
         expect(container.textContent).toBe("");

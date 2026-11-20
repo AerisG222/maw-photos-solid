@@ -8,6 +8,11 @@ import { useInfiniteQuery } from "../../_contexts/api/_queryHooks";
 import { Category } from "../../_models/Category";
 import { SearchResults } from "../../_models/SearchResults";
 import { Uuid } from "../../_models/Uuid";
+import { CategoriesContext } from "../../_contexts/api/CategoriesContext";
+import { PeopleContext } from "../../_contexts/api/PeopleContext";
+import { ClansContext } from "../../_contexts/api/ClansContext";
+import { PlacesContext } from "../../_contexts/api/PlacesContext";
+import Categories from "./Categories";
 
 // the cards, the chain, the toolbar and the filter menu are theirs to test; what is listed is this screen's
 vi.mock("../../_components/categories/CategoryCard", () => ({
@@ -38,9 +43,7 @@ vi.mock("./useFeedPreferences", () => ({
     useFeedPreferences: () => ({ rememberFilters: () => undefined })
 }));
 vi.mock("../services/_navigation", () => ({ useGoTo: () => () => undefined }));
-vi.mock("../../_contexts/api/CategoriesContext", () => ({
-    useCategoriesContext: () => ({ setIsFavoriteMutation: { mutate: vi.fn() } })
-}));
+const categoriesService = { setIsFavoriteMutation: { mutate: vi.fn() } } as never;
 
 // the person the feed is about, as the address names them - a test moves it
 const [personId, setPersonId] = createRoot(() => createSignal("ann"));
@@ -76,17 +79,9 @@ const pagedCategories = (id: () => Uuid | undefined) =>
         retry: false
     }));
 
-vi.mock("../../_contexts/api/PeopleContext", () => ({
-    usePeopleContext: () => ({ personCategoriesQuery: pagedCategories })
-}));
-vi.mock("../../_contexts/api/ClansContext", () => ({
-    useClansContext: () => ({ clanCategoriesQuery: pagedCategories })
-}));
-vi.mock("../../_contexts/api/PlacesContext", () => ({
-    usePlacesContext: () => ({ placeCategoriesQuery: pagedCategories })
-}));
-
-import Categories from "./Categories";
+const peopleService = { personCategoriesQuery: pagedCategories } as never;
+const clansService = { clanCategoriesQuery: pagedCategories } as never;
+const placesService = { placeCategoriesQuery: pagedCategories } as never;
 
 afterEach(() => {
     cleanup();
@@ -104,9 +99,17 @@ const mount = () => {
 
     render(() => (
         <QueryClientProvider client={queryClient}>
-            <FullscreenProvider>
-                <Categories />
-            </FullscreenProvider>
+            <CategoriesContext value={categoriesService}>
+                <PeopleContext value={peopleService}>
+                    <ClansContext value={clansService}>
+                        <PlacesContext value={placesService}>
+                            <FullscreenProvider>
+                                <Categories />
+                            </FullscreenProvider>
+                        </PlacesContext>
+                    </ClansContext>
+                </PeopleContext>
+            </CategoriesContext>
         </QueryClientProvider>
     ));
 };

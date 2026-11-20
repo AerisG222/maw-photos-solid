@@ -7,6 +7,8 @@ import { FullscreenProvider } from "../_contexts/FullscreenContext";
 import { useInfiniteQuery } from "../_contexts/api/_queryHooks";
 import { Category } from "../_models/Category";
 import { SearchResults } from "../_models/SearchResults";
+import SearchPage from "./SearchPage";
+import { SearchContext } from "./contexts/SearchContext";
 
 // the bar, the toolbar and the filters are theirs to test; what the search answers is this page's
 vi.mock("./components/Toolbar", () => ({ default: () => <nav /> }));
@@ -29,31 +31,27 @@ const [activeTerm, setActiveTerm] = createRoot(() => createSignal(""));
 // each page of each term, from a fetch each test answers its own way
 let fetchPage: (term: string, offset: number) => Promise<SearchResults<Category>>;
 
-vi.mock("./contexts/SearchContext", () => ({
-    useSearchContext: () => [
-        {
-            get activeTerm() {
-                return activeTerm();
-            }
-        },
-        {
-            categorySearchQuery: (term: () => string) =>
-                useInfiniteQuery(() => ({
-                    queryKey: ["search", term()],
-                    // as the real one: no term is no request, and no results
-                    queryFn: ({ queryKey, pageParam }) =>
-                        queryKey[1] ? fetchPage(queryKey[1], pageParam) : undefined,
-                    initialPageParam: 0,
-                    getNextPageParam: (last: SearchResults<Category> | undefined) =>
-                        last?.hasMoreResults ? last.nextOffset : undefined,
-                    retry: false
-                })),
-            setIsFavoriteMutation: { mutate: vi.fn() }
+const search = [
+    {
+        get activeTerm() {
+            return activeTerm();
         }
-    ]
-}));
-
-import SearchPage from "./SearchPage";
+    },
+    {
+        categorySearchQuery: (term: () => string) =>
+            useInfiniteQuery(() => ({
+                queryKey: ["search", term()],
+                // as the real one: no term is no request, and no results
+                queryFn: ({ queryKey, pageParam }) =>
+                    queryKey[1] ? fetchPage(queryKey[1], pageParam) : undefined,
+                initialPageParam: 0,
+                getNextPageParam: (last: SearchResults<Category> | undefined) =>
+                    last?.hasMoreResults ? last.nextOffset : undefined,
+                retry: false
+            })),
+        setIsFavoriteMutation: { mutate: vi.fn() }
+    }
+] as never;
 
 afterEach(() => {
     cleanup();
@@ -73,16 +71,18 @@ const mount = () => {
 
     render(() => (
         <QueryClientProvider client={queryClient}>
-            <FullscreenProvider>
-                <SearchPage
-                    skeleton={<div data-testid="skeleton" />}
-                    results={categories => (
-                        <For each={categories()}>
-                            {item => <div data-testid="category">{item.name}</div>}
-                        </For>
-                    )}
-                />
-            </FullscreenProvider>
+            <SearchContext value={search}>
+                <FullscreenProvider>
+                    <SearchPage
+                        skeleton={<div data-testid="skeleton" />}
+                        results={categories => (
+                            <For each={categories()}>
+                                {item => <div data-testid="category">{item.name}</div>}
+                            </For>
+                        )}
+                    />
+                </FullscreenProvider>
+            </SearchContext>
         </QueryClientProvider>
     ));
 };

@@ -5,18 +5,11 @@ import { MediaBreakpointProvider } from "../../_contexts/MediaBreakpointContext"
 import { ShortcutProvider } from "../../_contexts/ShortcutContext";
 import { MediaSettingsProvider } from "../../_contexts/settings/MediaSettingsContext";
 import { MediaViewGrid } from "../../_models/MediaView";
+import { AuthContext } from "../../_contexts/AuthContext";
 import Inspector from "./Inspector";
+import { signedIn } from "../../_testing/auth";
 import { atWidth } from "../../_testing/breakpoints";
 import { tooltipOf } from "../../_testing/tooltip";
-
-/*
-   The real provider hangs its children off an async Auth0 client, so under test
-   it renders nothing at all. All the panel wants from it is whether the reader
-   is an administrator - one card is admin-only - so that is what is supplied.
-*/
-vi.mock("../../_contexts/AuthContext", () => ({
-    useAuthContext: () => [{ accountStatus: { isAdmin: false } }]
-}));
 
 /*
    Which shape the panel takes, and whether it covers the page.
@@ -30,18 +23,21 @@ vi.mock("../../_contexts/AuthContext", () => ({
 const inspector = (width: number) => {
     atWidth(width);
 
+    // one card is admin-only, so the panel asks whether the reader is an administrator
     return render(() => (
-        <ShortcutProvider>
-            <MediaSettingsProvider>
-                <MediaBreakpointProvider>
-                    <Inspector
-                        view={MediaViewGrid}
-                        activeCategory={undefined}
-                        activeMedia={undefined}
-                    />
-                </MediaBreakpointProvider>
-            </MediaSettingsProvider>
-        </ShortcutProvider>
+        <AuthContext value={signedIn({ accountStatus: { isAdmin: false } })}>
+            <ShortcutProvider>
+                <MediaSettingsProvider>
+                    <MediaBreakpointProvider>
+                        <Inspector
+                            view={MediaViewGrid}
+                            activeCategory={undefined}
+                            activeMedia={undefined}
+                        />
+                    </MediaBreakpointProvider>
+                </MediaSettingsProvider>
+            </ShortcutProvider>
+        </AuthContext>
     ));
 };
 

@@ -7,6 +7,11 @@ import { FullscreenProvider } from "../_contexts/FullscreenContext";
 import { useQuery } from "../_contexts/api/_queryHooks";
 import { Person } from "../_models/Person";
 import { Uuid } from "../_models/Uuid";
+import GridView from "./Grid";
+import { ListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
+import { AreaSettingsContext } from "../_contexts/settings/AreaSettingsContext";
+import { PeopleContext } from "../_contexts/api/PeopleContext";
+import { ClansContext } from "../_contexts/api/ClansContext";
 
 // the cards, the clans and the toolbar are theirs to test; what is listed is this screen's
 vi.mock("./components/PersonCard", () => ({
@@ -25,36 +30,26 @@ vi.mock("@tanstack/solid-router", async importOriginal => ({
     getRouteApi: () => ({ useSearch: () => () => ({}) })
 }));
 vi.mock("../_media/services/_navigation", () => ({ useGoTo: () => () => undefined }));
-vi.mock("../_contexts/settings/ListingSettingsContext", () => ({
-    useListingSettingsContext: () => [{ peopleSort: "name", labels: { people: true } }]
-}));
-vi.mock("../_contexts/settings/AreaSettingsContext", () => ({
-    useAreaSettingsContext: () => [{}, { setPeopleFavoritesOnly: () => undefined }]
-}));
+const listingSettings = [{ peopleSort: "name", labels: { people: true } }] as never;
+const areaSettings = [{}, { setPeopleFavoritesOnly: () => undefined }] as never;
 
 const idle = () => ({ isPending: false, error: null, mutate: vi.fn(), reset: vi.fn() });
 
 // the people, from a fetch each test answers its own way - through the hooks the contexts use
 let fetchPeople: () => Promise<Person[]>;
 
-vi.mock("../_contexts/api/PeopleContext", () => ({
-    usePeopleContext: () => ({
-        peopleQuery: () =>
-            useQuery(() => ({ queryKey: ["people"], queryFn: () => fetchPeople(), retry: false })),
-        setIsFavoriteMutation: idle()
-    })
-}));
-vi.mock("../_contexts/api/ClansContext", () => ({
-    useClansContext: () => ({
-        clansQuery: () => ({ isSuccess: true, data: [] }),
-        createClanMutation: idle(),
-        renameClanMutation: idle(),
-        setClanPersonsMutation: idle(),
-        deleteClanMutation: idle()
-    })
-}));
-
-import GridView from "./Grid";
+const peopleService = {
+    peopleQuery: () =>
+        useQuery(() => ({ queryKey: ["people"], queryFn: () => fetchPeople(), retry: false })),
+    setIsFavoriteMutation: idle()
+} as never;
+const clansService = {
+    clansQuery: () => ({ isSuccess: true, data: [] }),
+    createClanMutation: idle(),
+    renameClanMutation: idle(),
+    setClanPersonsMutation: idle(),
+    deleteClanMutation: idle()
+} as never;
 
 afterEach(cleanup);
 
@@ -66,9 +61,17 @@ const mount = () => {
 
     render(() => (
         <QueryClientProvider client={queryClient}>
-            <FullscreenProvider>
-                <GridView />
-            </FullscreenProvider>
+            <ListingSettingsContext value={listingSettings}>
+                <AreaSettingsContext value={areaSettings}>
+                    <PeopleContext value={peopleService}>
+                        <ClansContext value={clansService}>
+                            <FullscreenProvider>
+                                <GridView />
+                            </FullscreenProvider>
+                        </ClansContext>
+                    </PeopleContext>
+                </AreaSettingsContext>
+            </ListingSettingsContext>
         </QueryClientProvider>
     ));
 };

@@ -18,7 +18,7 @@ export type ListingSettingsContextValue = [
     }
 ];
 
-const ListingSettingsContext = createContext<ListingSettingsContextValue>();
+export const ListingSettingsContext = createContext<ListingSettingsContextValue>();
 
 export const ListingSettingsProvider: ParentComponent = props => {
     const [state, updateState] = createPersistedStore(

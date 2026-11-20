@@ -55,7 +55,7 @@ export interface PeopleService {
     setIsFavoriteMutation: UseMutationResult<Response, Error, IsFavoriteRequest<Person>, unknown>;
 }
 
-const PeopleContext = createContext<PeopleService>();
+export const PeopleContext = createContext<PeopleService>();
 
 export const PeopleProvider: ParentComponent = props => {
     const [authContext, { getToken }] = useAuthContext();

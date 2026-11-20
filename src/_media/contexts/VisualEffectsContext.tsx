@@ -65,7 +65,7 @@ export type VisualEffectsContextValue = [
     }
 ];
 
-const VisualEffectsContext = createContext<VisualEffectsContextValue>();
+export const VisualEffectsContext = createContext<VisualEffectsContextValue>();
 
 export const VisualEffectsProvider: ParentComponent = props => {
     const [state, setState] = createStore({ ...defaultVisualEffects });

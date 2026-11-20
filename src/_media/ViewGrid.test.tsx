@@ -9,6 +9,7 @@ import { awaitQueries, useQuery } from "../_contexts/api/_queryHooks";
 import { IMediaService } from "./services/IMediaService";
 import { SlideshowService } from "./services/SlideshowService";
 import ViewGrid from "./ViewGrid";
+import { MediaContext } from "../_contexts/api/MediaContext";
 
 /*
    The frame stays up while a grid loads. Gating the whole Layout on loading
@@ -21,9 +22,7 @@ import ViewGrid from "./ViewGrid";
 vi.mock("./Toolbar", () => ({ default: () => <nav data-testid="toolbar" /> }));
 vi.mock("../_components/inspector/Inspector", () => ({ default: () => null }));
 vi.mock("./usePrefetchNeighbors", () => ({ usePrefetchNeighbors: () => undefined }));
-vi.mock("../_contexts/api/MediaContext", () => ({
-    useMediaContext: () => ({ setIsFavoriteMutation: {} })
-}));
+const mediaService = { setIsFavoriteMutation: {} } as never;
 
 // the stage measures itself to place an open photo, which none of these have
 beforeAll(() => {
@@ -99,9 +98,11 @@ const renderGrid = () => {
     render(() => (
         <QueryClientProvider client={queryClient}>
             <WithRouter>
-                <FullscreenProvider>
-                    <Harness />
-                </FullscreenProvider>
+                <MediaContext value={mediaService}>
+                    <FullscreenProvider>
+                        <Harness />
+                    </FullscreenProvider>
+                </MediaContext>
             </WithRouter>
         </QueryClientProvider>
     ));

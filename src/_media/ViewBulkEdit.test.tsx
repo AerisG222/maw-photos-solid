@@ -9,6 +9,9 @@ import { Media } from "../_models/Media";
 import { RestrictedMedia } from "../_models/RestrictedMedia";
 import { Uuid } from "../_models/Uuid";
 import { IMapsMediaService } from "./services/IMapsMediaService";
+import ViewBulkEdit from "./ViewBulkEdit";
+import { MediaContext } from "../_contexts/api/MediaContext";
+import { CategoriesContext } from "../_contexts/api/CategoriesContext";
 
 // what the sidebar was last told, and its buttons, without drawing it
 const sidebar: { selectedCount?: number; onSelectAll?: () => void; onDeselectAll?: () => void } =
@@ -41,29 +44,23 @@ const [restricted, setRestricted] = createRoot(() => createSignal<RestrictedMedi
 
 const idle = () => ({ isPending: false, mutate: vi.fn(), reset: vi.fn() });
 
-vi.mock("../_contexts/api/MediaContext", () => ({
-    useMediaContext: () => ({
-        rolesQuery: () => ({ data: ["admin"] }),
-        categoryRestrictionsQuery: () => ({
-            isError: false,
-            get data() {
-                return restricted();
-            }
-        }),
-        bulkGpsOverrideMutation: idle(),
-        bulkClearGpsOverrideMutation: idle(),
-        bulkSetMediaRolesMutation: idle(),
-        bulkClearMediaRolesMutation: idle()
-    })
-}));
-vi.mock("../_contexts/api/CategoriesContext", () => ({
-    useCategoriesContext: () => ({
-        categoryRolesQuery: () => ({ isError: false, data: [] }),
-        setCategoryRolesMutation: idle()
-    })
-}));
-
-import ViewBulkEdit from "./ViewBulkEdit";
+const mediaService = {
+    rolesQuery: () => ({ data: ["admin"] }),
+    categoryRestrictionsQuery: () => ({
+        isError: false,
+        get data() {
+            return restricted();
+        }
+    }),
+    bulkGpsOverrideMutation: idle(),
+    bulkClearGpsOverrideMutation: idle(),
+    bulkSetMediaRolesMutation: idle(),
+    bulkClearMediaRolesMutation: idle()
+} as never;
+const categoriesService = {
+    categoryRolesQuery: () => ({ isError: false, data: [] }),
+    setCategoryRolesMutation: idle()
+} as never;
 
 afterEach(cleanup);
 
@@ -94,10 +91,14 @@ const mount = () => {
     render(() => (
         <QueryClientProvider client={queryClient}>
             <WithRouter>
-                <FullscreenProvider>
-                    {/* the service is handed its photos directly, so there is nothing to wait for */}
-                    <ViewBulkEdit mediaService={service} awaitLoaded={() => undefined} />
-                </FullscreenProvider>
+                <MediaContext value={mediaService}>
+                    <CategoriesContext value={categoriesService}>
+                        <FullscreenProvider>
+                            {/* the service is handed its photos directly, so there is nothing to wait for */}
+                            <ViewBulkEdit mediaService={service} awaitLoaded={() => undefined} />
+                        </FullscreenProvider>
+                    </CategoriesContext>
+                </MediaContext>
             </WithRouter>
         </QueryClientProvider>
     ));

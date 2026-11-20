@@ -31,7 +31,7 @@ export type AreaSettingsContextValue = [
     }
 ];
 
-const AreaSettingsContext = createContext<AreaSettingsContextValue>();
+export const AreaSettingsContext = createContext<AreaSettingsContextValue>();
 
 export const AreaSettingsProvider: ParentComponent = props => {
     const [state, updateState] = createPersistedStore(KEY_SETTINGS_V2_AREA, loadAreaSettings());

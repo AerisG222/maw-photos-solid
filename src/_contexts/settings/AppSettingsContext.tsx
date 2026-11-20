@@ -37,7 +37,7 @@ export type AppSettingsContextValue = [
     }
 ];
 
-const AppSettingsContext = createContext<AppSettingsContextValue>();
+export const AppSettingsContext = createContext<AppSettingsContextValue>();
 
 export const AppSettingsProvider: ParentComponent = props => {
     const [state, updateState] = createPersistedStore(

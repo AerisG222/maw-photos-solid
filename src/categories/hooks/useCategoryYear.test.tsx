@@ -2,6 +2,9 @@ import { cleanup, render, screen } from "@solidjs/testing-library";
 import { createRoot, createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
+import { useCategoryYear } from "./useCategoryYear";
+import { AreaSettingsContext } from "../../_contexts/settings/AreaSettingsContext";
+
 // the address, stood in for: the real tree's matches are not resolved under test
 const [search, setSearch] = createRoot(() => createSignal<{ year?: number | "all" }>({}));
 
@@ -9,11 +12,7 @@ vi.mock("@tanstack/solid-router", () => ({
     getRouteApi: () => ({ useSearch: () => search })
 }));
 
-vi.mock("../../_contexts/settings/AreaSettingsContext", () => ({
-    useAreaSettingsContext: () => [{ categoryYearFilter: 2015 }, {}]
-}));
-
-import { useCategoryYear } from "./useCategoryYear";
+const areaSettings = [{ categoryYearFilter: 2015 }, {}] as never;
 
 afterEach(cleanup);
 
@@ -27,7 +26,11 @@ describe("the year being listed", () => {
     test("is the kept one where the address has none, and the address's once it does", () => {
         setSearch({});
         flush();
-        render(() => <Probe />);
+        render(() => (
+            <AreaSettingsContext value={areaSettings}>
+                <Probe />
+            </AreaSettingsContext>
+        ));
 
         expect(screen.getByTestId("year")).toHaveTextContent("2015");
 

@@ -3,16 +3,15 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { Media } from "../../_models/Media";
 import BulkEditPreview, { PreviewItem } from "./BulkEditPreview";
+import { ConfigContext } from "../../_contexts/api/ConfigContext";
 
 /*
    The scales come from the api by way of the config context. One that fills
    the screen is all the preview needs to choose a file.
 */
-vi.mock("../../_contexts/api/ConfigContext", () => ({
-    useConfigContext: () => ({
-        getScalesForMain: () => [{ code: "full-hd", width: 1920, height: 1080 }]
-    })
-}));
+const configService = {
+    getScalesForMain: () => [{ code: "full-hd", width: 1920, height: 1080 }]
+} as never;
 
 const photo = (slug: string) =>
     ({
@@ -39,13 +38,15 @@ const preview = (
     };
 
     render(() => (
-        <BulkEditPreview
-            items={items}
-            index={index}
-            describeRestriction={() => undefined}
-            {...handlers}
-            {...over}
-        />
+        <ConfigContext value={configService}>
+            <BulkEditPreview
+                items={items}
+                index={index}
+                describeRestriction={() => undefined}
+                {...handlers}
+                {...over}
+            />
+        </ConfigContext>
     ));
 
     return handlers;

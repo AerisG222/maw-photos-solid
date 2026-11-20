@@ -18,7 +18,7 @@ export interface StatsService {
     statsForYearQuery: (year: Accessor<number>) => UseQueryResult<CategoryStat[], Error>;
 }
 
-const StatsContext = createContext<StatsService>();
+export const StatsContext = createContext<StatsService>();
 
 export const StatsProvider: ParentComponent = props => {
     const [authContext, { getToken }] = useAuthContext();

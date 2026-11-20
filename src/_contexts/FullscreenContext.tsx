@@ -16,7 +16,7 @@ export type FullscreenContextValue = [
     }
 ];
 
-const FullscreenContext = createContext<FullscreenContextValue>();
+export const FullscreenContext = createContext<FullscreenContextValue>();
 
 export const FullscreenProvider: ParentComponent = props => {
     const [state, setState] = createStore<Writable<FullscreenState>>(

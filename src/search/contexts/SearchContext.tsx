@@ -50,7 +50,7 @@ export type SearchContextValue = [
     }
 ];
 
-const SearchContext = createContext<SearchContextValue>();
+export const SearchContext = createContext<SearchContextValue>();
 
 export const SearchProvider: ParentComponent = props => {
     const [searchState, setSearchState] = createStore(structuredClone(defaultSearchState));

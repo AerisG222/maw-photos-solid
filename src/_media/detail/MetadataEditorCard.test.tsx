@@ -4,6 +4,8 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { Media } from "../../_models/Media";
 import { Uuid } from "../../_models/Uuid";
+import { MediaContext } from "../../_contexts/api/MediaContext";
+import MetadataEditorCard from "./MetadataEditorCard";
 
 /*
    The query stood in for the way solid-query 6 answers: one store for its
@@ -14,20 +16,16 @@ const [answer, setAnswer] = createRoot(() =>
     createStore<{ override?: { latitude: number; longitude: number } }>({})
 );
 
-vi.mock("../../_contexts/api/MediaContext", () => ({
-    useMediaContext: () => ({
-        gpsQuery: () => ({ isSuccess: true, data: answer }),
-        setGpsOverrideMutation: { mutate: vi.fn() },
-        clearGpsOverrideMutation: { mutate: vi.fn() }
-    })
-}));
+const mediaService = {
+    gpsQuery: () => ({ isSuccess: true, data: answer }),
+    setGpsOverrideMutation: { mutate: vi.fn() },
+    clearGpsOverrideMutation: { mutate: vi.fn() }
+} as never;
 
 const storeOverride = (override?: { latitude: number; longitude: number }) =>
     setAnswer(s => {
         s.override = override;
     });
-
-import MetadataEditorCard from "./MetadataEditorCard";
 
 afterEach(cleanup);
 
@@ -37,11 +35,13 @@ const mount = () => {
     const [active, setActive] = createSignal(media("a"));
 
     render(() => (
-        <MetadataEditorCard
-            activeCategory={undefined}
-            activeMedia={active()}
-            requestMoveNext={() => undefined}
-        />
+        <MediaContext value={mediaService}>
+            <MetadataEditorCard
+                activeCategory={undefined}
+                activeMedia={active()}
+                requestMoveNext={() => undefined}
+            />
+        </MediaContext>
     ));
 
     flush();

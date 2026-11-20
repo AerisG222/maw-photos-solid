@@ -1,18 +1,17 @@
 import { cleanup, fireEvent, render, screen, within } from "@solidjs/testing-library";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { AllSettingsProvider } from "../../_contexts/settings/AllSettingsProvider";
 import { KEY_UI_RECENT_SEARCHES } from "../../_contexts/settings/_storage";
 import { SearchProvider, useSearchContext } from "../contexts/SearchContext";
 import SearchBar from "./SearchBar";
+import { CategoriesContext } from "../../_contexts/api/CategoriesContext";
 
 // the bar never runs a query itself - the listing below it does
-vi.mock("../../_contexts/api/CategoriesContext", () => ({
-    useCategoriesContext: () => ({
-        categorySearchQuery: () => undefined,
-        setIsFavoriteMutation: undefined
-    })
-}));
+const categoriesService = {
+    categorySearchQuery: () => undefined,
+    setIsFavoriteMutation: undefined
+} as never;
 
 let activeTerm: () => string;
 let resetTerms: () => void;
@@ -37,12 +36,14 @@ const ActiveTerm = () => {
 
 const renderBar = () =>
     render(() => (
-        <AllSettingsProvider>
-            <SearchProvider>
-                <SearchBar />
-                <ActiveTerm />
-            </SearchProvider>
-        </AllSettingsProvider>
+        <CategoriesContext value={categoriesService}>
+            <AllSettingsProvider>
+                <SearchProvider>
+                    <SearchBar />
+                    <ActiveTerm />
+                </SearchProvider>
+            </AllSettingsProvider>
+        </CategoriesContext>
     ));
 
 const search = (term: string) => {

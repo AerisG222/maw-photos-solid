@@ -26,7 +26,7 @@ export type ShortcutContextValue = [
     }
 ];
 
-const ShortcutContext = createContext<ShortcutContextValue>();
+export const ShortcutContext = createContext<ShortcutContextValue>();
 
 export const ShortcutProvider: ParentComponent = props => {
     const [state, setState] = createStore<Writable<ShortcutState>>(

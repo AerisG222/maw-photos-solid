@@ -9,7 +9,9 @@ import { ShortcutProvider } from "../_contexts/ShortcutContext";
 import { bulkEditView, gridView, mapView } from "../category/_routes";
 import { Category } from "../_models/Category";
 import { IMediaService } from "./services/IMediaService";
+import { AuthContext } from "../_contexts/AuthContext";
 import Toolbar from "./Toolbar";
+import { signedIn } from "../_testing/auth";
 import { atWidth } from "../_testing/breakpoints";
 import { tooltipOf } from "../_testing/tooltip";
 
@@ -27,17 +29,8 @@ import { tooltipOf } from "../_testing/tooltip";
    where the tools dock beside the grid rather than covering it.
 */
 
-/*
-   The real provider hangs its children off an async Auth0 client, so under test
-   it renders nothing at all. All the bar wants from it is whether the reader is
-   an administrator - bulk edit is theirs alone - so that is what is supplied,
-   switchable per test.
-*/
-const auth = vi.hoisted(() => ({ isAdmin: true }));
-
-vi.mock("../_contexts/AuthContext", () => ({
-    useAuthContext: () => [{ accountStatus: { isAdmin: auth.isAdmin } }]
-}));
+// bulk edit is an administrator's alone, so whether the reader is one is switchable per test
+const auth = { isAdmin: true };
 
 // the route builders ask a category for its year and slug
 const category = { year: 2019, slug: "a-category" } as unknown as Category;
@@ -73,13 +66,15 @@ const toolbar = (width: number, mediaService = service) => {
 
     render(() => (
         <WithRouter>
-            <AppSettingsProvider>
-                <ShortcutProvider>
-                    <MediaSettingsProvider>
-                        <MediaBreakpointProvider>{bar()}</MediaBreakpointProvider>
-                    </MediaSettingsProvider>
-                </ShortcutProvider>
-            </AppSettingsProvider>
+            <AuthContext value={signedIn({ accountStatus: { isAdmin: auth.isAdmin } })}>
+                <AppSettingsProvider>
+                    <ShortcutProvider>
+                        <MediaSettingsProvider>
+                            <MediaBreakpointProvider>{bar()}</MediaBreakpointProvider>
+                        </MediaSettingsProvider>
+                    </ShortcutProvider>
+                </AppSettingsProvider>
+            </AuthContext>
         </WithRouter>
     ));
 };

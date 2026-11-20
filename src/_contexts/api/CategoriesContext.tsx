@@ -62,7 +62,7 @@ export interface CategoriesService {
     fetchFile: (url: string) => Promise<Blob>;
 }
 
-const CategoriesContext = createContext<CategoriesService>();
+export const CategoriesContext = createContext<CategoriesService>();
 
 export const CategoriesProvider: ParentComponent = props => {
     const [authContext, { getToken }] = useAuthContext();

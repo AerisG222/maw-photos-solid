@@ -41,7 +41,7 @@ export type AuthContextValue = [
     }
 ];
 
-const AuthContext = createContext<AuthContextValue>();
+export const AuthContext = createContext<AuthContextValue>();
 
 // inspiration: https://github.com/rturnq/solid-auth0/blob/master/src/components.tsx
 export const AuthProvider: ParentComponent = props => {

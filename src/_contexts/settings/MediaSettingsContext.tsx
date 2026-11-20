@@ -26,7 +26,7 @@ export type MediaSettingsContextValue = [
     }
 ];
 
-const MediaSettingsContext = createContext<MediaSettingsContextValue>();
+export const MediaSettingsContext = createContext<MediaSettingsContextValue>();
 
 export const MediaSettingsProvider: ParentComponent = props => {
     const [state, updateState] = createPersistedStore(KEY_SETTINGS_V2_MEDIA, loadMediaSettings());

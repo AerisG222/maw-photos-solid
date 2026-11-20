@@ -76,7 +76,7 @@ export interface MediaService {
     >;
 }
 
-const MediaContext = createContext<MediaService>();
+export const MediaContext = createContext<MediaService>();
 
 export const MediaProvider: ParentComponent = props => {
     const [authContext, { getToken }] = useAuthContext();

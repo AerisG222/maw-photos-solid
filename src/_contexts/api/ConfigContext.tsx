@@ -17,7 +17,7 @@ export interface ConfigService {
     getScalesForMain: () => Scale[];
 }
 
-const ConfigContext = createContext<ConfigService>();
+export const ConfigContext = createContext<ConfigService>();
 
 export const ConfigProvider: ParentComponent = props => {
     const [authContext, { getToken }] = useAuthContext();

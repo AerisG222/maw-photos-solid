@@ -14,7 +14,7 @@ import { Accessor, createContext, ParentComponent, useContext } from "solid-js";
    back to drawing everything, which is what it did before and is right for a
    handful of items.
 */
-const ScrollContainerContext = createContext<Accessor<HTMLElement | undefined> | null>(null);
+export const ScrollContainerContext = createContext<Accessor<HTMLElement | undefined> | null>(null);
 
 export const ScrollContainerProvider: ParentComponent<{
     element: Accessor<HTMLElement | undefined>;

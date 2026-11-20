@@ -8,6 +8,11 @@ import { useQuery } from "../_contexts/api/_queryHooks";
 import { PlaceFilter } from "../_contexts/api/PlacesContext";
 import { Place } from "../_models/Place";
 import { Uuid } from "../_models/Uuid";
+import { AuthContext } from "../_contexts/AuthContext";
+import { PlacesContext } from "../_contexts/api/PlacesContext";
+import { ListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
+import { signedIn } from "../_testing/auth";
+import Browse from "./Browse";
 
 // the cards, the chain, the dialogs and the toolbar are theirs to test; what is listed is this screen's
 vi.mock("./components/PlaceCard", () => ({
@@ -40,12 +45,6 @@ vi.mock("@tanstack/solid-router", async importOriginal => ({
     })
 }));
 vi.mock("../_media/services/_navigation", () => ({ useGoTo: () => () => undefined }));
-vi.mock("../_contexts/AuthContext", () => ({
-    useAuthContext: () => [{ isLoggedIn: true, user: undefined, accountStatus: undefined }]
-}));
-vi.mock("../_contexts/settings/ListingSettingsContext", () => ({
-    useListingSettingsContext: () => [{ labels: { places: true } }]
-}));
 vi.mock("./usePlaceChain", () => ({ usePlaceChain: () => () => [] }));
 
 // the places, from a fetch each test answers its own way - through the hooks the contexts use
@@ -53,31 +52,27 @@ let fetchPlaces: (filter: PlaceFilter) => Promise<Place[]>;
 
 const PARENT = "3f2504e0-4f89-41d3-9a0c-0305e82c3301" as Uuid;
 
-vi.mock("../_contexts/api/PlacesContext", () => ({
-    usePlacesContext: () => ({
-        placesQuery: (filter: () => PlaceFilter) =>
-            useQuery(() => ({
-                queryKey: ["places", filter()],
-                queryFn: ({ queryKey }) => fetchPlaces(queryKey[1] as PlaceFilter),
-                retry: false
-            })),
-        // the place a level is - a parent with something inside it, so the page stays put
-        placeQuery: (id: () => Uuid | undefined) =>
-            useQuery(() => ({
-                queryKey: ["place", id()],
-                queryFn: ({ queryKey }) =>
-                    Promise.resolve({
-                        id: queryKey[1],
-                        name: "Parent",
-                        childCount: 1
-                    } as unknown as Place),
-                enabled: id() !== undefined,
-                retry: false
-            }))
-    })
-}));
-
-import Browse from "./Browse";
+const placesService = {
+    placesQuery: (filter: () => PlaceFilter) =>
+        useQuery(() => ({
+            queryKey: ["places", filter()],
+            queryFn: ({ queryKey }) => fetchPlaces(queryKey[1] as PlaceFilter),
+            retry: false
+        })),
+    // the place a level is - a parent with something inside it, so the page stays put
+    placeQuery: (id: () => Uuid | undefined) =>
+        useQuery(() => ({
+            queryKey: ["place", id()],
+            queryFn: ({ queryKey }) =>
+                Promise.resolve({
+                    id: queryKey[1],
+                    name: "Parent",
+                    childCount: 1
+                } as unknown as Place),
+            enabled: id() !== undefined,
+            retry: false
+        }))
+} as never;
 
 afterEach(() => {
     cleanup();
@@ -92,9 +87,15 @@ const mount = () => {
 
     render(() => (
         <QueryClientProvider client={queryClient}>
-            <FullscreenProvider>
-                <Browse />
-            </FullscreenProvider>
+            <AuthContext value={signedIn()}>
+                <ListingSettingsContext value={[{ labels: { places: true } }] as never}>
+                    <PlacesContext value={placesService}>
+                        <FullscreenProvider>
+                            <Browse />
+                        </FullscreenProvider>
+                    </PlacesContext>
+                </ListingSettingsContext>
+            </AuthContext>
         </QueryClientProvider>
     ));
 };

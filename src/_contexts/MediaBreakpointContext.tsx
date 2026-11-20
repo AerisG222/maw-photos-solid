@@ -28,7 +28,7 @@ export type MediaBreakpointContextValue = [
     }
 ];
 
-const MediaBreakpointContext = createContext<MediaBreakpointContextValue>();
+export const MediaBreakpointContext = createContext<MediaBreakpointContextValue>();
 
 export const MediaBreakpointProvider: ParentComponent = props => {
     // https://tailwindcss.com/docs/screens

@@ -5,14 +5,14 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { FullscreenProvider } from "../_contexts/FullscreenContext";
 import { YearStat } from "../_models/YearStat";
+import ViewCombined from "./Summary";
+import { StatsContext } from "../_contexts/api/StatsContext";
 
 // the chart, the toolbar and the header are theirs to test; the numbers are this screen's
 vi.mock("./components/Treemap", () => ({
     default: (props: { data: { name: string; value: number }[] }) => (
         <ul data-testid="chart">
-            <For each={props.data}>{point => (
-                <li>{`${point.name}: ${point.value}`}</li>
-            )}</For>
+            <For each={props.data}>{point => <li>{`${point.name}: ${point.value}`}</li>}</For>
         </ul>
     )
 }));
@@ -29,32 +29,29 @@ vi.mock("@tanstack/solid-router", async importOriginal => ({
 // the statistics, from a fetch each test answers its own way
 let fetchStats: () => Promise<YearStat[]>;
 
-vi.mock("../_contexts/api/StatsContext", () => ({
-    useStatsContext: () => ({
-        statsByYearQuery: () =>
-            useQuery(() => ({ queryKey: ["stats"], queryFn: () => fetchStats(), retry: false }))
-    })
-}));
-
-import ViewCombined from "./Summary";
+const statsService = {
+    statsByYearQuery: () =>
+        useQuery(() => ({ queryKey: ["stats"], queryFn: () => fetchStats(), retry: false }))
+} as never;
 
 afterEach(cleanup);
 
-const year = (y: number, mediaCount: number) =>
-    ({
-        year: y,
-        categoryCount: 2,
-        mediaTypeStats: [{ mediaType: "photo", mediaCount, fileSize: 10, duration: 0 }]
-    });
+const year = (y: number, mediaCount: number) => ({
+    year: y,
+    categoryCount: 2,
+    mediaTypeStats: [{ mediaType: "photo", mediaCount, fileSize: 10, duration: 0 }]
+});
 
 const mount = () => {
     const queryClient = new QueryClient();
 
     render(() => (
         <QueryClientProvider client={queryClient}>
-            <FullscreenProvider>
-                <ViewCombined />
-            </FullscreenProvider>
+            <StatsContext value={statsService}>
+                <FullscreenProvider>
+                    <ViewCombined />
+                </FullscreenProvider>
+            </StatsContext>
         </QueryClientProvider>
     ));
 };

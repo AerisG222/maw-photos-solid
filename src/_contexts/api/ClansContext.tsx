@@ -47,7 +47,7 @@ export interface ClansService {
     deleteClanMutation: UseMutationResult<Response, Error, Uuid, unknown>;
 }
 
-const ClansContext = createContext<ClansService>();
+export const ClansContext = createContext<ClansService>();
 
 export const ClansProvider: ParentComponent = props => {
     const [authContext, { getToken }] = useAuthContext();

@@ -10,6 +10,7 @@ import ItemActions from "./ItemActions";
 import { AllSettingsProvider } from "../../_contexts/settings/AllSettingsProvider";
 import { defaultAppSettings } from "../../_contexts/settings/_state";
 import { KEY_SETTINGS_V2_APP, KEY_SETTINGS_V2_MIGRATED } from "../../_contexts/settings/_storage";
+import { CategoriesContext } from "../../_contexts/api/CategoriesContext";
 
 const fetched: string[] = [];
 
@@ -17,16 +18,14 @@ const fetched: string[] = [];
    `fetchFile` is the authorized fetch - every asset is behind a bearer token,
    which is why a share cannot simply hand over a link to one.
 */
-vi.mock("../../_contexts/api/CategoriesContext", () => ({
-    useCategoriesContext: () => ({
-        downloadFile: () => Promise.resolve(),
-        fetchFile: (url: string) => {
-            fetched.push(url);
+const categoriesService = {
+    downloadFile: () => Promise.resolve(),
+    fetchFile: (url: string) => {
+        fetched.push(url);
 
-            return Promise.resolve(new Blob(["bytes"], { type: "image/jpeg" }));
-        }
-    })
-}));
+        return Promise.resolve(new Blob(["bytes"], { type: "image/jpeg" }));
+    }
+} as never;
 
 /*
    The `⋮` menu, and the share that had never worked.
@@ -85,7 +84,11 @@ const withShare = (takes: "files" | "url" | "none") => {
 
 // the trigger reads whether toolbar labels are on
 const renderActions = (ui: () => JSX.Element) =>
-    render(() => <AllSettingsProvider>{ui()}</AllSettingsProvider>);
+    render(() => (
+        <CategoriesContext value={categoriesService}>
+            <AllSettingsProvider>{ui()}</AllSettingsProvider>
+        </CategoriesContext>
+    ));
 
 // Kobalte's trigger opens on pointerdown rather than click
 const open = () => {

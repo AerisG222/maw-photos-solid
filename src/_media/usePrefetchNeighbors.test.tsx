@@ -9,29 +9,17 @@ import { InspectorCardComments, InspectorCardIdType } from "../_models/Inspector
 import { Uuid } from "../_models/Uuid";
 import { IMediaService } from "./services/IMediaService";
 import { createAppQueryClient } from "../_contexts/api/queryClient";
+import { AuthContext } from "../_contexts/AuthContext";
+import { ConfigContext } from "../_contexts/api/ConfigContext";
+import { MediaSettingsContext } from "../_contexts/settings/MediaSettingsContext";
+import { ListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
+import { signedIn } from "../_testing/auth";
+import { usePrefetchNeighbors } from "./usePrefetchNeighbors";
 
-const settings = vi.hoisted(() => ({
+const settings = {
     media: { inspectorOpen: true, inspectorCards: [] as string[] },
     listing: { highlightFaces: false }
-}));
-
-vi.mock("../_contexts/AuthContext", () => ({
-    useAuthContext: () => [
-        { isLoggedIn: true, accountStatus: { status: "active", isAdmin: false } },
-        { getToken: () => Promise.resolve("token") }
-    ]
-}));
-vi.mock("../_contexts/api/ConfigContext", () => ({
-    useConfigContext: () => ({ getScalesForMain: () => [] })
-}));
-vi.mock("../_contexts/settings/MediaSettingsContext", () => ({
-    useMediaSettingsContext: () => [settings.media]
-}));
-vi.mock("../_contexts/settings/ListingSettingsContext", () => ({
-    useListingSettingsContext: () => [settings.listing]
-}));
-
-import { usePrefetchNeighbors } from "./usePrefetchNeighbors";
+};
 
 const media = (id: string) =>
     ({ id: id as Uuid, slug: id, type: "photo", files: [] }) as unknown as Media;
@@ -75,7 +63,15 @@ const mount = (cards: InspectorCardIdType[], inspectorOpen = true) => {
 
     render(() => (
         <QueryClientProvider client={createAppQueryClient()}>
-            <Probe />
+            <AuthContext value={signedIn({ accountStatus: { status: "active", isAdmin: false } })}>
+                <ConfigContext value={{ getScalesForMain: () => [] } as never}>
+                    <MediaSettingsContext value={[settings.media] as never}>
+                        <ListingSettingsContext value={[settings.listing] as never}>
+                            <Probe />
+                        </ListingSettingsContext>
+                    </MediaSettingsContext>
+                </ConfigContext>
+            </AuthContext>
         </QueryClientProvider>
     ));
 

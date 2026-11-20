@@ -5,14 +5,13 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { Media } from "../../_models/Media";
 import { Uuid } from "../../_models/Uuid";
 
-vi.mock("../../_contexts/api/MediaContext", () => ({
-    useMediaContext: () => ({
-        commentsQuery: () => ({ isSuccess: true, data: [], refetch: vi.fn() }),
-        addCommentMutation: { mutate: vi.fn(), isPending: false }
-    })
-}));
-
+import { MediaContext } from "../../_contexts/api/MediaContext";
 import CommentsCard from "./CommentsCard";
+
+const mediaService = {
+    commentsQuery: () => ({ isSuccess: true, data: [], refetch: vi.fn() }),
+    addCommentMutation: { mutate: vi.fn(), isPending: false }
+} as never;
 
 afterEach(cleanup);
 
@@ -22,7 +21,11 @@ describe("a comment being written", () => {
     test("is left behind on stepping to another photo, not posted beneath it", () => {
         const [active, setActive] = createSignal(media("a"));
 
-        render(() => <CommentsCard activeCategory={undefined} activeMedia={active()} />);
+        render(() => (
+            <MediaContext value={mediaService}>
+                <CommentsCard activeCategory={undefined} activeMedia={active()} />
+            </MediaContext>
+        ));
 
         const box = screen.getByPlaceholderText<HTMLTextAreaElement>("Comment");
 

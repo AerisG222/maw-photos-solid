@@ -8,7 +8,7 @@ export interface WindowSizeState {
 
 export type WindowSizeContextValue = [state: WindowSizeState, actions: Record<string, never>];
 
-const WindowSizeContext = createContext<WindowSizeContextValue>();
+export const WindowSizeContext = createContext<WindowSizeContextValue>();
 
 /*
    The primitive's own object, handed on as it is: its width and height are

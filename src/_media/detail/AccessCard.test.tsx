@@ -4,6 +4,8 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { Media } from "../../_models/Media";
 import { Uuid } from "../../_models/Uuid";
+import { MediaContext } from "../../_contexts/api/MediaContext";
+import AccessCard from "./AccessCard";
 
 /*
    The restriction stood in for the way solid-query 6 answers: one store for
@@ -14,26 +16,22 @@ const [answer] = createRoot(() => createStore({ roles: [] as string[] }));
 
 const mutation = () => ({ isPending: false, error: null, reset: vi.fn(), mutate: vi.fn() });
 
-vi.mock("../../_contexts/api/MediaContext", () => ({
-    useMediaContext: () => ({
-        rolesQuery: () => ({
-            isSuccess: true,
-            isError: false,
-            data: ["admin", "friend", "family"]
-        }),
-        mediaRolesQuery: () => ({
-            isSuccess: true,
-            isError: false,
-            get data() {
-                return answer.roles;
-            }
-        }),
-        setMediaRolesMutation: mutation(),
-        clearMediaRolesMutation: mutation()
-    })
-}));
-
-import AccessCard from "./AccessCard";
+const mediaService = {
+    rolesQuery: () => ({
+        isSuccess: true,
+        isError: false,
+        data: ["admin", "friend", "family"]
+    }),
+    mediaRolesQuery: () => ({
+        isSuccess: true,
+        isError: false,
+        get data() {
+            return answer.roles;
+        }
+    }),
+    setMediaRolesMutation: mutation(),
+    clearMediaRolesMutation: mutation()
+} as never;
 
 afterEach(cleanup);
 
@@ -46,7 +44,11 @@ describe("who may see the photo", () => {
     test("starts again on another photo, even where neither is restricted", () => {
         const [active, setActive] = createSignal(media("a"));
 
-        render(() => <AccessCard activeMedia={active()} />);
+        render(() => (
+            <MediaContext value={mediaService}>
+                <AccessCard activeMedia={active()} />
+            </MediaContext>
+        ));
         flush();
 
         expect(ticked("admin")).toBe(true);
