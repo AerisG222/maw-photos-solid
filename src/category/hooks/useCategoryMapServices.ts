@@ -1,11 +1,11 @@
-import { createMemo } from "solid-js";
+import { createMemo, useContext } from "solid-js";
 
 import { useGoTo, useMediaParams } from "../../_media/services/_navigation";
 import { filterMedia } from "../../_models/MediaFilters";
 import { useCategoryMediaFilters } from "./useCategoryMediaFilters";
 import { useAddressedCategory } from "../../_media/useAddressedCategory";
-import { useCategoriesContext } from "../../_contexts/api/CategoriesContext";
-import { useMediaSettingsContext } from "../../_contexts/settings/MediaSettingsContext";
+import { CategoriesContext } from "../../_contexts/api/CategoriesContext";
+import { MediaSettingsContext } from "../../_contexts/settings/MediaSettingsContext";
 import { SlideshowService } from "../../_media/services/SlideshowService";
 import { MediaView, MediaViewBulkEdit } from "../../_models/MediaView";
 import { CategoryMapsMediaService } from "../services/CategoryMapsMediaService";
@@ -15,8 +15,8 @@ import { awaitQueries } from "../../_contexts/api/_queryHooks";
 export const useCategoryMapServices = (view: MediaView) => {
     const goTo = useGoTo();
     const params = useMediaParams();
-    const [mediaSettings] = useMediaSettingsContext();
-    const { categoryMediaQuery, categoryMediaGpsQuery } = useCategoriesContext();
+    const [mediaSettings] = useContext(MediaSettingsContext);
+    const { categoryMediaQuery, categoryMediaGpsQuery } = useContext(CategoriesContext);
 
     const {
         categoriesForYear: categoriesQuery,

@@ -1,11 +1,12 @@
 import { cleanup, render } from "@solidjs/testing-library";
-import { createSignal, flush } from "solid-js";
+import { createSignal, flush, useContext } from "solid-js";
 import { afterEach, describe, expect, test } from "vitest";
 
 import {
     VisualEffectsProvider,
     useResetEffectsOnMediaChange,
-    useVisualEffectsContext
+    VisualEffectsContext,
+    type VisualEffectsContextValue
 } from "./VisualEffectsContext";
 
 /*
@@ -21,10 +22,10 @@ import {
 const mount = () => {
     const [subject, setSubject] = createSignal("photo-1");
 
-    let api!: ReturnType<typeof useVisualEffectsContext>;
+    let api!: VisualEffectsContextValue;
 
     const Probe = () => {
-        api = useVisualEffectsContext();
+        api = useContext(VisualEffectsContext);
         useResetEffectsOnMediaChange(subject);
 
         return <></>;
@@ -97,10 +98,10 @@ describe("visual effects", () => {
     test("and favoriting the photograph is not a change of subject", () => {
         const [media, setMedia] = createSignal({ id: "photo-1", isFavorite: false });
 
-        let api!: ReturnType<typeof useVisualEffectsContext>;
+        let api!: VisualEffectsContextValue;
 
         const Probe = () => {
-            api = useVisualEffectsContext();
+            api = useContext(VisualEffectsContext);
             useResetEffectsOnMediaChange(() => media().id);
 
             return <></>;

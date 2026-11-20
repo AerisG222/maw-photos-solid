@@ -1,10 +1,15 @@
+import { useContext } from "solid-js";
 import { cleanup, render } from "@solidjs/testing-library";
 import { afterEach, describe, expect, test } from "vitest";
 
 import { Media } from "../../_models/Media";
 import { MediaTypePhoto } from "../../_models/MediaType";
 import { Uuid } from "../../_models/Uuid";
-import { ShortcutProvider, useShortcutContext } from "../../_contexts/ShortcutContext";
+import {
+    ShortcutProvider,
+    ShortcutContext,
+    type ShortcutContextValue
+} from "../../_contexts/ShortcutContext";
 import { MediaContext } from "../../_contexts/api/MediaContext";
 import FavoriteShortcut from "./FavoriteShortcut";
 
@@ -36,10 +41,10 @@ const media = (isFavorite: boolean): Media => ({
 });
 
 const mount = (activeMedia: Media | undefined) => {
-    let shortcuts!: ReturnType<typeof useShortcutContext>;
+    let shortcuts!: ShortcutContextValue;
 
     const Probe = () => {
-        shortcuts = useShortcutContext();
+        shortcuts = useContext(ShortcutContext);
 
         return <></>;
     };

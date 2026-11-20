@@ -11,7 +11,7 @@ import { useInfiniteQuery, useQuery } from "./_queryHooks";
 
 import { Comment } from "../../_models/Comment";
 import { DetectedFace } from "../../_models/DetectedFace";
-import { useAuthContext } from "../AuthContext";
+import { AuthContext } from "../AuthContext";
 import { deleteApi, postApi, putApi, queryApi, runWithAccessToken } from "./_shared";
 import { Media } from "../../_models/Media";
 import { SearchResults } from "../../_models/SearchResults";
@@ -79,7 +79,7 @@ export interface MediaService {
 export const MediaContext = createContext<MediaService>();
 
 export const MediaProvider: ParentComponent = props => {
-    const [authContext, { getToken }] = useAuthContext();
+    const [authContext, { getToken }] = useContext(AuthContext);
     const queryClient = useQueryClient();
 
     const fetchMedia = async (id?: Uuid) =>
@@ -539,6 +539,3 @@ export const MediaProvider: ParentComponent = props => {
         </MediaContext>
     );
 };
-
-// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
-export const useMediaContext = () => useContext(MediaContext);

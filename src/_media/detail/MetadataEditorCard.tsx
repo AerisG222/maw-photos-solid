@@ -1,8 +1,8 @@
-import { Component, createSignal, onCleanup, Show } from "solid-js";
+import { Component, createSignal, onCleanup, Show, useContext } from "solid-js";
 
 import { GpsOverride, copyGps, isValidLatLng, parseGps } from "../../_models/utils/GpsUtils";
 import { GpsCoordinate } from "../../_models/GpsCoordinate";
-import { useMediaContext } from "../../_contexts/api/MediaContext";
+import { MediaContext } from "../../_contexts/api/MediaContext";
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
 
@@ -13,7 +13,7 @@ interface Props {
 }
 
 const MetadataEditorCard: Component<Props> = props => {
-    const { gpsQuery, setGpsOverrideMutation, clearGpsOverrideMutation } = useMediaContext(); // todo: add to service
+    const { gpsQuery, setGpsOverrideMutation, clearGpsOverrideMutation } = useContext(MediaContext); // todo: add to service
     // eslint-disable-next-line solid/reactivity -- an accessor handed to a query factory, which reads it inside its own tracked options
     const gps = gpsQuery(() => props.activeMedia!.id);
 

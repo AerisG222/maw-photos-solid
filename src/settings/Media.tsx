@@ -1,8 +1,8 @@
-import { Component, For } from "solid-js";
+import { Component, For, useContext } from "solid-js";
 
-import { useAreaSettingsContext } from "../_contexts/settings/AreaSettingsContext";
-import { useListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
-import { useMediaSettingsContext } from "../_contexts/settings/MediaSettingsContext";
+import { AreaSettingsContext } from "../_contexts/settings/AreaSettingsContext";
+import { ListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
+import { MediaSettingsContext } from "../_contexts/settings/MediaSettingsContext";
 import { inspectorCards } from "../_components/inspector/registry";
 import { allMapTypes } from "../_models/MapType";
 import { allMapZoomLevels } from "../_models/MapZoomLevel";
@@ -37,9 +37,9 @@ const ViewMedia: Component = () => {
             setMapType,
             setMapZoom
         }
-    ] = useMediaSettingsContext();
-    const [area, { setCategoryMediaFilters }] = useAreaSettingsContext();
-    const [listing, { setHighlightFaces }] = useListingSettingsContext();
+    ] = useContext(MediaSettingsContext);
+    const [area, { setCategoryMediaFilters }] = useContext(AreaSettingsContext);
+    const [listing, { setHighlightFaces }] = useContext(ListingSettingsContext);
 
     return (
         <Layout toolbar={<Toolbar />} title="Media">

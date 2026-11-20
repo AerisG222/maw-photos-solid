@@ -1,13 +1,13 @@
-import { Component, Show } from "solid-js";
+import { Component, Show, useContext } from "solid-js";
 import { Link } from "@tanstack/solid-router";
 
-import { useAuthContext } from "../_contexts/AuthContext";
+import { AuthContext } from "../_contexts/AuthContext";
 
 import BrandHeader from "../_components/brand/BrandHeader";
 import { loginRoute } from "./_routeTree";
 
 const Logout: Component = () => {
-    const [authContext, { logout }] = useAuthContext();
+    const [authContext, { logout }] = useContext(AuthContext);
 
     if (authContext.isLoggedIn) {
         void logout();

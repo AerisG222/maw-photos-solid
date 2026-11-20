@@ -1,7 +1,7 @@
-import { ParentComponent, Show, children, createSignal, merge } from "solid-js";
+import { ParentComponent, Show, children, createSignal, merge, useContext } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
-import { useFullscreenContext } from "../../_contexts/FullscreenContext";
+import { FullscreenContext } from "../../_contexts/FullscreenContext";
 import { ScrollContainerProvider } from "./ScrollContainerContext";
 import { createScrollRestoration } from "./_scrollRestore";
 import PageHeader from "./PageHeader";
@@ -42,7 +42,7 @@ const Layout: ParentComponent<Props> = props => {
        the whole screen. Nothing to dim, nothing to keep up under a resting
        pointer, and one button to leave by.
     */
-    const [fullscreen] = useFullscreenContext();
+    const [fullscreen] = useContext(FullscreenContext);
 
     // handed to the listings inside, which need to know what is on screen
     const [scroller, setScroller] = createSignal<HTMLElement>();

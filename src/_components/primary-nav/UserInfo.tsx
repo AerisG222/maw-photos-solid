@@ -1,7 +1,7 @@
-import { Component, Show } from "solid-js";
+import { Component, Show, useContext } from "solid-js";
 import { Link } from "@tanstack/solid-router";
 
-import { useAuthContext } from "../../_contexts/AuthContext";
+import { AuthContext } from "../../_contexts/AuthContext";
 
 import Icon from "../icon/Icon";
 import { logoutRoute } from "../../auth/_routeTree";
@@ -11,7 +11,7 @@ interface Props {
 }
 
 const UserInfo: Component<Props> = props => {
-    const [authContext] = useAuthContext();
+    const [authContext] = useContext(AuthContext);
 
     return (
         <>

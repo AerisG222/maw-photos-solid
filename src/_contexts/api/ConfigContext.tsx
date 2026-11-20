@@ -3,9 +3,9 @@ import { UseQueryResult } from "@tanstack/solid-query";
 import { useQuery } from "./_queryHooks";
 
 import { Scale } from "../../_models/Scale";
-import { useAuthContext } from "../AuthContext";
+import { AuthContext } from "../AuthContext";
 import { ThumbnailSize } from "../../_models/ThumbnailSize";
-import { useWindowSizeContext } from "../WindowSizeContext";
+import { WindowSizeContext } from "../WindowSizeContext";
 import { accountStatusQueryOptions, scalesQueryOptions } from "./_configQueries";
 
 import Loading from "../../_components/loading/Loading";
@@ -20,8 +20,8 @@ export interface ConfigService {
 export const ConfigContext = createContext<ConfigService>();
 
 export const ConfigProvider: ParentComponent = props => {
-    const [authContext, { getToken }] = useAuthContext();
-    const [windowSizeContext] = useWindowSizeContext();
+    const [authContext, { getToken }] = useContext(AuthContext);
+    const [windowSizeContext] = useContext(WindowSizeContext);
 
     /*
        Created once, here in the provider body. These used to be factories that
@@ -127,6 +127,3 @@ export const ConfigProvider: ParentComponent = props => {
         </ConfigContext>
     );
 };
-
-// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
-export const useConfigContext = () => useContext(ConfigContext);

@@ -1,6 +1,6 @@
-import { Component } from "solid-js";
+import { Component, useContext } from "solid-js";
 
-import { useAppSettingsContext } from "../_contexts/settings/AppSettingsContext";
+import { AppSettingsContext } from "../_contexts/settings/AppSettingsContext";
 import { allThemes, ThemeIdType } from "../_models/Theme";
 
 import Panel from "./components/Panel";
@@ -21,7 +21,8 @@ import Layout from "../_components/layout/Layout";
    press.
 */
 const ViewAppearance: Component = () => {
-    const [settings, { setTheme, setNavExpanded, setShowToolbarLabels }] = useAppSettingsContext();
+    const [settings, { setTheme, setNavExpanded, setShowToolbarLabels }] =
+        useContext(AppSettingsContext);
 
     return (
         <Layout toolbar={<Toolbar />} title="Appearance">

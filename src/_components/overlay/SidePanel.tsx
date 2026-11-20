@@ -1,7 +1,7 @@
-import { ParentComponent, Show, createEffect } from "solid-js";
+import { ParentComponent, Show, createEffect, useContext } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
-import { useMediaBreakpointContext } from "../../_contexts/MediaBreakpointContext";
+import { MediaBreakpointContext } from "../../_contexts/MediaBreakpointContext";
 
 import Icon from "../icon/Icon";
 import Tooltip from "../tooltip/Tooltip";
@@ -14,7 +14,7 @@ import Tooltip from "../tooltip/Tooltip";
    shapes, so whatever the rail offers has to move into the panel there.
 */
 export const usePanelShape = () => {
-    const [, { gteMd, gteLg }] = useMediaBreakpointContext();
+    const [, { gteMd, gteLg }] = useContext(MediaBreakpointContext);
 
     // beside the content only where there is room for both of them
     return { docked: () => gteLg(), gteMd };

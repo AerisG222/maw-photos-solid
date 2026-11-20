@@ -1,9 +1,9 @@
-import { Component, Show } from "solid-js";
+import { Component, Show, useContext } from "solid-js";
 import { LinkOptions } from "@tanstack/solid-router";
 
 import { describePlaceAncestry, getPlaceKindName, Place } from "../../_models/Place";
 import { createImageReveal } from "../../_components/loading/_imageReveal";
-import { useListingSettingsContext } from "../../_contexts/settings/ListingSettingsContext";
+import { ListingSettingsContext } from "../../_contexts/settings/ListingSettingsContext";
 
 import Icon from "../../_components/icon/Icon";
 import RouteLink from "../../_router/RouteLink";
@@ -33,7 +33,7 @@ interface Props {
    it that does something else.
 */
 const PlaceCard: Component<Props> = props => {
-    const [listing] = useListingSettingsContext();
+    const [listing] = useContext(ListingSettingsContext);
     const coverUrl = () => props.place.coverUrl ?? undefined;
     const { loaded: coverLoaded, reveal, ref: imgRef } = createImageReveal(coverUrl);
 

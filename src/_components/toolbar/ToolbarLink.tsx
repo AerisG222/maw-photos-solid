@@ -1,9 +1,9 @@
-import { Component, Show, omit } from "solid-js";
+import { Component, Show, omit, useContext } from "solid-js";
 import { LinkOptions, useLinkProps } from "@tanstack/solid-router";
 
 import { RouteDisplay } from "../../_models/RouteDisplay";
 import { followLink as withDestination } from "../../_router/followLink";
-import { useAppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
+import { AppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
 
 import ShortcutWrapper from "../shortcuts/ShortcutWrapper";
 import Icon from "../icon/Icon";
@@ -37,7 +37,7 @@ interface Props {
 }
 
 const ToolbarLink: Component<Props> = props => {
-    const [state] = useAppSettingsContext();
+    const [state] = useContext(AppSettingsContext);
     let el!: HTMLAnchorElement;
 
     const handleClick = () => {

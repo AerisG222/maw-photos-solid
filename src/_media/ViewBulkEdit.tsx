@@ -7,7 +7,8 @@ import {
     createProjection,
     createSignal,
     createStore,
-    onCleanup
+    onCleanup,
+    useContext
 } from "solid-js";
 import { useGoTo } from "./services/_navigation";
 
@@ -20,8 +21,8 @@ import { getMediaTeaserUrl } from "../_models/utils/MediaUtils";
 import { copyGps } from "../_models/utils/GpsUtils";
 import { IMapsMediaService } from "./services/IMapsMediaService";
 import { afterSuccess } from "../_contexts/api/afterSuccess";
-import { useMediaContext } from "../_contexts/api/MediaContext";
-import { useCategoriesContext } from "../_contexts/api/CategoriesContext";
+import { MediaContext } from "../_contexts/api/MediaContext";
+import { CategoriesContext } from "../_contexts/api/CategoriesContext";
 import { describeError } from "../_contexts/api/ApiError";
 import {
     MediaRestrictionProblem,
@@ -81,8 +82,8 @@ const ViewBulkEdit: Component<Props> = props => {
         categoryRestrictionsQuery,
         bulkSetMediaRolesMutation,
         bulkClearMediaRolesMutation
-    } = useMediaContext(); // todo: add to service
-    const { categoryRolesQuery, setCategoryRolesMutation } = useCategoriesContext();
+    } = useContext(MediaContext); // todo: add to service
+    const { categoryRolesQuery, setCategoryRolesMutation } = useContext(CategoriesContext);
     const roles = rolesQuery();
     const activeCategoryId = () => props.mediaService.getActiveCategory()?.id;
     // eslint-disable-next-line solid/reactivity -- an accessor handed to a query factory, which reads it inside its own tracked options

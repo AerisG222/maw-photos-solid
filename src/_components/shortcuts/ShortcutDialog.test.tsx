@@ -1,8 +1,8 @@
-import { flush } from "solid-js";
+import { flush, useContext } from "solid-js";
 import { cleanup, render } from "@solidjs/testing-library";
 import { afterEach, expect, test } from "vitest";
 
-import { ShortcutProvider, useShortcutContext } from "../../_contexts/ShortcutContext";
+import { ShortcutProvider, ShortcutContext } from "../../_contexts/ShortcutContext";
 
 import ShortcutDialog from "./ShortcutDialog";
 
@@ -16,7 +16,7 @@ test("pressing ? opens the reference", () => {
     let show!: (doShow: boolean) => void;
 
     const Opener = () => {
-        const [, { setShowDialog }] = useShortcutContext();
+        const [, { setShowDialog }] = useContext(ShortcutContext);
 
         show = setShowDialog;
 

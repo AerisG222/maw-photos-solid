@@ -1,7 +1,7 @@
-import { Component, For, Show } from "solid-js";
+import { Component, For, Show, useContext } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
-import { useSearchContext } from "../contexts/SearchContext";
+import { SearchContext } from "../contexts/SearchContext";
 
 import SearchField from "../../_components/input/SearchField";
 import PageHeader from "../../_components/layout/PageHeader";
@@ -16,7 +16,7 @@ const SearchBar: Component<Props> = props => {
     const [
         searchContext,
         { setSearchTerm, setActiveTerm, recentSearches, removeRecentSearch, clearRecentSearches }
-    ] = useSearchContext();
+    ] = useContext(SearchContext);
 
     const executeSearch = () => {
         setActiveTerm(searchContext.term);

@@ -1,4 +1,5 @@
-import { useMediaBreakpointContext } from "../../_contexts/MediaBreakpointContext";
+import { useContext } from "solid-js";
+import { MediaBreakpointContext } from "../../_contexts/MediaBreakpointContext";
 
 export type Placement = "top" | "bottom" | "left" | "right";
 
@@ -30,7 +31,7 @@ const ATTRIBUTE = "data-tooltip-placement";
    control is drawn is a fact about the page, whoever created it.
 */
 export const useBarTooltips = (vertical: Placement, horizontal: Placement) => {
-    const [, { gteMd }] = useMediaBreakpointContext();
+    const [, { gteMd }] = useContext(MediaBreakpointContext);
 
     return () => ({ [ATTRIBUTE]: gteMd() ? vertical : horizontal });
 };

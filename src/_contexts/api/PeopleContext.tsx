@@ -9,7 +9,7 @@ import {
 } from "@tanstack/solid-query";
 import { useInfiniteQuery, useQuery } from "./_queryHooks";
 
-import { useAuthContext } from "../AuthContext";
+import { AuthContext } from "../AuthContext";
 import { queryKeys } from "./_queryKeys";
 import {
     PersonMediaFilter,
@@ -58,7 +58,7 @@ export interface PeopleService {
 export const PeopleContext = createContext<PeopleService>();
 
 export const PeopleProvider: ParentComponent = props => {
-    const [authContext, { getToken }] = useAuthContext();
+    const [authContext, { getToken }] = useContext(AuthContext);
     const queryClient = useQueryClient();
 
     const postIsFavorite = async (req: IsFavoriteRequest<Person>) =>
@@ -143,6 +143,3 @@ export const PeopleProvider: ParentComponent = props => {
         </PeopleContext>
     );
 };
-
-// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
-export const usePeopleContext = () => useContext(PeopleContext);

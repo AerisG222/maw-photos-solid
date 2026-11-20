@@ -1,7 +1,7 @@
-import { Accessor, Component, Show } from "solid-js";
+import { Accessor, Component, Show, useContext } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
-import { useSearchContext } from "./contexts/SearchContext";
+import { SearchContext } from "./contexts/SearchContext";
 import { Category } from "../_models/Category";
 import { favoriteSetter } from "../_models/utils/FavoriteUtils";
 
@@ -39,7 +39,7 @@ interface Props {
    the query now exist once, and a view only says how to lay out what came back.
 */
 const SearchPage: Component<Props> = props => {
-    const [state, { categorySearchQuery, setIsFavoriteMutation }] = useSearchContext();
+    const [state, { categorySearchQuery, setIsFavoriteMutation }] = useContext(SearchContext);
     const { filters, activeCount, clear } = useSearchFilters();
     /*
        One subscription, re-keyed by the term. Rebuilding the query inside an

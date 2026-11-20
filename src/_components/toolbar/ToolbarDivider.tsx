@@ -1,8 +1,8 @@
-import { Component } from "solid-js";
-import { useMediaBreakpointContext } from "../../_contexts/MediaBreakpointContext";
+import { Component, useContext } from "solid-js";
+import { MediaBreakpointContext } from "../../_contexts/MediaBreakpointContext";
 
 const ToolbarDivider: Component = () => {
-    const [, { ltMd, gteMd }] = useMediaBreakpointContext();
+    const [, { ltMd, gteMd }] = useContext(MediaBreakpointContext);
 
     const getClasses = () => ({
         divider: true,

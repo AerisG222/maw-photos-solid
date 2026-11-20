@@ -1,13 +1,13 @@
-import { Component, createMemo, createSignal, Show } from "solid-js";
+import { Component, createMemo, createSignal, Show, useContext } from "solid-js";
 import { getRouteApi } from "@tanstack/solid-router";
 import ListingSurface from "../_components/listing/ListingSurface";
 import { personRowHeight } from "../_components/listing/_rows";
 
 import { afterSuccess } from "../_contexts/api/afterSuccess";
-import { useClansContext } from "../_contexts/api/ClansContext";
-import { usePeopleContext } from "../_contexts/api/PeopleContext";
+import { ClansContext } from "../_contexts/api/ClansContext";
+import { PeopleContext } from "../_contexts/api/PeopleContext";
 import { suspending } from "../_contexts/api/_queryHooks";
-import { useListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
+import { ListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
 import { Clan } from "../_models/Clan";
 import { Person } from "../_models/Person";
 import { PersonSortName } from "../_models/PersonSort";
@@ -20,7 +20,7 @@ import ClanSection from "./components/ClanSection";
 import QueryBoundary from "../_components/state/QueryBoundary";
 import Layout from "../_components/layout/Layout";
 import PageHeader from "../_components/layout/PageHeader";
-import { useAreaSettingsContext } from "../_contexts/settings/AreaSettingsContext";
+import { AreaSettingsContext } from "../_contexts/settings/AreaSettingsContext";
 import FilterMenu from "../_components/filters/FilterMenu";
 import Checkbox from "../_components/input/Checkbox";
 import { useGoTo } from "../_media/services/_navigation";
@@ -51,19 +51,19 @@ type Picking =
 const route = getRouteApi("/people");
 
 const GridView: Component = () => {
-    const [listing] = useListingSettingsContext();
-    const { peopleQuery, setIsFavoriteMutation } = usePeopleContext();
+    const [listing] = useContext(ListingSettingsContext);
+    const { peopleQuery, setIsFavoriteMutation } = useContext(PeopleContext);
     const {
         clansQuery,
         createClanMutation,
         renameClanMutation,
         setClanPersonsMutation,
         deleteClanMutation
-    } = useClansContext();
+    } = useContext(ClansContext);
 
     const search = route.useSearch();
     const goTo = useGoTo();
-    const [, { setPeopleFavoritesOnly }] = useAreaSettingsContext();
+    const [, { setPeopleFavoritesOnly }] = useContext(AreaSettingsContext);
     const [filter, setFilter] = createSignal("");
     const [picking, setPicking] = createSignal<Picking>({ kind: "off" });
     const [selected, setSelected] = createSignal<Set<Uuid>>(new Set());

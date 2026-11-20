@@ -1,8 +1,8 @@
-import { Component, Show, children } from "solid-js";
+import { Component, Show, children, useContext } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
 import { MediaView, MediaViewGrid, MediaViewMap } from "../_models/MediaView";
-import { useFullscreenContext } from "../_contexts/FullscreenContext";
+import { FullscreenContext } from "../_contexts/FullscreenContext";
 import { IMediaService } from "./services/IMediaService";
 import { SlideshowService } from "./services/SlideshowService";
 
@@ -44,7 +44,7 @@ interface Props {
    reason for it not to be.
 */
 const MediaToolbar: Component<Props> = props => {
-    const [fullscreen, { setFullscreen }] = useFullscreenContext();
+    const [fullscreen, { setFullscreen }] = useContext(FullscreenContext);
     /*
        Resolved once. Reading a JSX prop twice - here and in the Show below -
        builds the component twice, and each copy registers its own keyboard

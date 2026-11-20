@@ -1,7 +1,7 @@
-import { ParentComponent, Show, children, createSignal } from "solid-js";
+import { ParentComponent, Show, children, createSignal, useContext } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
-import { useMediaBreakpointContext } from "../../_contexts/MediaBreakpointContext";
+import { MediaBreakpointContext } from "../../_contexts/MediaBreakpointContext";
 
 import Icon from "../icon/Icon";
 import Tooltip from "../tooltip/Tooltip";
@@ -32,7 +32,7 @@ interface Props {
    children are rendered once either way; what changes is where they are put.
 */
 const ToolbarLayout: ParentComponent<Props> = props => {
-    const [, { gteMd }] = useMediaBreakpointContext();
+    const [, { gteMd }] = useContext(MediaBreakpointContext);
     const [sheetOpen, setSheetOpen] = createSignal(false);
     // a column beside the page from `md` up, so tooltips open to the right; a
     // row along the bottom below it, so they open upwards, the only way with room

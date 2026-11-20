@@ -1,7 +1,8 @@
+import { useContext } from "solid-js";
 import { useGoTo, useMediaParams } from "../../_media/services/_navigation";
 
-import { useMediaContext } from "../../_contexts/api/MediaContext";
-import { useMediaSettingsContext } from "../../_contexts/settings/MediaSettingsContext";
+import { MediaContext } from "../../_contexts/api/MediaContext";
+import { MediaSettingsContext } from "../../_contexts/settings/MediaSettingsContext";
 import { SlideshowService } from "../../_media/services/SlideshowService";
 import { MediaView } from "../../_models/MediaView";
 import { RandomMediaService } from "../services/RandomMediaService";
@@ -12,8 +13,8 @@ import { useAddressedCategory } from "../../_media/useAddressedCategory";
 export const useRandomServices = (view: MediaView) => {
     const goTo = useGoTo();
     const params = useMediaParams();
-    const [mediaSettings] = useMediaSettingsContext();
-    const { randomMediaQuery } = useMediaContext();
+    const [mediaSettings] = useContext(MediaSettingsContext);
+    const { randomMediaQuery } = useContext(MediaContext);
     const mq = randomMediaQuery(MEDIA_PAGE_SIZE);
 
     // assigned just below - the service reads it only once there is something to show

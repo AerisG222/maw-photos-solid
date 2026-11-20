@@ -1,6 +1,6 @@
-import { Component, For, Match, Show, Switch, createMemo } from "solid-js";
+import { Component, For, Match, Show, Switch, createMemo, useContext } from "solid-js";
 
-import { usePlacesContext } from "../../_contexts/api/PlacesContext";
+import { PlacesContext } from "../../_contexts/api/PlacesContext";
 import { Media } from "../../_models/Media";
 import { broadestFirst, getPlaceKindName } from "../../_models/Place";
 import { feedLink } from "../feed/_routes";
@@ -27,7 +27,7 @@ interface Props {
    exists everywhere: Macao and Hong Kong have no state level.
 */
 const WhereCard: Component<Props> = props => {
-    const { mediaPlacesQuery } = usePlacesContext();
+    const { mediaPlacesQuery } = useContext(PlacesContext);
 
     const mediaId = () => props.activeMedia?.id;
     // eslint-disable-next-line solid/reactivity -- an accessor, and the query re-keys itself when the photo changes

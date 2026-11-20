@@ -1,9 +1,6 @@
-import { Component, Show } from "solid-js";
+import { Component, Show, useContext } from "solid-js";
 
-import {
-    LabelArea,
-    useListingSettingsContext
-} from "../../_contexts/settings/ListingSettingsContext";
+import { LabelArea, ListingSettingsContext } from "../../_contexts/settings/ListingSettingsContext";
 import { getNextPersonSort, getPersonSortIcon, PersonSortName } from "../../_models/PersonSort";
 
 import ToolbarButton from "../toolbar/ToolbarButton";
@@ -37,7 +34,7 @@ interface Props {
 */
 const ListingToolbar: Component<Props> = props => {
     const [settings, { setShowLabels, setHighlightFaces, setPeopleSort }] =
-        useListingSettingsContext();
+        useContext(ListingSettingsContext);
 
     return (
         <>

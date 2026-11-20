@@ -1,6 +1,6 @@
-import { Component, For, createUniqueId, onCleanup, onSettled } from "solid-js";
+import { Component, For, createUniqueId, onCleanup, onSettled, useContext } from "solid-js";
 
-import { ShortcutInfo, useShortcutContext } from "../../_contexts/ShortcutContext";
+import { ShortcutInfo, ShortcutContext } from "../../_contexts/ShortcutContext";
 import { createShortcut } from "@solid-primitives/keyboard";
 
 import { isEditableTarget } from "./_util";
@@ -9,7 +9,8 @@ import Dialog from "../overlay/Dialog";
 import ShortcutKey from "./ShortcutKey";
 
 const ShortcutDialog: Component = () => {
-    const [shortcutContext, { addShortcut, removeShortcut, setShowDialog }] = useShortcutContext();
+    const [shortcutContext, { addShortcut, removeShortcut, setShowDialog }] =
+        useContext(ShortcutContext);
     const id = createUniqueId();
 
     // listed once the dialog is in place: a write, so not from the component body

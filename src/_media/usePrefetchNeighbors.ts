@@ -1,10 +1,10 @@
-import { createEffect, createMemo, untrack } from "solid-js";
+import { createEffect, createMemo, untrack, useContext } from "solid-js";
 import { useQueryClient } from "@tanstack/solid-query";
 
-import { useAuthContext } from "../_contexts/AuthContext";
-import { useConfigContext } from "../_contexts/api/ConfigContext";
-import { useListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
-import { useMediaSettingsContext } from "../_contexts/settings/MediaSettingsContext";
+import { AuthContext } from "../_contexts/AuthContext";
+import { ConfigContext } from "../_contexts/api/ConfigContext";
+import { ListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
+import { MediaSettingsContext } from "../_contexts/settings/MediaSettingsContext";
 import { facesQueryOptions } from "../_contexts/api/_mediaQueries";
 import { applicableCards } from "../_components/inspector/registry";
 import { Media } from "../_models/Media";
@@ -29,10 +29,10 @@ import { IMediaService } from "./services/IMediaService";
 */
 export const usePrefetchNeighbors = (props: { mediaService: IMediaService; view: MediaView }) => {
     const queryClient = useQueryClient();
-    const [auth, { getToken }] = useAuthContext();
-    const { getScalesForMain } = useConfigContext();
-    const [mediaSettings] = useMediaSettingsContext();
-    const [listing] = useListingSettingsContext();
+    const [auth, { getToken }] = useContext(AuthContext);
+    const { getScalesForMain } = useContext(ConfigContext);
+    const [mediaSettings] = useContext(MediaSettingsContext);
+    const [listing] = useContext(ListingSettingsContext);
 
     const prepare = (media: Media) => {
         if (media.type === "photo") {

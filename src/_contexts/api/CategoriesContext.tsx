@@ -8,7 +8,7 @@ import {
     UseQueryResult
 } from "@tanstack/solid-query";
 import { useInfiniteQuery, useQueries, useQuery } from "./_queryHooks";
-import { useAuthContext } from "../AuthContext";
+import { AuthContext } from "../AuthContext";
 import { putApi, queryApi, runWithAccessToken } from "./_shared";
 import { Category, CategoryDto, mapCategory } from "../../_models/Category";
 import { Media } from "../../_models/Media";
@@ -65,7 +65,7 @@ export interface CategoriesService {
 export const CategoriesContext = createContext<CategoriesService>();
 
 export const CategoriesProvider: ParentComponent = props => {
-    const [authContext, { getToken }] = useAuthContext();
+    const [authContext, { getToken }] = useContext(AuthContext);
     const queryClient = useQueryClient();
 
     const fetchCategoriesWithoutGpsForYear = async (year: number) =>
@@ -413,6 +413,3 @@ export const CategoriesProvider: ParentComponent = props => {
         </CategoriesContext>
     );
 };
-
-// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
-export const useCategoriesContext = () => useContext(CategoriesContext);

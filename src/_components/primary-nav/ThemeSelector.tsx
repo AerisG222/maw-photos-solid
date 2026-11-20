@@ -1,6 +1,6 @@
-import { Component } from "solid-js";
+import { Component, useContext } from "solid-js";
 
-import { useAppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
+import { AppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
 import { ThemeDark } from "../../_models/Theme";
 
 import Icon from "../icon/Icon";
@@ -11,7 +11,7 @@ interface Props {
 }
 
 const ThemeSelector: Component<Props> = props => {
-    const [, { resolvedTheme, toggleTheme }] = useAppSettingsContext();
+    const [, { resolvedTheme, toggleTheme }] = useContext(AppSettingsContext);
 
     // names the destination rather than the act, so the button is never a mystery
     const label = () =>

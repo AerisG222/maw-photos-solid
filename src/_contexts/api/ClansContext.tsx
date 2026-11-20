@@ -9,7 +9,7 @@ import {
 } from "@tanstack/solid-query";
 import { useInfiniteQuery, useQuery } from "./_queryHooks";
 
-import { useAuthContext } from "../AuthContext";
+import { AuthContext } from "../AuthContext";
 import { queryKeys } from "./_queryKeys";
 import { deleteApi, postApi, putApi, runWithAccessToken } from "./_shared";
 import { Category } from "../../_models/Category";
@@ -50,7 +50,7 @@ export interface ClansService {
 export const ClansContext = createContext<ClansService>();
 
 export const ClansProvider: ParentComponent = props => {
-    const [authContext, { getToken }] = useAuthContext();
+    const [authContext, { getToken }] = useContext(AuthContext);
     const queryClient = useQueryClient();
 
     // create, rename and membership all answer with the clan as it now stands,
@@ -177,6 +177,3 @@ export const ClansProvider: ParentComponent = props => {
         </ClansContext>
     );
 };
-
-// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
-export const useClansContext = () => useContext(ClansContext);

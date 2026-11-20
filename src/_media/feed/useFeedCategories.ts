@@ -1,9 +1,10 @@
+import { useContext } from "solid-js";
 import { useGoTo } from "../services/_navigation";
 
 import { suspending } from "../../_contexts/api/_queryHooks";
-import { useClansContext } from "../../_contexts/api/ClansContext";
-import { usePeopleContext } from "../../_contexts/api/PeopleContext";
-import { usePlacesContext } from "../../_contexts/api/PlacesContext";
+import { ClansContext } from "../../_contexts/api/ClansContext";
+import { PeopleContext } from "../../_contexts/api/PeopleContext";
+import { PlacesContext } from "../../_contexts/api/PlacesContext";
 import { useFeedPreferences } from "./useFeedPreferences";
 import { useFeedSubject } from "./_subject";
 import { MediaTypeFilter } from "../../_models/MediaFilters";
@@ -20,9 +21,9 @@ import { MediaTypeFilter } from "../../_models/MediaFilters";
 export const useFeedCategories = () => {
     const goTo = useGoTo();
     const { rememberFilters } = useFeedPreferences();
-    const { personCategoriesQuery } = usePeopleContext();
-    const { clanCategoriesQuery } = useClansContext();
-    const { placeCategoriesQuery } = usePlacesContext();
+    const { personCategoriesQuery } = useContext(PeopleContext);
+    const { clanCategoriesQuery } = useContext(ClansContext);
+    const { placeCategoriesQuery } = useContext(PlacesContext);
 
     const subject = useFeedSubject();
 

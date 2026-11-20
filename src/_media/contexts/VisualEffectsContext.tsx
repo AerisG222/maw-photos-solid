@@ -217,9 +217,6 @@ export const VisualEffectsProvider: ParentComponent = props => {
     );
 };
 
-// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
-export const useVisualEffectsContext = () => useContext(VisualEffectsContext);
-
 /*
    Clear the adjustments when the photograph changes.
 
@@ -236,7 +233,7 @@ export const useVisualEffectsContext = () => useContext(VisualEffectsContext);
    subject, not about removing the way to clear them deliberately.
 */
 export const useResetEffectsOnMediaChange = (subject: () => unknown) => {
-    const [, { reset }] = useVisualEffectsContext();
+    const [, { reset }] = useContext(VisualEffectsContext);
 
     /*
        A memo, so this follows the subject's value. An effect alone runs

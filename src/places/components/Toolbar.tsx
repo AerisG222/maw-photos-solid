@@ -1,6 +1,6 @@
-import { Component, Show } from "solid-js";
+import { Component, Show, useContext } from "solid-js";
 
-import { useAreaSettingsContext } from "../../_contexts/settings/AreaSettingsContext";
+import { AreaSettingsContext } from "../../_contexts/settings/AreaSettingsContext";
 import { feedCategoriesLink, feedGridLink } from "../../_media/feed/_routes";
 import { RouteDisplay } from "../../_models/RouteDisplay";
 import { newMediaSeed } from "../../_models/utils/MediaUtils";
@@ -65,7 +65,7 @@ const Toolbar: Component<Props> = props => {
        place to list, so they are shown disabled; a disabled entry never
        navigates, so it points at the tree itself.
     */
-    const [area] = useAreaSettingsContext();
+    const [area] = useContext(AreaSettingsContext);
 
     // one for as long as this is here, so hovering the link loads what a click opens
     const seed = newMediaSeed();

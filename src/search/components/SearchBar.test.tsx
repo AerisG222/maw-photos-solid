@@ -1,9 +1,10 @@
+import { useContext } from "solid-js";
 import { cleanup, fireEvent, render, screen, within } from "@solidjs/testing-library";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { AllSettingsProvider } from "../../_contexts/settings/AllSettingsProvider";
 import { KEY_UI_RECENT_SEARCHES } from "../../_contexts/settings/_storage";
-import { SearchProvider, useSearchContext } from "../contexts/SearchContext";
+import { SearchProvider, SearchContext } from "../contexts/SearchContext";
 import SearchBar from "./SearchBar";
 import { CategoriesContext } from "../../_contexts/api/CategoriesContext";
 
@@ -23,7 +24,7 @@ let resetTerms: () => void;
    the next. Each test puts it back.
 */
 const ActiveTerm = () => {
-    const [state, { clearSearchTerm, clearActiveTerm }] = useSearchContext();
+    const [state, { clearSearchTerm, clearActiveTerm }] = useContext(SearchContext);
 
     activeTerm = () => state.activeTerm;
     resetTerms = () => {

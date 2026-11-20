@@ -1,7 +1,7 @@
-import { Component } from "solid-js";
+import { Component, useContext } from "solid-js";
 
-import { useAreaSettingsContext } from "../_contexts/settings/AreaSettingsContext";
-import { useListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
+import { AreaSettingsContext } from "../_contexts/settings/AreaSettingsContext";
+import { ListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
 import { allCategoryViewModes } from "../_models/CategoryViewMode";
 
 import CategoryFilterOptions from "../_components/filters/CategoryFilterOptions";
@@ -13,8 +13,8 @@ import Toolbar from "./components/Toolbar";
 import Layout from "../_components/layout/Layout";
 
 const ViewCategories: Component = () => {
-    const [area, { setCategoriesView, setCategoriesFilters }] = useAreaSettingsContext();
-    const [listing, { setShowLabels }] = useListingSettingsContext();
+    const [area, { setCategoriesView, setCategoriesFilters }] = useContext(AreaSettingsContext);
+    const [listing, { setShowLabels }] = useContext(ListingSettingsContext);
 
     return (
         <Layout toolbar={<Toolbar />} title="Categories">

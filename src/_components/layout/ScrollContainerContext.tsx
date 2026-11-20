@@ -30,8 +30,6 @@ export const ScrollContainerProvider: ParentComponent<{
     return <ScrollContainerContext value={element}>{props.children}</ScrollContainerContext>;
 };
 
-export const useScrollContainer = () => useContext(ScrollContainerContext);
-
 /*
    The scroller as a virtualiser should be given it: only once it is in the page.
 
@@ -54,7 +52,7 @@ export const currentScrollOffset = (scroller: () => HTMLElement | null) => () =>
     scroller()?.scrollTop ?? 0;
 
 export const useScrollElement = () => {
-    const scroller = useScrollContainer();
+    const scroller = useContext(ScrollContainerContext);
 
     return () => {
         const element = scroller?.();

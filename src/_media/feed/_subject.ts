@@ -1,8 +1,9 @@
+import { useContext } from "solid-js";
 import { useParams, useSearch } from "@tanstack/solid-router";
 
-import { useClansContext } from "../../_contexts/api/ClansContext";
-import { usePeopleContext } from "../../_contexts/api/PeopleContext";
-import { usePlacesContext } from "../../_contexts/api/PlacesContext";
+import { ClansContext } from "../../_contexts/api/ClansContext";
+import { PeopleContext } from "../../_contexts/api/PeopleContext";
+import { PlacesContext } from "../../_contexts/api/PlacesContext";
 import { Uuid } from "../../_models/Uuid";
 import { FeedSubject } from "./_routes";
 import { validateMediaFilters } from "../../_models/MediaFilters";
@@ -23,9 +24,9 @@ export const useFeedSubject = () => {
     // every feed's params and search, typed - which of the three this is, the params say
     const params = useParams({ strict: false });
     const search = useSearch({ strict: false });
-    const { peopleQuery } = usePeopleContext();
-    const { clansQuery } = useClansContext();
-    const { placeQuery } = usePlacesContext();
+    const { peopleQuery } = useContext(PeopleContext);
+    const { clansQuery } = useContext(ClansContext);
+    const { placeQuery } = useContext(PlacesContext);
 
     const personId = () => params().personId as Uuid | undefined;
     const clanId = () => params().clanId as Uuid | undefined;

@@ -1,12 +1,12 @@
-import { Component } from "solid-js";
+import { Component, useContext } from "solid-js";
 
-import { useAppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
+import { AppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
 
 import Icon from "../icon/Icon";
 import Tooltip from "../tooltip/Tooltip";
 
 const ToolbarCollapseButton: Component = () => {
-    const [settingsState, { toggleToolbarLabels }] = useAppSettingsContext();
+    const [settingsState, { toggleToolbarLabels }] = useContext(AppSettingsContext);
 
     const collapseIconClasses = () => {
         const classes = [

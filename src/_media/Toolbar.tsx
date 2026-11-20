@@ -1,8 +1,8 @@
-import { ParentComponent, Show, children, createMemo } from "solid-js";
+import { ParentComponent, Show, children, createMemo, useContext } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
-import { useMediaSettingsContext } from "../_contexts/settings/MediaSettingsContext";
-import { useAuthContext } from "../_contexts/AuthContext";
+import { MediaSettingsContext } from "../_contexts/settings/MediaSettingsContext";
+import { AuthContext } from "../_contexts/AuthContext";
 import { Media } from "../_models/Media";
 import { Category } from "../_models/Category";
 import { MediaViewRoute } from "../_models/MediaViewRoute";
@@ -37,9 +37,9 @@ interface Props {
 const viewOrder: MediaView[] = [MediaViewGrid, MediaViewMap, MediaViewBulkEdit];
 
 const Toolbar: ParentComponent<Props> = props => {
-    const [, { setView: setViewMode }] = useMediaSettingsContext();
+    const [, { setView: setViewMode }] = useContext(MediaSettingsContext);
     const { docked } = usePanelShape();
-    const [authState] = useAuthContext();
+    const [authState] = useContext(AuthContext);
 
     const c = children(() => props.children);
     // resolved once - see the note in ToolbarGrid on reading a slot twice

@@ -1,12 +1,12 @@
-import { Component, Show, createMemo } from "solid-js";
+import { Component, Show, createMemo, useContext } from "solid-js";
 import { DropdownMenu } from "@kobalte/core/dropdown-menu";
 
 import { buildCategoryDownloadUrl } from "../../_contexts/api/_shared";
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
 import { getFilenameFromUrl, getMediaShareUrl } from "../../_models/utils/MediaUtils";
-import { useCategoriesContext } from "../../_contexts/api/CategoriesContext";
-import { useAppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
+import { CategoriesContext } from "../../_contexts/api/CategoriesContext";
+import { AppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
 
 import Icon from "../icon/Icon";
 import Tooltip from "../tooltip/Tooltip";
@@ -37,8 +37,8 @@ interface Props {
    nothing selected at all, which is how most of a visit to a category is spent.
 */
 const ItemActions: Component<Props> = props => {
-    const { downloadFile, fetchFile } = useCategoriesContext();
-    const [appSettings] = useAppSettingsContext();
+    const { downloadFile, fetchFile } = useContext(CategoriesContext);
+    const [appSettings] = useContext(AppSettingsContext);
 
     const fileUrl = (scale: string) =>
         props.activeMedia?.files.find(f => f.scale === scale && f.type !== "video-poster")?.path ??

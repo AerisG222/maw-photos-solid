@@ -1,7 +1,7 @@
-import { createMemo } from "solid-js";
+import { createMemo, useContext } from "solid-js";
 import { getRouteApi } from "@tanstack/solid-router";
 
-import { useAreaSettingsContext } from "../../_contexts/settings/AreaSettingsContext";
+import { AreaSettingsContext } from "../../_contexts/settings/AreaSettingsContext";
 import { useGoTo } from "../../_media/services/_navigation";
 import { CategoryFilters, categoryFiltersOf, validateCategoriesSearch } from "../_search";
 import { countCategoryFilters } from "../_filters";
@@ -29,7 +29,7 @@ export const useCleanCategoriesSearch = () => {
 export const useCategoryFilters = () => {
     const search = useCleanCategoriesSearch();
     const goTo = useGoTo();
-    const [, { setCategoriesFilters }] = useAreaSettingsContext();
+    const [, { setCategoriesFilters }] = useContext(AreaSettingsContext);
 
     const update = (changes: CategoryFilters) => {
         const next = { ...search(), ...changes };

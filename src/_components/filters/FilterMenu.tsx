@@ -1,8 +1,8 @@
-import { ParentComponent, Show, onCleanup } from "solid-js";
+import { ParentComponent, Show, onCleanup, useContext } from "solid-js";
 import { useRouter } from "@tanstack/solid-router";
 import { Popover } from "@kobalte/core/popover";
 
-import { useScrollContainer } from "../layout/ScrollContainerContext";
+import { ScrollContainerContext } from "../layout/ScrollContainerContext";
 
 import Icon from "../icon/Icon";
 import ShortcutWrapper from "../shortcuts/ShortcutWrapper";
@@ -31,7 +31,7 @@ const FilterMenu: ParentComponent<Props> = props => {
        the path staying put is a change to what is listed; opening a photo is not.
     */
     const router = useRouter({ warn: false });
-    const scroller = useScrollContainer();
+    const scroller = useContext(ScrollContainerContext);
 
     if (router) {
         onCleanup(

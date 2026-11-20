@@ -1,11 +1,11 @@
-import { Component } from "solid-js";
+import { Component, useContext } from "solid-js";
 
 import Icon from "../icon/Icon";
 import Tooltip from "../tooltip/Tooltip";
-import { useAppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
+import { AppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
 
 const PrimaryNavCollapseButton: Component = () => {
-    const [settingsState, { toggleNavExpanded }] = useAppSettingsContext();
+    const [settingsState, { toggleNavExpanded }] = useContext(AppSettingsContext);
 
     const collapseIconClass = () => {
         const classes = [

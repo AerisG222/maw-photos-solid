@@ -1,4 +1,4 @@
-import { createContext, ParentComponent, useContext } from "solid-js";
+import { createContext, ParentComponent } from "solid-js";
 
 import { PersonSortIdType } from "../../_models/PersonSort";
 import { LabelArea, ListingSettingsState } from "./_state";
@@ -48,6 +48,3 @@ export const ListingSettingsProvider: ParentComponent = props => {
         </ListingSettingsContext>
     );
 };
-
-// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
-export const useListingSettingsContext = () => useContext(ListingSettingsContext);

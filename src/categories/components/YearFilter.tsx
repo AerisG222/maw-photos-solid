@@ -1,8 +1,8 @@
-import { Component, Show, createEffect } from "solid-js";
+import { Component, Show, createEffect, useContext } from "solid-js";
 import { getRouteApi, useNavigate } from "@tanstack/solid-router";
 
-import { useAreaSettingsContext } from "../../_contexts/settings/AreaSettingsContext";
-import { useCategoriesContext } from "../../_contexts/api/CategoriesContext";
+import { AreaSettingsContext } from "../../_contexts/settings/AreaSettingsContext";
+import { CategoriesContext } from "../../_contexts/api/CategoriesContext";
 
 import { useCategoryYear } from "../hooks/useCategoryYear";
 
@@ -19,8 +19,8 @@ const route = getRouteApi("/categories");
    address first (useCategoryYear), so it never waits on that copy.
 */
 const YearFilter: Component = () => {
-    const { yearsQuery } = useCategoriesContext();
-    const [area, { setCategoryYearFilter }] = useAreaSettingsContext();
+    const { yearsQuery } = useContext(CategoriesContext);
+    const [area, { setCategoryYearFilter }] = useContext(AreaSettingsContext);
     const search = route.useSearch();
     const navigate = useNavigate();
     const year = useCategoryYear();

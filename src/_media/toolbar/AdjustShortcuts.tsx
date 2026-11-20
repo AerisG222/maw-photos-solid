@@ -1,6 +1,6 @@
-import { Component } from "solid-js";
+import { Component, useContext } from "solid-js";
 
-import { useVisualEffectsContext } from "../contexts/VisualEffectsContext";
+import { VisualEffectsContext } from "../contexts/VisualEffectsContext";
 
 import ShortcutWrapper from "../../_components/shortcuts/ShortcutWrapper";
 
@@ -18,7 +18,7 @@ import ShortcutWrapper from "../../_components/shortcuts/ShortcutWrapper";
    which is the whole of the trick.
 */
 const AdjustShortcuts: Component = () => {
-    const [, { rotateClockwise, rotateCounterClockwise }] = useVisualEffectsContext();
+    const [, { rotateClockwise, rotateCounterClockwise }] = useContext(VisualEffectsContext);
 
     return (
         <>

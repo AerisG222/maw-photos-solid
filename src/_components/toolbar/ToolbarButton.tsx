@@ -1,6 +1,6 @@
-import { Component } from "solid-js";
+import { Component, useContext } from "solid-js";
 
-import { useAppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
+import { AppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
 
 import ShortcutWrapper from "../shortcuts/ShortcutWrapper";
 import Icon from "../icon/Icon";
@@ -18,7 +18,7 @@ interface Props {
 }
 
 const ToolbarButton: Component<Props> = props => {
-    const [state] = useAppSettingsContext();
+    const [state] = useContext(AppSettingsContext);
 
     /*
        The one way this button fires. A disabled <button> ignores clicks on its

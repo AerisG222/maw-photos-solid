@@ -1,9 +1,9 @@
 import { cleanup, render, screen } from "@solidjs/testing-library";
-import { Show } from "solid-js";
+import { Accessor, Show, useContext } from "solid-js";
 import { afterEach, describe, expect, test } from "vitest";
 
 import { FullscreenProvider } from "../../_contexts/FullscreenContext";
-import { useScrollContainer } from "./ScrollContainerContext";
+import { ScrollContainerContext } from "./ScrollContainerContext";
 import Layout from "./Layout";
 
 afterEach(cleanup);
@@ -17,10 +17,10 @@ describe("a page's content", () => {
        listing in the application was ever windowed.
     */
     test("can see the page's scroller", () => {
-        let scroller: ReturnType<typeof useScrollContainer> | undefined;
+        let scroller: Accessor<HTMLElement | undefined> | null | undefined;
 
         const Listing = () => {
-            scroller = useScrollContainer();
+            scroller = useContext(ScrollContainerContext);
 
             return <p>listing</p>;
         };

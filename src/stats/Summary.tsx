@@ -1,7 +1,7 @@
-import { Component, createMemo } from "solid-js";
+import { Component, createMemo, useContext } from "solid-js";
 import { getRouteApi } from "@tanstack/solid-router";
 
-import { useStatsContext } from "../_contexts/api/StatsContext";
+import { StatsContext } from "../_contexts/api/StatsContext";
 import { YearStat } from "../_models/YearStat";
 import { MediaTypeStat } from "../_models/MediaTypeStat";
 import { formatForMode, statbarMediaCountTitle } from "./_funcs";
@@ -21,7 +21,7 @@ const ViewCombined: Component = () => {
     const route = getRouteApi("/stats/summary");
     const search = route.useSearch();
     const navigate = route.useNavigate();
-    const { statsByYearQuery } = useStatsContext();
+    const { statsByYearQuery } = useContext(StatsContext);
 
     const searchType = () => search().type;
     const searchMode = () => search().mode;
@@ -135,10 +135,7 @@ const ViewCombined: Component = () => {
                 />
             }
         >
-            <QueryBoundary
-                errorTitle="Could not load statistics"
-                skeleton={<SkeletonChart />}
-            >
+            <QueryBoundary errorTitle="Could not load statistics" skeleton={<SkeletonChart />}>
                 <StatLayout>
                     <Header year={undefined} />
                     <div class="mb-2">

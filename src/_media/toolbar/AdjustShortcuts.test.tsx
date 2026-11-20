@@ -1,7 +1,12 @@
+import { useContext } from "solid-js";
 import { cleanup, render } from "@solidjs/testing-library";
 import { afterEach, describe, expect, test } from "vitest";
 
-import { ShortcutProvider, useShortcutContext } from "../../_contexts/ShortcutContext";
+import {
+    ShortcutProvider,
+    ShortcutContext,
+    type ShortcutContextValue
+} from "../../_contexts/ShortcutContext";
 import { VisualEffectsProvider } from "../contexts/VisualEffectsContext";
 import AdjustShortcuts from "./AdjustShortcuts";
 
@@ -15,10 +20,10 @@ import AdjustShortcuts from "./AdjustShortcuts";
    photograph is, and renders nothing at all.
 */
 const mount = () => {
-    let shortcuts!: ReturnType<typeof useShortcutContext>;
+    let shortcuts!: ShortcutContextValue;
 
     const Probe = () => {
-        shortcuts = useShortcutContext();
+        shortcuts = useContext(ShortcutContext);
 
         return <></>;
     };

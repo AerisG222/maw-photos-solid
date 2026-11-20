@@ -1,9 +1,9 @@
-import { For, Show, createEffect, createMemo, createSignal, untrack } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal, untrack, useContext } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
 import {
     currentScrollOffset,
-    useScrollContainer,
+    ScrollContainerContext,
     useScrollElement
 } from "../layout/ScrollContainerContext";
 import { chunkIntoRows, columnsFor } from "./_rows";
@@ -65,7 +65,7 @@ interface Props<T> {
    done for this, and paid for it anyway.
 */
 const ListingSurface = <T,>(props: Props<T>) => {
-    const scrollContainer = useScrollContainer();
+    const scrollContainer = useContext(ScrollContainerContext);
     const scrollElement = useScrollElement();
     const [width, setWidth] = createSignal(0);
     const [element, setElement] = createSignal<HTMLDivElement>();

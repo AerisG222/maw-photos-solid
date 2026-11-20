@@ -1,8 +1,9 @@
+import { useContext } from "solid-js";
 import { render } from "@solidjs/web";
 import { QueryClientProvider } from "@tanstack/solid-query";
 import { RouterProvider } from "@tanstack/solid-router";
 
-import { AuthProvider, useAuthContext } from "./_contexts/AuthContext";
+import { AuthProvider, AuthContext } from "./_contexts/AuthContext";
 import { createAppQueryClient } from "./_contexts/api/queryClient";
 import { createAppRouter } from "./_router/router";
 
@@ -28,7 +29,7 @@ const queryClient = createAppQueryClient();
    and guards can ask for a token from the very first navigation.
 */
 const AppRouter = () => {
-    const [auth, { getToken, login }] = useAuthContext();
+    const [auth, { getToken, login }] = useContext(AuthContext);
     const router = createAppRouter({
         queryClient,
         getToken,

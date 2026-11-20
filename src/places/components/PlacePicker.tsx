@@ -1,6 +1,15 @@
-import { Component, For, Match, Show, Switch, createMemo, createSignal } from "solid-js";
+import {
+    Component,
+    For,
+    Match,
+    Show,
+    Switch,
+    createMemo,
+    createSignal,
+    useContext
+} from "solid-js";
 
-import { usePlacesContext } from "../../_contexts/api/PlacesContext";
+import { PlacesContext } from "../../_contexts/api/PlacesContext";
 import { describePlaceAncestry, getPlaceKindName, Place, PlaceKind } from "../../_models/Place";
 import { Uuid } from "../../_models/Uuid";
 
@@ -31,7 +40,7 @@ interface Props {
    where a re-parent usually starts.
 */
 const PlacePicker: Component<Props> = props => {
-    const { placesQuery } = usePlacesContext();
+    const { placesQuery } = useContext(PlacesContext);
     const [term, setTerm] = createSignal("");
     const [search, setSearch] = createSignal("");
 

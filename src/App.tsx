@@ -1,6 +1,6 @@
-import { ParentComponent, Show } from "solid-js";
+import { ParentComponent, Show, useContext } from "solid-js";
 
-import { useFullscreenContext } from "./_contexts/FullscreenContext";
+import { FullscreenContext } from "./_contexts/FullscreenContext";
 
 import PrimaryNav from "./_components/primary-nav/PrimaryNav";
 import ShortcutDialog from "./_components/shortcuts/ShortcutDialog";
@@ -8,7 +8,7 @@ import AppErrorBoundary from "./_components/error/AppErrorBoundary";
 import Notices from "./_components/notice/Notices";
 
 const App: ParentComponent = props => {
-    const [fullscreen] = useFullscreenContext();
+    const [fullscreen] = useContext(FullscreenContext);
 
     return (
         <>

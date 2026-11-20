@@ -1,5 +1,5 @@
 import { createWindowSize } from "@solid-primitives/resize-observer";
-import { createContext, ParentComponent, useContext } from "solid-js";
+import { createContext, ParentComponent } from "solid-js";
 
 export interface WindowSizeState {
     readonly width: number;
@@ -23,6 +23,3 @@ export const WindowSizeProvider: ParentComponent = props => {
 
     return <WindowSizeContext value={[size, {}]}>{props.children}</WindowSizeContext>;
 };
-
-// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
-export const useWindowSizeContext = () => useContext(WindowSizeContext);

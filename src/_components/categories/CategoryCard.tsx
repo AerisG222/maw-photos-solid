@@ -1,12 +1,9 @@
-import { Component, For, Show } from "solid-js";
+import { Component, For, Show, useContext } from "solid-js";
 
 import { Category } from "../../_models/Category";
 import { linkOptions } from "@tanstack/solid-router";
 import { getMediaTeaserUrl } from "../../_models/utils/MediaUtils";
-import {
-    LabelArea,
-    useListingSettingsContext
-} from "../../_contexts/settings/ListingSettingsContext";
+import { LabelArea, ListingSettingsContext } from "../../_contexts/settings/ListingSettingsContext";
 
 import FavoriteBadge from "../listing/FavoriteBadge";
 import MediaTypeIcon from "../icon/MediaTypeIcon";
@@ -32,7 +29,7 @@ interface Props {
    now there is one store and the tile reads it.
 */
 const CategoryCard: Component<Props> = props => {
-    const [listing] = useListingSettingsContext();
+    const [listing] = useContext(ListingSettingsContext);
 
     const onClickFavorite = () =>
         props.setIsFavorite(props.category, !shownIsFavorite(props.category));

@@ -1,6 +1,6 @@
-import { Component } from "solid-js";
+import { Component, useContext } from "solid-js";
 
-import { useVisualEffectsContext } from "../contexts/VisualEffectsContext";
+import { VisualEffectsContext } from "../contexts/VisualEffectsContext";
 
 import Icon from "../../_components/icon/Icon";
 import Tooltip from "../../_components/tooltip/Tooltip";
@@ -19,7 +19,7 @@ import Tooltip from "../../_components/tooltip/Tooltip";
 */
 const AdjustControls: Component = () => {
     const [effects, { rotateClockwise, rotateCounterClockwise, flipHorizontal, flipVertical }] =
-        useVisualEffectsContext();
+        useContext(VisualEffectsContext);
 
     const button = (icon: string, label: string, active: boolean, onClick: () => void) => (
         <Tooltip

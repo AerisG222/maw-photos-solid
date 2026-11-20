@@ -1,4 +1,4 @@
-import { createContext, ParentComponent, useContext } from "solid-js";
+import { createContext, ParentComponent } from "solid-js";
 
 import type { CategoryFilters } from "../../categories/_search";
 import { CategoryViewModeIdType } from "../../_models/CategoryViewMode";
@@ -100,6 +100,3 @@ export const AreaSettingsProvider: ParentComponent = props => {
         </AreaSettingsContext>
     );
 };
-
-// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
-export const useAreaSettingsContext = () => useContext(AreaSettingsContext);

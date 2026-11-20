@@ -1,11 +1,11 @@
-import { Component, Show } from "solid-js";
+import { Component, Show, useContext } from "solid-js";
 
-import { useAuthContext } from "../_contexts/AuthContext";
+import { AuthContext } from "../_contexts/AuthContext";
 
 import BrandHeader from "../_components/brand/BrandHeader";
 
 const Login: Component = () => {
-    const [state, { login }] = useAuthContext();
+    const [state, { login }] = useContext(AuthContext);
 
     return (
         <>

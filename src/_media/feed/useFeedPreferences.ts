@@ -1,4 +1,5 @@
-import { useAreaSettingsContext } from "../../_contexts/settings/AreaSettingsContext";
+import { useContext } from "solid-js";
+import { AreaSettingsContext } from "../../_contexts/settings/AreaSettingsContext";
 import type { FeedListing } from "../../_contexts/settings/AreaSettingsContext";
 import type { LabelArea } from "../../_contexts/settings/ListingSettingsContext";
 import { MediaFilters } from "../../_models/MediaFilters";
@@ -22,7 +23,7 @@ export const useFeedPreferences = () => {
             setPersonFeedFilters,
             setPlaceFeedFilters
         }
-    ] = useAreaSettingsContext();
+    ] = useContext(AreaSettingsContext);
 
     return {
         rememberListing: (subject: FeedSubject, listing: FeedListing) =>

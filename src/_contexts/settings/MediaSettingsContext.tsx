@@ -1,4 +1,4 @@
-import { createContext, ParentComponent, useContext } from "solid-js";
+import { createContext, ParentComponent } from "solid-js";
 
 import { InspectorCardIdType, allInspectorCards } from "../../_models/InspectorCard";
 import { MapTypeIdType } from "../../_models/MapType";
@@ -77,6 +77,3 @@ export const MediaSettingsProvider: ParentComponent = props => {
         </MediaSettingsContext>
     );
 };
-
-// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
-export const useMediaSettingsContext = () => useContext(MediaSettingsContext);

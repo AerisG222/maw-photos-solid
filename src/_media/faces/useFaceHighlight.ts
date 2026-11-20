@@ -1,8 +1,8 @@
-import { Accessor, createMemo, createSignal, createEffect } from "solid-js";
+import { Accessor, createMemo, createSignal, createEffect, useContext } from "solid-js";
 
 import { peopleInFaces } from "./_peopleInFaces";
-import { useMediaContext } from "../../_contexts/api/MediaContext";
-import { usePeopleContext } from "../../_contexts/api/PeopleContext";
+import { MediaContext } from "../../_contexts/api/MediaContext";
+import { PeopleContext } from "../../_contexts/api/PeopleContext";
 import { DetectedFace } from "../../_models/DetectedFace";
 import { Media } from "../../_models/Media";
 import { Person } from "../../_models/Person";
@@ -32,8 +32,8 @@ export const useFaceHighlight = (
     // their own, so this hook is told rather than looking it up
     enabled: Accessor<boolean>
 ) => {
-    const { facesQuery } = useMediaContext();
-    const { peopleQuery } = usePeopleContext();
+    const { facesQuery } = useContext(MediaContext);
+    const { peopleQuery } = useContext(PeopleContext);
 
     const [hovered, setHovered] = createSignal<Uuid | undefined>();
     // touch has no hover, so a tap keeps a person highlighted until tapped again

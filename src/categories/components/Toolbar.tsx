@@ -1,6 +1,6 @@
-import { ParentComponent, Show, children } from "solid-js";
+import { ParentComponent, Show, children, useContext } from "solid-js";
 import { linkOptions } from "@tanstack/solid-router";
-import { useAreaSettingsContext } from "../../_contexts/settings/AreaSettingsContext";
+import { AreaSettingsContext } from "../../_contexts/settings/AreaSettingsContext";
 
 import { categoriesGrid, categoriesList } from "../_routes";
 
@@ -10,7 +10,7 @@ import ToolbarLayout from "../../_components/toolbar/ToolbarLayout";
 import { categoriesGridRoute, categoriesListRoute } from "../_routeTree";
 
 const Toolbar: ParentComponent = props => {
-    const [area, { setCategoriesView }] = useAreaSettingsContext();
+    const [area, { setCategoriesView }] = useContext(AreaSettingsContext);
 
     const c = children(() => props.children);
 

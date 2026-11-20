@@ -9,7 +9,7 @@ import {
 } from "@tanstack/solid-query";
 import { useInfiniteQuery, useQueries, useQuery } from "./_queryHooks";
 
-import { useAuthContext } from "../AuthContext";
+import { AuthContext } from "../AuthContext";
 import { queryKeys, queryKeyMatches } from "./_queryKeys";
 import {
     PlaceFilter,
@@ -96,7 +96,7 @@ export interface PlacesService {
 export const PlacesContext = createContext<PlacesService>();
 
 export const PlacesProvider: ParentComponent = props => {
-    const [authContext, { getToken }] = useAuthContext();
+    const [authContext, { getToken }] = useContext(AuthContext);
     const queryClient = useQueryClient();
 
     // every write answers with the place as it now stands, so a screen shows the
@@ -273,6 +273,3 @@ export const PlacesProvider: ParentComponent = props => {
         </PlacesContext>
     );
 };
-
-// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
-export const usePlacesContext = () => useContext(PlacesContext);

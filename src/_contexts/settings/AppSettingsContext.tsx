@@ -1,11 +1,4 @@
-import {
-    Accessor,
-    createContext,
-    createSignal,
-    onCleanup,
-    ParentComponent,
-    useContext
-} from "solid-js";
+import { Accessor, createContext, createSignal, onCleanup, ParentComponent } from "solid-js";
 
 import {
     DARK_SCHEME_QUERY,
@@ -87,6 +80,3 @@ export const AppSettingsProvider: ParentComponent = props => {
         </AppSettingsContext>
     );
 };
-
-// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
-export const useAppSettingsContext = () => useContext(AppSettingsContext);

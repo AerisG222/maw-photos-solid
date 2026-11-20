@@ -1,16 +1,16 @@
-import { Component, Show, createSignal, createEffect } from "solid-js";
+import { Component, Show, createSignal, createEffect, useContext } from "solid-js";
 import ListingSurface from "../_components/listing/ListingSurface";
 import { placeRowHeight } from "../_components/listing/_rows";
-import { useListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
+import { ListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
 import { getRouteApi } from "@tanstack/solid-router";
 
 import { placeLink } from "./_routes";
 import { PlacesSearch } from "./_search";
 import { feedLink } from "../_media/feed/_routes";
 import { useGoTo } from "../_media/services/_navigation";
-import { PlaceFilter, usePlacesContext } from "../_contexts/api/PlacesContext";
+import { PlaceFilter, PlacesContext } from "../_contexts/api/PlacesContext";
 import { suspending } from "../_contexts/api/_queryHooks";
-import { useAuthContext } from "../_contexts/AuthContext";
+import { AuthContext } from "../_contexts/AuthContext";
 import { isLeafPlace, Place } from "../_models/Place";
 import { isUuid, Uuid } from "../_models/Uuid";
 import { EAGER_THRESHOLD } from "../_models/utils/Constants";
@@ -55,9 +55,9 @@ const Browse: Component = () => {
     const params = route.useParams();
     const searchParams = route.useSearch();
     const navigate = route.useNavigate();
-    const [authContext] = useAuthContext();
-    const [listing] = useListingSettingsContext();
-    const { placesQuery, placeQuery } = usePlacesContext();
+    const [authContext] = useContext(AuthContext);
+    const [listing] = useContext(ListingSettingsContext);
+    const { placesQuery, placeQuery } = useContext(PlacesContext);
 
     // a route parameter matches on shape alone, so a typed url can hand this page
     // a segment that was never an id - treated as the root rather than requested

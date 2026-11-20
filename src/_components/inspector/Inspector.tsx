@@ -1,8 +1,8 @@
-import { Component, For, Show, Loading } from "solid-js";
+import { Component, For, Show, Loading, useContext } from "solid-js";
 import { Dynamic } from "@solidjs/web";
 
-import { useAuthContext } from "../../_contexts/AuthContext";
-import { useMediaSettingsContext } from "../../_contexts/settings/MediaSettingsContext";
+import { AuthContext } from "../../_contexts/AuthContext";
+import { MediaSettingsContext } from "../../_contexts/settings/MediaSettingsContext";
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
 import { InspectorCardIdType } from "../../_models/InspectorCard";
@@ -50,8 +50,8 @@ interface Props {
    simply never mounted there.
 */
 const Inspector: Component<Props> = props => {
-    const [authContext] = useAuthContext();
-    const [settings, { setInspectorOpen, toggleInspectorCard }] = useMediaSettingsContext();
+    const [authContext] = useContext(AuthContext);
+    const [settings, { setInspectorOpen, toggleInspectorCard }] = useContext(MediaSettingsContext);
     const { docked } = usePanelShape();
 
     const cards = () =>

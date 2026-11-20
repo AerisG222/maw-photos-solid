@@ -1,7 +1,7 @@
-import { Component, Match, Show, Switch, createMemo, createSignal } from "solid-js";
+import { Component, Match, Show, Switch, createMemo, createSignal, useContext } from "solid-js";
 
 import { ApiError, describeError } from "../../_contexts/api/ApiError";
-import { usePlacesContext } from "../../_contexts/api/PlacesContext";
+import { PlacesContext } from "../../_contexts/api/PlacesContext";
 import { newMediaSeed } from "../../_models/utils/MediaUtils";
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
@@ -49,7 +49,7 @@ type Browsing = "media" | "categories";
    as it exists, so a second try is one click rather than a re-open.
 */
 const PlaceCoverDialog: Component<Props> = props => {
-    const { placeMediaQuery, setCoverMutation, clearCoverMutation } = usePlacesContext();
+    const { placeMediaQuery, setCoverMutation, clearCoverMutation } = useContext(PlacesContext);
     const [browsing, setBrowsing] = createSignal<Browsing>("media");
     const [category, setCategory] = createSignal<Category>();
     const [favoritesOnly, setFavoritesOnly] = createSignal(false);

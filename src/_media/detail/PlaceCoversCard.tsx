@@ -1,7 +1,7 @@
-import { Component, For, Match, Show, Switch } from "solid-js";
+import { Component, For, Match, Show, Switch, useContext } from "solid-js";
 
 import { ApiError, describeError, getRefusalMessage } from "../../_contexts/api/ApiError";
-import { usePlacesContext } from "../../_contexts/api/PlacesContext";
+import { PlacesContext } from "../../_contexts/api/PlacesContext";
 import { getPlaceKindName, Place } from "../../_models/Place";
 import { Media } from "../../_models/Media";
 
@@ -27,7 +27,7 @@ interface Props {
    offers two.
 */
 const PlaceCoversCard: Component<Props> = props => {
-    const { mediaPlacesQuery, setCoverMutation } = usePlacesContext();
+    const { mediaPlacesQuery, setCoverMutation } = useContext(PlacesContext);
 
     const mediaId = () => props.activeMedia?.id;
     // eslint-disable-next-line solid/reactivity -- an accessor, and the query re-keys itself when the photo changes

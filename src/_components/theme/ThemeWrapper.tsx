@@ -1,9 +1,9 @@
-import { ParentComponent, children, createEffect } from "solid-js";
+import { ParentComponent, children, createEffect, useContext } from "solid-js";
 
-import { useAppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
+import { AppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
 
 const ThemeWrapper: ParentComponent = props => {
-    const [, { resolvedTheme }] = useAppSettingsContext();
+    const [, { resolvedTheme }] = useContext(AppSettingsContext);
     const c = children(() => props.children);
 
     // keep <html> matching the wrapper so the document background (and anything

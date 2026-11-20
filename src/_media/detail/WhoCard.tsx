@@ -1,7 +1,7 @@
-import { Component, For, Match, Show, Switch, createMemo } from "solid-js";
+import { Component, For, Match, Show, Switch, createMemo, useContext } from "solid-js";
 
-import { useMediaContext } from "../../_contexts/api/MediaContext";
-import { usePeopleContext } from "../../_contexts/api/PeopleContext";
+import { MediaContext } from "../../_contexts/api/MediaContext";
+import { PeopleContext } from "../../_contexts/api/PeopleContext";
 import { Media } from "../../_models/Media";
 import { feedLink } from "../feed/_routes";
 import { peopleInFaces } from "../faces/_peopleInFaces";
@@ -29,8 +29,8 @@ interface Props {
    counts.
 */
 const WhoCard: Component<Props> = props => {
-    const { facesQuery } = useMediaContext();
-    const { peopleQuery } = usePeopleContext();
+    const { facesQuery } = useContext(MediaContext);
+    const { peopleQuery } = useContext(PeopleContext);
 
     const mediaId = () => props.activeMedia?.id;
     // eslint-disable-next-line solid/reactivity -- an accessor, and the query re-keys itself when the photo changes

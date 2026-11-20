@@ -1,8 +1,8 @@
-import { Component, Show } from "solid-js";
+import { Component, Show, useContext } from "solid-js";
 
 import { Person } from "../../_models/Person";
 import { feedLink } from "../../_media/feed/_routes";
-import { useListingSettingsContext } from "../../_contexts/settings/ListingSettingsContext";
+import { ListingSettingsContext } from "../../_contexts/settings/ListingSettingsContext";
 
 import FavoriteBadge from "../../_components/listing/FavoriteBadge";
 import Icon from "../../_components/icon/Icon";
@@ -21,7 +21,7 @@ interface Props {
 }
 
 const PersonCard: Component<Props> = props => {
-    const [listing] = useListingSettingsContext();
+    const [listing] = useContext(ListingSettingsContext);
 
     // an absolute url under /assets, like every media file - so the service
     // worker attaches the bearer token the crop is protected by, and this stays

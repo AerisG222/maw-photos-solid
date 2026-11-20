@@ -1,4 +1,4 @@
-import { createContext, ParentComponent, useContext, createStore } from "solid-js";
+import { createContext, ParentComponent, createStore } from "solid-js";
 import { Writable } from "./_writable";
 
 export interface FullscreenState {
@@ -31,6 +31,3 @@ export const FullscreenProvider: ParentComponent = props => {
         <FullscreenContext value={[state, { setFullscreen }]}>{props.children}</FullscreenContext>
     );
 };
-
-// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
-export const useFullscreenContext = () => useContext(FullscreenContext);

@@ -1,3 +1,4 @@
+import { useContext } from "solid-js";
 import { cleanup, render, screen } from "@solidjs/testing-library";
 import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -23,12 +24,12 @@ vi.mock("./api/_configQueries", () => ({
     })
 }));
 
-import { AuthProvider, useAuthContext } from "./AuthContext";
+import { AuthProvider, AuthContext } from "./AuthContext";
 
 afterEach(cleanup);
 
 const Probe = () => {
-    const [auth] = useAuthContext();
+    const [auth] = useContext(AuthContext);
 
     return (
         <span data-testid="who">

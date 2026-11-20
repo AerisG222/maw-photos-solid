@@ -1,9 +1,9 @@
-import { flush } from "solid-js";
+import { flush, useContext } from "solid-js";
 import { render } from "@solidjs/testing-library";
 import { beforeEach, describe, expect, test } from "vitest";
 
 import { AllSettingsProvider } from "./AllSettingsProvider";
-import { defaultListingSettings, useListingSettingsContext } from "./ListingSettingsContext";
+import { defaultListingSettings, ListingSettingsContext } from "./ListingSettingsContext";
 import { KEY_SETTINGS_V2_LISTING, KEY_SETTINGS_V2_MIGRATED } from "./_storage";
 
 const mount = <T,>(use: () => T): T => {
@@ -30,7 +30,7 @@ describe("the listing settings", () => {
     });
 
     test("what is written is what is read back", () => {
-        const [settings, actions] = mount(useListingSettingsContext);
+        const [settings, actions] = mount(() => useContext(ListingSettingsContext));
 
         actions.setShowLabels("people", false);
         flush();
@@ -42,13 +42,13 @@ describe("the listing settings", () => {
     });
 
     test("labels turned off in one area leave the others alone, and survive a reload", () => {
-        const [settings, actions] = mount(useListingSettingsContext);
+        const [settings, actions] = mount(() => useContext(ListingSettingsContext));
 
         actions.setShowLabels("places", false);
 
         flush();
         expect(settings.labels).toEqual({ ...defaultListingSettings.labels, places: false });
-        expect(mount(useListingSettingsContext)[0].labels.places).toBe(false);
+        expect(mount(() => useContext(ListingSettingsContext))[0].labels.places).toBe(false);
     });
 
     describe("from when there was one choice for all of them", () => {
@@ -62,7 +62,7 @@ describe("the listing settings", () => {
                 JSON.stringify({ showLabels: false, peopleSort: "mediaCount" })
             );
 
-            const [settings] = mount(useListingSettingsContext);
+            const [settings] = mount(() => useContext(ListingSettingsContext));
 
             expect(settings.labels).toEqual({
                 categories: false,

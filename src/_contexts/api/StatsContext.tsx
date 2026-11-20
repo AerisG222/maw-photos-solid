@@ -7,7 +7,7 @@ import { Accessor, createContext, ParentComponent, useContext } from "solid-js";
 */
 import { UseQueryResult, useQuery } from "@tanstack/solid-query";
 
-import { useAuthContext } from "../AuthContext";
+import { AuthContext } from "../AuthContext";
 import { statsByYearQueryOptions, statsForYearQueryOptions } from "./_statsQueries";
 import { YearStat } from "../../_models/YearStat";
 import { CategoryStat } from "../../_models/CategoryStat";
@@ -21,7 +21,7 @@ export interface StatsService {
 export const StatsContext = createContext<StatsService>();
 
 export const StatsProvider: ParentComponent = props => {
-    const [authContext, { getToken }] = useAuthContext();
+    const [authContext, { getToken }] = useContext(AuthContext);
 
     const statsByYearQuery = () =>
         useQuery(() => ({
@@ -41,6 +41,3 @@ export const StatsProvider: ParentComponent = props => {
         </StatsContext>
     );
 };
-
-// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
-export const useStatsContext = () => useContext(StatsContext);

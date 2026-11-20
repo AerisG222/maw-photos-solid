@@ -1,6 +1,6 @@
-import { Component, Show, createEffect } from "solid-js";
-import { useMediaSettingsContext } from "../_contexts/settings/MediaSettingsContext";
-import { useAppSettingsContext } from "../_contexts/settings/AppSettingsContext";
+import { Component, Show, createEffect, useContext } from "solid-js";
+import { MediaSettingsContext } from "../_contexts/settings/MediaSettingsContext";
+import { AppSettingsContext } from "../_contexts/settings/AppSettingsContext";
 
 import { MediaViewMap } from "../_models/MediaView";
 import { useCategoryMapServices } from "./hooks/useCategoryMapServices";
@@ -10,8 +10,8 @@ import CategoryFilterMenu from "./components/CategoryFilterMenu";
 import ViewMap from "../_media/ViewMap";
 
 const Map: Component = () => {
-    const [media, { setMapType, setMapZoom, setMapShowPath }] = useMediaSettingsContext();
-    const [, { resolvedTheme }] = useAppSettingsContext();
+    const [media, { setMapType, setMapZoom, setMapShowPath }] = useContext(MediaSettingsContext);
+    const [, { resolvedTheme }] = useContext(AppSettingsContext);
     const { mediaService, slideshowService, isLoading, loadError, retryLoad } =
         useCategoryMapServices(MediaViewMap);
 

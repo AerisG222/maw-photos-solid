@@ -1,9 +1,9 @@
-import { Component, Show } from "solid-js";
+import { Component, Show, useContext } from "solid-js";
 import { Dialog as KobalteDialog } from "@kobalte/core/dialog";
 
 import { Media } from "../_models/Media";
 import { getMainMediaUrl } from "../_models/utils/MediaUtils";
-import { useConfigContext } from "../_contexts/api/ConfigContext";
+import { ConfigContext } from "../_contexts/api/ConfigContext";
 
 import Icon from "../_components/icon/Icon";
 
@@ -21,7 +21,7 @@ interface Props {
    in bulk edit's preview.
 */
 const MapMediaPreview: Component<Props> = props => {
-    const { getScalesForMain } = useConfigContext();
+    const { getScalesForMain } = useContext(ConfigContext);
 
     return (
         <KobalteDialog

@@ -1,7 +1,7 @@
-import { Component } from "solid-js";
+import { Component, useContext } from "solid-js";
 
 import { defaultVisualEffects } from "../contexts/VisualEffectsContext";
-import { useVisualEffectsContext } from "../contexts/VisualEffectsContext";
+import { VisualEffectsContext } from "../contexts/VisualEffectsContext";
 
 import AdjustControls from "./AdjustControls";
 import EffectsResetButton from "./EffectsResetButton";
@@ -20,7 +20,7 @@ const EffectsCard: Component = () => {
             setInvert,
             setHueRotate
         }
-    ] = useVisualEffectsContext();
+    ] = useContext(VisualEffectsContext);
 
     return (
         <>

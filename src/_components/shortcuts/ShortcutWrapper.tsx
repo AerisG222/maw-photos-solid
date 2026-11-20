@@ -6,11 +6,12 @@ import {
     getOwner,
     onCleanup,
     createEffect,
-    runWithOwner
+    runWithOwner,
+    useContext
 } from "solid-js";
 import { createShortcut } from "@solid-primitives/keyboard";
 
-import { useShortcutContext } from "../../_contexts/ShortcutContext";
+import { ShortcutContext } from "../../_contexts/ShortcutContext";
 import { isEditableTarget } from "./_util";
 
 interface Props {
@@ -22,7 +23,7 @@ interface Props {
 
 const ShortcutWrapper: ParentComponent<Props> = props => {
     const c = children(() => props.children);
-    const [, { addShortcut, removeShortcut }] = useShortcutContext();
+    const [, { addShortcut, removeShortcut }] = useContext(ShortcutContext);
     let id: string | undefined = undefined;
 
     const clearShortcut = () => {

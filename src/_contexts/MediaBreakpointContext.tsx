@@ -1,4 +1,4 @@
-import { createContext, ParentComponent, useContext } from "solid-js";
+import { createContext, ParentComponent } from "solid-js";
 import { createBreakpoints } from "@solid-primitives/media";
 
 /*
@@ -62,6 +62,3 @@ export const MediaBreakpointProvider: ParentComponent = props => {
         </MediaBreakpointContext>
     );
 };
-
-// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
-export const useMediaBreakpointContext = () => useContext(MediaBreakpointContext);

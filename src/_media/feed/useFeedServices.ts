@@ -1,10 +1,11 @@
+import { useContext } from "solid-js";
 import { useSearch } from "@tanstack/solid-router";
 
 import { awaitQueries } from "../../_contexts/api/_queryHooks";
-import { useClansContext } from "../../_contexts/api/ClansContext";
-import { usePeopleContext } from "../../_contexts/api/PeopleContext";
-import { usePlacesContext } from "../../_contexts/api/PlacesContext";
-import { useMediaSettingsContext } from "../../_contexts/settings/MediaSettingsContext";
+import { ClansContext } from "../../_contexts/api/ClansContext";
+import { PeopleContext } from "../../_contexts/api/PeopleContext";
+import { PlacesContext } from "../../_contexts/api/PlacesContext";
+import { MediaSettingsContext } from "../../_contexts/settings/MediaSettingsContext";
 import { MediaView } from "../../_models/MediaView";
 import { SlideshowService } from "../services/SlideshowService";
 import { feedGridLink, FeedSearch } from "./_routes";
@@ -19,11 +20,11 @@ import { MediaTypeFilter } from "../../_models/MediaFilters";
 export const useFeedServices = (view: MediaView) => {
     const goTo = useGoTo();
     const params = useMediaParams();
-    const [mediaSettings] = useMediaSettingsContext();
+    const [mediaSettings] = useContext(MediaSettingsContext);
     const { rememberFilters, rememberShuffle } = useFeedPreferences();
-    const { personMediaQuery } = usePeopleContext();
-    const { clanMediaQuery } = useClansContext();
-    const { placeMediaQuery } = usePlacesContext();
+    const { personMediaQuery } = useContext(PeopleContext);
+    const { clanMediaQuery } = useContext(ClansContext);
+    const { placeMediaQuery } = useContext(PlacesContext);
 
     const subject = useFeedSubject();
     const { personId, clanId, placeId, isClan, isPlace, favoritesOnly, mediaType } = subject;

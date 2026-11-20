@@ -1,7 +1,7 @@
-import { createMemo } from "solid-js";
+import { createMemo, useContext } from "solid-js";
 import { getRouteApi } from "@tanstack/solid-router";
 
-import { useAreaSettingsContext } from "../../_contexts/settings/AreaSettingsContext";
+import { AreaSettingsContext } from "../../_contexts/settings/AreaSettingsContext";
 import { MediaFilters, countMediaFilters, validateMediaFilters } from "../../_models/MediaFilters";
 import { useGoTo } from "../../_media/services/_navigation";
 
@@ -16,7 +16,7 @@ const route = getRouteApi("/categories/$categoryYear/$categorySlug");
 export const useCategoryMediaFilters = () => {
     const search = route.useSearch();
     const goTo = useGoTo();
-    const [, { setCategoryMediaFilters }] = useAreaSettingsContext();
+    const [, { setCategoryMediaFilters }] = useContext(AreaSettingsContext);
     /*
        Validated again here because the router's answer is not the validator's: it
        lays the result over the raw query string, so a value the validator dropped

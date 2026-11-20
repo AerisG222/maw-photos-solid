@@ -1,4 +1,12 @@
-import { Component, createSignal, onCleanup, onSettled, Show, createEffect } from "solid-js";
+import {
+    Component,
+    createSignal,
+    onCleanup,
+    onSettled,
+    Show,
+    createEffect,
+    useContext
+} from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { useRouter } from "@tanstack/solid-router";
 import { useGoTo } from "./services/_navigation";
@@ -9,8 +17,8 @@ import { IMediaService } from "./services/IMediaService";
 import { MediaViewGrid } from "../_models/MediaView";
 import { favoriteSetter } from "../_models/utils/FavoriteUtils";
 import { Media } from "../_models/Media";
-import { useMediaContext } from "../_contexts/api/MediaContext";
-import { useFullscreenContext } from "../_contexts/FullscreenContext";
+import { MediaContext } from "../_contexts/api/MediaContext";
+import { FullscreenContext } from "../_contexts/FullscreenContext";
 import { isEditableTarget } from "../_components/shortcuts/_util";
 import { escapeAction } from "./_escape";
 
@@ -84,7 +92,7 @@ const ViewGrid: Component<Props> = props => {
         view: MediaViewGrid
     });
 
-    const { setIsFavoriteMutation } = useMediaContext();
+    const { setIsFavoriteMutation } = useContext(MediaContext);
     /*
        The enlarged photograph reads its pixels for the histogram card, which can
        now be opened here - a plain variable would notify nobody when it is set.
@@ -93,7 +101,7 @@ const ViewGrid: Component<Props> = props => {
         HTMLImageElement | HTMLVideoElement | undefined
     >();
     const [absoluteDivStyle, setAbsoluteDivStyle] = createSignal({});
-    const [fullscreen, { setFullscreen }] = useFullscreenContext();
+    const [fullscreen, { setFullscreen }] = useContext(FullscreenContext);
     const goTo = useGoTo();
     const router = useRouter();
 

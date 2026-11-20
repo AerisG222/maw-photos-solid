@@ -6,11 +6,12 @@ import {
     Show,
     Switch,
     createMemo,
-    createEffect
+    createEffect,
+    useContext
 } from "solid-js";
 
 import { describeError } from "../../_contexts/api/ApiError";
-import { useMediaContext } from "../../_contexts/api/MediaContext";
+import { MediaContext } from "../../_contexts/api/MediaContext";
 import {
     describeRestrictionProblem,
     getRestrictionProblems
@@ -38,7 +39,7 @@ interface Props {
 */
 const AccessCard: Component<Props> = props => {
     const { rolesQuery, mediaRolesQuery, setMediaRolesMutation, clearMediaRolesMutation } =
-        useMediaContext();
+        useContext(MediaContext);
 
     const roles = rolesQuery();
     // eslint-disable-next-line solid/reactivity -- an accessor handed to a query factory, which reads it inside its own tracked options

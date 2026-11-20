@@ -1,6 +1,6 @@
-import { Component, For, Match, Show, Switch, createMemo } from "solid-js";
+import { Component, For, Match, Show, Switch, createMemo, useContext } from "solid-js";
 
-import { usePlacesContext } from "../../_contexts/api/PlacesContext";
+import { PlacesContext } from "../../_contexts/api/PlacesContext";
 import { getMediaTeaserUrl } from "../../_models/utils/MediaUtils";
 import { getThumbnailSize, ThumbnailSizeSmall } from "../../_models/ThumbnailSize";
 import { Category } from "../../_models/Category";
@@ -27,7 +27,7 @@ interface Props {
    takes two clicks, where scrolling for it takes hundreds.
 */
 const PlaceCoverCategories: Component<Props> = props => {
-    const { placeCategoriesQuery } = usePlacesContext();
+    const { placeCategoriesQuery } = useContext(PlacesContext);
 
     const placeId = () => props.placeId;
     const favoritesOnly = () => props.favoritesOnly;

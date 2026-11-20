@@ -1,7 +1,5 @@
-import {
-    LabelArea,
-    useListingSettingsContext
-} from "../../_contexts/settings/ListingSettingsContext";
+import { useContext } from "solid-js";
+import { LabelArea, ListingSettingsContext } from "../../_contexts/settings/ListingSettingsContext";
 import { ThumbnailSizeDefault, getThumbnailSize } from "../../_models/ThumbnailSize";
 import { categoryRowHeight } from "../listing/_rows";
 
@@ -13,7 +11,7 @@ export const useCategoryRowHeight = (
     area: LabelArea | (() => LabelArea),
     options?: { hideYear?: boolean }
 ) => {
-    const [listing] = useListingSettingsContext();
+    const [listing] = useContext(ListingSettingsContext);
     const labelArea = typeof area === "function" ? area : () => area;
 
     return () =>

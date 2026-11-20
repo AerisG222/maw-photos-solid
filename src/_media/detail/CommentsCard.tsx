@@ -1,7 +1,7 @@
-import { Component, For, Show, createSignal } from "solid-js";
+import { Component, For, Show, createSignal, useContext } from "solid-js";
 
 import { afterSuccess } from "../../_contexts/api/afterSuccess";
-import { useMediaContext } from "../../_contexts/api/MediaContext";
+import { MediaContext } from "../../_contexts/api/MediaContext";
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
 
@@ -11,7 +11,7 @@ interface Props {
 }
 
 const CommentsCard: Component<Props> = props => {
-    const { commentsQuery, addCommentMutation } = useMediaContext();
+    const { commentsQuery, addCommentMutation } = useContext(MediaContext);
     /*
        What is typed, for this photo: empty again on stepping to another one,
        so a half-written comment is never posted beneath the wrong photo.

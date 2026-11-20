@@ -1,7 +1,7 @@
-import { createMemo } from "solid-js";
+import { createMemo, useContext } from "solid-js";
 import { getRouteApi } from "@tanstack/solid-router";
 
-import { useAreaSettingsContext } from "../_contexts/settings/AreaSettingsContext";
+import { AreaSettingsContext } from "../_contexts/settings/AreaSettingsContext";
 import { useGoTo } from "../_media/services/_navigation";
 import { MediaFilters, countMediaFilters, validateMediaFilters } from "../_models/MediaFilters";
 
@@ -16,7 +16,7 @@ const route = getRouteApi("/search");
 export const useSearchFilters = () => {
     const search = route.useSearch();
     const goTo = useGoTo();
-    const [, { setSearchFilters }] = useAreaSettingsContext();
+    const [, { setSearchFilters }] = useContext(AreaSettingsContext);
     // validated again - see useCategoryMediaFilters
     const filters = createMemo(() =>
         validateMediaFilters(search() as unknown as Record<string, unknown>)

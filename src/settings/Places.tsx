@@ -1,7 +1,7 @@
-import { Component } from "solid-js";
+import { Component, useContext } from "solid-js";
 
-import { useAreaSettingsContext } from "../_contexts/settings/AreaSettingsContext";
-import { useListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
+import { AreaSettingsContext } from "../_contexts/settings/AreaSettingsContext";
+import { ListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
 
 import MediaFilterOptions from "../_components/filters/MediaFilterOptions";
 import Panel from "./components/Panel";
@@ -12,8 +12,8 @@ import Layout from "../_components/layout/Layout";
 
 const ViewPlaces: Component = () => {
     const [area, { setPlaceFeedListing, setPlaceFeedShuffle, setPlaceFeedFilters }] =
-        useAreaSettingsContext();
-    const [listing, { setShowLabels }] = useListingSettingsContext();
+        useContext(AreaSettingsContext);
+    const [listing, { setShowLabels }] = useContext(ListingSettingsContext);
 
     return (
         <Layout toolbar={<Toolbar />} title="Places">

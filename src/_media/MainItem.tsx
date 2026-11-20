@@ -1,15 +1,15 @@
-import { Component, createSignal, Match, Show, Switch } from "solid-js";
+import { Component, createSignal, Match, Show, Switch, useContext } from "solid-js";
 
 import { Media } from "../_models/Media";
-import { useListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
+import { ListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
 import {
     useResetEffectsOnMediaChange,
-    useVisualEffectsContext
+    VisualEffectsContext
 } from "./contexts/VisualEffectsContext";
 import { createPanZoom } from "./_panZoom";
 import { SWIPE_DIRECTION, SWIPE_LEFT, SWIPE_RIGHT, swipe } from "../_directives/Swipe";
 import { tap } from "../_directives/Tap";
-import { useConfigContext } from "../_contexts/api/ConfigContext";
+import { ConfigContext } from "../_contexts/api/ConfigContext";
 import { getMainMediaUrl } from "../_models/utils/MediaUtils";
 
 import MainPhoto from "./MainPhoto";
@@ -30,13 +30,13 @@ interface Props {
 }
 
 const MainItem: Component<Props> = props => {
-    const [listing] = useListingSettingsContext();
-    const [, { getFilterStyles, getTransformStyles }] = useVisualEffectsContext();
+    const [listing] = useContext(ListingSettingsContext);
+    const [, { getFilterStyles, getTransformStyles }] = useContext(VisualEffectsContext);
 
     // a rotation or a sepia belongs to the photograph it was applied to, and
     // should not follow you to the next one - see the note in the context
     useResetEffectsOnMediaChange(() => props.media.id);
-    const { getScalesForMain } = useConfigContext();
+    const { getScalesForMain } = useContext(ConfigContext);
 
     // the element itself, which is the only thing that knows the source
     // dimensions the face boxes are expressed against

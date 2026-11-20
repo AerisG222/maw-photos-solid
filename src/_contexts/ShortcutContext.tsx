@@ -1,4 +1,4 @@
-import { ParentComponent, createContext, useContext, createStore } from "solid-js";
+import { ParentComponent, createContext, createStore } from "solid-js";
 import { Writable } from "./_writable";
 
 export interface ShortcutInfo {
@@ -108,6 +108,3 @@ export const ShortcutProvider: ParentComponent = props => {
         </ShortcutContext>
     );
 };
-
-// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
-export const useShortcutContext = () => useContext(ShortcutContext);

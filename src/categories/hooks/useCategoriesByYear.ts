@@ -1,10 +1,10 @@
-import { createMemo, mapArray } from "solid-js";
+import { createMemo, mapArray, useContext } from "solid-js";
 
 import { Category } from "../../_models/Category";
-import { useCategoriesContext } from "../../_contexts/api/CategoriesContext";
+import { CategoriesContext } from "../../_contexts/api/CategoriesContext";
 import { Uuid } from "../../_models/Uuid";
 import { suspending } from "../../_contexts/api/_queryHooks";
-import { useMediaContext } from "../../_contexts/api/MediaContext";
+import { MediaContext } from "../../_contexts/api/MediaContext";
 import { countCategoryFilters, filterCategories } from "../_filters";
 import { useCleanCategoriesSearch } from "./useCategoryFilters";
 import { useCategoryYear } from "./useCategoryYear";
@@ -17,8 +17,8 @@ export const useCategoriesByYear = () => {
         categoriesForAllYearsQuery,
         categoriesWithoutGpsForAllYearsQuery,
         setIsFavoriteMutation
-    } = useCategoriesContext();
-    const { restrictedMediaQuery } = useMediaContext();
+    } = useContext(CategoriesContext);
+    const { restrictedMediaQuery } = useContext(MediaContext);
 
     const years = yearsQuery();
 

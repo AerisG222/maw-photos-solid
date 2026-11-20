@@ -1,6 +1,6 @@
-import { Component, Show, createSignal, createEffect } from "solid-js";
+import { Component, Show, createSignal, createEffect, useContext } from "solid-js";
 
-import { useScrollContainer } from "../layout/ScrollContainerContext";
+import { ScrollContainerContext } from "../layout/ScrollContainerContext";
 
 import Loading from "../loading/Loading";
 
@@ -30,7 +30,7 @@ interface Props {
    go on for as long as the server kept failing. What is already listed stays.
 */
 const LoadMore: Component<Props> = props => {
-    const scroller = useScrollContainer();
+    const scroller = useContext(ScrollContainerContext);
     const [marker, setMarker] = createSignal<HTMLElement>();
     const [isNearEnd, setIsNearEnd] = createSignal(false);
 

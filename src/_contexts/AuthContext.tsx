@@ -5,7 +5,6 @@ import {
     onCleanup,
     ParentComponent,
     Show,
-    useContext,
     createStore
 } from "solid-js";
 import { Auth0Client, createAuth0Client, User } from "@auth0/auth0-spa-js";
@@ -234,9 +233,6 @@ export const AuthProvider: ParentComponent = props => {
         </Show>
     );
 };
-
-// Solid 2 throws ContextNotFoundError, naming the context, when no provider is above
-export const useAuthContext = () => useContext(AuthContext);
 
 function isRedirect(url: string) {
     const [, query] = url.split("?");

@@ -1,6 +1,6 @@
-import { Component, Show } from "solid-js";
+import { Component, Show, useContext } from "solid-js";
 
-import { useAuthContext } from "../../_contexts/AuthContext";
+import { AuthContext } from "../../_contexts/AuthContext";
 import type { CategoryFilters } from "../../categories/_search";
 
 import Checkbox from "../input/Checkbox";
@@ -12,7 +12,7 @@ interface Props {
 }
 
 const CategoryFilterOptions: Component<Props> = props => {
-    const [state] = useAuthContext();
+    const [state] = useContext(AuthContext);
 
     return (
         <>

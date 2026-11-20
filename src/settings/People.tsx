@@ -1,7 +1,7 @@
-import { Component } from "solid-js";
+import { Component, useContext } from "solid-js";
 
-import { useAreaSettingsContext } from "../_contexts/settings/AreaSettingsContext";
-import { useListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
+import { AreaSettingsContext } from "../_contexts/settings/AreaSettingsContext";
+import { ListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
 import { allPersonSorts } from "../_models/PersonSort";
 
 import Checkbox from "../_components/input/Checkbox";
@@ -17,8 +17,8 @@ const ViewPeople: Component = () => {
     const [
         area,
         { setPersonFeedListing, setPersonFeedShuffle, setPeopleFavoritesOnly, setPersonFeedFilters }
-    ] = useAreaSettingsContext();
-    const [listing, { setShowLabels, setPeopleSort }] = useListingSettingsContext();
+    ] = useContext(AreaSettingsContext);
+    const [listing, { setShowLabels, setPeopleSort }] = useContext(ListingSettingsContext);
 
     return (
         <Layout toolbar={<Toolbar />} title="People">

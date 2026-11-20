@@ -1,11 +1,19 @@
-import { Component, createMemo, createSignal, onSettled, Show, createEffect } from "solid-js";
+import {
+    Component,
+    createMemo,
+    createSignal,
+    onSettled,
+    Show,
+    createEffect,
+    useContext
+} from "solid-js";
 import { Category } from "../../_models/Category";
-import { useMediaSettingsContext } from "../../_contexts/settings/MediaSettingsContext";
-import { useAppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
+import { MediaSettingsContext } from "../../_contexts/settings/MediaSettingsContext";
+import { AppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
 import { ResolvedThemeIdType, ThemeDark } from "../../_models/Theme";
 import { Media } from "../../_models/Media";
 import { GpsCoordinate } from "../../_models/GpsCoordinate";
-import { useMediaContext } from "../../_contexts/api/MediaContext";
+import { MediaContext } from "../../_contexts/api/MediaContext";
 import { getGoogleMapsUrl } from "../../_models/utils/GpsUtils";
 
 import Icon from "../../_components/icon/Icon";
@@ -17,7 +25,7 @@ interface Props {
 
 // a map takes its color scheme only when made, so a new theme means a new map
 const MinimapCard: Component<Props> = props => {
-    const [, { resolvedTheme }] = useAppSettingsContext();
+    const [, { resolvedTheme }] = useContext(AppSettingsContext);
 
     return (
         <Show when={resolvedTheme()} keyed>
@@ -33,8 +41,8 @@ const MinimapCard: Component<Props> = props => {
 };
 
 const Minimap: Component<Props & { theme: ResolvedThemeIdType }> = props => {
-    const { gpsQuery } = useMediaContext();
-    const [media, { setMapType, setMapZoom }] = useMediaSettingsContext();
+    const { gpsQuery } = useContext(MediaContext);
+    const [media, { setMapType, setMapZoom }] = useContext(MediaSettingsContext);
 
     // eslint-disable-next-line solid/reactivity -- an accessor handed to a query factory, which reads it inside its own tracked options
     const gps = gpsQuery(() => props.activeMedia!.id);
