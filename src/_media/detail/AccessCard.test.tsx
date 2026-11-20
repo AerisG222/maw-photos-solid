@@ -1,39 +1,36 @@
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
-import { createRoot, createSignal, createStore, flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { Media } from "../../_models/Media";
 import { Uuid } from "../../_models/Uuid";
-import { MediaContext } from "../../_contexts/api/MediaContext";
+import { queryKeys } from "../../_contexts/api/_queryKeys";
+import { ApiProvider, answering, testQueryClient } from "../../_testing/api";
 import AccessCard from "./AccessCard";
 
 /*
-   The restriction stood in for the way solid-query 6 answers: one store for
-   its data, each new answer reconciled into it. So stepping between two
-   unrestricted photos changes nothing the card can see in the answer.
+   The roles there are, and each photo's restriction, as the cache holds them.
+   solid-query 6 reconciles each new answer into one store, so stepping between
+   two unrestricted photos changes nothing the card can see in the answer.
 */
-const [answer] = createRoot(() => createStore({ roles: [] as string[] }));
+const unrestricted = (...ids: string[]) => {
+    const client = testQueryClient();
 
-const mutation = () => ({ isPending: false, error: null, reset: vi.fn(), mutate: vi.fn() });
+    client.setQueryData(queryKeys.roles.all(), ["admin", "friend", "family"]);
 
-const mediaService = {
-    rolesQuery: () => ({
-        isSuccess: true,
-        isError: false,
-        data: ["admin", "friend", "family"]
-    }),
-    mediaRolesQuery: () => ({
-        isSuccess: true,
-        isError: false,
-        get data() {
-            return answer.roles;
-        }
-    }),
-    setMediaRolesMutation: mutation(),
-    clearMediaRolesMutation: mutation()
-} as never;
+    for (const id of ids) {
+        client.setQueryData(queryKeys.media.roles(id as Uuid), []);
+    }
 
-afterEach(cleanup);
+    answering(path => (path === "roles" ? ["admin", "friend", "family"] : []));
+
+    return client;
+};
+
+afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+});
 
 const media = (id: string) => ({ id: id as Uuid }) as unknown as Media;
 
@@ -44,10 +41,12 @@ describe("who may see the photo", () => {
     test("starts again on another photo, even where neither is restricted", () => {
         const [active, setActive] = createSignal(media("a"));
 
+        const client = unrestricted("a", "b");
+
         render(() => (
-            <MediaContext value={mediaService}>
+            <ApiProvider client={client}>
                 <AccessCard activeMedia={active()} />
-            </MediaContext>
+            </ApiProvider>
         ));
         flush();
 

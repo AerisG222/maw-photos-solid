@@ -1,13 +1,11 @@
 import { cleanup, render, waitFor } from "@solidjs/testing-library";
-import { createSignal, useContext } from "solid-js";
-import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
+import { createSignal } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { AuthContext } from "../AuthContext";
-import { CategoriesContext, CategoriesProvider } from "./CategoriesContext";
-import { MediaContext, MediaProvider } from "./MediaContext";
+import { useCategoriesWithoutGpsForYear, useCategoryRoles, useCategorySearch } from "./categories";
+import { useCategoryRestrictions, useMedia } from "./media";
 import { Uuid } from "../../_models/Uuid";
-import { signedIn } from "../../_testing/auth";
+import { ApiProvider } from "../../_testing/api";
 
 /*
    A query whose key comes from an accessor asks for exactly what that key
@@ -58,15 +56,9 @@ const mount = (ask: () => void) => {
     };
 
     render(() => (
-        <QueryClientProvider client={new QueryClient()}>
-            <AuthContext value={signedIn()}>
-                <CategoriesProvider>
-                    <MediaProvider>
-                        <Probe />
-                    </MediaProvider>
-                </CategoriesProvider>
-            </AuthContext>
-        </QueryClientProvider>
+        <ApiProvider>
+            <Probe />
+        </ApiProvider>
     ));
 };
 
@@ -78,7 +70,7 @@ describe("a query keyed by an accessor", () => {
         answering({ results: [], hasMoreResults: false, nextOffset: 0 });
 
         mount(() => {
-            useContext(CategoriesContext).categorySearchQuery(signal("beach"), signal({ f: true }));
+            useCategorySearch(signal("beach"), signal({ f: true }));
         });
 
         await askedFor("categories/search?s=beach&o=0&f=true");
@@ -88,7 +80,7 @@ describe("a query keyed by an accessor", () => {
         answering([]);
 
         mount(() => {
-            useContext(CategoriesContext).categoriesWithoutGpsForYearQuery(signal(2019));
+            useCategoriesWithoutGpsForYear(signal(2019));
         });
 
         await askedFor("2019");
@@ -98,7 +90,7 @@ describe("a query keyed by an accessor", () => {
         answering([]);
 
         mount(() => {
-            useContext(CategoriesContext).categoryRolesQuery(signal<Uuid | undefined>(ID));
+            useCategoryRoles(signal<Uuid | undefined>(ID));
         });
 
         await askedFor(ID);
@@ -108,7 +100,7 @@ describe("a query keyed by an accessor", () => {
         answering({});
 
         mount(() => {
-            useContext(MediaContext).mediaQuery(signal<Uuid>(ID));
+            useMedia(signal<Uuid>(ID));
         });
 
         await askedFor(ID);
@@ -118,7 +110,7 @@ describe("a query keyed by an accessor", () => {
         answering([]);
 
         mount(() => {
-            useContext(MediaContext).categoryRestrictionsQuery(signal<Uuid | undefined>(ID));
+            useCategoryRestrictions(signal<Uuid | undefined>(ID));
         });
 
         await askedFor(ID);

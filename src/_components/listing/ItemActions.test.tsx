@@ -10,22 +10,23 @@ import ItemActions from "./ItemActions";
 import { AllSettingsProvider } from "../../_contexts/settings/AllSettingsProvider";
 import { defaultAppSettings } from "../../_contexts/settings/_state";
 import { KEY_SETTINGS_V2_APP, KEY_SETTINGS_V2_MIGRATED } from "../../_contexts/settings/_storage";
-import { CategoriesContext } from "../../_contexts/api/CategoriesContext";
-
-const fetched: string[] = [];
+import { ApiProvider, answering } from "../../_testing/api";
 
 /*
-   `fetchFile` is the authorized fetch - every asset is behind a bearer token,
-   which is why a share cannot simply hand over a link to one.
+   The assets asked for, with the token each was asked with - every asset is
+   behind a bearer token, which is why a share cannot simply hand over a link
+   to one.
 */
-const categoriesService = {
-    downloadFile: () => Promise.resolve(),
-    fetchFile: (url: string) => {
-        fetched.push(url);
+const fetched: string[] = [];
 
-        return Promise.resolve(new Blob(["bytes"], { type: "image/jpeg" }));
-    }
-} as never;
+const answerAssets = () =>
+    answering((url, init) => {
+        const token = new Headers(init?.headers).get("Authorization");
+
+        fetched.push(`${url} ${token}`);
+
+        return new Response(new Blob(["bytes"]), { headers: { "Content-Type": "image/jpeg" } });
+    });
 
 /*
    The `⋮` menu, and the share that had never worked.
@@ -83,12 +84,15 @@ const withShare = (takes: "files" | "url" | "none") => {
 };
 
 // the trigger reads whether toolbar labels are on
-const renderActions = (ui: () => JSX.Element) =>
-    render(() => (
-        <CategoriesContext value={categoriesService}>
+const renderActions = (ui: () => JSX.Element) => {
+    answerAssets();
+
+    return render(() => (
+        <ApiProvider>
             <AllSettingsProvider>{ui()}</AllSettingsProvider>
-        </CategoriesContext>
+        </ApiProvider>
     ));
+};
 
 // Kobalte's trigger opens on pointerdown rather than click
 const open = () => {
@@ -215,7 +219,9 @@ describe("sharing a photograph", () => {
         open();
         select(await screen.findByText("Share"));
 
-        await vi.waitFor(() => expect(fetched).toEqual(["https://assets.example.com/a-photo.jpg"]));
+        await vi.waitFor(() =>
+            expect(fetched).toEqual(["https://assets.example.com/a-photo.jpg Bearer token"])
+        );
     });
 });
 

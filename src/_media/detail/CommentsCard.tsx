@@ -1,7 +1,7 @@
-import { Component, For, Show, createSignal, useContext } from "solid-js";
+import { Component, For, Show, createSignal } from "solid-js";
 
 import { afterSuccess } from "../../_contexts/api/afterSuccess";
-import { MediaContext } from "../../_contexts/api/MediaContext";
+import { useAddComment, useComments } from "../../_contexts/api/media";
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
 
@@ -11,7 +11,7 @@ interface Props {
 }
 
 const CommentsCard: Component<Props> = props => {
-    const { commentsQuery, addCommentMutation } = useContext(MediaContext);
+    const addCommentMutation = useAddComment();
     /*
        What is typed, for this photo: empty again on stepping to another one,
        so a half-written comment is never posted beneath the wrong photo.
@@ -22,8 +22,7 @@ const CommentsCard: Component<Props> = props => {
         return "";
     });
 
-    // eslint-disable-next-line solid/reactivity -- an accessor handed to a query factory, which reads it inside its own tracked options
-    const comments = commentsQuery(() => props.activeMedia!.id);
+    const comments = useComments(() => props.activeMedia!.id);
 
     const clearComment = (evt: Event) => {
         evt.preventDefault();

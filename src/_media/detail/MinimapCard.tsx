@@ -13,7 +13,7 @@ import { AppSettingsContext } from "../../_contexts/settings/AppSettingsContext"
 import { ResolvedThemeIdType, ThemeDark } from "../../_models/Theme";
 import { Media } from "../../_models/Media";
 import { GpsCoordinate } from "../../_models/GpsCoordinate";
-import { MediaContext } from "../../_contexts/api/MediaContext";
+import { useGps } from "../../_contexts/api/media";
 import { getGoogleMapsUrl } from "../../_models/utils/GpsUtils";
 
 import Icon from "../../_components/icon/Icon";
@@ -41,11 +41,9 @@ const MinimapCard: Component<Props> = props => {
 };
 
 const Minimap: Component<Props & { theme: ResolvedThemeIdType }> = props => {
-    const { gpsQuery } = useContext(MediaContext);
     const [media, { setMapType, setMapZoom }] = useContext(MediaSettingsContext);
 
-    // eslint-disable-next-line solid/reactivity -- an accessor handed to a query factory, which reads it inside its own tracked options
-    const gps = gpsQuery(() => props.activeMedia!.id);
+    const gps = useGps(() => props.activeMedia!.id);
     const effectiveGps = createMemo(() => gps.data?.override ?? gps.data?.recorded);
 
     // made once the maps api has loaded, as the color scheme is one of its values

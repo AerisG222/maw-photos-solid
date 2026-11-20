@@ -1,14 +1,13 @@
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
 import { For, Show, createRoot, createSignal } from "solid-js";
-import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { FullscreenProvider } from "../_contexts/FullscreenContext";
-import { useInfiniteQuery } from "../_contexts/api/_queryHooks";
 import { Category } from "../_models/Category";
 import { SearchResults } from "../_models/SearchResults";
 import SearchPage from "./SearchPage";
 import { SearchContext } from "./contexts/SearchContext";
+import { ApiProvider, answering, failure } from "../_testing/api";
 
 // the bar, the toolbar and the filters are theirs to test; what the search answers is this page's
 vi.mock("./components/Toolbar", () => ({ default: () => <nav /> }));
@@ -28,8 +27,17 @@ vi.mock("./useSearchFilters", () => ({
 // the term that has been searched for - a test moves it to search again
 const [activeTerm, setActiveTerm] = createRoot(() => createSignal(""));
 
-// each page of each term, from a fetch each test answers its own way
-let fetchPage: (term: string, offset: number) => Promise<SearchResults<Category>>;
+// each page of each term, as the API answers it - each test its own way
+let fetchPage: (term: string, offset: number) => unknown;
+
+const answerSearch = (path: string) => {
+    const [route, query] = path.split("?");
+    const asked = new URLSearchParams(query);
+
+    return route === "categories/search"
+        ? fetchPage(asked.get("s") ?? "", Number(asked.get("o")))
+        : failure(404);
+};
 
 const search = [
     {
@@ -37,28 +45,22 @@ const search = [
             return activeTerm();
         }
     },
-    {
-        categorySearchQuery: (term: () => string) =>
-            useInfiniteQuery(() => ({
-                queryKey: ["search", term()],
-                // as the real one: no term is no request, and no results
-                queryFn: ({ queryKey, pageParam }) =>
-                    queryKey[1] ? fetchPage(queryKey[1], pageParam) : undefined,
-                initialPageParam: 0,
-                getNextPageParam: (last: SearchResults<Category> | undefined) =>
-                    last?.hasMoreResults ? last.nextOffset : undefined,
-                retry: false
-            })),
-        setIsFavoriteMutation: { mutate: vi.fn() }
-    }
+    {}
 ] as never;
 
 afterEach(() => {
     cleanup();
+    vi.unstubAllGlobals();
     setActiveTerm("");
 });
 
-const category = (name: string) => ({ id: name, name }) as unknown as Category;
+const category = (name: string) =>
+    ({
+        id: name,
+        name,
+        effectiveDate: "2020-01-01",
+        modified: "2020-01-01"
+    }) as unknown as Category;
 
 const page = (names: string[], nextOffset?: number): SearchResults<Category> => ({
     results: names.map(category),
@@ -67,10 +69,10 @@ const page = (names: string[], nextOffset?: number): SearchResults<Category> => 
 });
 
 const mount = () => {
-    const queryClient = new QueryClient();
+    answering(answerSearch);
 
     render(() => (
-        <QueryClientProvider client={queryClient}>
+        <ApiProvider>
             <SearchContext value={search}>
                 <FullscreenProvider>
                     <SearchPage
@@ -83,7 +85,7 @@ const mount = () => {
                     />
                 </FullscreenProvider>
             </SearchContext>
-        </QueryClientProvider>
+        </ApiProvider>
     ));
 };
 
@@ -108,6 +110,7 @@ describe("the search page", () => {
 
         mount();
 
+        await vi.waitFor(() => expect(answers.has(0)).toBe(true));
         expect(skeleton()).toBeInTheDocument();
 
         answers.get(0)!(page(["Tahoe"], 1));
@@ -135,6 +138,7 @@ describe("the search page", () => {
 
         mount();
 
+        await vi.waitFor(() => expect(answers.has("lake")).toBe(true));
         answers.get("lake")!(page(["Tahoe"]));
 
         expect(await screen.findByText("Tahoe")).toBeInTheDocument();
@@ -153,7 +157,7 @@ describe("the search page", () => {
     });
 
     test("says so when nothing matches", async () => {
-        fetchPage = () => Promise.resolve(page([]));
+        fetchPage = () => page([]);
         setActiveTerm("nothing");
 
         mount();
@@ -163,13 +167,7 @@ describe("the search page", () => {
 
     test("says the search failed, and tries again when asked", async () => {
         let attempts = 0;
-        fetchPage = () => {
-            attempts++;
-
-            return attempts === 1
-                ? Promise.reject(new Error("down"))
-                : Promise.resolve(page(["Ok"]));
-        };
+        fetchPage = () => (++attempts === 1 ? failure() : page(["Ok"]));
         setActiveTerm("lake");
 
         mount();

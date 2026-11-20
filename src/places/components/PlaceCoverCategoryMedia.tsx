@@ -1,6 +1,6 @@
-import { Component, Match, Show, Switch, useContext } from "solid-js";
+import { Component, Match, Show, Switch } from "solid-js";
 
-import { CategoriesContext } from "../../_contexts/api/CategoriesContext";
+import { useCategoryMedia } from "../../_contexts/api/categories";
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
 import { Uuid } from "../../_models/Uuid";
@@ -29,11 +29,8 @@ interface Props {
    is the one case worth warning about up front.
 */
 const PlaceCoverCategoryMedia: Component<Props> = props => {
-    const { categoryMediaQuery } = useContext(CategoriesContext);
-
     const categoryId = () => props.category.id;
-    // eslint-disable-next-line solid/reactivity -- an accessor, and the query re-keys itself when the category changes
-    const media = categoryMediaQuery(categoryId);
+    const media = useCategoryMedia(categoryId);
 
     return (
         <>

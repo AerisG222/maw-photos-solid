@@ -1,8 +1,8 @@
-import { Component, createSignal, createUniqueId, onCleanup, Show, useContext } from "solid-js";
+import { Component, createSignal, createUniqueId, onCleanup, Show } from "solid-js";
 
 import { GpsOverride, copyGps, isValidLatLng, parseGps } from "../../_models/utils/GpsUtils";
 import { GpsCoordinate } from "../../_models/GpsCoordinate";
-import { MediaContext } from "../../_contexts/api/MediaContext";
+import { useClearGpsOverride, useGps, useSetGpsOverride } from "../../_contexts/api/media";
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
 
@@ -13,9 +13,9 @@ interface Props {
 }
 
 const MetadataEditorCard: Component<Props> = props => {
-    const { gpsQuery, setGpsOverrideMutation, clearGpsOverrideMutation } = useContext(MediaContext); // todo: add to service
-    // eslint-disable-next-line solid/reactivity -- an accessor handed to a query factory, which reads it inside its own tracked options
-    const gps = gpsQuery(() => props.activeMedia!.id);
+    const setGpsOverrideMutation = useSetGpsOverride();
+    const clearGpsOverrideMutation = useClearGpsOverride();
+    const gps = useGps(() => props.activeMedia!.id);
 
     // the override as stored, in the boxes' terms
     const stored = (): GpsOverride => {

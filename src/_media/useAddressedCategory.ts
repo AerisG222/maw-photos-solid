@@ -1,6 +1,6 @@
-import { Accessor, useContext } from "solid-js";
+import { Accessor } from "solid-js";
 
-import { CategoriesContext } from "../_contexts/api/CategoriesContext";
+import { useCategoriesForYear, useCategory } from "../_contexts/api/categories";
 import { MediaParams } from "./services/_navigation";
 import { Uuid } from "../_models/Uuid";
 
@@ -26,11 +26,9 @@ export const useAddressedCategory = (
     params: Accessor<MediaParams>,
     known: Accessor<Uuid | undefined> = () => undefined
 ) => {
-    const { categoriesForYearQuery, categoryQuery } = useContext(CategoriesContext);
-
     // NaN, which leaves the year's list switched off, while there is an id already
     const year = () => (known() ? Number.NaN : parseInt(params().categoryYear ?? "", 10));
-    const categoriesForYear = categoriesForYearQuery(year);
+    const categoriesForYear = useCategoriesForYear(year);
 
     /*
        Everything is read up front, so all of it is tracked. Reading only what
@@ -51,7 +49,7 @@ export const useAddressedCategory = (
         );
     };
 
-    const category = categoryQuery(categoryId);
+    const category = useCategory(categoryId);
 
     return { categoriesForYear, categoryId, category };
 };

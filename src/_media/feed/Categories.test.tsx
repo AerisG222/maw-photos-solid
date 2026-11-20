@@ -5,7 +5,6 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { FullscreenProvider } from "../../_contexts/FullscreenContext";
 import { Category } from "../../_models/Category";
 import { SearchResults } from "../../_models/SearchResults";
-import { CategoriesContext } from "../../_contexts/api/CategoriesContext";
 import { ApiProvider, answering, failure } from "../../_testing/api";
 import Categories from "./Categories";
 
@@ -38,7 +37,6 @@ vi.mock("./useFeedPreferences", () => ({
     useFeedPreferences: () => ({ rememberFilters: () => undefined })
 }));
 vi.mock("../services/_navigation", () => ({ useGoTo: () => () => undefined }));
-const categoriesService = { setIsFavoriteMutation: { mutate: vi.fn() } } as never;
 
 // the person the feed is about, as the address names them - a test moves it
 const [personId, setPersonId] = createRoot(() => createSignal("ann"));
@@ -92,11 +90,9 @@ const mount = () => {
 
     render(() => (
         <ApiProvider>
-            <CategoriesContext value={categoriesService}>
-                <FullscreenProvider>
-                    <Categories />
-                </FullscreenProvider>
-            </CategoriesContext>
+            <FullscreenProvider>
+                <Categories />
+            </FullscreenProvider>
         </ApiProvider>
     ));
 };

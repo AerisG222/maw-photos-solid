@@ -1,10 +1,15 @@
-import { createMemo, mapArray, useContext } from "solid-js";
+import { createMemo, mapArray } from "solid-js";
 
 import { Category } from "../../_models/Category";
-import { CategoriesContext } from "../../_contexts/api/CategoriesContext";
+import {
+    useCategoriesForYears,
+    useCategoriesWithoutGpsForYears,
+    useCategoryFavorite,
+    useYears
+} from "../../_contexts/api/categories";
 import { Uuid } from "../../_models/Uuid";
 import { suspending } from "../../_contexts/api/_queryHooks";
-import { MediaContext } from "../../_contexts/api/MediaContext";
+import { useRestrictedMedia } from "../../_contexts/api/media";
 import { countCategoryFilters, filterCategories } from "../_filters";
 import { useCleanCategoriesSearch } from "./useCategoryFilters";
 import { useCategoryYear } from "./useCategoryYear";
@@ -12,15 +17,9 @@ import { useCategoryYear } from "./useCategoryYear";
 export const useCategoriesByYear = () => {
     const year = useCategoryYear();
     const filters = useCleanCategoriesSearch();
-    const {
-        yearsQuery,
-        categoriesForAllYearsQuery,
-        categoriesWithoutGpsForAllYearsQuery,
-        setIsFavoriteMutation
-    } = useContext(CategoriesContext);
-    const { restrictedMediaQuery } = useContext(MediaContext);
+    const setIsFavoriteMutation = useCategoryFavorite();
 
-    const years = yearsQuery();
+    const years = useYears();
 
     /*
        Which years the grid is asking for. Previously this drove a
@@ -47,14 +46,14 @@ export const useCategoriesByYear = () => {
     */
     const gpsYearsToLoad = () => (filters().noGps ? yearsToLoad() : []);
 
-    const allCategories = categoriesForAllYearsQuery(yearsToLoad);
-    const categoryIdsWithoutGps = categoriesWithoutGpsForAllYearsQuery(gpsYearsToLoad);
+    const allCategories = useCategoriesForYears(yearsToLoad);
+    const categoryIdsWithoutGps = useCategoriesWithoutGpsForYears(gpsYearsToLoad);
 
     /*
        One library-wide call rather than one per year: restrictions are rare,
        so the whole list is small. Only asked while the admin-only filter is on.
     */
-    const restricted = restrictedMediaQuery(() => !!filters().restricted);
+    const restricted = useRestrictedMedia(() => !!filters().restricted);
 
     /*
        Each filter holds the screen back until its own data is in, rather than

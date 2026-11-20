@@ -1,7 +1,7 @@
-import { Accessor, createMemo, createSignal, createEffect, useContext } from "solid-js";
+import { Accessor, createMemo, createSignal, createEffect } from "solid-js";
 
 import { peopleInFaces } from "./_peopleInFaces";
-import { MediaContext } from "../../_contexts/api/MediaContext";
+import { useFaces } from "../../_contexts/api/media";
 import { usePeople } from "../../_contexts/api/people";
 import { DetectedFace } from "../../_models/DetectedFace";
 import { Media } from "../../_models/Media";
@@ -32,8 +32,6 @@ export const useFaceHighlight = (
     // their own, so this hook is told rather than looking it up
     enabled: Accessor<boolean>
 ) => {
-    const { facesQuery } = useContext(MediaContext);
-
     const [hovered, setHovered] = createSignal<Uuid | undefined>();
     // touch has no hover, so a tap keeps a person highlighted until tapped again
     const [pinned, setPinned] = createSignal<Uuid | undefined>();
@@ -45,7 +43,7 @@ export const useFaceHighlight = (
     // exactly nothing for the people who never use it
     const mediaId = () => (isEnabled() ? media()?.id : undefined);
 
-    const faces = facesQuery(mediaId);
+    const faces = useFaces(mediaId);
 
     // gated for the same reason: this hook mounts with every photo in the app,
     // and the person list is only ever read to name a highlighted face

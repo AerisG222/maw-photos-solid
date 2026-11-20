@@ -14,7 +14,7 @@ import { Uuid } from "../../_models/Uuid";
 
 // the media feeds are keyed by their filter as well as their subject, so two
 // filters never share an entry. Structural rather than imported to keep this
-// module free of dependencies on the contexts that use it.
+// module free of dependencies on the hooks that use it.
 interface FeedFilter {
     readonly favoritesOnly: boolean;
     readonly mediaType?: string | undefined;

@@ -8,7 +8,7 @@ import { CategoryStat } from "../../_models/CategoryStat";
 
 /*
    The query definitions for statistics: key, fetch and freshness together, shared
-   by the context that screens read through and by the route loaders that start
+   by the hooks that screens read through and by the route loaders that start
    the same queries before a screen exists. One definition, so a loader warms
    exactly the cache entry the screen then reads, and trusts it for exactly as
    long.

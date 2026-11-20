@@ -7,8 +7,7 @@ import {
     createProjection,
     createSignal,
     createStore,
-    onCleanup,
-    useContext
+    onCleanup
 } from "solid-js";
 import { useGoTo } from "./services/_navigation";
 
@@ -21,8 +20,15 @@ import { getMediaTeaserUrl } from "../_models/utils/MediaUtils";
 import { copyGps } from "../_models/utils/GpsUtils";
 import { IMapsMediaService } from "./services/IMapsMediaService";
 import { afterSuccess } from "../_contexts/api/afterSuccess";
-import { MediaContext } from "../_contexts/api/MediaContext";
-import { CategoriesContext } from "../_contexts/api/CategoriesContext";
+import {
+    useBulkClearGpsOverride,
+    useBulkClearMediaRoles,
+    useBulkGpsOverride,
+    useBulkSetMediaRoles,
+    useCategoryRestrictions,
+    useRoles
+} from "../_contexts/api/media";
+import { useCategoryRoles, useSetCategoryRoles } from "../_contexts/api/categories";
 import { describeError } from "../_contexts/api/ApiError";
 import {
     MediaRestrictionProblem,
@@ -75,21 +81,15 @@ interface Props {
 }
 
 const ViewBulkEdit: Component<Props> = props => {
-    const {
-        bulkGpsOverrideMutation,
-        bulkClearGpsOverrideMutation,
-        rolesQuery,
-        categoryRestrictionsQuery,
-        bulkSetMediaRolesMutation,
-        bulkClearMediaRolesMutation
-    } = useContext(MediaContext); // todo: add to service
-    const { categoryRolesQuery, setCategoryRolesMutation } = useContext(CategoriesContext);
-    const roles = rolesQuery();
+    const bulkGpsOverrideMutation = useBulkGpsOverride();
+    const bulkClearGpsOverrideMutation = useBulkClearGpsOverride();
+    const bulkSetMediaRolesMutation = useBulkSetMediaRoles();
+    const bulkClearMediaRolesMutation = useBulkClearMediaRoles();
+    const setCategoryRolesMutation = useSetCategoryRoles();
+    const roles = useRoles();
     const activeCategoryId = () => props.mediaService.getActiveCategory()?.id;
-    // eslint-disable-next-line solid/reactivity -- an accessor handed to a query factory, which reads it inside its own tracked options
-    const restrictions = categoryRestrictionsQuery(activeCategoryId);
-    // eslint-disable-next-line solid/reactivity -- as above
-    const categoryRoles = categoryRolesQuery(activeCategoryId);
+    const restrictions = useCategoryRestrictions(activeCategoryId);
+    const categoryRoles = useCategoryRoles(activeCategoryId);
     const { docked } = usePanelShape();
     const goTo = useGoTo();
 

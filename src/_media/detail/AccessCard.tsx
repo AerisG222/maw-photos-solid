@@ -6,12 +6,16 @@ import {
     Show,
     Switch,
     createMemo,
-    createEffect,
-    useContext
+    createEffect
 } from "solid-js";
 
 import { describeError } from "../../_contexts/api/ApiError";
-import { MediaContext } from "../../_contexts/api/MediaContext";
+import {
+    useClearMediaRoles,
+    useMediaRoles,
+    useRoles,
+    useSetMediaRoles
+} from "../../_contexts/api/media";
 import {
     describeRestrictionProblem,
     getRestrictionProblems
@@ -38,12 +42,11 @@ interface Props {
    remove the restriction, in the places the GPS override has them.
 */
 const AccessCard: Component<Props> = props => {
-    const { rolesQuery, mediaRolesQuery, setMediaRolesMutation, clearMediaRolesMutation } =
-        useContext(MediaContext);
+    const setMediaRolesMutation = useSetMediaRoles();
+    const clearMediaRolesMutation = useClearMediaRoles();
 
-    const roles = rolesQuery();
-    // eslint-disable-next-line solid/reactivity -- an accessor handed to a query factory, which reads it inside its own tracked options
-    const restriction = mediaRolesQuery(() => props.activeMedia?.id);
+    const roles = useRoles();
+    const restriction = useMediaRoles(() => props.activeMedia?.id);
 
     const [isConfirmingLockout, setIsConfirmingLockout] = createSignal(false);
 

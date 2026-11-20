@@ -1,9 +1,9 @@
-import { Component, Show, createMemo, createEffect, useContext } from "solid-js";
+import { Component, Show, createMemo, createEffect } from "solid-js";
 
 import { Media } from "../../_models/Media";
 import { Category } from "../../_models/Category";
 import { getMediaTeaserUrl } from "../../_models/utils/MediaUtils";
-import { CategoriesContext } from "../../_contexts/api/CategoriesContext";
+import { useSetCategoryTeaser } from "../../_contexts/api/categories";
 import { describeError, getRefusalMessage } from "../../_contexts/api/ApiError";
 
 interface Props {
@@ -12,7 +12,7 @@ interface Props {
 }
 
 const CategoryTeaserCard: Component<Props> = props => {
-    const { setCategoryTeaserMutation } = useContext(CategoriesContext);
+    const setCategoryTeaserMutation = useSetCategoryTeaser();
 
     const onSetTeaser = (evt: Event) => {
         evt.preventDefault();

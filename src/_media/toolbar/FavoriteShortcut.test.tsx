@@ -1,6 +1,6 @@
 import { useContext } from "solid-js";
 import { cleanup, render } from "@solidjs/testing-library";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { Media } from "../../_models/Media";
 import { MediaTypePhoto } from "../../_models/MediaType";
@@ -10,16 +10,18 @@ import {
     ShortcutContext,
     type ShortcutContextValue
 } from "../../_contexts/ShortcutContext";
-import { MediaContext } from "../../_contexts/api/MediaContext";
+import { ApiProvider, answering } from "../../_testing/api";
 import FavoriteShortcut from "./FavoriteShortcut";
 
-const mutated: { item: Media; isFavorite: boolean }[] = [];
+// what was sent to the API, as `METHOD path body`
+const sent: string[] = [];
 
-const mediaService = {
-    setIsFavoriteMutation: {
-        mutate: (req: { item: Media; isFavorite: boolean }) => mutated.push(req)
-    }
-} as never;
+const answerFavorites = () =>
+    answering((path, init) => {
+        sent.push(`${init?.method} ${path} ${init?.body as string}`);
+
+        return null;
+    });
 
 /*
    Favoriting was the one action with no keyboard route at all - which is a
@@ -49,13 +51,15 @@ const mount = (activeMedia: Media | undefined) => {
         return <></>;
     };
 
+    answerFavorites();
+
     render(() => (
-        <MediaContext value={mediaService}>
+        <ApiProvider>
             <ShortcutProvider>
                 <FavoriteShortcut activeMedia={activeMedia} />
                 <Probe />
             </ShortcutProvider>
-        </MediaContext>
+        </ApiProvider>
     ));
 
     return () => shortcuts[0].shortcuts.flatMap(s => s.shortcut);
@@ -66,7 +70,8 @@ const press = (key: string) =>
 
 afterEach(() => {
     cleanup();
-    mutated.length = 0;
+    vi.unstubAllGlobals();
+    sent.length = 0;
 });
 
 describe("the favorite key", () => {
@@ -87,27 +92,31 @@ describe("the favorite key", () => {
         expect(keys()).not.toContain("h");
     });
 
-    test("marks an unmarked photograph", () => {
+    test("marks an unmarked photograph", async () => {
         mount(media(false));
         press("h");
 
-        expect(mutated).toEqual([{ item: media(false), isFavorite: true }]);
+        await vi.waitFor(() =>
+            expect(sent).toEqual(['PUT media/media-1/favorite {"isFavorite":true}'])
+        );
     });
 
-    test("and unmarks a marked one", () => {
+    test("and unmarks a marked one", async () => {
         mount(media(true));
         press("h");
 
-        expect(mutated[0]?.isFavorite).toBe(false);
+        await vi.waitFor(() =>
+            expect(sent).toEqual(['PUT media/media-1/favorite {"isFavorite":false}'])
+        );
     });
 
     test("it draws nothing", () => {
         const { container } = render(() => (
-            <MediaContext value={mediaService}>
+            <ApiProvider>
                 <ShortcutProvider>
                     <FavoriteShortcut activeMedia={media(false)} />
                 </ShortcutProvider>
-            </MediaContext>
+            </ApiProvider>
         ));
 
         expect(container.textContent).toBe("");

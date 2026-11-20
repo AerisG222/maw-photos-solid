@@ -4,7 +4,7 @@ import { useGoTo, useMediaParams } from "../../_media/services/_navigation";
 import { filterMedia } from "../../_models/MediaFilters";
 import { useCategoryMediaFilters } from "./useCategoryMediaFilters";
 import { useAddressedCategory } from "../../_media/useAddressedCategory";
-import { CategoriesContext } from "../../_contexts/api/CategoriesContext";
+import { useCategoryMedia } from "../../_contexts/api/categories";
 import { MediaSettingsContext } from "../../_contexts/settings/MediaSettingsContext";
 import { SlideshowService } from "../../_media/services/SlideshowService";
 import { MediaView } from "../../_models/MediaView";
@@ -15,14 +15,13 @@ export const useCategoryServices = (view: MediaView) => {
     const goTo = useGoTo();
     const params = useMediaParams();
     const [mediaSettings] = useContext(MediaSettingsContext);
-    const { categoryMediaQuery } = useContext(CategoriesContext);
 
     const {
         categoriesForYear: categoriesQuery,
         categoryId,
         category: cq
     } = useAddressedCategory(params);
-    const mq = categoryMediaQuery(categoryId);
+    const mq = useCategoryMedia(categoryId);
     const { filters } = useCategoryMediaFilters();
     const filteredMedia = createMemo(() => (mq.isSuccess ? filterMedia(mq.data, filters()) : []));
     const mediaService = new CategoryMediaService(

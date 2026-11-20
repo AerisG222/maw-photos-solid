@@ -10,7 +10,7 @@ import { awaitQueries, suspending, useQueries, useQuery } from "./_queryHooks";
    Against the real solid-query, not a mock: what is under test is how its
    `data` reads behave inside Solid 2's boundaries.
 */
-describe("the query hooks the contexts use", () => {
+describe("the query hooks the API hooks are built on", () => {
     it("reads a switched-off query's data as undefined rather than holding the screen", async () => {
         const Answer = () => {
             const answer = useQuery(() => ({

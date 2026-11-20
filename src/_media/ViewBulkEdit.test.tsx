@@ -1,6 +1,5 @@
 import { cleanup, fireEvent, render } from "@solidjs/testing-library";
-import { createRoot, createSignal, flush } from "solid-js";
-import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
+import { flush } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { FullscreenProvider } from "../_contexts/FullscreenContext";
@@ -10,8 +9,8 @@ import { RestrictedMedia } from "../_models/RestrictedMedia";
 import { Uuid } from "../_models/Uuid";
 import { IMapsMediaService } from "./services/IMapsMediaService";
 import ViewBulkEdit from "./ViewBulkEdit";
-import { MediaContext } from "../_contexts/api/MediaContext";
-import { CategoriesContext } from "../_contexts/api/CategoriesContext";
+import { queryKeys } from "../_contexts/api/_queryKeys";
+import { ApiProvider, answering, testQueryClient } from "../_testing/api";
 
 // what the sidebar was last told, and its buttons, without drawing it
 const sidebar: { selectedCount?: number; onSelectAll?: () => void; onDeselectAll?: () => void } =
@@ -39,30 +38,22 @@ vi.mock("../_components/overlay/SidePanel", () => ({
 }));
 vi.mock("./services/_navigation", () => ({ useGoTo: () => () => undefined }));
 
-// the restrictions answer, which lands after the media - see the projection in the view
-const [restricted, setRestricted] = createRoot(() => createSignal<RestrictedMedia[]>([]));
+const CATEGORY = "cat-1" as Uuid;
 
-const idle = () => ({ isPending: false, mutate: vi.fn(), reset: vi.fn() });
+/*
+   The roles, and the category's restrictions, as the cache holds them. A test
+   writes new restrictions in as an answer landing after the media would - see
+   the projection in the view.
+*/
+let client = testQueryClient();
 
-const mediaService = {
-    rolesQuery: () => ({ data: ["admin"] }),
-    categoryRestrictionsQuery: () => ({
-        isError: false,
-        get data() {
-            return restricted();
-        }
-    }),
-    bulkGpsOverrideMutation: idle(),
-    bulkClearGpsOverrideMutation: idle(),
-    bulkSetMediaRolesMutation: idle(),
-    bulkClearMediaRolesMutation: idle()
-} as never;
-const categoriesService = {
-    categoryRolesQuery: () => ({ isError: false, data: [] }),
-    setCategoryRolesMutation: idle()
-} as never;
+const land = (restricted: RestrictedMedia[]) =>
+    client.setQueryData(queryKeys.restrictions.category(CATEGORY), restricted);
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+});
 
 const photo = (id: string) =>
     ({ id: id as Uuid, slug: id, type: "photo", files: [] }) as unknown as Media;
@@ -73,7 +64,7 @@ const service = {
     getMediaList: () => photos,
     mediaWithGps: () => [],
     preferredGpsLocation: () => undefined,
-    getActiveCategory: () => undefined,
+    getActiveCategory: () => ({ id: CATEGORY }),
     getActiveMedia: () => undefined,
     getEntryLinkByView: () => ({ href: "/" })
 } as unknown as IMapsMediaService;
@@ -82,25 +73,21 @@ const tile = (id: string) => document.querySelector<HTMLElement>(`[data-media-id
 const box = (id: string) => tile(id).querySelector<HTMLInputElement>("input[type=checkbox]")!;
 
 const mount = () => {
-    setRestricted([]);
-    flush();
-
-    // the boundary around the photos retries through the client
-    const queryClient = new QueryClient();
+    client = testQueryClient();
+    client.setQueryData(queryKeys.roles.all(), ["admin"]);
+    client.setQueryData(queryKeys.categories.roles(CATEGORY), []);
+    land([]);
+    answering(path => (path === "roles" ? ["admin"] : []));
 
     render(() => (
-        <QueryClientProvider client={queryClient}>
+        <ApiProvider client={client}>
             <WithRouter>
-                <MediaContext value={mediaService}>
-                    <CategoriesContext value={categoriesService}>
-                        <FullscreenProvider>
-                            {/* the service is handed its photos directly, so there is nothing to wait for */}
-                            <ViewBulkEdit mediaService={service} awaitLoaded={() => undefined} />
-                        </FullscreenProvider>
-                    </CategoriesContext>
-                </MediaContext>
+                <FullscreenProvider>
+                    {/* the service is handed its photos directly, so there is nothing to wait for */}
+                    <ViewBulkEdit mediaService={service} awaitLoaded={() => undefined} />
+                </FullscreenProvider>
             </WithRouter>
-        </QueryClientProvider>
+        </ApiProvider>
     ));
     flush();
 };
@@ -133,7 +120,7 @@ describe("choosing photos to edit", () => {
         fireEvent.click(tile("a"));
         const before = tile("a");
 
-        setRestricted([
+        land([
             {
                 mediaId: "hidden" as Uuid,
                 mediaSlug: "hidden",

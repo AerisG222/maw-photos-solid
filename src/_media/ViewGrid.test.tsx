@@ -1,5 +1,4 @@
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
-import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
 import { createRoot, createSignal } from "solid-js";
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 
@@ -9,7 +8,7 @@ import { awaitQueries, useQuery } from "../_contexts/api/_queryHooks";
 import { IMediaService } from "./services/IMediaService";
 import { SlideshowService } from "./services/SlideshowService";
 import ViewGrid from "./ViewGrid";
-import { MediaContext } from "../_contexts/api/MediaContext";
+import { ApiProvider } from "../_testing/api";
 
 /*
    The frame stays up while a grid loads. Gating the whole Layout on loading
@@ -22,8 +21,6 @@ import { MediaContext } from "../_contexts/api/MediaContext";
 vi.mock("./Toolbar", () => ({ default: () => <nav data-testid="toolbar" /> }));
 vi.mock("../_components/inspector/Inspector", () => ({ default: () => null }));
 vi.mock("./usePrefetchNeighbors", () => ({ usePrefetchNeighbors: () => undefined }));
-const mediaService = { setIsFavoriteMutation: {} } as never;
-
 // the stage measures itself to place an open photo, which none of these have
 beforeAll(() => {
     globalThis.ResizeObserver = class {
@@ -93,18 +90,14 @@ const Harness = () => {
 };
 
 const renderGrid = () => {
-    const queryClient = new QueryClient();
-
     render(() => (
-        <QueryClientProvider client={queryClient}>
+        <ApiProvider>
             <WithRouter>
-                <MediaContext value={mediaService}>
-                    <FullscreenProvider>
-                        <Harness />
-                    </FullscreenProvider>
-                </MediaContext>
+                <FullscreenProvider>
+                    <Harness />
+                </FullscreenProvider>
             </WithRouter>
-        </QueryClientProvider>
+        </ApiProvider>
     ));
 };
 

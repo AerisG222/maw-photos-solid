@@ -1,7 +1,7 @@
-import { Component, Show, useContext } from "solid-js";
+import { Component, Show } from "solid-js";
 import ListingSurface from "../../_components/listing/ListingSurface";
 
-import { CategoriesContext } from "../../_contexts/api/CategoriesContext";
+import { useCategoryFavorite } from "../../_contexts/api/categories";
 import { EAGER_THRESHOLD } from "../../_models/utils/Constants";
 import { placeLink } from "../../places/_routes";
 import { usePlaceChain } from "../../places/usePlaceChain";
@@ -30,7 +30,7 @@ import LoadMore from "../../_components/listing/LoadMore";
 */
 const Categories: Component = () => {
     const feed = useFeedCategories();
-    const { setIsFavoriteMutation } = useContext(CategoriesContext);
+    const setIsFavoriteMutation = useCategoryFavorite();
     const chain = usePlaceChain(feed.placeId);
     const rowHeight = useCategoryRowHeight(() => feedLabelArea(feed.subject()));
 

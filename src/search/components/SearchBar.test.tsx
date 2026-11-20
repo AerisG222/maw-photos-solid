@@ -6,13 +6,6 @@ import { AllSettingsProvider } from "../../_contexts/settings/AllSettingsProvide
 import { KEY_UI_RECENT_SEARCHES } from "../../_contexts/settings/_storage";
 import { SearchProvider, SearchContext } from "../contexts/SearchContext";
 import SearchBar from "./SearchBar";
-import { CategoriesContext } from "../../_contexts/api/CategoriesContext";
-
-// the bar never runs a query itself - the listing below it does
-const categoriesService = {
-    categorySearchQuery: () => undefined,
-    setIsFavoriteMutation: undefined
-} as never;
 
 let activeTerm: () => string;
 let resetTerms: () => void;
@@ -37,14 +30,12 @@ const ActiveTerm = () => {
 
 const renderBar = () =>
     render(() => (
-        <CategoriesContext value={categoriesService}>
-            <AllSettingsProvider>
-                <SearchProvider>
-                    <SearchBar />
-                    <ActiveTerm />
-                </SearchProvider>
-            </AllSettingsProvider>
-        </CategoriesContext>
+        <AllSettingsProvider>
+            <SearchProvider>
+                <SearchBar />
+                <ActiveTerm />
+            </SearchProvider>
+        </AllSettingsProvider>
     ));
 
 const search = (term: string) => {

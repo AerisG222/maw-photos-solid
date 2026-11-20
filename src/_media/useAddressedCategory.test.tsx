@@ -1,47 +1,36 @@
-import { Accessor, createMemo, createRenderEffect, createSignal, flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { cleanup, render } from "@solidjs/testing-library";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { Uuid } from "../_models/Uuid";
 import { MediaParams } from "./services/_navigation";
 import { useAddressedCategory } from "./useAddressedCategory";
-import { CategoriesContext } from "../_contexts/api/CategoriesContext";
+import { ApiProvider, answering, failure } from "../_testing/api";
 
-const asked = { year: [] as number[], category: [] as (string | undefined)[] };
+const dto = (id: string) => ({
+    id,
+    year: 2019,
+    slug: "a-trip",
+    effectiveDate: "2019-06-01",
+    modified: "2019-06-01"
+});
 
-const categoriesService = {
-    categoriesForYearQuery: (year: Accessor<number>) => {
-        // its own computation, as a query's answer is - and where it reads its key
-        const data = createMemo(() => {
-            const wanted = year();
-            asked.year.push(wanted);
-
-            return Number.isNaN(wanted)
-                ? undefined
-                : {
-                      year: wanted,
-                      categories: [{ id: "from-address", year: 2019, slug: "a-trip" }]
-                  };
-        });
-
-        return {
-            get data() {
-                return data();
-            }
-        };
-    },
-    // keyed as a query is: asked again only when something it read changes
-    categoryQuery: (id: Accessor<Uuid | undefined>) => {
-        createRenderEffect(id, wanted => void asked.category.push(wanted));
-
-        return {};
+// 2019's list holds the category the address names; a category answers as itself
+const answerCategories = (path: string) => {
+    if (path === "categories/years/2019") {
+        return [dto("from-address")];
     }
-} as never;
+
+    const id = /^categories\/([^/?]+)$/.exec(path)?.[1];
+
+    return id ? dto(id) : failure(404);
+};
 
 const params = () => ({ categoryYear: "2019", categorySlug: "a-trip", mediaSlug: "a-photo" });
 
-// the hook, mounted where a page would mount it - beneath the categories it asks
-const mountWithCategories = <T,>(use: () => T): T => {
+// the hook, mounted where a page would mount it - beneath the API it asks
+const mountWithCategories = <T,>(use: () => T) => {
+    const asked = answering(answerCategories);
     let result!: T;
 
     const Probe = () => {
@@ -51,36 +40,36 @@ const mountWithCategories = <T,>(use: () => T): T => {
     };
 
     render(() => (
-        <CategoriesContext value={categoriesService}>
+        <ApiProvider>
             <Probe />
-        </CategoriesContext>
+        </ApiProvider>
     ));
 
-    return result;
+    return { result, asked };
 };
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+});
 
 describe("the open photo's category", () => {
-    test("comes from the address before the photo has loaded", () => {
-        asked.year.length = 0;
+    test("comes from the address before the photo has loaded", async () => {
+        const { result, asked } = mountWithCategories(() => useAddressedCategory(params));
 
-        const { categoryId } = mountWithCategories(() => useAddressedCategory(params));
-
-        expect(categoryId()).toBe("from-address");
-        expect(asked.year).toEqual([2019]);
+        await vi.waitFor(() => expect(result.categoryId()).toBe("from-address"));
+        expect(asked).toContain("GET categories/years/2019");
     });
 
     // the random stack crosses years photo by photo; a year's list for each would be waste
-    test("and from the photo once it has, without asking for the year's list", () => {
-        asked.year.length = 0;
-
-        const { categoryId } = mountWithCategories(() =>
+    test("and from the photo once it has, without asking for the year's list", async () => {
+        const { result, asked } = mountWithCategories(() =>
             useAddressedCategory(params, () => "from-photo" as Uuid)
         );
 
-        expect(categoryId()).toBe("from-photo");
-        expect(asked.year.every(year => Number.isNaN(year))).toBe(true);
+        expect(result.categoryId()).toBe("from-photo");
+        await vi.waitFor(() => expect(asked).toContain("GET categories/from-photo"));
+        expect(asked.some(request => request.includes("categories/years"))).toBe(false);
     });
 
     /*
@@ -88,21 +77,20 @@ describe("the open photo's category", () => {
        photo's id is already there to be had - but the lookup first ran before
        the service that supplies it existed, so reading that id tracked nothing.
     */
-    test("follows the address to a photo picked after the lookup first ran", () => {
+    test("follows the address to a photo picked after the lookup first ran", async () => {
         const [address, setAddress] = createSignal<MediaParams>({});
         const created: { service?: { categoryId: () => Uuid } } = {};
-        asked.category.length = 0;
 
-        mountWithCategories(() =>
+        const { asked } = mountWithCategories(() =>
             useAddressedCategory(address, () => created.service?.categoryId())
         );
         flush();
-        expect(asked.category).toEqual([undefined]);
+        expect(asked).toEqual([]);
 
         created.service = { categoryId: () => "from-photo" as Uuid };
         setAddress(params());
         flush();
 
-        expect(asked.category.at(-1)).toBe("from-photo");
+        await vi.waitFor(() => expect(asked).toContain("GET categories/from-photo"));
     });
 });

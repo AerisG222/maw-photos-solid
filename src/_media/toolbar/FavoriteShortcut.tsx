@@ -1,8 +1,8 @@
-import { Component, useContext } from "solid-js";
+import { Component } from "solid-js";
 
 import { IsFavoriteRequest } from "../../_models/IsFavoriteRequest";
 import { Media } from "../../_models/Media";
-import { MediaContext } from "../../_contexts/api/MediaContext";
+import { useMediaFavorite } from "../../_contexts/api/media";
 
 import ShortcutWrapper from "../../_components/shortcuts/ShortcutWrapper";
 import { shownIsFavorite } from "../../_components/icon/_shownFavorite";
@@ -30,7 +30,7 @@ interface Props {
    see AdjustShortcuts, which is the same trick for the same reason.
 */
 const FavoriteShortcut: Component<Props> = props => {
-    const { setIsFavoriteMutation } = useContext(MediaContext);
+    const setIsFavoriteMutation = useMediaFavorite();
 
     const toggle = () => {
         const media = props.activeMedia;

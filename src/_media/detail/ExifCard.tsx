@@ -1,8 +1,8 @@
-import { Component, createSignal, For, Show, useContext } from "solid-js";
+import { Component, createSignal, For, Show } from "solid-js";
 
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
-import { MediaContext } from "../../_contexts/api/MediaContext";
+import { useMetadata } from "../../_contexts/api/media";
 
 interface Props {
     activeCategory: Category | undefined;
@@ -11,10 +11,8 @@ interface Props {
 
 // TODO: consider adding reverse geocode info
 const ExifCard: Component<Props> = props => {
-    const { metadataQuery } = useContext(MediaContext);
     const [currentTab, setCurrentTab] = createSignal("");
-    // eslint-disable-next-line solid/reactivity -- an accessor handed to a query factory, which reads it inside its own tracked options
-    const metadata = metadataQuery(() => props.activeMedia!.id);
+    const metadata = useMetadata(() => props.activeMedia!.id);
 
     const tabs = () => Object.keys(metadata.data ?? {});
 

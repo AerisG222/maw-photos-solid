@@ -1,47 +1,52 @@
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
-import { createRoot, createSignal, createStore, flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { Media } from "../../_models/Media";
 import { Uuid } from "../../_models/Uuid";
-import { MediaContext } from "../../_contexts/api/MediaContext";
+import { GpsDetail } from "../../_models/GpsDetail";
+import { queryKeys } from "../../_contexts/api/_queryKeys";
+import { ApiProvider, answering, testQueryClient } from "../../_testing/api";
 import MetadataEditorCard from "./MetadataEditorCard";
 
 /*
-   The query stood in for the way solid-query 6 answers: one store for its
-   data, each new answer reconciled into it. So stepping between two photos
-   that both have no override changes nothing the card can see in the answer.
+   What the API holds for each photo, answered from the cache the card reads.
+   solid-query 6 reconciles each new answer into one store, so stepping between
+   two photos that both have no override changes nothing the card can see in
+   the answer.
 */
-const [answer, setAnswer] = createRoot(() =>
-    createStore<{ override?: { latitude: number; longitude: number } }>({})
-);
+const client = testQueryClient();
+const stored = new Map<string, GpsDetail>();
 
-const mediaService = {
-    gpsQuery: () => ({ isSuccess: true, data: answer }),
-    setGpsOverrideMutation: { mutate: vi.fn() },
-    clearGpsOverrideMutation: { mutate: vi.fn() }
-} as never;
+const storeOverride = (override?: { latitude: number; longitude: number }, id = "a") => {
+    const detail = { override } as unknown as GpsDetail;
 
-const storeOverride = (override?: { latitude: number; longitude: number }) =>
-    setAnswer(s => {
-        s.override = override;
-    });
+    stored.set(id, detail);
+    client.setQueryData(queryKeys.media.gps(id as Uuid), detail);
+};
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    client.clear();
+    stored.clear();
+});
 
 const media = (id: string) => ({ id: id as Uuid }) as unknown as Media;
 
 const mount = () => {
     const [active, setActive] = createSignal(media("a"));
 
+    answering(path => stored.get(/^media\/([^/]+)\/gps$/.exec(path)?.[1] ?? "") ?? {});
+
     render(() => (
-        <MediaContext value={mediaService}>
+        <ApiProvider client={client}>
             <MetadataEditorCard
                 activeCategory={undefined}
                 activeMedia={active()}
                 requestMoveNext={() => undefined}
             />
-        </MediaContext>
+        </ApiProvider>
     ));
 
     flush();
@@ -67,6 +72,7 @@ describe("the GPS override boxes", () => {
 
     test("start again on another photo, even where neither has an override", () => {
         storeOverride(undefined);
+        storeOverride(undefined, "b");
         const { setActive, latitude } = mount();
 
         fireEvent.input(latitude(), { target: { value: "12.25" } });

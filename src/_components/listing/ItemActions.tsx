@@ -5,7 +5,7 @@ import { buildCategoryDownloadUrl } from "../../_contexts/api/_shared";
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
 import { getFilenameFromUrl, getMediaShareUrl } from "../../_models/utils/MediaUtils";
-import { CategoriesContext } from "../../_contexts/api/CategoriesContext";
+import { useDownloadFile, useFetchFile } from "../../_contexts/api/categories";
 import { AppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
 
 import Icon from "../icon/Icon";
@@ -37,7 +37,8 @@ interface Props {
    nothing selected at all, which is how most of a visit to a category is spent.
 */
 const ItemActions: Component<Props> = props => {
-    const { downloadFile, fetchFile } = useContext(CategoriesContext);
+    const downloadFile = useDownloadFile();
+    const fetchFile = useFetchFile();
     const [appSettings] = useContext(AppSettingsContext);
 
     const fileUrl = (scale: string) =>

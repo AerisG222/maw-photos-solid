@@ -15,10 +15,8 @@ const SolidQueryDevtools = import.meta.env.DEV
     : () => null;
 
 import { AllSettingsProvider } from "../../_contexts/settings/AllSettingsProvider";
-import { CategoriesProvider } from "../../_contexts/api/CategoriesContext";
 import { FullscreenProvider } from "../../_contexts/FullscreenContext";
 import { MediaBreakpointProvider } from "../../_contexts/MediaBreakpointContext";
-import { MediaProvider } from "../../_contexts/api/MediaContext";
 import { ShortcutProvider } from "../../_contexts/ShortcutContext";
 import { WindowSizeProvider } from "../../_contexts/WindowSizeContext";
 
@@ -39,13 +37,7 @@ const AppContext: ParentComponent = props => {
                         <AllSettingsProvider>
                             <ThemeWrapper>
                                 <BootGate>
-                                    <CategoriesProvider>
-                                        <MediaProvider>
-                                            <FullscreenProvider>
-                                                {props.children}
-                                            </FullscreenProvider>
-                                        </MediaProvider>
-                                    </CategoriesProvider>
+                                    <FullscreenProvider>{props.children}</FullscreenProvider>
                                 </BootGate>
                             </ThemeWrapper>
                         </AllSettingsProvider>

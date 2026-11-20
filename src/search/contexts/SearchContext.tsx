@@ -7,15 +7,9 @@ import {
     createStore
 } from "solid-js";
 
-import { CategoriesContext } from "../../_contexts/api/CategoriesContext";
-import { UseInfiniteQueryResult, InfiniteData, UseMutationResult } from "@tanstack/solid-query";
-import { Category } from "../../_models/Category";
-import { SearchResults } from "../../_models/SearchResults";
-import { IsFavoriteRequest } from "../../_models/IsFavoriteRequest";
 import { AreaSettingsContext } from "../../_contexts/settings/AreaSettingsContext";
 import { KEY_UI_RECENT_SEARCHES, loadJson } from "../../_contexts/settings/_storage";
 import { rememberSearch } from "../_recentSearches";
-import { MediaFilters } from "../../_models/MediaFilters";
 
 export interface SearchState {
     readonly term: string;
@@ -37,16 +31,6 @@ export type SearchContextValue = [
         recentSearches: Accessor<readonly string[]>;
         removeRecentSearch: (term: string) => void;
         clearRecentSearches: () => void;
-        categorySearchQuery: (
-            query: Accessor<string>,
-            filters?: Accessor<MediaFilters>
-        ) => UseInfiniteQueryResult<InfiniteData<SearchResults<Category> | undefined>, Error>;
-        setIsFavoriteMutation: UseMutationResult<
-            Response,
-            Error,
-            IsFavoriteRequest<Category>,
-            unknown
-        >;
     }
 ];
 
@@ -54,7 +38,6 @@ export const SearchContext = createContext<SearchContextValue>();
 
 export const SearchProvider: ParentComponent = props => {
     const [searchState, setSearchState] = createStore(structuredClone(defaultSearchState));
-    const { categorySearchQuery, setIsFavoriteMutation } = useContext(CategoriesContext);
     const [area] = useContext(AreaSettingsContext);
     const [recent, setRecent] = createSignal<readonly string[]>(
         loadJson<string[]>(KEY_UI_RECENT_SEARCHES, [])
@@ -115,9 +98,7 @@ export const SearchProvider: ParentComponent = props => {
                     setActiveTerm,
                     recentSearches,
                     removeRecentSearch,
-                    clearRecentSearches,
-                    categorySearchQuery,
-                    setIsFavoriteMutation
+                    clearRecentSearches
                 }
             ]}
         >

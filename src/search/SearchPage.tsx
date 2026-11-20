@@ -2,6 +2,7 @@ import { Accessor, Component, Show, useContext } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
 import { SearchContext } from "./contexts/SearchContext";
+import { useCategoryFavorite, useCategorySearch } from "../_contexts/api/categories";
 import { Category } from "../_models/Category";
 import { favoriteSetter } from "../_models/utils/FavoriteUtils";
 
@@ -39,14 +40,15 @@ interface Props {
    the query now exist once, and a view only says how to lay out what came back.
 */
 const SearchPage: Component<Props> = props => {
-    const [state, { categorySearchQuery, setIsFavoriteMutation }] = useContext(SearchContext);
+    const [state] = useContext(SearchContext);
+    const setIsFavoriteMutation = useCategoryFavorite();
     const { filters, activeCount, clear } = useSearchFilters();
     /*
        One subscription, re-keyed by the term. Rebuilding the query inside an
        effect created a new observer per search and disposed of none of them,
        and every leaked observer kept its query active for later invalidations.
     */
-    const searchQuery = categorySearchQuery(() => state.activeTerm, filters);
+    const searchQuery = useCategorySearch(() => state.activeTerm, filters);
     /*
        The same query, read under the QueryBoundary below: the first page of each
        term is waited on there, and a failure with nothing to show is the

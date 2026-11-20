@@ -17,7 +17,7 @@ import { IMediaService } from "./services/IMediaService";
 import { MediaViewGrid } from "../_models/MediaView";
 import { favoriteSetter } from "../_models/utils/FavoriteUtils";
 import { Media } from "../_models/Media";
-import { MediaContext } from "../_contexts/api/MediaContext";
+import { useMediaFavorite } from "../_contexts/api/media";
 import { FullscreenContext } from "../_contexts/FullscreenContext";
 import { isEditableTarget } from "../_components/shortcuts/_util";
 import { escapeAction } from "./_escape";
@@ -92,7 +92,7 @@ const ViewGrid: Component<Props> = props => {
         view: MediaViewGrid
     });
 
-    const { setIsFavoriteMutation } = useContext(MediaContext);
+    const setIsFavoriteMutation = useMediaFavorite();
     /*
        The enlarged photograph reads its pixels for the histogram card, which can
        now be opened here - a plain variable would notify nobody when it is set.

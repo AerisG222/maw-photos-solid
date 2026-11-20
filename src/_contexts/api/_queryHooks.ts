@@ -17,7 +17,7 @@ import { latest } from "solid-js";
 
    Every screen here was written for data that is simply undefined until it
    lands, and decides what to show from `isPending` and `isError`. So the hooks
-   the contexts build their queries with keep that contract: `data` is read only
+   the API hooks build their queries with keep that contract: `data` is read only
    once the query has something to give - a success, or a refetch that failed
    over data it already had - and is undefined otherwise. Everything else on the
    result passes through untouched.

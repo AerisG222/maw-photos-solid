@@ -1,15 +1,12 @@
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
 import { For, createRoot, createSignal } from "solid-js";
-import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { FullscreenProvider } from "../_contexts/FullscreenContext";
-import { useQueries, useQuery } from "../_contexts/api/_queryHooks";
 import { Category } from "../_models/Category";
 import { CategoryFilters } from "./_search";
 import GridView from "./Grid";
-import { CategoriesContext } from "../_contexts/api/CategoriesContext";
-import { MediaContext } from "../_contexts/api/MediaContext";
+import { ApiProvider, answering, failure } from "../_testing/api";
 
 // the toolbars, the filter bar and each year's tiles are theirs to test; which years are listed is this screen's
 vi.mock("./components/Toolbar", () => ({ default: () => <nav /> }));
@@ -34,62 +31,54 @@ const [filters, setFilters] = createRoot(() => createSignal<CategoryFilters>({})
 vi.mock("./hooks/useCategoryYear", () => ({ useCategoryYear: () => year }));
 vi.mock("./hooks/useCategoryFilters", () => ({ useCleanCategoriesSearch: () => filters }));
 
-// what the api answers, each test its own way - through the hooks the contexts use
-let fetchYears: () => Promise<number[]>;
-let fetchYear: (year: number) => Promise<Category[]>;
-let fetchWithoutGps: (year: number) => Promise<string[]>;
+// what the api answers, each test its own way
+let fetchYears: () => unknown;
+let fetchYear: (year: number) => unknown;
+let fetchWithoutGps: (year: number) => unknown;
 
-const categoriesService = {
-    yearsQuery: () =>
-        useQuery(() => ({ queryKey: ["years"], queryFn: () => fetchYears(), retry: false })),
-    categoriesForAllYearsQuery: (years: () => number[]) =>
-        useQueries(() => ({
-            queries: years().map(y => ({
-                queryKey: ["year", y],
-                queryFn: async () => ({ year: y, categories: await fetchYear(y) }),
-                retry: false
-            }))
-        })),
-    categoriesWithoutGpsForAllYearsQuery: (years: () => number[]) =>
-        useQueries(() => ({
-            queries: years().map(y => ({
-                queryKey: ["noGps", y],
-                queryFn: async () => ({ year: y, categoryIds: await fetchWithoutGps(y) }),
-                retry: false
-            }))
-        })),
-    setIsFavoriteMutation: { mutate: vi.fn() }
-} as never;
-const mediaService = {
-    restrictedMediaQuery: (enabled: () => boolean) =>
-        useQuery(() => ({
-            queryKey: ["restricted"],
-            queryFn: () => Promise.resolve([]),
-            enabled: enabled()
-        }))
-} as never;
+const answerCategories = (path: string) => {
+    if (path === "categories/years") {
+        return fetchYears();
+    }
+
+    if (path === "media/restricted") {
+        return [];
+    }
+
+    const [, year, noGps] = /^categories\/years\/(\d+)(\/no-gps)?$/.exec(path) ?? [];
+
+    if (!year) {
+        return failure(404);
+    }
+
+    return noGps ? fetchWithoutGps(Number(year)) : fetchYear(Number(year));
+};
 
 afterEach(() => {
     cleanup();
+    vi.unstubAllGlobals();
     setYear("all");
     setFilters({});
 });
 
-const category = (name: string) => ({ id: name, name, isFavorite: false }) as unknown as Category;
+const category = (name: string) =>
+    ({
+        id: name,
+        name,
+        isFavorite: false,
+        effectiveDate: "2020-01-01",
+        modified: "2020-01-01"
+    }) as unknown as Category;
 
 const mount = () => {
-    const queryClient = new QueryClient();
+    answering(answerCategories);
 
     render(() => (
-        <QueryClientProvider client={queryClient}>
-            <CategoriesContext value={categoriesService}>
-                <MediaContext value={mediaService}>
-                    <FullscreenProvider>
-                        <GridView />
-                    </FullscreenProvider>
-                </MediaContext>
-            </CategoriesContext>
-        </QueryClientProvider>
+        <ApiProvider>
+            <FullscreenProvider>
+                <GridView />
+            </FullscreenProvider>
+        </ApiProvider>
     ));
 };
 
@@ -98,16 +87,17 @@ const skeleton = () => screen.queryByTestId("skeleton");
 
 describe("the categories grid", () => {
     test("waits for the years and every year's categories, then lists them newest first", async () => {
-        let answerYears!: (years: number[]) => void;
+        let answerYears: ((years: number[]) => void) | undefined;
         const answers = new Map<number, (categories: Category[]) => void>();
         fetchYears = () => new Promise(resolve => (answerYears = resolve));
         fetchYear = y => new Promise(resolve => answers.set(y, resolve));
 
         mount();
 
+        await vi.waitFor(() => expect(answerYears).toBeDefined());
         expect(skeleton()).toBeInTheDocument();
 
-        answerYears([2023, 2024]);
+        answerYears!([2023, 2024]);
 
         await vi.waitFor(() => expect(answers.size).toBe(2));
 
@@ -132,6 +122,7 @@ describe("the categories grid", () => {
 
         mount();
 
+        await vi.waitFor(() => expect(answers.has(2024)).toBe(true));
         answers.get(2024)!([category("Beach")]);
 
         expect(await screen.findByText("Beach")).toBeInTheDocument();
@@ -150,8 +141,8 @@ describe("the categories grid", () => {
     });
 
     test("a filter that needs data of its own waits for it, and narrows to it", async () => {
-        let answerWithoutGps!: (ids: string[]) => void;
-        fetchYear = () => Promise.resolve([category("Beach"), category("Snow")]);
+        let answerWithoutGps: ((ids: string[]) => void) | undefined;
+        fetchYear = () => [category("Beach"), category("Snow")];
         fetchWithoutGps = () => new Promise(resolve => (answerWithoutGps = resolve));
         setYear(2024);
 
@@ -165,13 +156,13 @@ describe("the categories grid", () => {
 
         expect(skeleton()).toBeInTheDocument();
 
-        answerWithoutGps(["Snow"]);
+        answerWithoutGps!(["Snow"]);
 
         await vi.waitFor(() => expect(years()).toEqual(["2024: Snow"]));
     });
 
     test("says when the filters leave nothing", async () => {
-        fetchYear = () => Promise.resolve([category("Beach")]);
+        fetchYear = () => [category("Beach")];
         setYear(2024);
         setFilters({ f: true });
 
@@ -182,13 +173,7 @@ describe("the categories grid", () => {
 
     test("says it could not load them, and tries the one that failed again when asked", async () => {
         let attempts = 0;
-        fetchYear = () => {
-            attempts++;
-
-            return attempts === 1
-                ? Promise.reject(new Error("down"))
-                : Promise.resolve([category("Beach")]);
-        };
+        fetchYear = () => (++attempts === 1 ? failure() : [category("Beach")]);
         setYear(2024);
 
         mount();
