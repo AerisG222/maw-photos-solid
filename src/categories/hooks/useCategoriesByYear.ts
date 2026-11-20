@@ -1,4 +1,4 @@
-import { createMemo } from "solid-js";
+import { createMemo, mapArray } from "solid-js";
 
 import { Category } from "../../_models/Category";
 import { useCategoriesContext } from "../../_contexts/api/CategoriesContext";
@@ -68,12 +68,8 @@ export const useCategoriesByYear = () => {
        for "all": until it lands there are no years to ask for, and an empty
        listing would read as a library with nothing in it.
     */
-    const categoriesToDisplay = createMemo(() => {
-        if (year() === "all") {
-            void suspending(years).data;
-        }
-
-        const withoutGps = filters().noGps
+    const categoryIdsWithoutGpsByYear = createMemo(() =>
+        filters().noGps
             ? new Map(
                   categoryIdsWithoutGps.map(result => {
                       const { data } = suspending(result);
@@ -81,24 +77,55 @@ export const useCategoriesByYear = () => {
                       return [data.year, data.categoryIds] as const;
                   })
               )
-            : undefined;
+            : undefined
+    );
 
-        const restrictedCategoryIds = new Set<Uuid>(
-            filters().restricted ? suspending(restricted).data.map(r => r.categoryId) : []
-        );
+    const restrictedCategoryIds = createMemo(
+        () =>
+            new Set<Uuid>(
+                filters().restricted ? suspending(restricted).data.map(r => r.categoryId) : []
+            )
+    );
+
+    /*
+       One memo per year, each reading only its own year's categories. Every
+       category read through a query is a source of its own, so one memo over
+       the whole library followed some 4,500 of them, and favoriting a single
+       category filtered every year again. By position, not by result: the
+       results are handed back anew as their queries update, and a year's memo
+       should outlive that.
+    */
+    const filteredYears = mapArray(
+        () => allCategories,
+        result =>
+            createMemo(() => {
+                const { data } = suspending(result());
+
+                return {
+                    year: data.year,
+                    categories: filterCategories(
+                        data.categories,
+                        filters(),
+                        categoryIdsWithoutGpsByYear()?.get(data.year),
+                        restrictedCategoryIds()
+                    )
+                };
+            }),
+        { keyed: false }
+    );
+
+    const categoriesToDisplay = createMemo(() => {
+        if (year() === "all") {
+            void suspending(years).data;
+        }
+
         const isFiltering = countCategoryFilters(filters()) > 0;
 
-        return allCategories.reduce<Record<number, Category[]>>((acc, result) => {
-            const { data } = suspending(result);
-            const categories = filterCategories(
-                data.categories,
-                filters(),
-                withoutGps?.get(data.year),
-                restrictedCategoryIds
-            );
+        return filteredYears().reduce<Record<number, Category[]>>((acc, filtered) => {
+            const { year: listed, categories } = filtered();
 
             if (categories.length > 0 || !isFiltering) {
-                acc[data.year] = categories;
+                acc[listed] = categories;
             }
 
             return acc;
