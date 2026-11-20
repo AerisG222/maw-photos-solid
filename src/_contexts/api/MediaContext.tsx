@@ -175,12 +175,16 @@ export const MediaProvider: ParentComponent = props => {
         }));
 
     const mediaQuery = (id: Accessor<Uuid | undefined>) =>
-        useQuery(() => ({
-            queryKey: queryKeys.media.detail(id()),
-            queryFn: () => fetchMedia(id()),
-            enabled: !!id() && authContext.isLoggedIn,
-            staleTime: 15 * 60 * 1000
-        }));
+        useQuery(() => {
+            const mediaId = id();
+
+            return {
+                queryKey: queryKeys.media.detail(mediaId),
+                queryFn: () => fetchMedia(mediaId),
+                enabled: !!mediaId && authContext.isLoggedIn,
+                staleTime: 15 * 60 * 1000
+            };
+        });
 
     const metadataQuery = (id: Accessor<Uuid>) =>
         useQuery(() => ({
@@ -246,12 +250,16 @@ export const MediaProvider: ParentComponent = props => {
 
     // the restricted media in one category, beside its media and gps
     const categoryRestrictionsQuery = (categoryId: Accessor<Uuid | undefined>) =>
-        useQuery(() => ({
-            queryKey: queryKeys.restrictions.category(categoryId()),
-            queryFn: () => fetchCategoryRestrictions(categoryId()!),
-            enabled: !!categoryId() && authContext.isLoggedIn,
-            staleTime: 5 * 60 * 1000
-        }));
+        useQuery(() => {
+            const id = categoryId();
+
+            return {
+                queryKey: queryKeys.restrictions.category(id),
+                queryFn: () => fetchCategoryRestrictions(id!),
+                enabled: !!id && authContext.isLoggedIn,
+                staleTime: 5 * 60 * 1000
+            };
+        });
 
     const addCommentMutation = useMutation(() => ({
         mutationFn: (req: AddCommentRequest) => postComment(req),

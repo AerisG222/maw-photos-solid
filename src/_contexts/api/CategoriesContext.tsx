@@ -168,12 +168,16 @@ export const CategoriesProvider: ParentComponent = props => {
         }));
 
     const categoriesWithoutGpsForYearQuery = (year: Accessor<number>) =>
-        useQuery(() => ({
-            queryKey: queryKeys.categories.withoutGpsForYear(year()),
-            queryFn: () => fetchCategoriesWithoutGpsForYear(year()),
-            enabled: year() > 0 && authContext.isLoggedIn,
-            staleTime: 1 * 60 * 1000
-        }));
+        useQuery(() => {
+            const wanted = year();
+
+            return {
+                queryKey: queryKeys.categories.withoutGpsForYear(wanted),
+                queryFn: () => fetchCategoriesWithoutGpsForYear(wanted),
+                enabled: wanted > 0 && authContext.isLoggedIn,
+                staleTime: 1 * 60 * 1000
+            };
+        });
 
     /*
        Holds the last category while the next one loads. In feeds that walk
@@ -207,15 +211,20 @@ export const CategoriesProvider: ParentComponent = props => {
         query: Accessor<string>,
         filters: Accessor<MediaFilters> = () => ({})
     ) =>
-        useInfiniteQuery(() => ({
-            queryKey: queryKeys.categories.search(query(), filters()),
-            queryFn: data => fetchCategorySearch(query(), data.pageParam, filters()),
-            enabled: authContext.isLoggedIn,
-            staleTime: 5 * 60 * 1000,
-            initialPageParam: 0,
-            getNextPageParam: (lastPage, _pages) =>
-                lastPage?.hasMoreResults ? lastPage.nextOffset : undefined
-        }));
+        useInfiniteQuery(() => {
+            const term = query();
+            const filtersNow = filters();
+
+            return {
+                queryKey: queryKeys.categories.search(term, filtersNow),
+                queryFn: data => fetchCategorySearch(term, data.pageParam, filtersNow),
+                enabled: authContext.isLoggedIn,
+                staleTime: 5 * 60 * 1000,
+                initialPageParam: 0,
+                getNextPageParam: (lastPage, _pages) =>
+                    lastPage?.hasMoreResults ? lastPage.nextOffset : undefined
+            };
+        });
 
     /*
        Patch the toggled category into the caches that hold it rather than
@@ -330,12 +339,16 @@ export const CategoriesProvider: ParentComponent = props => {
        already behind an admin check.
     */
     const categoryRolesQuery = (id: Accessor<Uuid | undefined>) =>
-        useQuery(() => ({
-            queryKey: queryKeys.categories.roles(id()),
-            queryFn: () => fetchCategoryRoles(id()!),
-            enabled: !!id() && authContext.isLoggedIn,
-            staleTime: 15 * 60 * 1000
-        }));
+        useQuery(() => {
+            const categoryId = id();
+
+            return {
+                queryKey: queryKeys.categories.roles(categoryId),
+                queryFn: () => fetchCategoryRoles(categoryId!),
+                enabled: !!categoryId && authContext.isLoggedIn,
+                staleTime: 15 * 60 * 1000
+            };
+        });
 
     /*
        Nothing else this admin has cached moves. The server refuses a change
