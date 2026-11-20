@@ -1,12 +1,11 @@
 import { For } from "solid-js";
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
-import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/solid-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { FullscreenProvider } from "../_contexts/FullscreenContext";
 import { YearStat } from "../_models/YearStat";
 import ViewCombined from "./Summary";
-import { StatsContext } from "../_contexts/api/StatsContext";
+import { ApiProvider, answering, failure } from "../_testing/api";
 
 // the chart, the toolbar and the header are theirs to test; the numbers are this screen's
 vi.mock("./components/Treemap", () => ({
@@ -26,15 +25,10 @@ vi.mock("@tanstack/solid-router", async importOriginal => ({
     })
 }));
 
-// the statistics, from a fetch each test answers its own way
-let fetchStats: () => Promise<YearStat[]>;
-
-const statsService = {
-    statsByYearQuery: () =>
-        useQuery(() => ({ queryKey: ["stats"], queryFn: () => fetchStats(), retry: false }))
-} as never;
-
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+});
 
 const year = (y: number, mediaCount: number) => ({
     year: y,
@@ -43,29 +37,27 @@ const year = (y: number, mediaCount: number) => ({
 });
 
 const mount = () => {
-    const queryClient = new QueryClient();
-
     render(() => (
-        <QueryClientProvider client={queryClient}>
-            <StatsContext value={statsService}>
-                <FullscreenProvider>
-                    <ViewCombined />
-                </FullscreenProvider>
-            </StatsContext>
-        </QueryClientProvider>
+        <ApiProvider>
+            <FullscreenProvider>
+                <ViewCombined />
+            </FullscreenProvider>
+        </ApiProvider>
     ));
 };
 
 describe("the statistics summary", () => {
     test("waits on its skeleton, then shows a point for each year", async () => {
-        let answer!: (stats: YearStat[]) => void;
-        fetchStats = () => new Promise(resolve => (answer = resolve));
+        let answer: ((stats: YearStat[]) => void) | undefined;
+        answering(() => new Promise(resolve => (answer = resolve)));
 
         mount();
 
+        // asked, and not yet answered
+        await vi.waitFor(() => expect(answer).toBeDefined());
         expect(screen.queryByTestId("chart")).toBeNull();
 
-        answer([year(2020, 5), year(2021, 7)]);
+        answer!([year(2020, 5), year(2021, 7)]);
 
         expect(await screen.findByText("2020: 5")).toBeInTheDocument();
         expect(screen.getByText("2021: 7")).toBeInTheDocument();
@@ -73,13 +65,7 @@ describe("the statistics summary", () => {
 
     test("says it could not load them, and tries again when asked", async () => {
         let attempts = 0;
-        fetchStats = () => {
-            attempts++;
-
-            return attempts === 1
-                ? Promise.reject(new Error("down"))
-                : Promise.resolve([year(2022, 3)]);
-        };
+        answering(() => (++attempts === 1 ? failure() : [year(2022, 3)]));
 
         mount();
 

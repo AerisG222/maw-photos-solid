@@ -1,7 +1,7 @@
-import { Component, createMemo, useContext } from "solid-js";
+import { Component, createMemo } from "solid-js";
 import { getRouteApi } from "@tanstack/solid-router";
 
-import { StatsContext } from "../_contexts/api/StatsContext";
+import { useStatsForYear } from "../_contexts/api/stats";
 import { formatForMode, statbarMediaCountTitle } from "./_funcs";
 import { StatsSearch } from "./_search";
 import { CategoryStat } from "../_models/CategoryStat";
@@ -18,7 +18,6 @@ import SkeletonChart from "../_components/state/SkeletonChart";
 import { statsYearRoute } from "./_routeTree";
 
 const ViewYear: Component = () => {
-    const { statsForYearQuery } = useContext(StatsContext);
     const route = getRouteApi("/stats/summary/$year");
     const params = route.useParams();
     const search = route.useSearch();
@@ -34,7 +33,7 @@ const ViewYear: Component = () => {
             search: { ...search(), ...change }
         });
 
-    const stats = statsForYearQuery(() => parseInt(params().year, 10));
+    const stats = useStatsForYear(() => parseInt(params().year, 10));
 
     const statbarData = createMemo(() => {
         let mediaCount = 0;

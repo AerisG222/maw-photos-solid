@@ -9,8 +9,7 @@ import { statsByYearQueryOptions, statsForYearQueryOptions } from "../_contexts/
 export const statsRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: "stats",
-    beforeLoad: requireLogin,
-    component: lazyRouteComponent(() => import("./Layout"))
+    beforeLoad: requireLogin
 });
 
 const statsIndexRoute = createRoute({
