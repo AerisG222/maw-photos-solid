@@ -133,12 +133,21 @@ export const AuthProvider: ParentComponent = props => {
        track, and nothing above this provider to show while it waits. A failure
        is thrown where the client is read below, for the boundary around the
        app to show.
+
+       The client is held twice: as a signal, for the gate below to open on, and
+       as a plain variable for the actions. They want the client at the moment
+       they are called - often from an effect, a page asked for as the end of a
+       list comes near - and there it is not something to follow, only to use.
     */
+    let auth0: Auth0Client | undefined;
     const [auth0Client, setAuth0Client] = createSignal<Auth0Client>();
     const [failure, setFailure] = createSignal<Error>();
 
     connect().then(
-        client => setAuth0Client(() => client),
+        connected => {
+            auth0 = connected;
+            setAuth0Client(() => connected);
+        },
         (err: unknown) =>
             setFailure(() =>
                 err instanceof Error ? err : new Error("Sign-in failed", { cause: err })
@@ -159,7 +168,7 @@ export const AuthProvider: ParentComponent = props => {
         const destAfterLogin = returnUrl ?? window.location.pathname;
 
         try {
-            await auth0Client()!.loginWithRedirect({
+            await auth0!.loginWithRedirect({
                 authorizationParams: authParams,
                 appState: { returnTo: destAfterLogin }
             });
@@ -176,13 +185,13 @@ export const AuthProvider: ParentComponent = props => {
         // best effort: signing out must not depend on the api, and the cookie expires
         await deleteAssetSession().catch((err: unknown) => console.error(err));
 
-        await auth0Client()?.logout({
+        await auth0?.logout({
             clientId: import.meta.env.VITE_AUTH0_CLIENT_ID,
             logoutParams: { returnTo: destAfterLogout }
         });
     };
 
-    const getToken = async () => await auth0Client()?.getTokenSilently();
+    const getToken = async () => await auth0?.getTokenSilently();
 
     /*
        Who the signed-in account is, as the api answers - the same query the
