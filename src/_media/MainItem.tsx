@@ -9,7 +9,7 @@ import {
 import { createPanZoom } from "./_panZoom";
 import { SWIPE_DIRECTION, SWIPE_LEFT, SWIPE_RIGHT, swipe } from "../_directives/Swipe";
 import { tap } from "../_directives/Tap";
-import { ConfigContext } from "../_contexts/api/ConfigContext";
+import { useScalesForMain } from "../_contexts/api/config";
 import { getMainMediaUrl } from "../_models/utils/MediaUtils";
 
 import MainPhoto from "./MainPhoto";
@@ -36,7 +36,7 @@ const MainItem: Component<Props> = props => {
     // a rotation or a sepia belongs to the photograph it was applied to, and
     // should not follow you to the next one - see the note in the context
     useResetEffectsOnMediaChange(() => props.media.id);
-    const { getScalesForMain } = useContext(ConfigContext);
+    const getScalesForMain = useScalesForMain();
 
     // the element itself, which is the only thing that knows the source
     // dimensions the face boxes are expressed against

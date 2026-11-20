@@ -3,15 +3,22 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { Media } from "../../_models/Media";
 import BulkEditPreview, { PreviewItem } from "./BulkEditPreview";
-import { ConfigContext } from "../../_contexts/api/ConfigContext";
+import { ApiProvider, testQueryClient } from "../../_testing/api";
+import { WindowSizeContext } from "../../_contexts/WindowSizeContext";
+import { queryKeys } from "../../_contexts/api/_queryKeys";
 
 /*
-   The scales come from the api by way of the config context. One that fills
-   the screen is all the preview needs to choose a file.
+   The scales come from the api, loaded before any screen by the boot gate. One
+   that fits the window is all the preview needs to choose a file.
 */
-const configService = {
-    getScalesForMain: () => [{ code: "full-hd", width: 1920, height: 1080 }]
-} as never;
+const withScales = () => {
+    const client = testQueryClient();
+    client.setQueryData(queryKeys.config.scales(), [
+        { code: "full-hd", width: 1920, height: 1080, fillsDimensions: false }
+    ]);
+
+    return client;
+};
 
 const photo = (slug: string) =>
     ({
@@ -38,15 +45,17 @@ const preview = (
     };
 
     render(() => (
-        <ConfigContext value={configService}>
-            <BulkEditPreview
-                items={items}
-                index={index}
-                describeRestriction={() => undefined}
-                {...handlers}
-                {...over}
-            />
-        </ConfigContext>
+        <ApiProvider client={withScales()}>
+            <WindowSizeContext value={[{ width: 1920, height: 1080 }, {}]}>
+                <BulkEditPreview
+                    items={items}
+                    index={index}
+                    describeRestriction={() => undefined}
+                    {...handlers}
+                    {...over}
+                />
+            </WindowSizeContext>
+        </ApiProvider>
     ));
 
     return handlers;

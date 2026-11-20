@@ -17,7 +17,6 @@ const SolidQueryDevtools = import.meta.env.DEV
 import { AllSettingsProvider } from "../../_contexts/settings/AllSettingsProvider";
 import { CategoriesProvider } from "../../_contexts/api/CategoriesContext";
 import { ClansProvider } from "../../_contexts/api/ClansContext";
-import { ConfigProvider } from "../../_contexts/api/ConfigContext";
 import { FullscreenProvider } from "../../_contexts/FullscreenContext";
 import { MediaBreakpointProvider } from "../../_contexts/MediaBreakpointContext";
 import { MediaProvider } from "../../_contexts/api/MediaContext";
@@ -27,6 +26,7 @@ import { ShortcutProvider } from "../../_contexts/ShortcutContext";
 import { WindowSizeProvider } from "../../_contexts/WindowSizeContext";
 
 import ThemeWrapper from "../../_components/theme/ThemeWrapper";
+import BootGate from "./BootGate";
 
 /*
    The providers beneath the router. Auth and the query client sit above it - see
@@ -41,7 +41,7 @@ const AppContext: ParentComponent = props => {
                     <ShortcutProvider>
                         <AllSettingsProvider>
                             <ThemeWrapper>
-                                <ConfigProvider>
+                                <BootGate>
                                     <CategoriesProvider>
                                         <MediaProvider>
                                             <PeopleProvider>
@@ -55,7 +55,7 @@ const AppContext: ParentComponent = props => {
                                             </PeopleProvider>
                                         </MediaProvider>
                                     </CategoriesProvider>
-                                </ConfigProvider>
+                                </BootGate>
                             </ThemeWrapper>
                         </AllSettingsProvider>
                     </ShortcutProvider>

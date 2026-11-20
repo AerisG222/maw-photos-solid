@@ -2,7 +2,7 @@ import { createEffect, createMemo, untrack, useContext } from "solid-js";
 import { useQueryClient } from "@tanstack/solid-query";
 
 import { AuthContext } from "../_contexts/AuthContext";
-import { ConfigContext } from "../_contexts/api/ConfigContext";
+import { useScalesForMain } from "../_contexts/api/config";
 import { ListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
 import { MediaSettingsContext } from "../_contexts/settings/MediaSettingsContext";
 import { facesQueryOptions } from "../_contexts/api/_mediaQueries";
@@ -30,7 +30,7 @@ import { IMediaService } from "./services/IMediaService";
 export const usePrefetchNeighbors = (props: { mediaService: IMediaService; view: MediaView }) => {
     const queryClient = useQueryClient();
     const [auth, { getToken }] = useContext(AuthContext);
-    const { getScalesForMain } = useContext(ConfigContext);
+    const getScalesForMain = useScalesForMain();
     const [mediaSettings] = useContext(MediaSettingsContext);
     const [listing] = useContext(ListingSettingsContext);
 

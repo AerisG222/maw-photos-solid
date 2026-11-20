@@ -1,9 +1,9 @@
-import { Component, Show, useContext } from "solid-js";
+import { Component, Show } from "solid-js";
 import { Dialog as KobalteDialog } from "@kobalte/core/dialog";
 
 import { Media } from "../../_models/Media";
 import { getMainMediaUrl } from "../../_models/utils/MediaUtils";
-import { ConfigContext } from "../../_contexts/api/ConfigContext";
+import { useScalesForMain } from "../../_contexts/api/config";
 
 import Icon from "../../_components/icon/Icon";
 
@@ -37,7 +37,7 @@ interface Props {
    the original - the same file the reader would be looking at anywhere else.
 */
 const BulkEditPreview: Component<Props> = props => {
-    const { getScalesForMain } = useContext(ConfigContext);
+    const getScalesForMain = useScalesForMain();
 
     const current = () => (props.index === undefined ? undefined : props.items[props.index]);
 

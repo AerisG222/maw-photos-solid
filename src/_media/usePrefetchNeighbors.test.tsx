@@ -10,7 +10,8 @@ import { Uuid } from "../_models/Uuid";
 import { IMediaService } from "./services/IMediaService";
 import { createAppQueryClient } from "../_contexts/api/queryClient";
 import { AuthContext } from "../_contexts/AuthContext";
-import { ConfigContext } from "../_contexts/api/ConfigContext";
+import { WindowSizeContext } from "../_contexts/WindowSizeContext";
+import { queryKeys } from "../_contexts/api/_queryKeys";
 import { MediaSettingsContext } from "../_contexts/settings/MediaSettingsContext";
 import { ListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
 import { signedIn } from "../_testing/auth";
@@ -61,16 +62,20 @@ const mount = (cards: InspectorCardIdType[], inspectorOpen = true) => {
         return null;
     };
 
+    // the image sizes, as the boot gate would have loaded them before any photo opened
+    const client = createAppQueryClient();
+    client.setQueryData(queryKeys.config.scales(), []);
+
     render(() => (
-        <QueryClientProvider client={createAppQueryClient()}>
+        <QueryClientProvider client={client}>
             <AuthContext value={signedIn({ accountStatus: { status: "active", isAdmin: false } })}>
-                <ConfigContext value={{ getScalesForMain: () => [] } as never}>
+                <WindowSizeContext value={[{ width: 1920, height: 1080 }, {}]}>
                     <MediaSettingsContext value={[settings.media] as never}>
                         <ListingSettingsContext value={[settings.listing] as never}>
                             <Probe />
                         </ListingSettingsContext>
                     </MediaSettingsContext>
-                </ConfigContext>
+                </WindowSizeContext>
             </AuthContext>
         </QueryClientProvider>
     ));
