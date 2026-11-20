@@ -7,12 +7,18 @@ import { createAppQueryClient } from "./_contexts/api/queryClient";
 import { createAppRouter } from "./_router/router";
 
 import AppErrorBoundary from "./_components/error/AppErrorBoundary";
+import { installCensus } from "./_dev/census";
 
 // self-hosted webfonts - no render-blocking request to fonts.googleapis.com
 import "@fontsource-variable/nunito-sans";
 import "@fontsource/tangerine/400.css";
 
 import "./index.css";
+
+// before anything renders - see census.ts
+if (import.meta.env.DEV) {
+    installCensus();
+}
 
 const queryClient = createAppQueryClient();
 

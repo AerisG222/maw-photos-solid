@@ -336,8 +336,8 @@ In this order, since each makes the next one's errors legible:
     - The redirect effects are already split effects on runtime state (breakpoint, loaded data), so nothing moves to `beforeLoad`.
     - People grid selection stays a `Set` signal: a toggle rechecks each card's flag but redraws none.
 - §2.7 done: 18 context hooks are plain `useContext` (dc6c7aa). Solid 2 throws for a missing provider.
-- **Open, needs a decision and a browser:**
-    - §2.3 optimistic favorites: the heart would flip on click, not on the confirmed save. Deleting `_favoritePulse` rests on tiles keeping identity across refetch under v6, which is not yet seen in a browser.
+- §2.3 done for favorites (see §2.3). `_favoritePulse` stays, reshaped: each click is a pulse token taken once, written past the action's hold with `onFlush`.
+- Duplicate-copy audit (2026-11-20), after `Tile` was found building each badge six times. In dev, `window.__census()` (`src/_dev/census.ts`) counts live components by name. Compared with the DOM on the category grid and list, categories, people, places, search, stats, settings, random, the open photo with every Inspector card, the category map and bulk edit. Also checked: stepping through photos and toggling labels leave the counts where they were. Nothing else was found.
 - §2.4 done for every screen region. `QueryBoundary` (`_components/state/`) is `Errored` + `Loading` + `ErrorMessage`. Its retry refetches whichever query threw the caught error. A region reads its queries through `suspending()` from `_queryHooks.ts`; everything outside the region keeps the settled reads. Converted so far, each with a test for first load, key change, empty and retry:
     - Stats summary and year (f1df7e8)
     - People grid (27c1f40)
