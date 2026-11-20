@@ -336,6 +336,11 @@ In this order, since each makes the next one's errors legible:
     - The redirect effects are already split effects on runtime state (breakpoint, loaded data), so nothing moves to `beforeLoad`.
     - People grid selection stays a `Set` signal: a toggle rechecks each card's flag but redraws none.
 - §2.7 done: 18 context hooks are plain `useContext` (dc6c7aa). Solid 2 throws for a missing provider.
+- The seven API contexts are plain hooks (741b1df..e3541b3, 2026-11-20). Categories, Media, Places, People, Clans, Config and Stats only held query factories over `getToken`, so each is now a module of `useX` hooks (`_contexts/api/categories.ts`, …).
+    - The 37 `enabled: isLoggedIn` checks went. Every screen that reads them is behind `requireLogin`, and sign-in is settled before the app renders. `BootGate` (the old ConfigProvider gate) keeps its own.
+    - Each screen makes the mutations it uses. Their state was shared before, so one screen could show another's pending or failed write. Favorite bookkeeping moved to module scope so two screens still agree on an item's latest click (aa1f924, with a test that fails on the old code).
+    - Tests answer the API at `fetch` (`src/_testing/api.tsx`), or seed the cache, instead of faking a service.
+    - Source: 2,056 lines out, 1,663 in. JS bundle 1.7 KB gzip smaller.
 - §2.3 done for favorites (see §2.3). `_favoritePulse` stays, reshaped: each click is a pulse token taken once, written past the action's hold with `onFlush`.
 - Duplicate-copy audit (2026-11-20), after `Tile` was found building each badge six times. In dev, `window.__census()` (`src/_dev/census.ts`) counts live components by name. Compared with the DOM on the category grid and list, categories, people, places, search, stats, settings, random, the open photo with every Inspector card, the category map and bulk edit. Also checked: stepping through photos and toggling labels leave the counts where they were. Nothing else was found.
 - §2.4 done for every screen region. `QueryBoundary` (`_components/state/`) is `Errored` + `Loading` + `ErrorMessage`. Its retry refetches whichever query threw the caught error. A region reads its queries through `suspending()` from `_queryHooks.ts`; everything outside the region keeps the settled reads. Converted so far, each with a test for first load, key change, empty and retry:
