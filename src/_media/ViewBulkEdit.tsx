@@ -7,7 +7,8 @@ import {
     createProjection,
     createSignal,
     createStore,
-    onCleanup
+    onCleanup,
+    onFlush
 } from "solid-js";
 import { useGoTo } from "./services/_navigation";
 
@@ -169,9 +170,13 @@ const ViewBulkEdit: Component<Props> = props => {
     const onSave = async (gps: GpsCoordinate) => {
         const mediaToUpdate = selectedIds();
 
-        // assume success - make sure photos that may be removed from view are not still tracked as
-        // participating in a future edit
-        setAll(false);
+        /*
+           Assume success - make sure photos that may be removed from view are
+           not still tracked as participating in a future edit. On its own
+           frame: written beside the save, it was held until the save and its
+           refetches had landed, and the selection sat there for seconds.
+        */
+        onFlush(() => setAll(false));
 
         await bulkGpsOverrideMutation.mutate({
             mediaIds: mediaToUpdate,
@@ -193,8 +198,10 @@ const ViewBulkEdit: Component<Props> = props => {
         const mediaToClear = selectedIds();
 
         // as with a save: the cleared photos may leave the "with an override" view
-        setAll(false);
-        setIsConfirmingClear(false);
+        onFlush(() => {
+            setAll(false);
+            setIsConfirmingClear(false);
+        });
 
         await bulkClearGpsOverrideMutation.mutate({ mediaIds: mediaToClear });
     };

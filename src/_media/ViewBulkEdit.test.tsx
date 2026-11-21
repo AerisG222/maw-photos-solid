@@ -13,8 +13,12 @@ import { queryKeys } from "../_contexts/api/_queryKeys";
 import { ApiProvider, answering, testQueryClient } from "../_testing/api";
 
 // what the sidebar was last told, and its buttons, without drawing it
-const sidebar: { selectedCount?: number; onSelectAll?: () => void; onDeselectAll?: () => void } =
-    {};
+const sidebar: {
+    selectedCount?: number;
+    onSelectAll?: () => void;
+    onDeselectAll?: () => void;
+    onSave?: (gps: { latitude: number; longitude: number }) => Promise<void>;
+} = {};
 
 vi.mock("./Toolbar", () => ({ default: () => <nav /> }));
 vi.mock("./bulk-edit/BulkEditPreview", () => ({ default: () => null }));
@@ -29,6 +33,8 @@ vi.mock("./bulk-edit/BulkEditSidebar", () => ({
         sidebar.onSelectAll = () => props.onSelectAll?.();
         // eslint-disable-next-line solid/reactivity -- as above
         sidebar.onDeselectAll = () => props.onDeselectAll?.();
+        // eslint-disable-next-line solid/reactivity -- as above
+        sidebar.onSave = gps => props.onSave!(gps);
 
         return null;
     }
@@ -145,5 +151,36 @@ describe("choosing photos to edit", () => {
         flush();
         expect(sidebar.selectedCount).toBe(0);
         expect(box("a").checked).toBe(false);
+    });
+});
+
+describe("saving a location for the chosen photos", () => {
+    /*
+       Cleared at once, as the save assumes success. Written beside the save,
+       Solid held it until the save and its refetches landed, and the photos
+       stayed chosen for seconds after the button was pressed.
+    */
+    test("lets go of them before the server has answered", async () => {
+        mount();
+        let answer!: () => void;
+        answering(path =>
+            path === "media/bulk-gps-override"
+                ? new Promise(resolve => (answer = () => resolve({})))
+                : []
+        );
+
+        sidebar.onSelectAll?.();
+        flush();
+        expect(sidebar.selectedCount).toBe(3);
+
+        const saving = sidebar.onSave!({ latitude: 41.69, longitude: -70.2 });
+        await vi.waitFor(() => expect(answer).toBeDefined());
+        flush();
+
+        expect(sidebar.selectedCount).toBe(0);
+        expect(box("a").checked).toBe(false);
+
+        answer();
+        await saving;
     });
 });
