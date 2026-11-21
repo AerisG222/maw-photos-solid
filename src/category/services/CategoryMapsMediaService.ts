@@ -116,9 +116,17 @@ export class CategoryMapsMediaService extends CategoryMediaService implements IM
         if (this.mediaListQuery().isSuccess && this.gpsListQuery().isSuccess) {
             const mediaWithGps: MediaWithGps[] = [];
 
+            /*
+               Looked up by id rather than searched for each photo: the search
+               read every location once per photo, and each read is a store
+               read - a few hundred photos made tens of thousands of them every
+               time the map asked, which it does often.
+            */
+            const gpsById = new Map(this.getGpsList().map(gps => [gps.mediaId, gps]));
+
             // iterate over the original list to maintain sort order that is consistent w/ other views
             for (const media of this.getMediaList()) {
-                const gps = this.getGpsList().find(g => g.mediaId === media.id);
+                const gps = gpsById.get(media.id);
 
                 if (gps) {
                     mediaWithGps.push({

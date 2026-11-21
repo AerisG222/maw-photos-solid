@@ -1,4 +1,12 @@
-import { Component, Show, createEffect, createMemo, createSignal, onCleanup } from "solid-js";
+import {
+    Component,
+    Show,
+    createEffect,
+    createMemo,
+    createSignal,
+    onCleanup,
+    untrack
+} from "solid-js";
 import { Cluster, MarkerClusterer, SuperClusterAlgorithm } from "@googlemaps/markerclusterer";
 import { MapTypeIdType } from "../_models/MapType";
 import { MapZoomLevelIdType } from "../_models/MapZoomLevel";
@@ -678,11 +686,16 @@ const ViewMap: Component<Props> = props => {
 
             started = true;
 
-            const service = props.mediaService;
-            const first = service.mediaWithGps()[0];
-            const initial =
-                service.activeMediaGps() ??
-                (first ? service.preferredGpsLocation(first) : undefined);
+            // where to open, read once - see above
+            const initial = untrack(() => {
+                const service = props.mediaService;
+                const first = service.mediaWithGps()[0];
+
+                return (
+                    service.activeMediaGps() ??
+                    (first ? service.preferredGpsLocation(first) : undefined)
+                );
+            });
 
             void initMap(initial);
         }
@@ -710,17 +723,19 @@ const ViewMap: Component<Props> = props => {
         }
     );
 
+    // the popup it opens is built from the photo as it is now, not followed
     createEffect(active, spot => {
         if (spot) {
-            updateMap(spot.location, spot.id);
+            untrack(() => updateMap(spot.location, spot.id));
         }
     });
 
     createEffect(
         () => (markersAdded() ? props.mapState.mapShowPath : undefined),
         show => {
+            // the path is drawn from the photos as they are when first shown
             if (show !== undefined) {
-                showPath(show);
+                untrack(() => showPath(show));
             }
         }
     );
