@@ -432,4 +432,6 @@ Items that must be resolved before the Solid 2 work counts as finished.
         - Plain reads everywhere crash cards that mount mid-refetch with `PENDING_ASYNC_UNTRACKED_READ`, because solid-query builds its observer from an untracked options read.
         - `untrack(latest(...))` still holds writes.
     - **jsdom never reproduces it.** Probe in the browser: `invalidateQueries({ refetchType: "all" })`, then navigate. Compare `__TSR_ROUTER__.state.location` with `location`. Not yet checked: feeds, places, the categories page, random, bulk edit, the map view.
-    - **Next:** reproduce it in isolation and report it to Solid (2.0.3); re-test on each Solid / Query release.
+    - **Likely upstream:** [solidjs/solid#5073](https://github.com/solidjs/solid/issues/5073) has the same shape: a chained async value keyed through `latest()` stays held after everything has answered. It is a regression from rc.22 through 2.0.3, fixed on `main` 2026-11-19 (#5085) and not yet released (release PR #5082).
+    - **A jsdom canary:** `AuthContext.test.tsx` › "is the api's answer…" fails about 1 run in 12, but only in the full suite. When it fails, it stays on "out not yet" even with a 5 s timeout, so it is held, not slow. Delaying the mocks or stalling the thread did not reproduce it alone.
+    - **Next:** when the fix is released, update. Then loop the full suite (the canary should stop failing), re-run the browser probe, and remove the `refetchOnWindowFocus` stopgap if both are clean. If the hold remains, build a standalone repro and report it.
