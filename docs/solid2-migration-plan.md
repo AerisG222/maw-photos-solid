@@ -142,6 +142,8 @@ With solid-query 6 + 2.0, the favorite toggle becomes an action that writes opti
 
 **Done for favorites (2026-11-20):** photos, categories and people. solid-query 6 runs each `mutate` as a Solid action, which holds every write made during it (cache patches included) until the server answers, and does not hand `onMutate`'s result to `onSuccess`/`onError`. So the click is written to a `createOptimisticStore` overlay (`_components/icon/_shownFavorite.ts`), the caches are patched on success in the frame the overlay drops, and a refusal drops the overlay and shows a notice (`_components/notice`). See `_contexts/api/_favoriteMutation.ts`. Roles and the GPS override clear are left as they were. Found on the way: `Tile` built each badge six times and never disposed the copies (a JSX prop read twice).
 
+**Decided 2026-11-21: roles and the GPS override clear stay as they are.** They are not toggles. Each is a form: the boxes hold a draft and Save sends it. Showing the draft before the server answers adds nothing the draft does not already show. The server's answer is the result (roles are written back as stored; a clear falls back to the recorded coordinate, which the screen does not hold). A refusal comes with problems shown beside the draft, so the draft has to survive the failure rather than be reverted. A cleared photo also moves in the places and category views, which need the refetch anyway.
+
 ### 2.4 Loading and error boundaries replace `AsyncBoundary`
 
 `_components/state/AsyncBoundary.tsx` (12 users) hand-implements loading / failed / empty / loaded because 1.x queries couldn't suspend safely. Its own comment explains why it can't use `children()`.
@@ -180,6 +182,8 @@ const session = createMemo(async () => { const client = await createAuth0Client(
 ```
 
 with `index.tsx` putting a `<Loading fallback={<Splash/>}>` above the router. State is derived from `session()` rather than copied into a store, and `useAuthContext` drops its null check. Also fix while here: `setState({ isLoggedIn }); setState({ user: … })` is two separate commits today.
+
+**Decided 2026-11-21: keep the plain promise (see Phase 2).** The two commits are already one write. An async memo read with no `<Loading>` above it reports `ASYNC_OUTSIDE_LOADING_BOUNDARY` and defers the root mount, so the conversion needs a `<Loading>` above the router. That boundary would quietly catch every stray pending read in the app, the ones the diagnostic flags today. It would save about 20 lines: the signals, the `then` and the `ready` memo. The actions would still need the client as a plain variable, and the asset session would still need to start before the app renders.
 
 ### 2.6 Settings persistence
 
@@ -320,8 +324,8 @@ In this order, since each makes the next one's errors legible:
 
 - §2.1: ~~delete `_queries.ts`, `_shareUnchanged.ts`~~ done in Phase 2; `_queryHooks.ts` replaced the first on purpose (see §2.1) and shrinks as regions move onto `<Loading>`.
 - §2.4: `Errored`/`Loading` boundaries, collapse `AsyncBoundary`, delete `_queryError.ts` helpers.
-- §2.3: favorites/roles/GPS as optimistic actions; delete `_favoritePulse.ts` and the success-path `patchById` calls that optimistic writes cover.
-- §2.5: auth as an async memo.
+- §2.3: favorites/roles/GPS as optimistic actions (favorites done; roles and GPS decided against, see §2.3); delete `_favoritePulse.ts` and the success-path `patchById` calls that optimistic writes cover.
+- §2.5: auth as an async memo (decided against, see §2.5).
 - §2.7: delete context wrappers.
 - `createProjection` for list-shaped derived state (bulk edit, selection sets in people grid) so per-item reactivity replaces whole-list recomputation.
 
