@@ -13,6 +13,7 @@ import { EscapeContext, escapeAction } from "./_escape";
 const context = (over: Partial<EscapeContext> = {}): EscapeContext => ({
     handled: false,
     typing: false,
+    inDialog: false,
     isFullscreen: false,
     hasActiveMedia: true,
     ...over
@@ -46,5 +47,16 @@ describe("what escape backs out of", () => {
     test("and nothing while somebody is typing", () => {
         expect(escapeAction(context({ typing: true, isFullscreen: true }))).toBe("none");
         expect(escapeAction(context({ typing: true }))).toBe("none");
+    });
+
+    /*
+       A dialog over the photograph - the shortcut list, a confirmation -
+       closes itself on Escape, but it listens on the window like this view
+       does, and was registered later, so this was asked first: the photograph
+       closed beneath a dialog left standing.
+    */
+    test("and nothing when the key was pressed inside a dialog", () => {
+        expect(escapeAction(context({ inDialog: true, isFullscreen: true }))).toBe("none");
+        expect(escapeAction(context({ inDialog: true }))).toBe("none");
     });
 });

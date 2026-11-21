@@ -205,6 +205,16 @@ const ViewGrid: Component<Props> = props => {
             const action = escapeAction({
                 handled: evt.defaultPrevented,
                 typing: isEditableTarget(evt.target),
+                /*
+                   Focus is held inside an open dialog, so that is where the key
+                   lands. Kobalte closes a dialog on Escape from a listener on the
+                   window, as this is, and marks the key as answered - but this
+                   one was registered when the view mounted, before any dialog
+                   opened, so it runs first and would close the photograph too.
+                */
+                inDialog:
+                    evt.target instanceof Element &&
+                    !!evt.target.closest('[role="dialog"], [role="alertdialog"]'),
                 isFullscreen: fullscreen.isFullscreen,
                 hasActiveMedia: !!activeMedia()
             });

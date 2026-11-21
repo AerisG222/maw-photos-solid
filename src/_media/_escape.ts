@@ -23,12 +23,14 @@ export interface EscapeContext {
     readonly handled: boolean;
     // a reader clearing a filter box is not backing out of anything
     readonly typing: boolean;
+    // a dialog answers Escape itself - see ViewGrid for why it cannot say so first
+    readonly inDialog: boolean;
     readonly isFullscreen: boolean;
     readonly hasActiveMedia: boolean;
 }
 
 export const escapeAction = (context: EscapeContext): EscapeAction => {
-    if (context.handled || context.typing) {
+    if (context.handled || context.typing || context.inDialog) {
         return "none";
     }
 
