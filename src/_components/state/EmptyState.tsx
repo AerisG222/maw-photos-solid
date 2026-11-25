@@ -1,6 +1,5 @@
 import { Component, Show } from "solid-js";
-import { LinkOptions } from "@tanstack/solid-router";
-import RouteLink from "../../_router/RouteLink";
+import { Link, LinkOptions } from "@tanstack/solid-router";
 
 interface Props {
     // an ic--round icon describing what is missing
@@ -49,9 +48,9 @@ const EmptyState: Component<Props> = props => {
             </Show>
 
             <Show when={props.actionLabel && props.actionLink}>
-                <RouteLink link={props.actionLink!} class="btn btn-sm btn-primary btn-outline">
+                <Link {...props.actionLink!} class="btn btn-sm btn-primary btn-outline">
                     {props.actionLabel}
-                </RouteLink>
+                </Link>
             </Show>
         </div>
     );

@@ -1,8 +1,7 @@
-import { Component, omit } from "solid-js";
+import { Component, merge, omit } from "solid-js";
 import { LinkOptions, useLinkProps } from "@tanstack/solid-router";
 
 import { RouteDisplay } from "../../_models/RouteDisplay";
-import { followLink } from "../../_router/followLink";
 
 import Icon from "../icon/Icon";
 import Tooltip from "../tooltip/Tooltip";
@@ -30,7 +29,7 @@ const PrimaryNavLink: Component<Props> = props => {
        class, so the current area is not read out exactly like the other five.
     */
     const linkProps = useLinkProps(
-        followLink(() => props.link, {
+        merge(() => props.link, {
             class: "flex primary-nav-link",
             activeProps: { class: "text-primary-content bg-primary" },
             activeOptions: { includeSearch: false }

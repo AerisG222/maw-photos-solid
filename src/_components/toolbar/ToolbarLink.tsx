@@ -1,8 +1,7 @@
-import { Component, Show, omit, useContext } from "solid-js";
+import { Component, Show, merge, omit, useContext } from "solid-js";
 import { LinkOptions, useLinkProps } from "@tanstack/solid-router";
 
 import { RouteDisplay } from "../../_models/RouteDisplay";
-import { followLink as withDestination } from "../../_router/followLink";
 import { AppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
 
 import ShortcutWrapper from "../shortcuts/ShortcutWrapper";
@@ -65,7 +64,7 @@ const ToolbarLink: Component<Props> = props => {
        forces `active`, which is then the only answer.
     */
     const linkProps = useLinkProps(
-        withDestination(() => props.link, {
+        merge(() => props.link, {
             class: "flex px-3 py-2 hover:text-primary-content hover:bg-primary/80",
             activeOptions: { includeSearch: false },
             get activeProps() {

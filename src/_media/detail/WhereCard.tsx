@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/solid-router";
 import { Component, For, Match, Show, Switch, createMemo } from "solid-js";
 
 import { useMediaPlaces } from "../../_contexts/api/places";
@@ -8,7 +9,6 @@ import { feedLink } from "../feed/_routes";
 import ErrorMessage from "../../_components/error/ErrorMessage";
 import Icon from "../../_components/icon/Icon";
 import Loading from "../../_components/loading/Loading";
-import RouteLink from "../../_router/RouteLink";
 
 interface Props {
     activeMedia: Media | undefined;
@@ -56,8 +56,8 @@ const WhereCard: Component<Props> = props => {
                         <For each={ordered()}>
                             {place => (
                                 <li>
-                                    <RouteLink
-                                        link={feedLink({ kind: "place", id: place.id })}
+                                    <Link
+                                        {...feedLink({ kind: "place", id: place.id })}
                                         class="flex items-center gap-2 rounded-field px-2 py-1 hover:bg-base-300 hover:text-primary"
                                     >
                                         <Icon classes="icon-[ic--round-place] shrink-0" />
@@ -72,7 +72,7 @@ const WhereCard: Component<Props> = props => {
                                         {/* how much more there is to see there, which is
                                             what makes following the link worth it */}
                                         <span class="badge badge-sm">{place.mediaCount}</span>
-                                    </RouteLink>
+                                    </Link>
                                 </li>
                             )}
                         </For>
