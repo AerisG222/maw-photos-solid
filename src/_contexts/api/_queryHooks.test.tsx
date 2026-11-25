@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen, waitFor } from "@solidjs/testing-library";
-import { Loading, createMemo, createRoot, createSignal, flush } from "solid-js";
+import { Loading, createMemo, createRoot, createSignal, flush, latest } from "solid-js";
 import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
 
 import QueryBoundary from "../../_components/state/QueryBoundary";
@@ -79,7 +79,7 @@ describe("the query hooks the API hooks are built on", () => {
 describe("a settled query handed to a region under a QueryBoundary", () => {
     const wait = () => new Promise(resolve => setTimeout(resolve, 10));
 
-    it("waits on the first answer, and with show-latest a refetch holds nothing written meanwhile", async () => {
+    it("waits on the first answer, and a refetch does not hold a filter read through latest", async () => {
         let asked = 0;
         let answerRefetch!: () => void;
         const queryClient = new QueryClient();
@@ -98,10 +98,11 @@ describe("a settled query handed to a region under a QueryBoundary", () => {
                                   answerRefetch = () => resolve(["ann", "bob", "bea"]);
                               });
                     }
-                })),
-                { whileRefetching: "show-latest" }
+                }))
             );
-            const shown = createMemo(() => names.data.filter(name => name.includes(filter())));
+            const shown = createMemo(() =>
+                names.data.filter(name => name.includes(latest(filter)))
+            );
 
             return <p data-testid="names">{shown().join(",")}</p>;
         };
@@ -197,7 +198,7 @@ describe("a region under a QueryBoundary whose query changes key", () => {
 });
 
 describe("the settled hooks during a refetch", () => {
-    it("hold nothing written meanwhile - a filter typed while a favorite refetches the list", async () => {
+    it("do not hold a filter read through latest - typed while a favorite refetches the list", async () => {
         let asked = 0;
         let answerRefetch!: () => void;
         const queryClient = new QueryClient();
@@ -217,7 +218,7 @@ describe("the settled hooks during a refetch", () => {
                 }
             }));
             const shown = createMemo(() =>
-                (names.data ?? []).filter(name => name.includes(filter()))
+                (names.data ?? []).filter(name => name.includes(latest(filter)))
             );
 
             return <p data-testid="listed">{shown().join(",")}</p>;

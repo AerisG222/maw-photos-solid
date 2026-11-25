@@ -1,4 +1,4 @@
-import { Component, For, Show, Loading, useContext } from "solid-js";
+import { Component, For, Show, useContext } from "solid-js";
 import { Dynamic } from "@solidjs/web";
 
 import { AuthContext } from "../../_contexts/AuthContext";
@@ -10,6 +10,7 @@ import { MediaView } from "../../_models/MediaView";
 import { applicableCards } from "./registry";
 
 import EmptyState from "../state/EmptyState";
+import QueryBoundary from "../state/QueryBoundary";
 import InspectorCard from "./InspectorCard";
 import InspectorRail from "./InspectorRail";
 import SidePanel, { usePanelShape } from "../overlay/SidePanel";
@@ -131,20 +132,33 @@ const Inspector: Component<Props> = props => {
                                         Each card's own boundary: a card waiting
                                         on its data, or on its code, is that one
                                         card briefly empty rather than anything
-                                        around it. Once shown, a refetch keeps
-                                        the card on screen.
+                                        around it, and a card that fails says so
+                                        in its own place. Once shown, a refetch
+                                        keeps the card on screen.
+
+                                        The photo is read here, tracked, before
+                                        the card is made. Opened while the list
+                                        behind the photo is being asked again,
+                                        that read waits in this card's boundary;
+                                        made first, the card would build its
+                                        queries from the photo's id outside any
+                                        tracking, which Solid refuses outright.
                                     */}
-                                    <Loading>
-                                        <Dynamic
-                                            component={card.component}
-                                            activeCategory={props.activeCategory}
-                                            activeMedia={props.activeMedia}
-                                            mediaElement={props.mediaElement}
-                                            requestMoveNext={
-                                                props.requestMoveNext ?? (() => undefined)
-                                            }
-                                        />
-                                    </Loading>
+                                    <QueryBoundary errorTitle={`Could not load ${card.title}`}>
+                                        <Show when={props.activeMedia}>
+                                            {media => (
+                                                <Dynamic
+                                                    component={card.component}
+                                                    activeCategory={props.activeCategory}
+                                                    activeMedia={media()}
+                                                    mediaElement={props.mediaElement}
+                                                    requestMoveNext={
+                                                        props.requestMoveNext ?? (() => undefined)
+                                                    }
+                                                />
+                                            )}
+                                        </Show>
+                                    </QueryBoundary>
                                 </InspectorCard>
                             </Show>
                         )}

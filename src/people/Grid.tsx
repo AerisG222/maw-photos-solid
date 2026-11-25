@@ -1,4 +1,4 @@
-import { Component, createMemo, createSignal, Show, useContext } from "solid-js";
+import { Component, createMemo, createSignal, latest, Show, useContext } from "solid-js";
 import { getRouteApi } from "@tanstack/solid-router";
 import ListingSurface from "../_components/listing/ListingSurface";
 import { personRowHeight } from "../_components/listing/_rows";
@@ -74,12 +74,8 @@ const GridView: Component = () => {
     const [renaming, setRenaming] = createSignal<Clan | undefined>();
     const [deleting, setDeleting] = createSignal<Clan | undefined>();
 
-    /*
-       Under the QueryBoundary below: read before it lands, the list waits for
-       it. A refetch - after a favorite - keeps the list as it is, so the name
-       filter still answers while it is out.
-    */
-    const people = suspending(usePeople(), { whileRefetching: "show-latest" });
+    // under the QueryBoundary below: read before it lands, the list waits for it
+    const people = suspending(usePeople());
     const clans = useClans();
 
     /*
@@ -106,7 +102,12 @@ const GridView: Component = () => {
     };
 
     const peopleToDisplay = createMemo(() => {
-        const term = filter().trim().toLocaleLowerCase();
+        /*
+           The typed filter through `latest`, Solid's form for an input read
+           beside async data: the refetch after a favorite holds the list, and
+           read plainly the name filter waited with it until it landed.
+        */
+        const term = latest(filter).trim().toLocaleLowerCase();
         const candidates = people.data;
         const all = favoritesOnly() ? candidates.filter(p => p.isFavorite) : candidates;
         const matches = term
