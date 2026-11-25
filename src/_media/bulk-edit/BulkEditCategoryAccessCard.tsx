@@ -2,12 +2,17 @@ import { Component, createSignal, For, Show } from "solid-js";
 
 import { sameRoles } from "../access/_restriction";
 
+import Loading from "../../_components/loading/Loading";
+import QueryBoundary from "../../_components/state/QueryBoundary";
 import RolePicker from "../access/RolePicker";
 
 interface Props {
-    // every role there is, or undefined while they load
+    /*
+       Every role there is, and those the category is granted to now - both
+       read under the card's boundary, where the first answers wait. The
+       category's are undefined when there is no category to ask about.
+    */
     roles: string[] | undefined;
-    // the roles the category is granted to now, or undefined while they load
     categoryRoles: string[] | undefined;
     onSave: (roles: string[]) => void;
     isPending: boolean;
@@ -27,8 +32,10 @@ const BulkEditCategoryAccessCard: Component<Props> = props => {
     const stored = () => props.categoryRoles ?? [];
 
     // what is ticked: what is stored, edited by ticking - and back to it whenever that changes, on load and after a save
-    const [selected, setSelected] = createSignal<string[]>(prev =>
-        props.categoryRoles ? [...props.categoryRoles] : (prev ?? [])
+    // lazy, so it is first worked out where it is first read - under the boundary
+    const [selected, setSelected] = createSignal<string[]>(
+        prev => (props.categoryRoles ? [...props.categoryRoles] : (prev ?? [])),
+        { lazy: true }
     );
 
     const reset = () => setSelected([...stored()]);
@@ -49,44 +56,51 @@ const BulkEditCategoryAccessCard: Component<Props> = props => {
     };
 
     return (
-        <div class="mx-4">
-            <Show
-                when={props.roles && props.categoryRoles}
-                fallback={<p class="text-sm">Loading roles...</p>}
-            >
-                <p class="text-sm mb-2">
-                    Shared with <strong>{stored().join(", ")}</strong>.
-                </p>
+        // all of it: what Save and Cancel offer is worked out from what is stored
+        <QueryBoundary
+            errorTitle="Could not load who this category is shared with"
+            skeleton={<Loading />}
+        >
+            <div class="mx-4">
+                <Show when={props.categoryRoles}>
+                    <p class="text-sm mb-2">
+                        Shared with <strong>{stored().join(", ")}</strong>.
+                    </p>
+                </Show>
 
-                <RolePicker roles={props.roles!} selected={selected()} onChange={setSelected} />
-            </Show>
+                <RolePicker
+                    roles={props.roles ?? []}
+                    selected={selected()}
+                    onChange={setSelected}
+                />
 
-            <div class="mt-4">
-                <button
-                    class={[
-                        "btn btn-sm btn-primary btn-outline mr-2",
-                        { "btn-disabled": !canSave() }
-                    ]}
-                    disabled={!canSave()}
-                    onClick={save}
-                >
-                    Save
-                </button>
-                <button
-                    class="btn btn-sm btn-error btn-outline"
-                    disabled={!isDirty()}
-                    onClick={cancel}
-                >
-                    Cancel
-                </button>
+                <div class="mt-4">
+                    <button
+                        class={[
+                            "btn btn-sm btn-primary btn-outline mr-2",
+                            { "btn-disabled": !canSave() }
+                        ]}
+                        disabled={!canSave()}
+                        onClick={save}
+                    >
+                        Save
+                    </button>
+                    <button
+                        class="btn btn-sm btn-error btn-outline"
+                        disabled={!isDirty()}
+                        onClick={cancel}
+                    >
+                        Cancel
+                    </button>
+                </div>
+
+                <Show when={props.messages.length > 0}>
+                    <ul class="text-sm text-error mt-2">
+                        <For each={props.messages}>{message => <li>{message}</li>}</For>
+                    </ul>
+                </Show>
             </div>
-
-            <Show when={props.messages.length > 0}>
-                <ul class="text-sm text-error mt-2">
-                    <For each={props.messages}>{message => <li>{message}</li>}</For>
-                </ul>
-            </Show>
-        </div>
+        </QueryBoundary>
     );
 };
 

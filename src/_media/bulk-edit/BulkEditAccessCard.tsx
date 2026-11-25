@@ -2,11 +2,13 @@ import { Component, createSignal, For, Show } from "solid-js";
 
 import { AdminRole } from "../access/_restriction";
 
+import Loading from "../../_components/loading/Loading";
+import QueryBoundary from "../../_components/state/QueryBoundary";
 import RolePicker from "../access/RolePicker";
 import SelectionScope from "./SelectionScope";
 
 interface Props {
-    // every role there is, or undefined while they load
+    // every role there is - read under the boundary around the picker, where the first answer waits
     roles: string[] | undefined;
     onRestrict: (roles: string[]) => void;
     onClearRestriction: () => void;
@@ -45,9 +47,14 @@ const BulkEditAccessCard: Component<Props> = props => {
         <div class="mx-4">
             <SelectionScope count={props.selectedCount} />
 
-            <Show when={props.roles} fallback={<p class="text-sm">Loading roles...</p>}>
-                <RolePicker roles={props.roles!} selected={selected()} onChange={setSelected} />
-            </Show>
+            {/* the picker alone: what restricting acts on does not wait for the roles */}
+            <QueryBoundary errorTitle="Could not load the roles" skeleton={<Loading />}>
+                <RolePicker
+                    roles={props.roles ?? []}
+                    selected={selected()}
+                    onChange={setSelected}
+                />
+            </QueryBoundary>
 
             <div class="mt-4">
                 <button

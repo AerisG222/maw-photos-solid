@@ -2,13 +2,13 @@ import { Component, Match, Show, Switch, createMemo, createSignal } from "solid-
 
 import { ApiError, describeError } from "../../_contexts/api/ApiError";
 import { useClearPlaceCover, usePlaceMedia, useSetPlaceCover } from "../../_contexts/api/places";
+import { suspending } from "../../_contexts/api/_queryHooks";
 import { newMediaSeed } from "../../_models/utils/MediaUtils";
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
 import { Place } from "../../_models/Place";
 
 import CoverCandidateGrid from "./CoverCandidateGrid";
-import ErrorMessage from "../../_components/error/ErrorMessage";
 import Dialog from "../../_components/overlay/Dialog";
 import Icon from "../../_components/icon/Icon";
 import PlaceCoverCategories from "./PlaceCoverCategories";
@@ -17,7 +17,7 @@ import SkeletonGrid from "../../_components/loading/SkeletonGrid";
 import EmptyState from "../../_components/state/EmptyState";
 import LoadMore from "../../_components/listing/LoadMore";
 import { ScrollContainerProvider } from "../../_components/layout/ScrollContainerContext";
-import { hasPages } from "../../_components/error/_queryError";
+import QueryBoundary from "../../_components/state/QueryBoundary";
 
 interface Props {
     // the place being given a cover, or undefined when the dialog is closed.
@@ -62,19 +62,18 @@ const PlaceCoverDialog: Component<Props> = props => {
     const [scroller, setScroller] = createSignal<HTMLElement>();
     const placeId = () => props.place?.id;
     const mediaFilter = () => ({ favoritesOnly: favoritesOnly(), seed: seed() });
-    const media = usePlaceMedia(placeId, mediaFilter);
+    /*
+       Read under the boundary below: the first page waits there, and a failure
+       with nothing to show is the boundary's. A later page that fails leaves
+       the pages already here, with LoadMore offering to try again.
+    */
+    const media = suspending(usePlaceMedia(placeId, mediaFilter));
 
-    const candidates = createMemo(() => {
-        const items: Media[] = [];
-
-        for (const page of media.data?.pages ?? []) {
-            if (page) {
-                items.push(...page.results);
-            }
-        }
-
-        return items;
-    });
+    // lazy, so it is first worked out where it is first read - under the boundary
+    const candidates = createMemo(
+        (): Media[] => media.data.pages.flatMap(page => page?.results ?? []),
+        { lazy: true }
+    );
 
     const pending = () => setCoverMutation.isPending || clearCoverMutation.isPending;
 
@@ -245,16 +244,14 @@ const PlaceCoverDialog: Component<Props> = props => {
                         </Match>
 
                         <Match when={browsing() === "media"}>
-                            <Switch fallback={<SkeletonGrid count={12} />}>
-                                <Match when={media.isError && !media.isFetchNextPageError}>
-                                    <ErrorMessage
-                                        title="Could not load the media at this place"
-                                        error={media.error}
-                                        onRetry={() => void media.refetch()}
-                                    />
-                                </Match>
-
-                                <Match when={hasPages(media)}>
+                            {/* no place is no query - it never runs, and reading it would wait for good */}
+                            <Show when={placeId()}>
+                                <QueryBoundary
+                                    errorTitle="Could not load the media at this place"
+                                    skeleton={<SkeletonGrid count={12} />}
+                                    // another place, filter or shuffle is another answer
+                                    on={`${placeId()}:${favoritesOnly()}:${seed()}`}
+                                >
                                     <Show
                                         when={candidates().length > 0}
                                         fallback={
@@ -287,8 +284,8 @@ const PlaceCoverDialog: Component<Props> = props => {
                                             onLoad={() => void media.fetchNextPage()}
                                         />
                                     </Show>
-                                </Match>
-                            </Switch>
+                                </QueryBoundary>
+                            </Show>
                         </Match>
                     </Switch>
                 </ScrollContainerProvider>

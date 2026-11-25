@@ -6,6 +6,7 @@ import { MediaBreakpointProvider } from "../../_contexts/MediaBreakpointContext"
 import BulkEditSidebar from "./BulkEditSidebar";
 import { BulkEditFilter } from "./BulkEditFilterCard";
 import { atWidth } from "../../_testing/breakpoints";
+import { ApiProvider } from "../../_testing/api";
 
 /*
    Bulk edit's tools were a second copy of what the Inspector had been before it
@@ -50,33 +51,36 @@ const sidebar = ({
 }: SidebarOptions = {}) => {
     atWidth(1280);
 
+    // the access cards' boundaries ask the query client to retry what failed
     return render(() => (
-        <MediaBreakpointProvider>
-            <BulkEditSidebar
-                onSave={() => undefined}
-                onClearOverride={onClearOverride}
-                selectedCount={selectedCount}
-                selectedNotShownCount={selectedNotShownCount}
-                filter={filter}
-                onFilterChange={() => undefined}
-                hiddenCount={hiddenCount}
-                onSelectAll={() => undefined}
-                onDeselectAll={() => undefined}
-                onPreviousMissingGps={() => undefined}
-                onNextMissingGps={() => undefined}
-                hasPreviousMissingGps={false}
-                hasNextMissingGps={false}
-                roles={["admin", "demo", "friend"]}
-                onRestrict={onRestrict}
-                onClearRestriction={onClearRestriction}
-                isRestrictionPending={false}
-                restrictionMessages={restrictionMessages}
-                categoryRoles={categoryRoles}
-                onSaveCategoryRoles={onSaveCategoryRoles}
-                isCategoryRolesPending={false}
-                categoryRolesMessages={categoryRolesMessages}
-            />
-        </MediaBreakpointProvider>
+        <ApiProvider>
+            <MediaBreakpointProvider>
+                <BulkEditSidebar
+                    onSave={() => undefined}
+                    onClearOverride={onClearOverride}
+                    selectedCount={selectedCount}
+                    selectedNotShownCount={selectedNotShownCount}
+                    filter={filter}
+                    onFilterChange={() => undefined}
+                    hiddenCount={hiddenCount}
+                    onSelectAll={() => undefined}
+                    onDeselectAll={() => undefined}
+                    onPreviousMissingGps={() => undefined}
+                    onNextMissingGps={() => undefined}
+                    hasPreviousMissingGps={false}
+                    hasNextMissingGps={false}
+                    roles={["admin", "demo", "friend"]}
+                    onRestrict={onRestrict}
+                    onClearRestriction={onClearRestriction}
+                    isRestrictionPending={false}
+                    restrictionMessages={restrictionMessages}
+                    categoryRoles={categoryRoles}
+                    onSaveCategoryRoles={onSaveCategoryRoles}
+                    isCategoryRolesPending={false}
+                    categoryRolesMessages={categoryRolesMessages}
+                />
+            </MediaBreakpointProvider>
+        </ApiProvider>
     ));
 };
 

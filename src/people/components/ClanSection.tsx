@@ -1,13 +1,14 @@
-import { Component, For, Match, Show, Switch, createEffect } from "solid-js";
+import { Component, For, Show, createEffect } from "solid-js";
 import { UseQueryResult } from "@tanstack/solid-query";
 
 import { Clan } from "../../_models/Clan";
 import { KEY_UI_CLAN_COUNT, loadJson, saveJson } from "../../_contexts/settings/_storage";
+import { suspending } from "../../_contexts/api/_queryHooks";
 
 import ClanCard from "./ClanCard";
 import ClanSkeleton from "./ClanSkeleton";
-import ErrorMessage from "../../_components/error/ErrorMessage";
 import Icon from "../../_components/icon/Icon";
+import QueryBoundary from "../../_components/state/QueryBoundary";
 
 interface ClanCountHint {
     count: number;
@@ -53,13 +54,16 @@ const ClanSection: Component<Props> = props => {
     );
 
     createEffect(
-        () => (props.clans.isSuccess ? props.clans.data.length : undefined),
+        () => props.clans.data?.length,
         count => {
             if (count !== undefined) {
                 saveJson<ClanCountHint>(KEY_UI_CLAN_COUNT, { count });
             }
         }
     );
+
+    // read under the boundary below: the first answer waits there, a failure throws to it
+    const clans = () => suspending(props.clans);
 
     return (
         <div class="mb-4">
@@ -73,35 +77,29 @@ const ClanSection: Component<Props> = props => {
             </div>
 
             {/*
-                A failed clan list is reported inline and nothing more: the people
-                below it loaded independently and are still perfectly usable.
+                The list's own boundary: a failed clan list is reported inline and
+                nothing more, as the people below it loaded independently and are
+                still perfectly usable.
             */}
-            <Show when={!props.clans.isError} fallback={<ClanLoadError clans={props.clans} />}>
-                <Switch>
-                    <Match when={props.clans.isPending}>
-                        <ClanSkeleton count={placeholders} />
-                    </Match>
-
-                    <Match when={(props.clans.data?.length ?? 0) > 0}>
-                        <div class="listing-flow">
-                            <For each={props.clans.data}>
-                                {clan => (
-                                    <ClanCard
-                                        clan={clan}
-                                        onEditMembers={props.onEditMembers}
-                                        onRename={props.onRename}
-                                        onDelete={props.onDelete}
-                                    />
-                                )}
-                            </For>
-                        </div>
-                    </Match>
-
-                    <Match when={props.clans.isSuccess}>
-                        <EmptyClans />
-                    </Match>
-                </Switch>
-            </Show>
+            <QueryBoundary
+                errorTitle="Could not load clans"
+                skeleton={<ClanSkeleton count={placeholders} />}
+            >
+                <Show when={(clans().data?.length ?? 0) > 0} fallback={<EmptyClans />}>
+                    <div class="listing-flow">
+                        <For each={clans().data}>
+                            {clan => (
+                                <ClanCard
+                                    clan={clan}
+                                    onEditMembers={props.onEditMembers}
+                                    onRename={props.onRename}
+                                    onDelete={props.onDelete}
+                                />
+                            )}
+                        </For>
+                    </div>
+                </Show>
+            </QueryBoundary>
         </div>
     );
 };
@@ -110,14 +108,6 @@ const EmptyClans: Component = () => (
     <p class="text-sm text-muted">
         Group the people you look for together - say "the kids" - and they are one click away.
     </p>
-);
-
-const ClanLoadError: Component<{ clans: UseQueryResult<Clan[], Error> }> = props => (
-    <ErrorMessage
-        title="Could not load clans"
-        error={props.clans.error}
-        onRetry={() => void props.clans.refetch()}
-    />
 );
 
 export default ClanSection;

@@ -1,16 +1,16 @@
-import { Component, For, Match, Show, Switch, createMemo } from "solid-js";
+import { Component, For, Show, createMemo } from "solid-js";
 
 import { usePlaceCategories } from "../../_contexts/api/places";
+import { suspending } from "../../_contexts/api/_queryHooks";
 import { getMediaTeaserUrl } from "../../_models/utils/MediaUtils";
 import { getThumbnailSize, ThumbnailSizeSmall } from "../../_models/ThumbnailSize";
 import { Category } from "../../_models/Category";
 import { Uuid } from "../../_models/Uuid";
 
-import ErrorMessage from "../../_components/error/ErrorMessage";
 import SkeletonGrid from "../../_components/loading/SkeletonGrid";
 import EmptyState from "../../_components/state/EmptyState";
 import LoadMore from "../../_components/listing/LoadMore";
-import { hasPages } from "../../_components/error/_queryError";
+import QueryBoundary from "../../_components/state/QueryBoundary";
 
 interface Props {
     placeId: Uuid | undefined;
@@ -29,33 +29,29 @@ interface Props {
 const PlaceCoverCategories: Component<Props> = props => {
     const placeId = () => props.placeId;
     const favoritesOnly = () => props.favoritesOnly;
-    const categories = usePlaceCategories(placeId, favoritesOnly);
+    /*
+       Read under the boundary below: the first page waits there, and a failure
+       with nothing to show is the boundary's. A later page that fails leaves
+       the pages already here, with LoadMore offering to try again.
+    */
+    const categories = suspending(usePlaceCategories(placeId, favoritesOnly));
 
-    const items = createMemo(() => {
-        const results: Category[] = [];
-
-        for (const page of categories.data?.pages ?? []) {
-            if (page) {
-                results.push(...page.results);
-            }
-        }
-
-        return results;
+    // lazy, so it is first worked out where it is first read - under the boundary
+    const items = createMemo(() => categories.data.pages.flatMap(page => page?.results ?? []), {
+        lazy: true
     });
 
     const size = () => getThumbnailSize(ThumbnailSizeSmall);
 
     return (
-        <Switch fallback={<SkeletonGrid count={12} />}>
-            <Match when={categories.isError && !categories.isFetchNextPageError}>
-                <ErrorMessage
-                    title="Could not load the categories at this place"
-                    error={categories.error}
-                    onRetry={() => void categories.refetch()}
-                />
-            </Match>
-
-            <Match when={hasPages(categories)}>
+        // no place is no query - it never runs, and reading it would wait for good
+        <Show when={placeId()}>
+            <QueryBoundary
+                errorTitle="Could not load the categories at this place"
+                skeleton={<SkeletonGrid count={12} />}
+                // another place, or only its favorites, is another answer
+                on={`${placeId()}:${favoritesOnly()}`}
+            >
                 <Show
                     when={items().length > 0}
                     fallback={
@@ -111,8 +107,8 @@ const PlaceCoverCategories: Component<Props> = props => {
                         onLoad={() => void categories.fetchNextPage()}
                     />
                 </Show>
-            </Match>
-        </Switch>
+            </QueryBoundary>
+        </Show>
     );
 };
 

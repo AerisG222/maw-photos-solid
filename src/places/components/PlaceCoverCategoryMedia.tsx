@@ -1,15 +1,16 @@
-import { Component, Match, Show, Switch } from "solid-js";
+import { Component, Show } from "solid-js";
 
 import { useCategoryMedia } from "../../_contexts/api/categories";
+import { suspending } from "../../_contexts/api/_queryHooks";
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
 import { Uuid } from "../../_models/Uuid";
 
 import CoverCandidateGrid from "./CoverCandidateGrid";
-import ErrorMessage from "../../_components/error/ErrorMessage";
 import Icon from "../../_components/icon/Icon";
 import SkeletonGrid from "../../_components/loading/SkeletonGrid";
 import EmptyState from "../../_components/state/EmptyState";
+import QueryBoundary from "../../_components/state/QueryBoundary";
 
 interface Props {
     category: Category;
@@ -30,7 +31,8 @@ interface Props {
 */
 const PlaceCoverCategoryMedia: Component<Props> = props => {
     const categoryId = () => props.category.id;
-    const media = useCategoryMedia(categoryId);
+    // read under the boundary below: the first answer waits there, a failure throws to it
+    const media = suspending(useCategoryMedia(categoryId));
 
     return (
         <>
@@ -45,39 +47,33 @@ const PlaceCoverCategoryMedia: Component<Props> = props => {
                 </span>
             </div>
 
-            <Switch fallback={<SkeletonGrid count={12} />}>
-                <Match when={media.isError}>
-                    <ErrorMessage
-                        title="Could not load this category"
-                        error={media.error}
-                        onRetry={() => void media.refetch()}
-                    />
-                </Match>
-
-                <Match when={media.isSuccess}>
-                    <Show
-                        when={(media.data?.length ?? 0) > 0}
-                        fallback={
-                            <EmptyState
-                                icon="icon-[ic--round-photo-library]"
-                                title="This category is empty"
-                            />
-                        }
-                    >
-                        <p class="text-xs text-muted mb-2">
-                            A category can span several places. Anything here that was taken
-                            somewhere else cannot be this place's cover, and choosing it says so.
-                        </p>
-
-                        <CoverCandidateGrid
-                            items={media.data}
-                            coverMediaId={props.coverMediaId}
-                            disabled={props.disabled}
-                            onChoose={props.onChoose}
+            <QueryBoundary
+                errorTitle="Could not load this category"
+                skeleton={<SkeletonGrid count={12} />}
+                on={categoryId()}
+            >
+                <Show
+                    when={(media.data?.length ?? 0) > 0}
+                    fallback={
+                        <EmptyState
+                            icon="icon-[ic--round-photo-library]"
+                            title="This category is empty"
                         />
-                    </Show>
-                </Match>
-            </Switch>
+                    }
+                >
+                    <p class="text-xs text-muted mb-2">
+                        A category can span several places. Anything here that was taken somewhere
+                        else cannot be this place's cover, and choosing it says so.
+                    </p>
+
+                    <CoverCandidateGrid
+                        items={media.data}
+                        coverMediaId={props.coverMediaId}
+                        disabled={props.disabled}
+                        onChoose={props.onChoose}
+                    />
+                </Show>
+            </QueryBoundary>
         </>
     );
 };

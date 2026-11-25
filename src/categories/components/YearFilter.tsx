@@ -1,12 +1,14 @@
-import { Component, Show, createEffect, useContext } from "solid-js";
+import { Component, createEffect, useContext } from "solid-js";
 import { getRouteApi, useNavigate } from "@tanstack/solid-router";
 
 import { AreaSettingsContext } from "../../_contexts/settings/AreaSettingsContext";
 import { useYears } from "../../_contexts/api/categories";
+import { suspending } from "../../_contexts/api/_queryHooks";
 
 import { useCategoryYear } from "../hooks/useCategoryYear";
 
 import Select from "../../_components/input/Select";
+import QueryBoundary from "../../_components/state/QueryBoundary";
 
 const route = getRouteApi("/categories");
 
@@ -41,23 +43,16 @@ const YearFilter: Component = () => {
         void navigate({ to: ".", search: { ...search(), year }, replace: true });
     };
 
-    const toKvp = (allYears: number[]) =>
-        !allYears
-            ? []
-            : [
-                  { id: "all", name: "All" },
-                  ...allYears.map(y => {
-                      return {
-                          id: y,
-                          name: y.toString()
-                      };
-                  })
-              ];
+    const toKvp = (allYears: number[]) => [
+        { id: "all", name: "All" },
+        ...allYears.map(y => ({ id: y, name: y.toString() }))
+    ];
 
-    const years = useYears();
+    // read under the boundary below: nothing is drawn until the years land
+    const years = suspending(useYears());
 
     return (
-        <Show when={years.isSuccess}>
+        <QueryBoundary errorTitle="Could not load the years">
             <Select
                 inline
                 title="Year"
@@ -65,7 +60,7 @@ const YearFilter: Component = () => {
                 selectedValue={year()}
                 onChange={onChangeFilter}
             />
-        </Show>
+        </QueryBoundary>
     );
 };
 

@@ -30,6 +30,7 @@ import {
     useRoles
 } from "../_contexts/api/media";
 import { useCategoryRoles, useSetCategoryRoles } from "../_contexts/api/categories";
+import { suspending } from "../_contexts/api/_queryHooks";
 import { describeError } from "../_contexts/api/ApiError";
 import {
     MediaRestrictionProblem,
@@ -614,7 +615,12 @@ const ViewBulkEdit: Component<Props> = props => {
                         filter={filter()}
                         onFilterChange={onFilterChange}
                         hiddenCount={hiddenCount()}
-                        roles={roles.data}
+                        /*
+                           Read where the access cards draw them, under their
+                           own boundaries: there the first answer waits, and a
+                           failure is shown in place of the picker.
+                        */
+                        roles={suspending(roles).data}
                         onRestrict={onRestrict}
                         onClearRestriction={() => setIsConfirmingUnrestrict(true)}
                         isRestrictionPending={
@@ -629,17 +635,13 @@ const ViewBulkEdit: Component<Props> = props => {
                                 : []),
                             ...restrictionMessages()
                         ]}
-                        categoryRoles={categoryRoles.data}
+                        // no category is no query - it never runs, and reading it would wait for good
+                        categoryRoles={
+                            categoryRoles.isEnabled ? suspending(categoryRoles).data : undefined
+                        }
                         onSaveCategoryRoles={onSaveCategoryRoles}
                         isCategoryRolesPending={setCategoryRolesMutation.isPending}
-                        categoryRolesMessages={[
-                            ...(categoryRoles.isError
-                                ? [
-                                      `Could not load who this category is shared with. ${describeError(categoryRoles.error)}`
-                                  ]
-                                : []),
-                            ...categoryRolesMessages()
-                        ]}
+                        categoryRolesMessages={categoryRolesMessages()}
                     />
                 }
             >

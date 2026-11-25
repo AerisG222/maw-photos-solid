@@ -1,12 +1,13 @@
-import { Component, For, Match, Show, Switch, createMemo, createSignal } from "solid-js";
+import { Component, For, Show, createMemo, createSignal } from "solid-js";
 
 import { usePlaces } from "../../_contexts/api/places";
+import { suspending } from "../../_contexts/api/_queryHooks";
 import { describePlaceAncestry, getPlaceKindName, Place, PlaceKind } from "../../_models/Place";
 import { Uuid } from "../../_models/Uuid";
 
-import ErrorMessage from "../../_components/error/ErrorMessage";
 import Loading from "../../_components/loading/Loading";
 import EmptyState from "../../_components/state/EmptyState";
+import QueryBoundary from "../../_components/state/QueryBoundary";
 import Tooltip from "../../_components/tooltip/Tooltip";
 import { isEnterToSubmit } from "../../_components/input/_enterToSubmit";
 
@@ -39,12 +40,16 @@ const PlacePicker: Component<Props> = props => {
         search: search()
     });
 
-    const places = usePlaces(filter);
+    // read under the boundary below: each search's first answer waits there
+    const places = suspending(usePlaces(filter));
 
-    const matches = createMemo(() =>
-        (places.data ?? []).filter(
-            place => props.kinds.includes(place.kind) && !props.excludeIds.includes(place.id)
-        )
+    // lazy, so it is first worked out where it is first read - under the boundary
+    const matches = createMemo(
+        () =>
+            (places.data ?? []).filter(
+                place => props.kinds.includes(place.kind) && !props.excludeIds.includes(place.id)
+            ),
+        { lazy: true }
     );
 
     return (
@@ -75,59 +80,54 @@ const PlacePicker: Component<Props> = props => {
             </div>
 
             <div class="h-64 overflow-y-auto border border-base-content/20 rounded-sm">
-                <Switch fallback={<Loading />}>
-                    <Match when={places.isError}>
-                        <ErrorMessage
-                            title="Could not load places"
-                            error={places.error}
-                            onRetry={() => void places.refetch()}
-                        />
-                    </Match>
+                {/* keyed by the search, so a new one brings the dots back */}
+                <QueryBoundary
+                    errorTitle="Could not load places"
+                    skeleton={<Loading />}
+                    on={search()}
+                >
+                    <Show
+                        when={matches().length > 0}
+                        fallback={
+                            <EmptyState
+                                icon="icon-[ic--round-search-off]"
+                                title="No places match that name"
+                            />
+                        }
+                    >
+                        <For each={matches()}>
+                            {place => (
+                                <button
+                                    class={[
+                                        "flex w-full items-center gap-2 px-2 py-1 text-left cursor-pointer hover:bg-base-300",
+                                        {
+                                            "bg-primary/10": place.id === props.selected?.id
+                                        }
+                                    ]}
+                                    onClick={() => props.onSelect(place)}
+                                >
+                                    <span class="min-w-0 grow">
+                                        <span class="block truncate">{place.name}</span>
 
-                    <Match when={places.isSuccess}>
-                        <Show
-                            when={matches().length > 0}
-                            fallback={
-                                <EmptyState
-                                    icon="icon-[ic--round-search-off]"
-                                    title="No places match that name"
-                                />
-                            }
-                        >
-                            <For each={matches()}>
-                                {place => (
-                                    <button
-                                        class={[
-                                            "flex w-full items-center gap-2 px-2 py-1 text-left cursor-pointer hover:bg-base-300",
-                                            {
-                                                "bg-primary/10": place.id === props.selected?.id
-                                            }
-                                        ]}
-                                        onClick={() => props.onSelect(place)}
-                                    >
-                                        <span class="min-w-0 grow">
-                                            <span class="block truncate">{place.name}</span>
+                                        <Show when={place.ancestorNames.length > 0}>
+                                            <span class="block truncate text-xs text-muted">
+                                                {describePlaceAncestry(place)}
+                                            </span>
+                                        </Show>
+                                    </span>
 
-                                            <Show when={place.ancestorNames.length > 0}>
-                                                <span class="block truncate text-xs text-muted">
-                                                    {describePlaceAncestry(place)}
-                                                </span>
-                                            </Show>
-                                        </span>
+                                    <span class="badge badge-sm opacity-70">
+                                        {getPlaceKindName(place.kind)}
+                                    </span>
 
-                                        <span class="badge badge-sm opacity-70">
-                                            {getPlaceKindName(place.kind)}
-                                        </span>
-
-                                        <span class="badge badge-sm opacity-70">
-                                            {place.mediaCount}
-                                        </span>
-                                    </button>
-                                )}
-                            </For>
-                        </Show>
-                    </Match>
-                </Switch>
+                                    <span class="badge badge-sm opacity-70">
+                                        {place.mediaCount}
+                                    </span>
+                                </button>
+                            )}
+                        </For>
+                    </Show>
+                </QueryBoundary>
             </div>
         </div>
     );

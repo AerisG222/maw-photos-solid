@@ -14,15 +14,13 @@ import {
    screen last committed, so a page that read one such query sat on its skeleton
    for good, its own data long since fetched.
 
-   Every screen here was written for data that is simply undefined until it
-   lands, and decides what to show from `isPending` and `isError`. So the hooks
-   the API hooks build their queries with keep that contract: `data` is read only
-   once the query has something to give - a success, or a refetch that failed
-   over data it already had - and is undefined otherwise. Everything else on the
-   result passes through untouched.
-
-   Moving a screen onto `<Loading>` deliberately is a separate change, made one
-   region at a time; until then, nothing reads `data` in a way that can hang.
+   What is drawn waits and fails through a QueryBoundary, reading the query
+   through `suspending` below. Everything else - an event handler, a draft
+   seeded from what is stored, a service deciding whether to redirect - reads
+   the result these hooks return, where `data` is read only once the query has
+   something to give - a success, or a refetch that failed over data it already
+   had - and is undefined otherwise, so none of those reads can hang. Everything
+   else on the result passes through untouched.
 */
 
 interface QueryState {
