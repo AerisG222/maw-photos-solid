@@ -359,9 +359,8 @@ In this order, since each makes the next one's errors legible:
     - Feed categories (93f26bc)
 - Findings from these conversions:
     - A raw read in a region holds every write whose readers depend on it while a refetch is in flight. solid-query 6 returns the in-flight promise whenever `fetchStatus` is not idle, and that includes fetching the next page. A filter typed during a refetch was held.
-        - The settled hooks now read `latest(() => data)`.
-        - `suspending(q, { whileRefetching: "show-latest" })` does the same for a region whose key never changes (the people grid).
-        - A region whose key changes keeps plain holds and `<Loading on={key}>`. With `latest`, the old key's answer still shows and the skeleton never re-arms.
+        - ~~The settled hooks now read `latest(() => data)`; `suspending(q, { whileRefetching: "show-latest" })` did the same for the people grid.~~ Replaced 2026-11-25 (§6.1): data is read plainly, and the people grid takes its filter input through `latest` instead.
+        - A region whose key changes keeps plain holds and `<Loading on={key}>`, so the skeleton re-arms for the new key.
     - A disabled query must not be read in a region, because it waits forever. Search mounts its region only once there is a term. The category listings read the no-GPS and restricted lists only while their filters are on.
 - Media views (9294d92): the category, feed and random grids and bulk edit. Their content is read from the media services, which read settled queries for the open photo, the slideshow and the redirects. So each services hook gains `awaitLoaded`, built on `awaitQueries()` in `_queryHooks.ts`, and a `loadKey` for `on`. The view reads `awaitLoaded` under a QueryBoundary around the content area only. `awaitQueries` skips a query that is switched off, so a slug matching nothing still settles on an empty grid.
 - `AsyncBoundary` deleted (5c1eafc).
@@ -424,14 +423,10 @@ Kobalte, virtualizer, boundary granularity and lint strictness are decided (see 
 
 Items that must be resolved before the Solid 2 work counts as finished.
 
-1. **Queries keyed through `latest` can hold the screen for good (found 2026-11-20).** The settled `data` in `src/_contexts/api/_queryHooks.ts` reads through `latest`. When a value read that way becomes another query's key, and both refetch at once, the screen stops committing: every later navigation is held, even though every query is idle and the router's state stays on the old address.
-    - **Category id:** the year's list feeds the category id, which keys the category media. Fixed in `296e0f0` with a plain read in `useAddressedCategory`.
-    - **Faces:** the open photo, taken from the media list, keys its faces (`WhoCard`, `useFaceHighlight`). Still open.
-    - **Tab return:** a return to the tab after the stale time refetched everything at once and triggered it. **Stopgap:** `refetchOnWindowFocus: false` in `queryClient.ts`. Remove it once this is resolved.
-    - **Tried and rejected:**
-        - Plain reads everywhere crash cards that mount mid-refetch with `PENDING_ASYNC_UNTRACKED_READ`, because solid-query builds its observer from an untracked options read.
-        - `untrack(latest(...))` still holds writes.
-    - **jsdom never reproduces it.** Probe in the browser: `invalidateQueries({ refetchType: "all" })`, then navigate. Compare `__TSR_ROUTER__.state.location` with `location`. Not yet checked: feeds, places, the categories page, random, bulk edit, the map view.
-    - **Likely upstream:** [solidjs/solid#5073](https://github.com/solidjs/solid/issues/5073) has the same shape: a chained async value keyed through `latest()` stays held after everything has answered. It is a regression from rc.22 through 2.0.3, fixed on `main` 2026-11-19 (#5085) and not yet released (release PR #5082).
-    - **A jsdom canary:** `AuthContext.test.tsx` › "is the api's answer…" fails about 1 run in 12, but only in the full suite. When it fails, it stays on "out not yet" even with a 5 s timeout, so it is held, not slow. Delaying the mocks or stalling the thread did not reproduce it alone.
-    - **Next:** when the fix is released, update. Then loop the full suite (the canary should stop failing), re-run the browser probe, and remove the `refetchOnWindowFocus` stopgap if both are clean. If the hold remains, build a standalone repro and report it.
+1. ~~**Queries keyed through `latest` can hold the screen for good (found 2026-11-20).**~~ **Resolved 2026-11-25 (13081e2, dcf5ecf).** The settled `data` in `_queryHooks.ts` read through `latest`, against Solid's guidance (`latest` on inputs, not on data), and other queries' keys were built from it.
+    - **Now:** `data` is read plainly. The one place a refetch holding typing showed, the people grid, reads its filter _input_ through `latest`.
+    - **What blocked plain reads before:** a card mounted mid-refetch crashed with `PENDING_ASYNC_UNTRACKED_READ`, because solid-query builds its observer from an untracked options read and the photo behind the key was pending. Each inspector card now has its own `QueryBoundary` and reads the photo tracked in a `<Show>` before it is made, so it waits in its own boundary. Pinned by `Inspector.cards.isolated.test.tsx`, which fails on the old structure. Probed in the browser: reopening a card mid-refetch (24 cycles), opening photos from the grid mid-refetch, entering categories mid-refetch, all clean.
+    - **Stopgap removed:** `refetchOnWindowFocus: false`. A real tab return (stale queries plus a `visibilitychange` on `window`), with Next pressed while 1-9 refetches ran, held up for 50 cycles.
+    - **Caveat:** the original hold no longer reproduced on 2026-11-25 even with the old `latest` code (52 cycles), so the probes show the new structure holds up, not that it cured the hold. If it comes back, the probe is `invalidateQueries({ refetchType: "all" })` and then navigate, comparing `__TSR_ROUTER__.state.location` with `location`.
+    - **The AuthContext "canary" was a false lead.** It never measured a hold. With `isolate: false`, an earlier file had usually loaded the real `AuthContext`, so the test's `vi.mock`s never reached it and it signed in through the real Auth0 client, which never answers in jsdom. Fixed by running files that mock app modules isolated (`*.isolated.test.*`, vitest projects, guarded by `_testing/isolation.test.ts`).
+    - **Upstream, still worth reporting:** solid-query 6's untracked options read at setup (`useBaseQuery.ts`, the `new Observer(...)` line) throws for a key that is pending. The boundary structure avoids it, but any new code that creates a query from data at mount must read that data tracked first.
