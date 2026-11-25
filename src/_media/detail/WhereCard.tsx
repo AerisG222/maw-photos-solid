@@ -1,13 +1,14 @@
-import { Component, For, Match, Show, Switch, createMemo } from "solid-js";
+import { Component, For, Show, createMemo } from "solid-js";
 
+import { suspending } from "../../_contexts/api/_queryHooks";
 import { useMediaPlaces } from "../../_contexts/api/places";
 import { Media } from "../../_models/Media";
 import { broadestFirst, getPlaceKindName } from "../../_models/Place";
 import { feedLink } from "../feed/_routes";
 
-import ErrorMessage from "../../_components/error/ErrorMessage";
 import Icon from "../../_components/icon/Icon";
 import Loading from "../../_components/loading/Loading";
+import QueryBoundary from "../../_components/state/QueryBoundary";
 import RouteLink from "../../_router/RouteLink";
 
 interface Props {
@@ -28,58 +29,55 @@ interface Props {
 */
 const WhereCard: Component<Props> = props => {
     const mediaId = () => props.activeMedia?.id;
-    const places = useMediaPlaces(mediaId);
+    // read under the boundary below: the first answer waits there, a failure throws to it
+    const places = suspending(useMediaPlaces(mediaId));
 
-    const ordered = createMemo(() => broadestFirst(places.data ?? []));
+    // lazy, so it is first worked out where it is first read - under the boundary
+    const ordered = createMemo(() => broadestFirst(places.data), { lazy: true });
 
     return (
-        <Switch fallback={<Loading />}>
-            <Match when={places.isError}>
-                <ErrorMessage
-                    title="Could not load where this was taken"
-                    error={places.error}
-                    onRetry={() => void places.refetch()}
-                />
-            </Match>
+        // keyed by the photo, so stepping to one not asked about yet brings the dots back
+        <QueryBoundary
+            errorTitle="Could not load where this was taken"
+            skeleton={<Loading />}
+            on={mediaId()}
+        >
+            <Show
+                when={ordered().length > 0}
+                fallback={
+                    <p class="text-sm text-muted">
+                        Nowhere the geocoder recognized - this photograph has no location, or one
+                        too remote to name.
+                    </p>
+                }
+            >
+                <ol class="flex flex-col gap-1" aria-label="Where this was taken">
+                    <For each={ordered()}>
+                        {place => (
+                            <li>
+                                <RouteLink
+                                    link={feedLink({ kind: "place", id: place.id })}
+                                    class="flex items-center gap-2 rounded-field px-2 py-1 hover:bg-base-300 hover:text-primary"
+                                >
+                                    <Icon classes="icon-[ic--round-place] shrink-0" />
 
-            <Match when={places.isSuccess}>
-                <Show
-                    when={ordered().length > 0}
-                    fallback={
-                        <p class="text-sm text-muted">
-                            Nowhere the geocoder recognized - this photograph has no location, or
-                            one too remote to name.
-                        </p>
-                    }
-                >
-                    <ol class="flex flex-col gap-1" aria-label="Where this was taken">
-                        <For each={ordered()}>
-                            {place => (
-                                <li>
-                                    <RouteLink
-                                        link={feedLink({ kind: "place", id: place.id })}
-                                        class="flex items-center gap-2 rounded-field px-2 py-1 hover:bg-base-300 hover:text-primary"
-                                    >
-                                        <Icon classes="icon-[ic--round-place] shrink-0" />
-
-                                        <span class="min-w-0 grow">
-                                            <span class="block truncate">{place.name}</span>
-                                            <span class="block text-xs text-muted">
-                                                {getPlaceKindName(place.kind)}
-                                            </span>
+                                    <span class="min-w-0 grow">
+                                        <span class="block truncate">{place.name}</span>
+                                        <span class="block text-xs text-muted">
+                                            {getPlaceKindName(place.kind)}
                                         </span>
+                                    </span>
 
-                                        {/* how much more there is to see there, which is
+                                    {/* how much more there is to see there, which is
                                             what makes following the link worth it */}
-                                        <span class="badge badge-sm">{place.mediaCount}</span>
-                                    </RouteLink>
-                                </li>
-                            )}
-                        </For>
-                    </ol>
-                </Show>
-            </Match>
-        </Switch>
+                                    <span class="badge badge-sm">{place.mediaCount}</span>
+                                </RouteLink>
+                            </li>
+                        )}
+                    </For>
+                </ol>
+            </Show>
+        </QueryBoundary>
     );
 };
 

@@ -1,13 +1,14 @@
-import { Component, For, Match, Show, Switch } from "solid-js";
+import { Component, For, Show } from "solid-js";
 
 import { ApiError, describeError, getRefusalMessage } from "../../_contexts/api/ApiError";
+import { suspending } from "../../_contexts/api/_queryHooks";
 import { useMediaPlaces, useSetPlaceCover } from "../../_contexts/api/places";
 import { getPlaceKindName, Place } from "../../_models/Place";
 import { Media } from "../../_models/Media";
 
-import ErrorMessage from "../../_components/error/ErrorMessage";
 import Icon from "../../_components/icon/Icon";
 import Loading from "../../_components/loading/Loading";
+import QueryBoundary from "../../_components/state/QueryBoundary";
 
 interface Props {
     activeMedia: Media | undefined;
@@ -30,7 +31,8 @@ const PlaceCoversCard: Component<Props> = props => {
     const setCoverMutation = useSetPlaceCover();
 
     const mediaId = () => props.activeMedia?.id;
-    const places = useMediaPlaces(mediaId);
+    // read under the boundary below: the first answer waits there, a failure throws to it
+    const places = suspending(useMediaPlaces(mediaId));
 
     // which rung this photograph already represents, so a click that would
     // change nothing is offered as a statement instead
@@ -70,80 +72,74 @@ const PlaceCoversCard: Component<Props> = props => {
     };
 
     return (
-        <Switch fallback={<Loading />}>
-            <Match when={places.isError}>
-                <ErrorMessage
-                    title="Could not load this photo's places"
-                    error={places.error}
-                    onRetry={() => void places.refetch()}
-                />
-            </Match>
+        // keyed by the photo, so stepping to one not asked about yet brings the dots back
+        <QueryBoundary
+            errorTitle="Could not load this photo's places"
+            skeleton={<Loading />}
+            on={mediaId()}
+        >
+            <Show
+                when={places.data.length > 0}
+                fallback={
+                    <p class="text-sm">
+                        This media has no location the geocoder recognized, so there is nowhere to
+                        publish it as a cover.
+                    </p>
+                }
+            >
+                <div class="flex flex-col gap-2">
+                    <For each={places.data}>
+                        {place => (
+                            <div class="flex items-center gap-2">
+                                <Show
+                                    when={place.coverUrl}
+                                    fallback={
+                                        <div class="flex items-center justify-center w-24 aspect-4/3 shrink-0 rounded-sm bg-base-200 text-base-content/40">
+                                            <Icon classes="icon-[ic--round-add-photo-alternate] text-xl" />
+                                        </div>
+                                    }
+                                >
+                                    <img
+                                        src={place.coverUrl!}
+                                        alt={`Cover of ${place.name}`}
+                                        class="w-24 aspect-4/3 shrink-0 object-cover rounded-sm"
+                                    />
+                                </Show>
 
-            <Match when={places.isSuccess}>
-                <Show
-                    when={places.data.length > 0}
-                    fallback={
-                        <p class="text-sm">
-                            This media has no location the geocoder recognized, so there is nowhere
-                            to publish it as a cover.
-                        </p>
-                    }
-                >
-                    <div class="flex flex-col gap-2">
-                        <For each={places.data}>
-                            {place => (
-                                <div class="flex items-center gap-2">
+                                <div class="min-w-0 grow">
+                                    <div class="truncate text-sm font-bold">{place.name}</div>
+                                    <div class="truncate text-xs text-muted">
+                                        {getPlaceKindName(place.kind)}
+                                    </div>
+
                                     <Show
-                                        when={place.coverUrl}
+                                        when={!isCurrent(place)}
                                         fallback={
-                                            <div class="flex items-center justify-center w-24 aspect-4/3 shrink-0 rounded-sm bg-base-200 text-base-content/40">
-                                                <Icon classes="icon-[ic--round-add-photo-alternate] text-xl" />
-                                            </div>
+                                            <p class="text-xs text-primary mt-1">
+                                                <Icon classes="icon-[ic--round-check] mr-1" />
+                                                This photo is the cover
+                                            </p>
                                         }
                                     >
-                                        <img
-                                            src={place.coverUrl!}
-                                            alt={`Cover of ${place.name}`}
-                                            class="w-24 aspect-4/3 shrink-0 object-cover rounded-sm"
-                                        />
-                                    </Show>
-
-                                    <div class="min-w-0 grow">
-                                        <div class="truncate text-sm font-bold">{place.name}</div>
-                                        <div class="truncate text-xs text-muted">
-                                            {getPlaceKindName(place.kind)}
-                                        </div>
-
-                                        <Show
-                                            when={!isCurrent(place)}
-                                            fallback={
-                                                <p class="text-xs text-primary mt-1">
-                                                    <Icon classes="icon-[ic--round-check] mr-1" />
-                                                    This photo is the cover
-                                                </p>
-                                            }
+                                        <button
+                                            class="btn btn-outline btn-primary btn-xs mt-1"
+                                            disabled={setCoverMutation.isPending}
+                                            onClick={() => replace(place)}
                                         >
-                                            <button
-                                                class="btn btn-outline btn-primary btn-xs mt-1"
-                                                disabled={setCoverMutation.isPending}
-                                                onClick={() => replace(place)}
-                                            >
-                                                {place.coverUrl ? "Replace" : "Set"} with Active
-                                                Photo
-                                            </button>
-                                        </Show>
-                                    </div>
+                                            {place.coverUrl ? "Replace" : "Set"} with Active Photo
+                                        </button>
+                                    </Show>
                                 </div>
-                            )}
-                        </For>
-                    </div>
+                            </div>
+                        )}
+                    </For>
+                </div>
 
-                    <Show when={errorMessage()}>
-                        <p class="text-sm text-error mt-2">{errorMessage()}</p>
-                    </Show>
+                <Show when={errorMessage()}>
+                    <p class="text-sm text-error mt-2">{errorMessage()}</p>
                 </Show>
-            </Match>
-        </Switch>
+            </Show>
+        </QueryBoundary>
     );
 };
 
