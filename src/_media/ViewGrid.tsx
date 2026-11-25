@@ -8,7 +8,7 @@ import {
     useContext
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { Link, useRouter } from "@tanstack/solid-router";
+import { useRouter } from "@tanstack/solid-router";
 import { useGoTo } from "./services/_navigation";
 import { createElementSize, createWindowSize } from "@solid-primitives/resize-observer";
 
@@ -37,6 +37,7 @@ import Icon from "../_components/icon/Icon";
 import MainItem from "./MainItem";
 import { usePrefetchNeighbors } from "./usePrefetchNeighbors";
 import Tooltip from "../_components/tooltip/Tooltip";
+import RouteLink from "../_router/RouteLink";
 
 interface Props {
     mediaService: IMediaService;
@@ -339,8 +340,8 @@ const ViewGrid: Component<Props> = props => {
                         />
                     </Show>
 
-                    <Link
-                        {...props.mediaService.getEntryLinkByView(MediaViewGrid)}
+                    <RouteLink
+                        link={props.mediaService.getEntryLinkByView(MediaViewGrid)}
                         class="flex flex-1 min-h-0"
                         // still a link, for the address it shows and a
                         // middle click; a plain click closes as Escape does
@@ -366,7 +367,7 @@ const ViewGrid: Component<Props> = props => {
                             setActiveMediaElement={el => setMediaElement(el)}
                             setIsFavorite={setIsFavorite}
                         />
-                    </Link>
+                    </RouteLink>
 
                     {/*
                             The one thing on screen that is not the photograph.

@@ -29,10 +29,9 @@ const mount = (link: () => LinkOptions, active?: () => boolean | undefined) =>
 const anchor = () => screen.getByRole("link", { name: "Grid" });
 
 /*
-   The destination is a plain `merge` over the `link` prop. That once reported
-   an untracked read on every link, which the deleted `followLink` helper
-   worked around; on Solid 2.0.4 and router 2 rc.12 it is quiet, and the
-   diagnostics net fails these tests if that comes back.
+   The destination reaches the router through `followLink`'s getters, and the
+   highlight through getters in the same options - both must still follow
+   their props.
 */
 describe("ToolbarLink", () => {
     test("follows its destination as the prop changes", () => {

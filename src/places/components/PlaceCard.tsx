@@ -1,11 +1,12 @@
 import { Component, Show, useContext } from "solid-js";
-import { Link, LinkOptions } from "@tanstack/solid-router";
+import { LinkOptions } from "@tanstack/solid-router";
 
 import { describePlaceAncestry, getPlaceKindName, Place } from "../../_models/Place";
 import { createImageReveal } from "../../_components/loading/_imageReveal";
 import { ListingSettingsContext } from "../../_contexts/settings/ListingSettingsContext";
 
 import Icon from "../../_components/icon/Icon";
+import RouteLink from "../../_router/RouteLink";
 
 interface Props {
     place: Place;
@@ -44,8 +45,8 @@ const PlaceCard: Component<Props> = props => {
     };
 
     return (
-        <Link
-            {...props.link}
+        <RouteLink
+            link={props.link}
             class="group flex flex-col w-60 border border-secondary/20 rounded-sm bg-base-200
                 hover:bg-base-300 hover:border-primary hover:text-primary elev-hover"
             title={`${props.place.name} (${props.place.mediaCount})`}
@@ -125,7 +126,7 @@ const PlaceCard: Component<Props> = props => {
                     </Show>
                 </div>
             </Show>
-        </Link>
+        </RouteLink>
     );
 };
 
