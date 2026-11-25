@@ -5,7 +5,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { Media } from "../../_models/Media";
 import { Uuid } from "../../_models/Uuid";
 import { queryKeys } from "../../_contexts/api/_queryKeys";
-import { ApiProvider, answering, testQueryClient } from "../../_testing/api";
+import { ApiProvider, answering, failure, testQueryClient } from "../../_testing/api";
 import AccessCard from "./AccessCard";
 
 /*
@@ -61,5 +61,54 @@ describe("who may see the photo", () => {
 
         expect(ticked("admin")).toBe(true);
         expect(ticked("friend")).toBe(false);
+    });
+});
+
+describe("who may see the photo, being asked", () => {
+    test("waits for the answer, then shows the photo's restriction", async () => {
+        let land!: () => void;
+        answering(path =>
+            path === "roles"
+                ? ["admin", "friend", "family"]
+                : new Promise(resolve => {
+                      land = () => resolve(["friend"]);
+                  })
+        );
+
+        render(() => (
+            <ApiProvider>
+                <AccessCard activeMedia={media("a")} />
+            </ApiProvider>
+        ));
+
+        await vi.waitFor(() => expect(land).toBeDefined());
+        expect(screen.queryByRole("checkbox", { name: "friend" })).toBeNull();
+
+        land();
+
+        expect(await screen.findByText("friend", { selector: "strong" })).toBeInTheDocument();
+        expect(ticked("friend")).toBe(true);
+        expect(ticked("admin")).toBe(false);
+    });
+
+    test("says it could not load, and asks again when told to", async () => {
+        let fail = true;
+        answering(path => (path === "roles" ? ["admin", "friend"] : fail ? failure(500) : []));
+
+        render(() => (
+            <ApiProvider>
+                <AccessCard activeMedia={media("a")} />
+            </ApiProvider>
+        ));
+
+        expect(
+            await screen.findByText("Could not load who may see this photo")
+        ).toBeInTheDocument();
+
+        fail = false;
+        fireEvent.click(screen.getByRole("button", { name: /try again/i }));
+
+        expect(await screen.findByText(/Not restricted/)).toBeInTheDocument();
+        expect(ticked("admin")).toBe(true);
     });
 });

@@ -1,9 +1,13 @@
-import { Component, For, Show, createSignal } from "solid-js";
+import { Component, For, createSignal } from "solid-js";
 
+import { suspending } from "../../_contexts/api/_queryHooks";
 import { afterSuccess } from "../../_contexts/api/afterSuccess";
 import { useAddComment, useComments } from "../../_contexts/api/media";
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
+
+import Loading from "../../_components/loading/Loading";
+import QueryBoundary from "../../_components/state/QueryBoundary";
 
 interface Props {
     activeCategory: Category | undefined;
@@ -22,7 +26,9 @@ const CommentsCard: Component<Props> = props => {
         return "";
     });
 
-    const comments = useComments(() => props.activeMedia!.id);
+    const mediaId = () => props.activeMedia!.id;
+    // read under the boundary below: the first answer waits there, a failure throws to it
+    const comments = suspending(useComments(mediaId));
 
     const clearComment = (evt: Event) => {
         evt.preventDefault();
@@ -48,7 +54,12 @@ const CommentsCard: Component<Props> = props => {
 
     return (
         <>
-            <Show when={comments.isSuccess}>
+            {/* the list alone: what is being typed stays put while it loads, or fails */}
+            <QueryBoundary
+                errorTitle="Could not load the comments"
+                skeleton={<Loading />}
+                on={mediaId()}
+            >
                 <div>
                     <For each={comments.data}>
                         {comment => (
@@ -70,7 +81,7 @@ const CommentsCard: Component<Props> = props => {
                         )}
                     </For>
                 </div>
-            </Show>
+            </QueryBoundary>
 
             <form class="mt-4">
                 <textarea

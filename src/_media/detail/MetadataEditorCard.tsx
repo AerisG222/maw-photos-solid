@@ -1,10 +1,14 @@
-import { Component, createSignal, createUniqueId, onCleanup, Show } from "solid-js";
+import { Component, createSignal, createUniqueId, onCleanup } from "solid-js";
 
 import { GpsOverride, copyGps, isValidLatLng, parseGps } from "../../_models/utils/GpsUtils";
 import { GpsCoordinate } from "../../_models/GpsCoordinate";
 import { useClearGpsOverride, useGps, useSetGpsOverride } from "../../_contexts/api/media";
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
+import { suspending } from "../../_contexts/api/_queryHooks";
+
+import Loading from "../../_components/loading/Loading";
+import QueryBoundary from "../../_components/state/QueryBoundary";
 
 interface Props {
     activeCategory: Category | undefined;
@@ -15,7 +19,14 @@ interface Props {
 const MetadataEditorCard: Component<Props> = props => {
     const setGpsOverrideMutation = useSetGpsOverride();
     const clearGpsOverrideMutation = useClearGpsOverride();
-    const gps = useGps(() => props.activeMedia!.id);
+    const mediaId = () => props.activeMedia!.id;
+    const gps = useGps(mediaId);
+    /*
+       What the form shows, read under the boundary below: the first answer
+       waits there. The boxes' own state reads `gps`, which is undefined until
+       then, so it starts from what is stored once that lands.
+    */
+    const loaded = suspending(gps);
 
     // the override as stored, in the boxes' terms
     const stored = (): GpsOverride => {
@@ -156,7 +167,11 @@ const MetadataEditorCard: Component<Props> = props => {
     };
 
     return (
-        <Show when={gps.isSuccess}>
+        <QueryBoundary
+            errorTitle="Could not load this photo's location"
+            skeleton={<Loading />}
+            on={mediaId()}
+        >
             <form>
                 <div class="grid grid-cols-3 grid-rows-5 gap-2">
                     <div>
@@ -168,7 +183,7 @@ const MetadataEditorCard: Component<Props> = props => {
                             class="input input-sm"
                             placeholder="Recorded"
                             aria-label="Recorded latitude"
-                            value={gps.data?.recorded?.latitude ?? ""}
+                            value={loaded.data.recorded?.latitude ?? ""}
                             disabled
                         />
                     </div>
@@ -203,7 +218,7 @@ const MetadataEditorCard: Component<Props> = props => {
                             class="input input-sm"
                             placeholder="Recorded"
                             aria-label="Recorded longitude"
-                            value={gps.data?.recorded?.longitude ?? ""}
+                            value={loaded.data.recorded?.longitude ?? ""}
                             disabled
                         />
                     </div>
@@ -234,7 +249,7 @@ const MetadataEditorCard: Component<Props> = props => {
                         <button
                             class={[
                                 "btn btn-sm btn-outline w-full",
-                                { "btn-disabled": !gps.data?.recorded }
+                                { "btn-disabled": !loaded.data.recorded }
                             ]}
                             title="Copy the recorded location as latitude,longitude"
                             onClick={evt => {
@@ -244,7 +259,7 @@ const MetadataEditorCard: Component<Props> = props => {
                                     void copy(evt, "recorded", recorded);
                                 }
                             }}
-                            disabled={!gps.data?.recorded}
+                            disabled={!loaded.data.recorded}
                         >
                             {copyLabel("recorded")}
                         </button>
@@ -308,7 +323,7 @@ const MetadataEditorCard: Component<Props> = props => {
                     </div>
                 </div>
             </form>
-        </Show>
+        </QueryBoundary>
     );
 };
 

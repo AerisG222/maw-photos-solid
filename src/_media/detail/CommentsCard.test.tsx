@@ -6,7 +6,7 @@ import { Media } from "../../_models/Media";
 import { Uuid } from "../../_models/Uuid";
 
 import { queryKeys } from "../../_contexts/api/_queryKeys";
-import { ApiProvider, answering, testQueryClient } from "../../_testing/api";
+import { ApiProvider, answering, failure, testQueryClient } from "../../_testing/api";
 import CommentsCard from "./CommentsCard";
 
 afterEach(() => {
@@ -40,5 +40,42 @@ describe("a comment being written", () => {
         flush();
 
         expect(box.value).toBe("");
+    });
+});
+
+describe("the comments on a photo", () => {
+    test("say they could not load, ask again when told to, and leave the box writable", async () => {
+        let fail = true;
+        answering(() =>
+            fail
+                ? failure(500)
+                : [
+                      {
+                          commentId: "c1",
+                          createdBy: "ann",
+                          created: "2026-01-02T00:00:00Z",
+                          modified: "2026-01-02T00:00:00Z",
+                          body: "lovely light"
+                      }
+                  ]
+        );
+
+        render(() => (
+            <ApiProvider>
+                <CommentsCard activeCategory={undefined} activeMedia={media("a")} />
+            </ApiProvider>
+        ));
+
+        expect(await screen.findByText("Could not load the comments")).toBeInTheDocument();
+
+        const box = screen.getByPlaceholderText<HTMLTextAreaElement>("Comment");
+        fireEvent.input(box, { target: { value: "still here" } });
+        expect(box.value).toBe("still here");
+
+        fail = false;
+        fireEvent.click(screen.getByRole("button", { name: /try again/i }));
+
+        expect(await screen.findByText("lovely light")).toBeInTheDocument();
+        expect(box.value).toBe("still here");
     });
 });

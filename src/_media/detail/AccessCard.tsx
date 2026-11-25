@@ -1,14 +1,6 @@
-import {
-    Component,
-    createSignal,
-    For,
-    Match,
-    Show,
-    Switch,
-    createMemo,
-    createEffect
-} from "solid-js";
+import { Component, createSignal, For, Show, createMemo, createEffect } from "solid-js";
 
+import { suspending } from "../../_contexts/api/_queryHooks";
 import { describeError } from "../../_contexts/api/ApiError";
 import {
     useClearMediaRoles,
@@ -23,9 +15,9 @@ import {
 import { Media } from "../../_models/Media";
 import { AdminRole, excludesAdmin, sameRoles } from "../access/_restriction";
 
-import ErrorMessage from "../../_components/error/ErrorMessage";
 import Loading from "../../_components/loading/Loading";
 import ConfirmDialog from "../../_components/overlay/ConfirmDialog";
+import QueryBoundary from "../../_components/state/QueryBoundary";
 import RolePicker from "../access/RolePicker";
 
 interface Props {
@@ -45,8 +37,15 @@ const AccessCard: Component<Props> = props => {
     const setMediaRolesMutation = useSetMediaRoles();
     const clearMediaRolesMutation = useClearMediaRoles();
 
-    const roles = useRoles();
+    // read under the boundary below: the first answers wait there, a failure throws to it
+    const roles = suspending(useRoles());
+    /*
+       Read plainly - undefined until it lands - by what is ticked, which keeps
+       what it has while an answer is on its way; read through `suspending` by
+       what is drawn, so the form waits for it under the boundary.
+    */
     const restriction = useMediaRoles(() => props.activeMedia?.id);
+    const shown = suspending(restriction);
 
     const [isConfirmingLockout, setIsConfirmingLockout] = createSignal(false);
 
@@ -144,97 +143,85 @@ const AccessCard: Component<Props> = props => {
     };
 
     return (
-        <Switch fallback={<Loading />}>
-            <Match when={roles.isError || restriction.isError}>
-                <ErrorMessage
-                    title="Could not load who may see this photo"
-                    error={roles.error ?? restriction.error}
-                    onRetry={() => {
-                        void roles.refetch();
-                        void restriction.refetch();
-                    }}
-                />
-            </Match>
-
-            <Match when={roles.isSuccess && restriction.isSuccess}>
-                <form>
-                    <p class="text-sm">
-                        <Show
-                            when={isRestricted()}
-                            fallback="Not restricted - everyone who can see its category can see it."
-                        >
-                            Restricted to <strong>{stored().join(", ")}</strong>, where its category
-                            is shared with them.
-                        </Show>
-                    </p>
-
-                    <div class="mt-2">
-                        <RolePicker
-                            roles={roles.data}
-                            selected={selected()}
-                            onChange={setSelected}
-                        />
-                    </div>
-
-                    <div class="grid grid-cols-3 gap-2 mt-2">
-                        <button class="btn btn-sm btn-outline btn-error w-full" onClick={cancel}>
-                            Cancel
-                        </button>
-                        <button
-                            class={[
-                                "btn btn-sm btn-outline w-full",
-                                { "btn-primary": canSave(), "btn-disabled": !canSave() }
-                            ]}
-                            disabled={!canSave()}
-                            onClick={save}
-                        >
-                            {isRestricted() ? "Save" : "Restrict"}
-                        </button>
-                        <button
-                            class={[
-                                "btn btn-sm btn-outline btn-error w-full",
-                                { "btn-disabled": !isRestricted() }
-                            ]}
-                            disabled={!isRestricted() || isPending()}
-                            onClick={removeRestriction}
-                        >
-                            Unrestrict
-                        </button>
-                    </div>
-
-                    <Show when={problems().length > 0}>
-                        <ul class="text-sm text-error mt-2">
-                            <For each={problems()}>
-                                {problem => <li>{describeRestrictionProblem(problem)}</li>}
-                            </For>
-                        </ul>
+        // keyed by the photo, so stepping to one not asked about yet brings the dots back
+        <QueryBoundary
+            errorTitle="Could not load who may see this photo"
+            skeleton={<Loading />}
+            on={mediaId()}
+        >
+            <form>
+                <p class="text-sm">
+                    <Show
+                        when={(shown.data ?? []).length > 0}
+                        fallback="Not restricted - everyone who can see its category can see it."
+                    >
+                        Restricted to <strong>{stored().join(", ")}</strong>, where its category is
+                        shared with them.
                     </Show>
+                </p>
 
-                    <Show when={otherError()}>
-                        <p class="text-sm text-error mt-2">{otherError()}</p>
-                    </Show>
+                <div class="mt-2">
+                    <RolePicker roles={roles.data} selected={selected()} onChange={setSelected} />
+                </div>
 
-                    <p class="text-xs text-muted mt-2">
-                        Anyone who has already viewed it may keep a copy in their browser for up to
-                        a week.
-                    </p>
-                </form>
+                <div class="grid grid-cols-3 gap-2 mt-2">
+                    <button class="btn btn-sm btn-outline btn-error w-full" onClick={cancel}>
+                        Cancel
+                    </button>
+                    <button
+                        class={[
+                            "btn btn-sm btn-outline w-full",
+                            { "btn-primary": canSave(), "btn-disabled": !canSave() }
+                        ]}
+                        disabled={!canSave()}
+                        onClick={save}
+                    >
+                        {isRestricted() ? "Save" : "Restrict"}
+                    </button>
+                    <button
+                        class={[
+                            "btn btn-sm btn-outline btn-error w-full",
+                            { "btn-disabled": !isRestricted() }
+                        ]}
+                        disabled={!isRestricted() || isPending()}
+                        onClick={removeRestriction}
+                    >
+                        Unrestrict
+                    </button>
+                </div>
 
-                <ConfirmDialog
-                    open={isConfirmingLockout()}
-                    title="Hide from Admins?"
-                    confirmLabel="Restrict"
-                    destructive
-                    onConfirm={apply}
-                    onCancel={() => setIsConfirmingLockout(false)}
-                >
-                    Without the {AdminRole} role, you will only see this photo if you hold one of
-                    the roles you chose. If you do not, it will disappear from this category for you
-                    too. To change or remove the restriction later, find it under Restricted Photos
-                    in this category's bulk edit.
-                </ConfirmDialog>
-            </Match>
-        </Switch>
+                <Show when={problems().length > 0}>
+                    <ul class="text-sm text-error mt-2">
+                        <For each={problems()}>
+                            {problem => <li>{describeRestrictionProblem(problem)}</li>}
+                        </For>
+                    </ul>
+                </Show>
+
+                <Show when={otherError()}>
+                    <p class="text-sm text-error mt-2">{otherError()}</p>
+                </Show>
+
+                <p class="text-xs text-muted mt-2">
+                    Anyone who has already viewed it may keep a copy in their browser for up to a
+                    week.
+                </p>
+            </form>
+
+            <ConfirmDialog
+                open={isConfirmingLockout()}
+                title="Hide from Admins?"
+                confirmLabel="Restrict"
+                destructive
+                onConfirm={apply}
+                onCancel={() => setIsConfirmingLockout(false)}
+            >
+                Without the {AdminRole} role, you will only see this photo if you hold one of the
+                roles you chose. If you do not, it will disappear from this category for you too. To
+                change or remove the restriction later, find it under Restricted Photos in this
+                category's bulk edit.
+            </ConfirmDialog>
+        </QueryBoundary>
     );
 };
 
