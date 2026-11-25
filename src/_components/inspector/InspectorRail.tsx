@@ -1,8 +1,7 @@
-import { ParentComponent, children } from "solid-js";
+import { ParentComponent } from "solid-js";
 import { useBarTooltips } from "../tooltip/TooltipPlacement";
 
 const SidebarLayout: ParentComponent = props => {
-    const c = children(() => props.children);
     // down the right edge from `md` up, so tooltips open inwards; along the
     // bottom below it, so upwards
     const tooltips = useBarTooltips("left", "top");
@@ -12,7 +11,7 @@ const SidebarLayout: ParentComponent = props => {
             class="flex md:flex-col chrome-glass z-20 border-l-1 border-l-base-content/20"
             {...tooltips()}
         >
-            {c()}
+            {props.children}
         </div>
     );
 };

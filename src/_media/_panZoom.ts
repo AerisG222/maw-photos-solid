@@ -28,7 +28,15 @@ export const RESTING_SCALE = 1;
 const DRAG_THRESHOLD_PX = 6;
 
 export const createPanZoom = (element: () => HTMLElement | undefined, subject: () => unknown) => {
-    const [scale, setScale] = createSignal(RESTING_SCALE);
+    // by value - see the note in useResetEffectsOnMediaChange; a favorite is not a new photo
+    const current = createMemo(subject);
+
+    // back to rest with each new photograph - see the reset below
+    const [scale, setScale] = createSignal(() => {
+        void current();
+
+        return RESTING_SCALE;
+    });
 
     let instance: PanzoomObject | undefined;
 
@@ -171,12 +179,8 @@ export const createPanZoom = (element: () => HTMLElement | undefined, subject: (
        arriving at the next photograph already halfway into its corner is a
        state nobody asked for.
     */
-    // by value - see the note in useResetEffectsOnMediaChange; a favorite is not a new photo
-    const current = createMemo(subject);
-
     createEffect(current, () => {
         instance?.reset({ animate: false });
-        setScale(RESTING_SCALE);
     });
 
     return { isZoomed: () => scale() > RESTING_SCALE };

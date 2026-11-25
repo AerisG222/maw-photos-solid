@@ -30,6 +30,13 @@ const mount = () => {
 };
 
 describe("naming a clan", () => {
+    // Kobalte's dialog focuses its first field on open; this dialog once did it by hand
+    test("puts the cursor in the name as it opens, not on the dialog", async () => {
+        const { box } = mount();
+
+        await vi.waitFor(() => expect(document.activeElement).toBe(box()));
+    });
+
     test("starts from the name it is given, and saves what was typed", () => {
         const { box, onSubmit } = mount();
 

@@ -1,6 +1,5 @@
 import {
     ParentComponent,
-    children,
     createRoot,
     createUniqueId,
     getOwner,
@@ -22,7 +21,6 @@ interface Props {
 }
 
 const ShortcutWrapper: ParentComponent<Props> = props => {
-    const c = children(() => props.children);
     const [, { addShortcut, removeShortcut }] = useContext(ShortcutContext);
     let id: string | undefined = undefined;
 
@@ -122,7 +120,7 @@ const ShortcutWrapper: ParentComponent<Props> = props => {
         clearShortcut();
     });
 
-    return <>{c()}</>;
+    return <>{props.children}</>;
 };
 
 export default ShortcutWrapper;

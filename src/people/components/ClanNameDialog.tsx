@@ -1,4 +1,4 @@
-import { Component, Show, createSignal, createEffect } from "solid-js";
+import { Component, Show, createSignal } from "solid-js";
 
 import { ApiError } from "../../_contexts/api/ApiError";
 import { ClanRules } from "../_clanRules";
@@ -33,18 +33,6 @@ const ClanNameDialog: Component<Props> = props => {
     */
     const [name, setName] = createSignal<string>(prev =>
         props.open ? props.initialName : (prev ?? props.initialName)
-    );
-
-    let input: HTMLInputElement | undefined;
-
-    // the dialog takes focus to itself on open; put it in the field
-    createEffect(
-        () => props.open,
-        open => {
-            if (open) {
-                queueMicrotask(() => input?.focus());
-            }
-        }
     );
 
     const trimmed = () => name().trim();
@@ -95,7 +83,6 @@ const ClanNameDialog: Component<Props> = props => {
             }
         >
             <input
-                ref={input}
                 type="text"
                 class="input input-bordered w-full"
                 placeholder="Clan Name"

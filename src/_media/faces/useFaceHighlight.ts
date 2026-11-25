@@ -32,10 +32,27 @@ export const useFaceHighlight = (
     // their own, so this hook is told rather than looking it up
     enabled: Accessor<boolean>
 ) => {
-    const [hovered, setHovered] = createSignal<Uuid | undefined>();
+    /*
+       A new photo invalidates the previous one's dimensions and any highlight,
+       so each of these starts over whenever the photo does.
+
+       By a memo of the id, not a read of it: the accessor reads the whole media
+       object, and favoriting the photo swaps in a patched copy of the same one.
+       Followed directly, that cleared the dimensions - and the image was the same
+       element, already loaded, so nothing measured it again and every box
+       disappeared.
+    */
+    const currentId = createMemo(() => media()?.id);
+    const perPhoto = <T>() => {
+        void currentId();
+
+        return undefined as T | undefined;
+    };
+
+    const [hovered, setHovered] = createSignal(perPhoto<Uuid>);
     // touch has no hover, so a tap keeps a person highlighted until tapped again
-    const [pinned, setPinned] = createSignal<Uuid | undefined>();
-    const [natural, setNatural] = createSignal<{ width: number; height: number }>();
+    const [pinned, setPinned] = createSignal(perPhoto<Uuid>);
+    const [natural, setNatural] = createSignal(perPhoto<{ width: number; height: number }>);
 
     const isEnabled = () => enabled();
 
@@ -108,27 +125,6 @@ export const useFaceHighlight = (
             el.removeEventListener("loadedmetadata", read);
         };
     });
-
-    /*
-       A new photo invalidates the previous one's dimensions and any highlight.
-
-       By a memo of the id, not a read of it. An effect runs whenever anything
-       its compute read has changed, and that accessor read the whole media object -
-       so favoriting the photo, which swaps in a patched copy of the same one,
-       cleared the dimensions. The image was the same element, already loaded,
-       so nothing measured it again and every box disappeared.
-    */
-    const currentId = createMemo(() => media()?.id);
-
-    createEffect(
-        currentId,
-        () => {
-            setNatural(undefined);
-            setHovered(undefined);
-            setPinned(undefined);
-        },
-        { defer: true }
-    );
 
     const togglePinned = (personId: Uuid) =>
         setPinned(prev => (prev === personId ? undefined : personId));
