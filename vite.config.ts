@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import solidPlugin from "@solidjs/vite-plugin";
 import tailwindcssPlugin from "@tailwindcss/vite";
 import type { InlineConfig as VitestInlineConfig } from "vitest/node";
+import { configDefaults } from "vitest/config";
 
 // Teach vite's config type about the vitest `test` block. Importing vitest's own
 // `defineConfig` blows the type-instantiation depth against vite 8, so we augment
@@ -42,8 +43,31 @@ export default defineConfig({
     test: {
         environment: "jsdom",
         globals: true,
-        isolate: false,
         setupFiles: ["src/_testing/setup.ts"],
+        /*
+           Files share a worker's modules, which halves a run - except where a
+           file mocks one of the app's own modules. Shared, an earlier file has
+           usually loaded the real one already, the mock never reaches it, and
+           the test runs against the real thing: the AuthContext test signed in
+           through the real Auth0 client, which never answers in jsdom, and
+           failed about one run in twelve depending on which files ran before
+           it. Such a file is named `*.isolated.test.*` and gets modules of its
+           own; `_testing/isolation.test.ts` holds every such file to the name.
+        */
+        projects: [
+            {
+                extends: true,
+                test: {
+                    name: "shared",
+                    isolate: false,
+                    exclude: [...configDefaults.exclude, "**/*.isolated.test.*"]
+                }
+            },
+            {
+                extends: true,
+                test: { name: "isolated", isolate: true, include: ["**/*.isolated.test.*"] }
+            }
+        ],
         /*
            The Solid plugin runs solid-js and @solidjs/web through Vite, along
            with the packages it can tell are built on them. The primitives'
