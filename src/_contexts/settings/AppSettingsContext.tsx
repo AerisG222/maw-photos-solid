@@ -1,13 +1,7 @@
-import { Accessor, createContext, createSignal, onCleanup, ParentComponent } from "solid-js";
+import { Accessor, createContext, ParentComponent } from "solid-js";
+import { createPrefersDark } from "@solid-primitives/media";
 
-import {
-    DARK_SCHEME_QUERY,
-    ResolvedThemeIdType,
-    ThemeIdType,
-    getToggledTheme,
-    prefersDark,
-    resolveTheme
-} from "../../_models/Theme";
+import { ResolvedThemeIdType, getToggledTheme, resolveTheme } from "../../_models/Theme";
 import { AppSettingsState, defaultAppSettings } from "./_state";
 import { loadMigrated } from "./_migrate";
 import { KEY_SETTINGS_V2_APP } from "./_storage";
@@ -21,11 +15,9 @@ export type AppSettingsContextValue = [
     actions: {
         // what `data-theme` should be right now - `system` resolved against the os
         resolvedTheme: Accessor<ResolvedThemeIdType>;
-        setTheme: (theme: ThemeIdType) => void;
+        updateApp: (change: Partial<AppSettingsState>) => void;
         toggleTheme: () => void;
-        setNavExpanded: (navExpanded: boolean) => void;
         toggleNavExpanded: () => void;
-        setShowToolbarLabels: (showToolbarLabels: boolean) => void;
         toggleToolbarLabels: () => void;
     }
 ];
@@ -33,33 +25,23 @@ export type AppSettingsContextValue = [
 export const AppSettingsContext = createContext<AppSettingsContextValue>();
 
 export const AppSettingsProvider: ParentComponent = props => {
-    const [state, updateState] = createPersistedStore(
+    const [state, updateApp] = createPersistedStore(
         KEY_SETTINGS_V2_APP,
         loadMigrated(KEY_SETTINGS_V2_APP, defaultAppSettings)
     );
 
     /*
-       Tracked rather than read once: someone on `system` who changes their
+       Followed rather than read once: someone on `system` who changes their
        operating system's appearance should see this follow without reloading.
+       jsdom has no matchMedia, so a test answers light.
     */
-    const [systemDark, setSystemDark] = createSignal(prefersDark());
-
-    if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
-        const query = window.matchMedia(DARK_SCHEME_QUERY);
-        const onChange = (evt: MediaQueryListEvent) => setSystemDark(evt.matches);
-
-        query.addEventListener("change", onChange);
-        onCleanup(() => query.removeEventListener("change", onChange));
-    }
+    const systemDark = typeof window.matchMedia === "function" ? createPrefersDark() : () => false;
 
     const resolvedTheme = () => resolveTheme(state.theme, systemDark());
 
-    const setTheme = (theme: ThemeIdType) => updateState({ theme });
-    const toggleTheme = () => updateState({ theme: getToggledTheme(resolvedTheme()) });
-    const setNavExpanded = (navExpanded: boolean) => updateState({ navExpanded });
-    const toggleNavExpanded = () => updateState({ navExpanded: !state.navExpanded });
-    const setShowToolbarLabels = (showToolbarLabels: boolean) => updateState({ showToolbarLabels });
-    const toggleToolbarLabels = () => updateState({ showToolbarLabels: !state.showToolbarLabels });
+    const toggleTheme = () => updateApp({ theme: getToggledTheme(resolvedTheme()) });
+    const toggleNavExpanded = () => updateApp({ navExpanded: !state.navExpanded });
+    const toggleToolbarLabels = () => updateApp({ showToolbarLabels: !state.showToolbarLabels });
 
     return (
         <AppSettingsContext
@@ -67,11 +49,9 @@ export const AppSettingsProvider: ParentComponent = props => {
                 state,
                 {
                     resolvedTheme,
-                    setTheme,
+                    updateApp,
                     toggleTheme,
-                    setNavExpanded,
                     toggleNavExpanded,
-                    setShowToolbarLabels,
                     toggleToolbarLabels
                 }
             ]}

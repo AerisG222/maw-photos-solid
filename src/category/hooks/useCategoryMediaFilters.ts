@@ -16,7 +16,7 @@ const route = getRouteApi("/categories/$categoryYear/$categorySlug");
 export const useCategoryMediaFilters = () => {
     const search = route.useSearch();
     const goTo = useGoTo();
-    const [, { setCategoryMediaFilters }] = useContext(AreaSettingsContext);
+    const [, { updateArea }] = useContext(AreaSettingsContext);
     /*
        Validated again here because the router's answer is not the validator's: it
        lays the result over the raw query string, so a value the validator dropped
@@ -32,11 +32,11 @@ export const useCategoryMediaFilters = () => {
         update: (changes: MediaFilters) => {
             const next = { ...filters(), ...changes };
 
-            setCategoryMediaFilters(next);
+            updateArea({ categoryMediaFilters: next });
             goTo({ to: ".", search: next }, { replace: true });
         },
         clear: () => {
-            setCategoryMediaFilters({});
+            updateArea({ categoryMediaFilters: {} });
             goTo({ to: ".", search: {} }, { replace: true });
         }
     };

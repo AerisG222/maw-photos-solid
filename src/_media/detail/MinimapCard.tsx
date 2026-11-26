@@ -41,7 +41,7 @@ const MinimapCard: Component<Props> = props => {
 };
 
 const Minimap: Component<Props & { theme: ResolvedThemeIdType }> = props => {
-    const [media, { setMapType, setMapZoom }] = useContext(MediaSettingsContext);
+    const [media, { updateMedia }] = useContext(MediaSettingsContext);
 
     const gps = useGps(() => props.activeMedia!.id);
     const effectiveGps = createMemo(() => gps.data?.override ?? gps.data?.recorded);
@@ -77,14 +77,14 @@ const Minimap: Component<Props & { theme: ResolvedThemeIdType }> = props => {
                 const zoom = map.getZoom();
 
                 if (zoom !== undefined) {
-                    setMapZoom(zoom);
+                    updateMedia({ mapZoom: zoom });
                 }
             });
             map.addListener("maptypeid_changed", () => {
                 const mapType = map.getMapTypeId();
 
                 if (mapType) {
-                    setMapType(mapType);
+                    updateMedia({ mapType });
                 }
             });
 

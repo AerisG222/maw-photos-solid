@@ -14,8 +14,7 @@ import Toolbar from "./components/Toolbar";
 import Layout from "../_components/layout/Layout";
 
 const ViewSearch: Component = () => {
-    const [area, { setSearchView, setSearchHistoryCount, setSearchFilters }] =
-        useContext(AreaSettingsContext);
+    const [area, { updateArea }] = useContext(AreaSettingsContext);
     const [listing, { setShowLabels }] = useContext(ListingSettingsContext);
 
     return (
@@ -27,7 +26,7 @@ const ViewSearch: Component = () => {
                         itemArray={allCategoryViewModes}
                         groupName="pageView"
                         selectedValue={area.searchView}
-                        onChange={setSearchView}
+                        onChange={searchView => updateArea({ searchView })}
                     />
 
                     <Toggle
@@ -42,7 +41,7 @@ const ViewSearch: Component = () => {
                         itemArray={allSearchHistoryCounts}
                         groupName="searchHistoryCount"
                         selectedValue={area.searchHistoryCount}
-                        onChange={setSearchHistoryCount}
+                        onChange={searchHistoryCount => updateArea({ searchHistoryCount })}
                     />
                 </Panel>
 
@@ -50,7 +49,7 @@ const ViewSearch: Component = () => {
                     <MediaFilterOptions
                         filters={area.searchFilters}
                         onChange={changes =>
-                            setSearchFilters({ ...area.searchFilters, ...changes })
+                            updateArea({ searchFilters: { ...area.searchFilters, ...changes } })
                         }
                     />
                 </Panel>

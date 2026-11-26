@@ -21,7 +21,7 @@ const route = getRouteApi("/categories");
    address first (useCategoryYear), so it never waits on that copy.
 */
 const YearFilter: Component = () => {
-    const [area, { setCategoryYearFilter }] = useContext(AreaSettingsContext);
+    const [area, { updateArea }] = useContext(AreaSettingsContext);
     const search = route.useSearch();
     const navigate = useNavigate();
     const year = useCategoryYear();
@@ -30,7 +30,7 @@ const YearFilter: Component = () => {
         () => [search().year, area.categoryYearFilter] as const,
         ([year, kept]) => {
             if (year !== undefined && year !== kept) {
-                setCategoryYearFilter(year);
+                updateArea({ categoryYearFilter: year });
             }
         }
     );
@@ -39,7 +39,7 @@ const YearFilter: Component = () => {
         const parsed = parseInt(val, 10);
         const year = val === "all" || isNaN(parsed) ? "all" : parsed;
 
-        setCategoryYearFilter(year);
+        updateArea({ categoryYearFilter: year });
         void navigate({ to: ".", search: { ...search(), year }, replace: true });
     };
 

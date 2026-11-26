@@ -52,7 +52,7 @@ interface Props {
 */
 const Inspector: Component<Props> = props => {
     const [authContext] = useContext(AuthContext);
-    const [settings, { setInspectorOpen, toggleInspectorCard }] = useContext(MediaSettingsContext);
+    const [settings, { updateMedia, toggleInspectorCard }] = useContext(MediaSettingsContext);
     const { docked } = usePanelShape();
 
     const cards = () =>
@@ -96,7 +96,7 @@ const Inspector: Component<Props> = props => {
         <div class="flex">
             <SidePanel
                 open={settings.inspectorOpen}
-                onClose={() => setInspectorOpen(false)}
+                onClose={() => updateMedia({ inspectorOpen: false })}
                 title="Inspector"
                 /*
                    The chooser goes with the panel in both overlaid shapes,
@@ -176,7 +176,7 @@ const Inspector: Component<Props> = props => {
                             : "icon-[ic--round-chevron-left]"
                     }
                     shortcutKeys={["i"]}
-                    clickHandler={() => setInspectorOpen(!settings.inspectorOpen)}
+                    clickHandler={() => updateMedia({ inspectorOpen: !settings.inspectorOpen })}
                 />
 
                 {/*

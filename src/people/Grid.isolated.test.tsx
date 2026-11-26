@@ -28,7 +28,7 @@ vi.mock("@tanstack/solid-router", async importOriginal => ({
 }));
 vi.mock("../_media/services/_navigation", () => ({ useGoTo: () => () => undefined }));
 const listingSettings = [{ peopleSort: "name", labels: { people: true } }] as never;
-const areaSettings = [{}, { setPeopleFavoritesOnly: () => undefined }] as never;
+const areaSettings = [{}, { updateArea: () => undefined }] as never;
 
 // the people, as the API answers them - each test its own way; there are no clans
 let fetchPeople: () => unknown;

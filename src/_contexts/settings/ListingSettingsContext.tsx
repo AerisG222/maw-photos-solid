@@ -1,6 +1,5 @@
 import { createContext, ParentComponent } from "solid-js";
 
-import { PersonSortIdType } from "../../_models/PersonSort";
 import { LabelArea, ListingSettingsState } from "./_state";
 import { loadListingSettings } from "./_migrate";
 import { KEY_SETTINGS_V2_LISTING } from "./_storage";
@@ -12,38 +11,24 @@ export { defaultListingSettings } from "./_state";
 export type ListingSettingsContextValue = [
     state: ListingSettingsState,
     actions: {
+        updateListing: (change: Partial<ListingSettingsState>) => void;
         setShowLabels: (area: LabelArea, showLabels: boolean) => void;
-        setHighlightFaces: (highlightFaces: boolean) => void;
-        setPeopleSort: (peopleSort: PersonSortIdType) => void;
     }
 ];
 
 export const ListingSettingsContext = createContext<ListingSettingsContextValue>();
 
 export const ListingSettingsProvider: ParentComponent = props => {
-    const [state, updateState] = createPersistedStore(
+    const [state, updateListing] = createPersistedStore(
         KEY_SETTINGS_V2_LISTING,
         loadListingSettings()
     );
 
     const setShowLabels = (area: LabelArea, showLabels: boolean) =>
-        updateState({ labels: { ...state.labels, [area]: showLabels } });
-
-    const setHighlightFaces = (highlightFaces: boolean) => updateState({ highlightFaces });
-
-    const setPeopleSort = (peopleSort: PersonSortIdType) => updateState({ peopleSort });
+        updateListing({ labels: { ...state.labels, [area]: showLabels } });
 
     return (
-        <ListingSettingsContext
-            value={[
-                state,
-                {
-                    setShowLabels,
-                    setHighlightFaces,
-                    setPeopleSort
-                }
-            ]}
-        >
+        <ListingSettingsContext value={[state, { updateListing, setShowLabels }]}>
             {props.children}
         </ListingSettingsContext>
     );

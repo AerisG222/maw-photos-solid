@@ -66,7 +66,7 @@ const GridView: Component = () => {
 
     const search = route.useSearch();
     const goTo = useGoTo();
-    const [, { setPeopleFavoritesOnly }] = useContext(AreaSettingsContext);
+    const [, { updateArea }] = useContext(AreaSettingsContext);
     const [filter, setFilter] = createSignal("");
     const [picking, setPicking] = createSignal<Picking>({ kind: "off" });
     const [selected, setSelected] = createSignal<Set<Uuid>>(new Set());
@@ -97,7 +97,7 @@ const GridView: Component = () => {
     // compared, not just read: the router hands back whatever the address says - see useCategoryMediaFilters
     const favoritesOnly = () => search().f === true;
     const setFavoritesOnly = (on: boolean) => {
-        setPeopleFavoritesOnly(on);
+        updateArea({ peopleFavoritesOnly: on });
         goTo({ to: ".", search: on ? { f: true } : {} }, { replace: true });
     };
 

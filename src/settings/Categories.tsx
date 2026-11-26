@@ -13,7 +13,7 @@ import Toolbar from "./components/Toolbar";
 import Layout from "../_components/layout/Layout";
 
 const ViewCategories: Component = () => {
-    const [area, { setCategoriesView, setCategoriesFilters }] = useContext(AreaSettingsContext);
+    const [area, { updateArea }] = useContext(AreaSettingsContext);
     const [listing, { setShowLabels }] = useContext(ListingSettingsContext);
 
     return (
@@ -25,7 +25,7 @@ const ViewCategories: Component = () => {
                         itemArray={allCategoryViewModes}
                         groupName="pageView"
                         selectedValue={area.categoriesView}
-                        onChange={setCategoriesView}
+                        onChange={categoriesView => updateArea({ categoriesView })}
                     />
                     <Toggle
                         title="Show Labels"
@@ -39,7 +39,9 @@ const ViewCategories: Component = () => {
                     <CategoryFilterOptions
                         filters={area.categoriesFilters}
                         onChange={changes =>
-                            setCategoriesFilters({ ...area.categoriesFilters, ...changes })
+                            updateArea({
+                                categoriesFilters: { ...area.categoriesFilters, ...changes }
+                            })
                         }
                     />
                 </Panel>

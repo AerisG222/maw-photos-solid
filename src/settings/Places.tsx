@@ -11,8 +11,7 @@ import Toolbar from "./components/Toolbar";
 import Layout from "../_components/layout/Layout";
 
 const ViewPlaces: Component = () => {
-    const [area, { setPlaceFeedListing, setPlaceFeedShuffle, setPlaceFeedFilters }] =
-        useContext(AreaSettingsContext);
+    const [area, { updateArea }] = useContext(AreaSettingsContext);
     const [listing, { setShowLabels }] = useContext(ListingSettingsContext);
 
     return (
@@ -36,13 +35,15 @@ const ViewPlaces: Component = () => {
                         title="Open on Categories"
                         name="placeFeedShowCategories"
                         isSelected={area.placeFeedListing === "categories"}
-                        onChange={show => setPlaceFeedListing(show ? "categories" : "media")}
+                        onChange={show =>
+                            updateArea({ placeFeedListing: show ? "categories" : "media" })
+                        }
                     />
                     <Toggle
                         title="Shuffle Media"
                         name="placeFeedShuffle"
                         isSelected={area.placeFeedShuffle}
-                        onChange={setPlaceFeedShuffle}
+                        onChange={placeFeedShuffle => updateArea({ placeFeedShuffle })}
                     />
                     <Toggle
                         title="Show Labels on Categories"
@@ -56,7 +57,9 @@ const ViewPlaces: Component = () => {
                     <MediaFilterOptions
                         filters={area.placeFeedFilters}
                         onChange={changes =>
-                            setPlaceFeedFilters({ ...area.placeFeedFilters, ...changes })
+                            updateArea({
+                                placeFeedFilters: { ...area.placeFeedFilters, ...changes }
+                            })
                         }
                     />
                 </Panel>

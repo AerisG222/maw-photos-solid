@@ -21,8 +21,7 @@ import Layout from "../_components/layout/Layout";
    press.
 */
 const ViewAppearance: Component = () => {
-    const [settings, { setTheme, setNavExpanded, setShowToolbarLabels }] =
-        useContext(AppSettingsContext);
+    const [settings, { updateApp }] = useContext(AppSettingsContext);
 
     return (
         <Layout toolbar={<Toolbar />} title="Appearance">
@@ -33,7 +32,7 @@ const ViewAppearance: Component = () => {
                         groupName="theme"
                         itemArray={allThemes}
                         selectedValue={settings.theme}
-                        onChange={(value: ThemeIdType) => setTheme(value)}
+                        onChange={(value: ThemeIdType) => updateApp({ theme: value })}
                     />
                 </Panel>
 
@@ -42,13 +41,13 @@ const ViewAppearance: Component = () => {
                         title="Expand Navigation"
                         name="navExpanded"
                         isSelected={settings.navExpanded}
-                        onChange={setNavExpanded}
+                        onChange={navExpanded => updateApp({ navExpanded })}
                     />
                     <Toggle
                         title="Show Toolbar Labels"
                         name="showToolbarLabels"
                         isSelected={settings.showToolbarLabels}
-                        onChange={setShowToolbarLabels}
+                        onChange={showToolbarLabels => updateApp({ showToolbarLabels })}
                     />
                 </Panel>
             </PanelContainer>

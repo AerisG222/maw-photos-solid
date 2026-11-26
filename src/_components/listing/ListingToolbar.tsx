@@ -33,8 +33,7 @@ interface Props {
    own context. Labels are the listing's own, so it says which area it is.
 */
 const ListingToolbar: Component<Props> = props => {
-    const [settings, { setShowLabels, setHighlightFaces, setPeopleSort }] =
-        useContext(ListingSettingsContext);
+    const [settings, { setShowLabels, updateListing }] = useContext(ListingSettingsContext);
 
     return (
         <>
@@ -48,7 +47,9 @@ const ListingToolbar: Component<Props> = props => {
                             : "Sorted by Media Count"
                     }
                     shortcutKeys={["o"]}
-                    clickHandler={() => setPeopleSort(getNextPersonSort(settings.peopleSort))}
+                    clickHandler={() =>
+                        updateListing({ peopleSort: getNextPersonSort(settings.peopleSort) })
+                    }
                 />
             </Show>
 
@@ -71,7 +72,7 @@ const ListingToolbar: Component<Props> = props => {
                     name="Faces"
                     tooltip="Toggle Face Highlighting"
                     shortcutKeys={["q"]}
-                    clickHandler={() => setHighlightFaces(!settings.highlightFaces)}
+                    clickHandler={() => updateListing({ highlightFaces: !settings.highlightFaces })}
                     active={settings.highlightFaces}
                 />
             </Show>

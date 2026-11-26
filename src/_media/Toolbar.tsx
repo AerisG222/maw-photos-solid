@@ -37,7 +37,7 @@ interface Props {
 const viewOrder: MediaView[] = [MediaViewGrid, MediaViewMap, MediaViewBulkEdit];
 
 const Toolbar: ParentComponent<Props> = props => {
-    const [, { setView: setViewMode }] = useContext(MediaSettingsContext);
+    const [, { updateMedia }] = useContext(MediaSettingsContext);
     const { docked } = usePanelShape();
     const [authState] = useContext(AuthContext);
 
@@ -80,7 +80,7 @@ const Toolbar: ParentComponent<Props> = props => {
             .map(({ view, route }) => ({
                 route,
                 link: props.mediaService.getMediaLinkByView(view, props.activeMedia),
-                clickHandler: () => setViewMode(view)
+                clickHandler: () => updateMedia({ view })
             }));
     });
 

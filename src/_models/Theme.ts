@@ -22,13 +22,6 @@ export const allThemes: KeyValuePair<ThemeIdType>[] = [
 */
 export const defaultTheme: ThemeIdType = ThemeSystem;
 
-export const DARK_SCHEME_QUERY = "(prefers-color-scheme: dark)";
-
-export const prefersDark = () =>
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia(DARK_SCHEME_QUERY).matches;
-
 export const resolveTheme = (
     theme: ThemeIdType,
     systemPrefersDark: boolean

@@ -13,26 +13,28 @@ export const feedLabelArea = (subject: FeedSubject): LabelArea =>
     subject.kind === "place" ? "placeFeeds" : "personFeeds";
 
 export const useFeedPreferences = () => {
-    const [
-        area,
-        {
-            setPersonFeedListing,
-            setPlaceFeedListing,
-            setPersonFeedShuffle,
-            setPlaceFeedShuffle,
-            setPersonFeedFilters,
-            setPlaceFeedFilters
-        }
-    ] = useContext(AreaSettingsContext);
+    const [area, { updateArea }] = useContext(AreaSettingsContext);
 
     return {
         rememberListing: (subject: FeedSubject, listing: FeedListing) =>
-            (subject.kind === "place" ? setPlaceFeedListing : setPersonFeedListing)(listing),
+            updateArea(
+                subject.kind === "place"
+                    ? { placeFeedListing: listing }
+                    : { personFeedListing: listing }
+            ),
         rememberShuffle: (subject: FeedSubject, shuffled: boolean) =>
-            (subject.kind === "place" ? setPlaceFeedShuffle : setPersonFeedShuffle)(shuffled),
+            updateArea(
+                subject.kind === "place"
+                    ? { placeFeedShuffle: shuffled }
+                    : { personFeedShuffle: shuffled }
+            ),
         opensShuffled: (subject: FeedSubject) =>
             subject.kind === "place" ? area.placeFeedShuffle : area.personFeedShuffle,
         rememberFilters: (subject: FeedSubject, filters: MediaFilters) =>
-            (subject.kind === "place" ? setPlaceFeedFilters : setPersonFeedFilters)(filters)
+            updateArea(
+                subject.kind === "place"
+                    ? { placeFeedFilters: filters }
+                    : { personFeedFilters: filters }
+            )
     };
 };

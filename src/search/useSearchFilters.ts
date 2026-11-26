@@ -16,7 +16,7 @@ const route = getRouteApi("/search");
 export const useSearchFilters = () => {
     const search = route.useSearch();
     const goTo = useGoTo();
-    const [, { setSearchFilters }] = useContext(AreaSettingsContext);
+    const [, { updateArea }] = useContext(AreaSettingsContext);
     // validated again - see useCategoryMediaFilters
     const filters = createMemo(() =>
         validateMediaFilters(search() as unknown as Record<string, unknown>)
@@ -28,11 +28,11 @@ export const useSearchFilters = () => {
         update: (changes: MediaFilters) => {
             const next = { ...filters(), ...changes };
 
-            setSearchFilters(next);
+            updateArea({ searchFilters: next });
             goTo({ to: ".", search: next }, { replace: true });
         },
         clear: () => {
-            setSearchFilters({});
+            updateArea({ searchFilters: {} });
             goTo({ to: ".", search: {} }, { replace: true });
         }
     };

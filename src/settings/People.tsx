@@ -14,11 +14,8 @@ import Toolbar from "./components/Toolbar";
 import Layout from "../_components/layout/Layout";
 
 const ViewPeople: Component = () => {
-    const [
-        area,
-        { setPersonFeedListing, setPersonFeedShuffle, setPeopleFavoritesOnly, setPersonFeedFilters }
-    ] = useContext(AreaSettingsContext);
-    const [listing, { setShowLabels, setPeopleSort }] = useContext(ListingSettingsContext);
+    const [area, { updateArea }] = useContext(AreaSettingsContext);
+    const [listing, { setShowLabels, updateListing }] = useContext(ListingSettingsContext);
 
     return (
         <Layout toolbar={<Toolbar />} title="People">
@@ -29,7 +26,7 @@ const ViewPeople: Component = () => {
                         groupName="peopleSort"
                         itemArray={allPersonSorts}
                         selectedValue={listing.peopleSort}
-                        onChange={setPeopleSort}
+                        onChange={peopleSort => updateListing({ peopleSort })}
                     />
                     <Toggle
                         title="Show Labels"
@@ -48,13 +45,15 @@ const ViewPeople: Component = () => {
                         title="Open on Categories"
                         name="feedShowCategories"
                         isSelected={area.personFeedListing === "categories"}
-                        onChange={show => setPersonFeedListing(show ? "categories" : "media")}
+                        onChange={show =>
+                            updateArea({ personFeedListing: show ? "categories" : "media" })
+                        }
                     />
                     <Toggle
                         title="Shuffle Media"
                         name="feedShuffle"
                         isSelected={area.personFeedShuffle}
-                        onChange={setPersonFeedShuffle}
+                        onChange={personFeedShuffle => updateArea({ personFeedShuffle })}
                     />
                     <Toggle
                         title="Show Labels on Categories"
@@ -69,7 +68,7 @@ const ViewPeople: Component = () => {
                         title="Favorites"
                         name="people-favorites"
                         isSelected={area.peopleFavoritesOnly}
-                        onChange={setPeopleFavoritesOnly}
+                        onChange={peopleFavoritesOnly => updateArea({ peopleFavoritesOnly })}
                     />
                 </Panel>
 
@@ -77,7 +76,9 @@ const ViewPeople: Component = () => {
                     <MediaFilterOptions
                         filters={area.personFeedFilters}
                         onChange={changes =>
-                            setPersonFeedFilters({ ...area.personFeedFilters, ...changes })
+                            updateArea({
+                                personFeedFilters: { ...area.personFeedFilters, ...changes }
+                            })
                         }
                     />
                 </Panel>

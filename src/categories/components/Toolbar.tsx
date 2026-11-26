@@ -10,7 +10,7 @@ import ToolbarLayout from "../../_components/toolbar/ToolbarLayout";
 import { categoriesGridRoute, categoriesListRoute } from "../_routeTree";
 
 const Toolbar: ParentComponent = props => {
-    const [area, { setCategoriesView }] = useContext(AreaSettingsContext);
+    const [area, { updateArea }] = useContext(AreaSettingsContext);
 
     const c = children(() => props.children);
 
@@ -25,7 +25,7 @@ const Toolbar: ParentComponent = props => {
                                 to: categoriesGridRoute.to,
                                 search: previous => ({ ...previous, year: area.categoryYearFilter })
                             }),
-                            clickHandler: () => setCategoriesView("grid")
+                            clickHandler: () => updateArea({ categoriesView: "grid" })
                         },
                         {
                             route: categoriesList,
@@ -33,7 +33,7 @@ const Toolbar: ParentComponent = props => {
                                 to: categoriesListRoute.to,
                                 search: previous => ({ ...previous, year: area.categoryYearFilter })
                             }),
-                            clickHandler: () => setCategoriesView("list")
+                            clickHandler: () => updateArea({ categoriesView: "list" })
                         }
                     ]}
                 />

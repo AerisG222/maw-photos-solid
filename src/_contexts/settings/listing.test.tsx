@@ -36,7 +36,7 @@ describe("the listing settings", () => {
         flush();
         expect(settings.labels.people).toBe(false);
 
-        actions.setHighlightFaces(true);
+        actions.updateListing({ highlightFaces: true });
         flush();
         expect(settings.highlightFaces).toBe(true);
     });

@@ -29,17 +29,17 @@ export const useCleanCategoriesSearch = () => {
 export const useCategoryFilters = () => {
     const search = useCleanCategoriesSearch();
     const goTo = useGoTo();
-    const [, { setCategoriesFilters }] = useContext(AreaSettingsContext);
+    const [, { updateArea }] = useContext(AreaSettingsContext);
 
     const update = (changes: CategoryFilters) => {
         const next = { ...search(), ...changes };
 
-        setCategoriesFilters(categoryFiltersOf(next));
+        updateArea({ categoriesFilters: categoryFiltersOf(next) });
         goTo({ to: ".", search: next }, { replace: true });
     };
 
     const clear = () => {
-        setCategoriesFilters({});
+        updateArea({ categoriesFilters: {} });
         goTo({ to: ".", search: { year: search().year } }, { replace: true });
     };
 

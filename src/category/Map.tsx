@@ -10,7 +10,7 @@ import CategoryFilterMenu from "./components/CategoryFilterMenu";
 import ViewMap from "../_media/ViewMap";
 
 const Map: Component = () => {
-    const [media, { setMapType, setMapZoom, setMapShowPath }] = useContext(MediaSettingsContext);
+    const [media, { updateMedia }] = useContext(MediaSettingsContext);
     const [, { resolvedTheme }] = useContext(AppSettingsContext);
     const { mediaService, slideshowService, isLoading, loadError, retryLoad } =
         useCategoryMapServices(MediaViewMap);
@@ -40,9 +40,9 @@ const Map: Component = () => {
                         slideshowService={slideshowService}
                         mapState={media}
                         theme={resolvedTheme()}
-                        setMapType={setMapType}
-                        setZoom={setMapZoom}
-                        setShowPath={setMapShowPath}
+                        setMapType={mapType => updateMedia({ mapType })}
+                        setZoom={mapZoom => updateMedia({ mapZoom })}
+                        setShowPath={mapShowPath => updateMedia({ mapShowPath })}
                         isLoading={isLoading()}
                         loadError={loadError()}
                         onRetry={retryLoad}

@@ -27,19 +27,9 @@ import Layout from "../_components/layout/Layout";
    for this page and the panel to disagree about what exists.
 */
 const ViewMedia: Component = () => {
-    const [
-        settings,
-        {
-            setView,
-            setSlideshowSeconds,
-            setInspectorOpen,
-            toggleInspectorCard,
-            setMapType,
-            setMapZoom
-        }
-    ] = useContext(MediaSettingsContext);
-    const [area, { setCategoryMediaFilters }] = useContext(AreaSettingsContext);
-    const [listing, { setHighlightFaces }] = useContext(ListingSettingsContext);
+    const [settings, { updateMedia, toggleInspectorCard }] = useContext(MediaSettingsContext);
+    const [area, { updateArea }] = useContext(AreaSettingsContext);
+    const [listing, { updateListing }] = useContext(ListingSettingsContext);
 
     return (
         <Layout toolbar={<Toolbar />} title="Media">
@@ -50,19 +40,19 @@ const ViewMedia: Component = () => {
                         groupName="mediaView"
                         itemArray={allMediaViews}
                         selectedValue={settings.view}
-                        onChange={setView}
+                        onChange={view => updateMedia({ view })}
                     />
                     <Select
                         title="Slideshow Display Duration"
                         itemArray={allSlideshowDurations}
                         selectedValue={settings.slideshowSeconds}
-                        onChange={val => setSlideshowSeconds(parseInt(val))}
+                        onChange={val => updateMedia({ slideshowSeconds: parseInt(val) })}
                     />
                     <Toggle
                         title="Highlight Faces"
                         name="highlightFaces"
                         isSelected={listing.highlightFaces}
-                        onChange={setHighlightFaces}
+                        onChange={highlightFaces => updateListing({ highlightFaces })}
                     />
                 </Panel>
 
@@ -71,7 +61,7 @@ const ViewMedia: Component = () => {
                         title="Show Expanded Panel"
                         name="inspectorOpen"
                         isSelected={settings.inspectorOpen}
-                        onChange={setInspectorOpen}
+                        onChange={inspectorOpen => updateMedia({ inspectorOpen })}
                     />
 
                     {/* a list of its own, not more of the switch above it */}
@@ -94,7 +84,9 @@ const ViewMedia: Component = () => {
                     <MediaFilterOptions
                         filters={area.categoryMediaFilters}
                         onChange={changes =>
-                            setCategoryMediaFilters({ ...area.categoryMediaFilters, ...changes })
+                            updateArea({
+                                categoryMediaFilters: { ...area.categoryMediaFilters, ...changes }
+                            })
                         }
                     />
                 </Panel>
@@ -106,13 +98,13 @@ const ViewMedia: Component = () => {
                         groupName="mapType"
                         itemArray={allMapTypes}
                         selectedValue={settings.mapType}
-                        onChange={setMapType}
+                        onChange={mapType => updateMedia({ mapType })}
                     />
                     <Select
                         title="Map Zoom Level"
                         itemArray={allMapZoomLevels}
                         selectedValue={settings.mapZoom}
-                        onChange={val => setMapZoom(parseInt(val))}
+                        onChange={val => updateMedia({ mapZoom: parseInt(val) })}
                     />
                 </Panel>
             </PanelContainer>
