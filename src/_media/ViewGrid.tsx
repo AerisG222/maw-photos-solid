@@ -127,7 +127,7 @@ const ViewGrid: Component<Props> = props => {
 
         const list = service.getMediaList();
 
-        return needsMoreMedia(service.getCurrIndex(list, active.id), list.length);
+        return needsMoreMedia(service.getActiveIndex() ?? -1, list.length);
     };
 
     createEffect(shouldRequestMore, more => {

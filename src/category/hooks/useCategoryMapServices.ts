@@ -8,7 +8,7 @@ import { useCategoryMedia, useCategoryMediaGps } from "../../_contexts/api/categ
 import { MediaSettingsContext } from "../../_contexts/settings/MediaSettingsContext";
 import { SlideshowService } from "../../_media/services/SlideshowService";
 import { MediaView, MediaViewBulkEdit } from "../../_models/MediaView";
-import { CategoryMapsMediaService } from "../services/CategoryMapsMediaService";
+import { createCategoryMapsMediaService } from "../services/categoryMediaService";
 import { findQueryError, refetchQueries } from "../../_components/error/_queryError";
 import { awaitQueries } from "../../_contexts/api/_queryHooks";
 
@@ -26,16 +26,16 @@ export const useCategoryMapServices = (view: MediaView) => {
     const gpsList = useCategoryMediaGps(categoryId);
     const { filters } = useCategoryMediaFilters();
     const filteredMedia = createMemo(() => (mq.isSuccess ? filterMedia(mq.data, filters()) : []));
-    const mediaService = new CategoryMapsMediaService(
+    const mediaService = createCategoryMapsMediaService({
         goTo,
         params,
         view,
-        () => cq,
-        () => mq,
-        () => gpsList,
+        category: cq,
+        media: mq,
+        gps: gpsList,
         // bulk edit works on the whole category, whatever the listing is narrowed to
-        view === MediaViewBulkEdit ? undefined : filteredMedia
-    );
+        filteredMedia: view === MediaViewBulkEdit ? undefined : filteredMedia
+    });
 
     /*
        The map had no slideshow, alone among the media views - not by decision,

@@ -41,7 +41,7 @@ export type GoTo = (
    list, or onto the first one - worked out apart from making it. The screens
    ask for it in an effect's tracked half, so everything it was worked out
    from is followed, and make it in the other half, where a navigation can be
-   written. See `BaseMediaService.redirect`.
+   written. See `createMediaService`.
 */
 export interface Redirect {
     link: LinkOptions;

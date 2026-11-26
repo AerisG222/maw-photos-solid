@@ -1,3 +1,4 @@
+import { createRoot } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { UseQueryResult } from "@tanstack/solid-query";
 
@@ -6,7 +7,7 @@ import { GpsDetail } from "../../_models/GpsDetail";
 import { Media } from "../../_models/Media";
 import { MediaViewMap } from "../../_models/MediaView";
 import { Uuid } from "../../_models/Uuid";
-import { CategoryMapsMediaService } from "./CategoryMapsMediaService";
+import { createCategoryMapsMediaService } from "./categoryMediaService";
 
 const id = (value: string) => value as unknown as Uuid;
 
@@ -27,19 +28,21 @@ const located = (slug: string): GpsDetail => ({
     override: undefined
 });
 
-const succeeded = <T>(data: T) =>
-    (() => ({ isSuccess: true, data })) as () => UseQueryResult<T, Error>;
+const succeeded = <T>(data: T) => ({ isSuccess: true, data }) as UseQueryResult<T, Error>;
 
 // a b c d e, of which only a, c and e have a location
 const build = (mediaSlug?: string) => {
     const navigate = vi.fn();
-    const service = new CategoryMapsMediaService(
-        navigate,
-        () => ({ categoryYear: "2007", categorySlug: "hong-kong", mediaSlug }),
-        MediaViewMap,
-        succeeded<Category | undefined>(category),
-        succeeded(["a", "b", "c", "d", "e"].map(media)),
-        succeeded(["a", "c", "e"].map(located))
+    // the memos a service is made of want an owner
+    const service = createRoot(() =>
+        createCategoryMapsMediaService({
+            goTo: navigate,
+            params: () => ({ categoryYear: "2007", categorySlug: "hong-kong", mediaSlug }),
+            view: MediaViewMap,
+            category: succeeded<Category | undefined>(category),
+            media: succeeded(["a", "b", "c", "d", "e"].map(media)),
+            gps: succeeded(["a", "c", "e"].map(located))
+        })
     );
 
     // the photo the typed link it navigated by is open on
@@ -50,7 +53,7 @@ const build = (mediaSlug?: string) => {
     return { service, navigate, movedTo };
 };
 
-describe("CategoryMapsMediaService", () => {
+describe("a category on the map", () => {
     it("moves between the photos with a location", () => {
         const next = build("c");
         next.service.moveNext();
@@ -102,5 +105,13 @@ describe("CategoryMapsMediaService", () => {
         service.moveNext();
 
         expect(movedTo()).toBe("a");
+    });
+
+    it("lists the located photos in the category's order, with the open one's location", () => {
+        const { service } = build("c");
+
+        expect(service.mediaWithGps().map(x => x.media.slug)).toEqual(["a", "c", "e"]);
+        expect(service.activeMediaGps()).toEqual({ latitude: 22.3, longitude: 114.2 });
+        expect(build("b").service.activeMediaGps()).toBeUndefined();
     });
 });

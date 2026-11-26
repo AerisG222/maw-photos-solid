@@ -8,7 +8,7 @@ import { useCategoryMedia } from "../../_contexts/api/categories";
 import { MediaSettingsContext } from "../../_contexts/settings/MediaSettingsContext";
 import { SlideshowService } from "../../_media/services/SlideshowService";
 import { MediaView } from "../../_models/MediaView";
-import { CategoryMediaService } from "../services/CategoryMediaService";
+import { createCategoryMediaService } from "../services/categoryMediaService";
 import { awaitQueries } from "../../_contexts/api/_queryHooks";
 
 export const useCategoryServices = (view: MediaView) => {
@@ -24,14 +24,14 @@ export const useCategoryServices = (view: MediaView) => {
     const mq = useCategoryMedia(categoryId);
     const { filters } = useCategoryMediaFilters();
     const filteredMedia = createMemo(() => (mq.isSuccess ? filterMedia(mq.data, filters()) : []));
-    const mediaService = new CategoryMediaService(
+    const mediaService = createCategoryMediaService({
         goTo,
         params,
         view,
-        () => cq,
-        () => mq,
+        category: cq,
+        media: mq,
         filteredMedia
-    );
+    });
 
     const slideshowService = new SlideshowService(
         mediaService,

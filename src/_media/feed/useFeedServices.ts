@@ -8,12 +8,12 @@ import { usePlaceMedia } from "../../_contexts/api/places";
 import { MediaSettingsContext } from "../../_contexts/settings/MediaSettingsContext";
 import { MediaView } from "../../_models/MediaView";
 import { SlideshowService } from "../services/SlideshowService";
-import { feedGridLink, FeedSearch } from "./_routes";
+import { feedGridLink, FeedSearch, gridView } from "./_routes";
 import { newMediaSeed } from "../../_models/utils/MediaUtils";
 import { useGoTo, useMediaParams } from "../services/_navigation";
 import { useFeedPreferences } from "./useFeedPreferences";
 import { useFeedSubject } from "./_subject";
-import { FeedMediaService } from "./FeedMediaService";
+import { createPagedMediaService } from "../services/mediaService";
 import { useAddressedCategory } from "../useAddressedCategory";
 import { MediaTypeFilter } from "../../_models/MediaFilters";
 
@@ -74,14 +74,22 @@ export const useFeedServices = (view: MediaView) => {
     // eslint-disable-next-line prefer-const -- assigned after the service it is handed to
     let categoryResult!: ReturnType<typeof useAddressedCategory>["category"];
 
-    const mediaService = new FeedMediaService(
-        goTo,
-        params,
-        view,
-        subject.subject,
-        () => feedSearch(favoritesOnly(), seed(), mediaType()),
-        () => categoryResult,
-        mq
+    // the filter the feed is browsed under, kept by every link it hands out
+    const currentSearch = () => feedSearch(favoritesOnly(), seed(), mediaType());
+
+    const mediaService = createPagedMediaService(
+        {
+            goTo,
+            params,
+            view,
+            category: () => categoryResult.data,
+            // one view - the grid - so the view asked for only matters once there are more
+            entryLink: () => feedGridLink(subject.subject(), undefined, currentSearch()),
+            mediaLink: (_view, media) => feedGridLink(subject.subject(), media, currentSearch()),
+            availableViews: [gridView]
+        },
+        mq,
+        page => page.results
     );
 
     // the open photo's category, from the address until the photo itself has loaded - see useAddressedCategory

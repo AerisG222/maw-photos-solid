@@ -1,6 +1,5 @@
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
-import { Uuid } from "../../_models/Uuid";
 import { LinkOptions } from "@tanstack/solid-router";
 
 import { MediaViewRoute } from "../../_models/MediaViewRoute";
@@ -14,14 +13,12 @@ export interface IMediaService extends INavigable {
     getActiveMedia(): Media | undefined;
     navigateToMedia(view: MediaView, media: Media): void;
     /*
-       Where the address goes when nothing is open and there is something to
-       open, or nowhere. Effects ask this in their tracked half and hand it to
+       Where the address goes off a photo it names that is not in the list, or
+       nowhere. Effects ask this in their tracked half and hand it to
        `redirect` in the other: a navigation is a write, and Solid 2 refuses
        writes while it is working out what changed - and anything read in the
        other half would not be followed.
     */
-    firstMediaRedirect(): Redirect | undefined;
-    // the same, off a photo the address names that is not in the list
     missingMediaRedirect(): Redirect | undefined;
     redirect(to: Redirect): void;
     // the views a toolbar can offer here, and the typed link into each
@@ -30,7 +27,8 @@ export interface IMediaService extends INavigable {
     getMediaLinkByView(view: MediaView, media: Media | undefined): LinkOptions;
     // where next and previous would go from the open photo - none at either end
     getNeighbors(): { previous?: Media; next?: Media };
-    getCurrIndex(list: Media[], currId: Uuid): number;
+    // where the open photo sits in the list, if it is there
+    getActiveIndex(): number | undefined;
     // whether there is more to load, and how the last attempt is going - see LoadMore
     canRequestMore(): boolean;
     isRequestingMore(): boolean;

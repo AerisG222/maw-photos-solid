@@ -5,7 +5,8 @@ import { useRandomMedia } from "../../_contexts/api/media";
 import { MediaSettingsContext } from "../../_contexts/settings/MediaSettingsContext";
 import { SlideshowService } from "../../_media/services/SlideshowService";
 import { MediaView } from "../../_models/MediaView";
-import { RandomMediaService } from "../services/RandomMediaService";
+import { createPagedMediaService } from "../../_media/services/mediaService";
+import { gridView, randomGridLink } from "../_routes";
 import { awaitQueries } from "../../_contexts/api/_queryHooks";
 import { MEDIA_PAGE_SIZE } from "../../_models/utils/Constants";
 import { useAddressedCategory } from "../../_media/useAddressedCategory";
@@ -20,12 +21,21 @@ export const useRandomServices = (view: MediaView) => {
     // eslint-disable-next-line prefer-const -- assigned after the service it is handed to
     let cq!: ReturnType<typeof useAddressedCategory>["category"];
 
-    const mediaService = new RandomMediaService(
-        goTo,
-        params,
-        view,
-        () => cq,
-        () => mq
+    const mediaService = createPagedMediaService(
+        {
+            goTo,
+            params,
+            view,
+            category: () => cq.data,
+            // one view - the grid - so the view asked for only matters once there are more
+            entryLink: () => randomGridLink(),
+            mediaLink: (_view, media) => randomGridLink(media),
+            availableViews: [gridView]
+        },
+        () => mq,
+        page => page,
+        // the random stack never runs out
+        () => true
     );
 
     // the open photo's category, from the address until the photo itself has loaded - see useAddressedCategory
