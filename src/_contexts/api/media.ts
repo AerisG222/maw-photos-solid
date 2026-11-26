@@ -213,8 +213,7 @@ export const useAddComment = () =>
 
 /*
    Patch the toggled media into the caches that hold it rather than
-   invalidating and refetching - see the matching note in categories.ts
-   for why reference stability matters here.
+   invalidating and refetching - see _cacheUtils.
 
    Note this deliberately does not chase `Category.teaser`, which is also a
    Media. Its `isFavorite` is never rendered - the card shows the category's
@@ -228,31 +227,10 @@ const applyMediaIsFavorite = (queryClient: QueryClient, id: Uuid, isFavorite: bo
         prev ? { ...prev, isFavorite } : prev
     );
 
-    queryClient.setQueryData<InfiniteData<Media[] | undefined>>(queryKeys.media.random(), prev => {
-        if (!prev) {
-            return prev;
-        }
-
-        let changed = false;
-
-        const pages = prev.pages.map(page => {
-            if (!page) {
-                return page;
-            }
-
-            const next = patchOne(page);
-
-            if (next === page) {
-                return page;
-            }
-
-            changed = true;
-
-            return next;
-        });
-
-        return changed ? { ...prev, pages } : prev;
-    });
+    queryClient.setQueryData<InfiniteData<Media[] | undefined>>(
+        queryKeys.media.random(),
+        prev => prev && { ...prev, pages: prev.pages.map(page => page && patchOne(page)) }
+    );
 
     // the media list held for each category
     queryClient.setQueriesData<Media[]>(
@@ -277,31 +255,11 @@ const applyMediaIsFavorite = (queryClient: QueryClient, id: Uuid, isFavorite: bo
         {
             predicate: query => queryKeyMatches.faceFeedMedia(query.queryKey)
         },
-        prev => {
-            if (!prev) {
-                return prev;
+        prev =>
+            prev && {
+                ...prev,
+                pages: prev.pages.map(page => page && { ...page, results: patchOne(page.results) })
             }
-
-            let changed = false;
-
-            const pages = prev.pages.map(page => {
-                if (!page) {
-                    return page;
-                }
-
-                const results = patchOne(page.results);
-
-                if (results === page.results) {
-                    return page;
-                }
-
-                changed = true;
-
-                return { ...page, results };
-            });
-
-            return changed ? { ...prev, pages } : prev;
-        }
     );
 };
 

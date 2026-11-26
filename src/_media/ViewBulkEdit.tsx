@@ -164,8 +164,9 @@ const ViewBulkEdit: Component<Props> = props => {
     );
 
     // the restriction on each restricted photo here, for the badges and the filter
-    const restrictionById = () =>
-        new Map((restrictions.data ?? []).map(r => [r.mediaId, r] as const));
+    const restrictionById = createMemo(
+        () => new Map((restrictions.data ?? []).map(r => [r.mediaId, r] as const))
+    );
 
     const hiddenCount = () => (restrictions.data ?? []).filter(r => !r.isVisibleToYou).length;
     const onSave = async (gps: GpsCoordinate) => {
@@ -186,7 +187,7 @@ const ViewBulkEdit: Component<Props> = props => {
     };
 
     // in the order they are listed, and only those still here
-    const selectedIds = () => media.filter(m => isSelected(m.id)).map(m => m.id);
+    const selectedIds = createMemo(() => media.filter(m => isSelected(m.id)).map(m => m.id));
 
     // chosen, and so in scope for the next edit, but filtered off the screen
     const selectedNotShownCount = () => {
@@ -252,7 +253,7 @@ const ViewBulkEdit: Component<Props> = props => {
        away from the category. Only the latest attempt's are ever present - each
        card clears the other's refusal when it acts.
     */
-    const messagesByMedia = () => {
+    const messagesByMedia = createMemo(() => {
         const byMedia = new Map<Uuid, string[]>();
 
         const add = (
@@ -273,7 +274,7 @@ const ViewBulkEdit: Component<Props> = props => {
         add(categoryRolesProblems(), describeCategoryRolesProblem);
 
         return byMedia;
-    };
+    });
 
     const countPhotos = (problems: MediaRestrictionProblem[]) =>
         new Set(problems.filter(p => p.mediaId).map(p => p.mediaId)).size;
@@ -485,7 +486,7 @@ const ViewBulkEdit: Component<Props> = props => {
        there to have its restriction changed; the gps filters know nothing of
        it, and a select-all for a gps edit should not reach it.
     */
-    const mediaToShow = () => {
+    const mediaToShow = createMemo(() => {
         const current = filter();
 
         if (current === "restricted") {
@@ -511,7 +512,7 @@ const ViewBulkEdit: Component<Props> = props => {
         const ids = new Set(withGps.filter(x => x.gps.override).map(x => x.media.id));
 
         return visible.filter(m => ids.has(m.id));
-    };
+    });
 
     /*
        What the preview steps through: the photos on screen, in their order,

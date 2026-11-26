@@ -124,8 +124,7 @@ export const usePlaceCategories = (
 
 /*
    A cover changes one place and nothing about the shape of the tree, so the
-   listings holding it are patched rather than refetched - see the note in
-   _cacheUtils for why a tile's object identity is worth preserving. The url
+   listings holding it are patched rather than refetched - see _cacheUtils. The url
    carries a `?v=` stamped when the cover was published, so the new image is
    fetched rather than the replaced one being served from cache.
 */

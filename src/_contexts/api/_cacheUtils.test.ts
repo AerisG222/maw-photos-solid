@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { QueryClient } from "@tanstack/solid-query";
 
 import { Uuid } from "../../_models/Uuid";
 import { patchById } from "./_cacheUtils";
@@ -30,8 +31,6 @@ describe("patchById", () => {
         const items = build();
         const result = patchById(items, id("b"), { isFavorite: true });
 
-        // this is the whole point: <For> keys on reference, so untouched items
-        // must come back as the same objects or their DOM is rebuilt
         expect(result[0]).toBe(items[0]);
         expect(result[2]).toBe(items[2]);
         expect(result[1]).not.toBe(items[1]);
@@ -45,16 +44,16 @@ describe("patchById", () => {
         expect(items[1]?.isFavorite).toBe(false);
     });
 
-    it("returns the identical array when nothing matches", () => {
+    it("leaves a cached list nothing matched in as the same list", () => {
+        const queryClient = new QueryClient();
         const items = build();
 
-        // callers compare by reference to skip writing to unaffected caches
-        expect(patchById(items, id("missing"), { isFavorite: true })).toBe(items);
-    });
+        queryClient.setQueryData(["items"], items);
+        queryClient.setQueryData<Item[]>(["items"], prev =>
+            prev ? patchById(prev, id("missing"), { isFavorite: true }) : prev
+        );
 
-    it("returns the identical array when empty", () => {
-        const items: Item[] = [];
-
-        expect(patchById(items, id("a"), { isFavorite: true })).toBe(items);
+        // query-core's structural sharing, which the patch relies on
+        expect(queryClient.getQueryData(["items"])).toBe(items);
     });
 });

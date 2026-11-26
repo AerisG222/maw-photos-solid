@@ -177,13 +177,7 @@ export const useCategorySearch = (
 
 /*
    Patch the toggled category into the caches that hold it rather than
-   invalidating and refetching.
-
-   Refetching replaced every Category object in the list, and because Solid's
-   <For> keys on reference that rebuilt every tile in the grid for a
-   one-field change. Rewriting only the matching entry - and returning the
-   previous array untouched when there is no match - keeps every other item's
-   reference stable, so the DOM for those tiles is left alone.
+   invalidating and refetching - see _cacheUtils.
 */
 export const useCategoryFavorite = () => {
     const getToken = useToken();
@@ -194,21 +188,12 @@ export const useCategoryFavorite = () => {
 
         // the per-year lists behind the category grid and list views. Matching on
         // a predicate rather than deriving the year keeps this correct no matter
-        // which bucket the category is filed under; untouched years keep their
-        // exact previous value, so nothing downstream re-renders for them.
+        // which bucket the category is filed under
         queryClient.setQueriesData<CategoriesForYearResult>(
             {
                 predicate: query => queryKeyMatches.categoriesForAnyYear(query.queryKey)
             },
-            prev => {
-                if (!prev) {
-                    return prev;
-                }
-
-                const categories = patchOne(prev.categories);
-
-                return categories === prev.categories ? prev : { ...prev, categories };
-            }
+            prev => prev && { ...prev, categories: patchOne(prev.categories) }
         );
 
         // any search results currently held. `fetchCategorySearch` yields
@@ -217,31 +202,13 @@ export const useCategoryFavorite = () => {
             {
                 predicate: query => queryKeyMatches.categorySearch(query.queryKey)
             },
-            prev => {
-                if (!prev) {
-                    return prev;
+            prev =>
+                prev && {
+                    ...prev,
+                    pages: prev.pages.map(
+                        page => page && { ...page, results: patchOne(page.results) }
+                    )
                 }
-
-                let changed = false;
-
-                const pages = prev.pages.map(page => {
-                    if (!page) {
-                        return page;
-                    }
-
-                    const results = patchOne(page.results);
-
-                    if (results === page.results) {
-                        return page;
-                    }
-
-                    changed = true;
-
-                    return { ...page, results };
-                });
-
-                return changed ? { ...prev, pages } : prev;
-            }
         );
 
         // the single-category query behind the detail views
