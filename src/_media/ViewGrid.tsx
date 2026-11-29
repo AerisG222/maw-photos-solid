@@ -375,6 +375,7 @@ const ViewGrid: Component<Props> = props => {
                             isLast={props.mediaService.isActiveMediaLast()}
                             movePrevious={() => props.mediaService.movePrevious()}
                             moveNext={() => props.mediaService.moveNext()}
+                            isPlaying={props.slideshowService.isPlaying()}
                             toggleSlideshow={() => props.slideshowService.toggle()}
                             onLeave={() => setFullscreen(false)}
                         />

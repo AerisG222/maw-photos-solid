@@ -31,6 +31,7 @@ const mount = (ends: { isFirst?: boolean; isLast?: boolean } = {}) => {
                     activeMedia={{ id: "a", isFavorite: false } as unknown as Media}
                     isFirst={ends.isFirst ?? false}
                     isLast={ends.isLast ?? false}
+                    isPlaying={false}
                     {...moves}
                 />
             </ShortcutProvider>
@@ -65,6 +66,14 @@ test("p starts and stops the slideshow", () => {
     const { toggleSlideshow } = mount();
 
     press("p");
+
+    expect(toggleSlideshow).toHaveBeenCalledOnce();
+});
+
+test("the slideshow has a button of its own", () => {
+    const { toggleSlideshow } = mount();
+
+    fireEvent.click(screen.getByRole("button", { name: "Start slideshow" }));
 
     expect(toggleSlideshow).toHaveBeenCalledOnce();
 });

@@ -12,6 +12,7 @@ interface Props {
     isLast: boolean;
     movePrevious: () => void;
     moveNext: () => void;
+    isPlaying: boolean;
     toggleSlideshow: () => void;
     onLeave: () => void;
 }
@@ -27,10 +28,13 @@ interface Props {
    wrapper, so they still keep out of a field being typed in and the arrows
    still do nothing at either end.
 
-   The way out is bottom left, small, and away from the swipe that moves between
-   photographs. Escape does the same, but a key nobody can see is not a way out
-   on a touch screen.
+   The way out, and the slideshow above it, sit bottom left, small, and away
+   from the swipe that moves between photographs. Escape and `p` do the same,
+   but a key nobody can see is not a control on a touch screen.
 */
+const buttonClass =
+    "flex items-center gap-1 rounded-field bg-base-300/70 px-3 py-2 text-base-content opacity-60 transition-opacity duration-150 ease-out hover:opacity-100 focus-visible:opacity-100";
+
 const FullscreenControls: Component<Props> = props => (
     <>
         <ShortcutWrapper
@@ -47,25 +51,41 @@ const FullscreenControls: Component<Props> = props => (
             clickHandler={() => props.moveNext()}
         />
 
-        <ShortcutWrapper
-            name="Start / Stop Slideshow"
-            shortcutKeys={["p"]}
-            clickHandler={() => props.toggleSlideshow()}
-        />
-
         <FavoriteShortcut activeMedia={props.activeMedia} />
 
-        <Tooltip
-            as="button"
-            content="Leave fullscreen"
-            shortcutKeys={["esc"]}
-            placement="right"
-            class="fixed bottom-4 left-4 z-50 flex items-center gap-1 rounded-field bg-base-300/70 px-3 py-2 text-base-content opacity-60 transition-opacity duration-150 ease-out hover:opacity-100 focus-visible:opacity-100"
-            onClick={() => props.onLeave()}
-            aria-label="Leave fullscreen"
-        >
-            <Icon classes="icon-[ic--round-fullscreen-exit] text-lg" />
-        </Tooltip>
+        <div class="fixed bottom-4 left-4 z-50 flex flex-col gap-2">
+            <ShortcutWrapper
+                name="Start / Stop Slideshow"
+                shortcutKeys={["p"]}
+                clickHandler={() => props.toggleSlideshow()}
+            >
+                <Tooltip
+                    as="button"
+                    content={props.isPlaying ? "Stop slideshow" : "Start slideshow"}
+                    shortcutKeys={["p"]}
+                    placement="right"
+                    class={buttonClass}
+                    onClick={() => props.toggleSlideshow()}
+                    aria-label={props.isPlaying ? "Stop slideshow" : "Start slideshow"}
+                >
+                    <Icon
+                        classes={`${props.isPlaying ? "icon-[ic--round-stop]" : "icon-[ic--round-play-arrow]"} text-lg`}
+                    />
+                </Tooltip>
+            </ShortcutWrapper>
+
+            <Tooltip
+                as="button"
+                content="Leave fullscreen"
+                shortcutKeys={["esc"]}
+                placement="right"
+                class={buttonClass}
+                onClick={() => props.onLeave()}
+                aria-label="Leave fullscreen"
+            >
+                <Icon classes="icon-[ic--round-fullscreen-exit] text-lg" />
+            </Tooltip>
+        </div>
     </>
 );
 
