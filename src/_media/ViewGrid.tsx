@@ -23,6 +23,7 @@ import { isEditableTarget } from "../_components/shortcuts/_util";
 import { escapeAction } from "./_escape";
 
 import MediaToolbar from "./MediaToolbar";
+import FullscreenControls from "./FullscreenControls";
 import Toolbar from "./Toolbar";
 import CategoryBreadcrumb from "../_components/categories/CategoryBreadcrumb";
 import StickyCategoryHeader from "../_components/categories/StickyCategoryHeader";
@@ -33,10 +34,8 @@ import LoadMore from "../_components/listing/LoadMore";
 import { needsMoreMedia } from "./_needsMoreMedia";
 import QueryBoundary from "../_components/state/QueryBoundary";
 import SkeletonGrid from "../_components/loading/SkeletonGrid";
-import Icon from "../_components/icon/Icon";
 import MainItem from "./MainItem";
 import { usePrefetchNeighbors } from "./usePrefetchNeighbors";
-import Tooltip from "../_components/tooltip/Tooltip";
 import RouteLink from "../_router/RouteLink";
 
 interface Props {
@@ -369,27 +368,16 @@ const ViewGrid: Component<Props> = props => {
                         />
                     </RouteLink>
 
-                    {/*
-                            The one thing on screen that is not the photograph.
-
-                            Bottom left, small, and away from the swipe that
-                            moves between photographs. Escape does the same, but
-                            a key nobody can see is not a way out on a touch
-                            screen - and the toolbar that would otherwise offer
-                            one is exactly what fullscreen has taken away.
-                        */}
                     <Show when={isFullscreen()}>
-                        <Tooltip
-                            as="button"
-                            content="Leave fullscreen"
-                            shortcutKeys={["esc"]}
-                            placement="right"
-                            class="fixed bottom-4 left-4 z-50 flex items-center gap-1 rounded-field bg-base-300/70 px-3 py-2 text-base-content opacity-60 transition-opacity duration-150 ease-out hover:opacity-100 focus-visible:opacity-100"
-                            onClick={() => setFullscreen(false)}
-                            aria-label="Leave fullscreen"
-                        >
-                            <Icon classes="icon-[ic--round-fullscreen-exit] text-lg" />
-                        </Tooltip>
+                        <FullscreenControls
+                            activeMedia={activeMedia()}
+                            isFirst={props.mediaService.isActiveMediaFirst()}
+                            isLast={props.mediaService.isActiveMediaLast()}
+                            movePrevious={() => props.mediaService.movePrevious()}
+                            moveNext={() => props.mediaService.moveNext()}
+                            toggleSlideshow={() => props.slideshowService.toggle()}
+                            onLeave={() => setFullscreen(false)}
+                        />
                     </Show>
                 </div>
             </Show>
