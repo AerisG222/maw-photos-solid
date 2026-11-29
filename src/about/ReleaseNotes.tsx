@@ -6,7 +6,7 @@ const ViewApplication: Component = () => {
             <h1 class="head1">Release Notes</h1>
 
             <h3 class="head3">
-                <span class="version">v5.5.0</span> : <span class="date">2026-11-29</span>
+                <span class="version">v6.0.0</span> : <span class="date">2026-11-29</span>
             </h3>
             <p>A new foundation, and a smoother experience on top of it:</p>
             <ul class="list-inside list-disc mb-4">
