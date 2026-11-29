@@ -6,6 +6,33 @@ const ViewApplication: Component = () => {
             <h1 class="head1">Release Notes</h1>
 
             <h3 class="head3">
+                <span class="version">v5.5.0</span> : <span class="date">2026-11-29</span>
+            </h3>
+            <p>A new foundation, and a smoother experience on top of it:</p>
+            <ul class="list-inside list-disc mb-4">
+                <li>
+                    Move to Solid 2, along with the next versions of the router and data libraries
+                </li>
+                <li>
+                    Show a favorite as soon as it is clicked, with a message if it could not be
+                    saved
+                </li>
+                <li>
+                    Step through photos with the arrow keys, play a slideshow, and favorite while in
+                    fullscreen, with a slideshow button alongside the way out
+                </li>
+                <li>Close only a dialog, not the photo behind it, when pressing Escape</li>
+                <li>Show loading and error states the same way everywhere, with a way to retry</li>
+                <li>Draw long listings and bulk edit more quickly</li>
+                <li>
+                    Refresh avatars, breadcrumbs, map cluster counts, loading placeholders, and GPS
+                    validation messages
+                </li>
+                <li>A number of other fixes and improvements</li>
+                <li>Update dependencies</li>
+            </ul>
+
+            <h3 class="head3">
                 <span class="version">v5.4.0</span> : <span class="date">2026-11-02</span>
             </h3>
             <p>Improve settings per area:</p>
@@ -51,13 +78,19 @@ const ViewApplication: Component = () => {
             <p>Faster navigation:</p>
             <ul class="list-inside list-disc mb-4">
                 <li>Rework page navigation for quicker and more reliable page changes</li>
-                <li>Start loading a page's data as soon as it is opened, rather than one piece after another</li>
+                <li>
+                    Start loading a page's data as soon as it is opened, rather than one piece after
+                    another
+                </li>
                 <li>Begin loading a page when hovering over a link to it</li>
                 <li>
                     Load the next and previous photos ahead of time, so stepping through photos and
                     slideshows are quicker
                 </li>
-                <li>Show the year and category links sooner for photos in Random and the people and place feeds</li>
+                <li>
+                    Show the year and category links sooner for photos in Random and the people and
+                    place feeds
+                </li>
                 <li>Remove an empty gap at the top of the toolbar in Random</li>
             </ul>
 
@@ -90,7 +123,10 @@ const ViewApplication: Component = () => {
             <p>Minor admin enhancements:</p>
             <ul class="list-inside list-disc mb-4">
                 <li>Allow shift-click within bulk edit to select continguous range of media</li>
-                <li>Provide way to copy GPS from other media in the metadata editor or bulk edit screens</li>
+                <li>
+                    Provide way to copy GPS from other media in the metadata editor or bulk edit
+                    screens
+                </li>
             </ul>
 
             <h3 class="head3">
@@ -98,7 +134,10 @@ const ViewApplication: Component = () => {
             </h3>
             <p>Minor tweaks:</p>
             <ul class="list-inside list-disc mb-4">
-                <li>Do not show the bulk edit toolbar button for non-admins as they can't visit that screen</li>
+                <li>
+                    Do not show the bulk edit toolbar button for non-admins as they can't visit that
+                    screen
+                </li>
                 <li>Expose some additional capabilities for administrators</li>
             </ul>
 
