@@ -1,4 +1,10 @@
 import { Component, createEffect, onCleanup, untrack } from "solid-js";
+// Highcharts stays on purpose. @tanstack/charts (~80K gzip smaller) was tried on 2026-09-26 and
+// reverted for how it looked: its treemap labels are centered, single-line and hidden when they
+// don't fit, where this one draws them top-left on two lines. Re-checked at 1.1 (2026-10-09) and
+// 1.5 (2026-11-20): no label placement or multi-line options, and the Solid adapter still peers
+// solid-js 1. Worth revisiting only if those options land, or if drawing labels ourselves is OK.
+//
 // Import the ESM build explicitly, core and modules alike. highcharts 13.0.1 added a
 // "module" field, so the bare "highcharts" specifier now resolves to esm/highcharts.js in a
 // bundle while "highcharts/modules/*" stay UMD - and those UMD modules compose against a

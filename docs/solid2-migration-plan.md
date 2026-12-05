@@ -1,5 +1,20 @@
 # maw-photos — Solid 2 migration plan
 
+**Status: shipped.** `solid2` was merged into `dev` on 2026-11-29 (the branch is
+deleted) and released as v6.0.0 (`main` at `185e251`, 2026-11-29). Still waiting
+on upstream - re-check these before more Solid 2 work:
+
+- `@tanstack/solid-router` and `@tanstack/solid-query` shipped on release candidates
+  (`2.0.0-rc.12`, `6.0.0-rc.6`). Move to the final releases when they land.
+- `@tanstack/solid-virtual` has no Solid 2 build;
+  `src/_components/listing/_virtualizer.ts` is a temporary drop-in copy of its
+  adapter over `@tanstack/virtual-core`. Restore the package when it peers Solid 2,
+  then re-check the virtualization rules in `known-pitfalls.md`.
+- TypeScript 7 is held: `typescript-eslint` 8.74 peers `typescript <6.1.0`.
+- Done: `@kobalte/core` is on 2.0.0 final.
+
+Silent failure modes found during the port are collected in `known-pitfalls.md`.
+
 _A plan, not code. Checked against `solid2` at `e71c535` and the packages published on npm as of 2026-11-18._
 
 The goal is not only to compile on Solid 2. It is to end up with less code, fewer workarounds, and a reactive graph that does less work than today's. Most of the cleverest code in this repo exists to get around Solid 1 and solid-query 5 behavior that 2.0 removes. That code is the real prize.
