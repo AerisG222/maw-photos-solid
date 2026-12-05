@@ -18,19 +18,14 @@ $ bun install
 
 ## Agent Skills
 
-The agent skills this project uses are listed in `skills-lock.json`, and are not committed. To install them on a new machine:
+The agent skills this project uses are listed in `skills-lock.json`, and are not committed. Most of them ship inside npm dependencies (Solid, its diagnostics, and TanStack Router) and are linked from `node_modules`, so they always match the installed versions. To install them on a new machine, after `bun install`:
 
 ```bash
-npx skills experimental_install
+bunx skills install -a claude-code
+bunx skills sync -y -a claude-code --exclude "@solidjs/web#server-components"
 ```
 
-Some of them ship inside npm dependencies (Solid, its diagnostics, and TanStack Router) and are linked from `node_modules`, so they always match the installed versions. The command above skips those; after `bun install`, link them with:
-
-```bash
-npx skills experimental_sync -y -a claude-code --exclude "@solidjs/web#server-components"
-```
-
-(`server-components` is left out because this app does not render on the server.)
+`install` restores everything, but it has no `--exclude`, so it also brings in `@solidjs/web`'s `server-components`. The `sync` removes that again, because this app does not render on the server. After a dependency update that ships new skill versions, run the same `sync` to relink them and refresh `skills-lock.json`.
 
 ## Deployment
 

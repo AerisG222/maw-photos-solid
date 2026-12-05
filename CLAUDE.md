@@ -10,6 +10,17 @@ Vite, Tailwind, Kobalte, with Auth0 sign-in. Talks to the maw-media api.
   show up there. A `package-lock.json` appearing means npm was used by mistake.
 - Node version is in `.nvmrc`.
 - Scripts: `dev`, `test` (vitest), `lint`, `typecheck`, `format`, `build` - see `package.json`.
+- Before committing:
+  `bun run typecheck && bun run lint && bun run test --run && bun run format:check`
+  (`test` alone starts vitest in watch mode).
+
+## Layout
+
+`src/_*` is shared code: `_components`, `_contexts` (auth, settings, shortcuts;
+`api/` holds the queries), `_media` (the grid, map, bulk edit and fullscreen views
+and their services), `_router`, `_models`, `_testing`, `_themes`. Every other folder
+is one area of the app (`category`, `people`, `places`, `random`, `search`,
+`stats`, `settings`, ...) with its routes, screens and hooks.
 
 ## Dev server
 
@@ -39,11 +50,18 @@ is an import swap (`src/_components/listing/_virtualizer.ts` stands in for
 `@tanstack/solid-virtual` this way). Raise a replacement only if a blocker turns
 long-lived.
 
+Checking for updates: `bun outdated` stays quiet about the release-candidate pins
+(solid-query 6, solid-router 2) - check those with `npm view <pkg> dist-tags`, and
+re-check the blockers in the status header of `docs/solid2-migration-plan.md`.
+
 ## Verifying
 
 jsdom has no layout and many Solid 2 / router failures are silent, so a green test
 run is not enough for listing, scroll, router or query-loading changes - check them
 in the browser. Read `docs/known-pitfalls.md` before working in those areas.
+
+Browser checks behind sign-in: the owner signs the DevTools browser in - never enter
+credentials. An Auth0 update needs one of these sign-in checks.
 
 ## Docs
 
@@ -51,4 +69,5 @@ in the browser. Read `docs/known-pitfalls.md` before working in those areas.
   tried and rejected
 - `docs/solid2-migration-plan.md` - the Solid 2 migration, its decisions and
   remaining upstream blockers
-- `docs/ui-redesign-plan.md` - UI redesign plan
+- `docs/ui-redesign-plan.md` - the UI redesign (done; its status header lists what
+  was later undone) and the decisions behind today's toolbars, settings and shortcuts

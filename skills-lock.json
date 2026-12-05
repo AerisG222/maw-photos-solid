@@ -1,46 +1,46 @@
 {
-  "version": 2,
   "skills": {
     "agent-loops": {
+      "computedHash": "8577c82ea98108b32b88ade02aaecbddb21a278166638eac2e679c6855574412",
+      "skillPath": "skills/agent-loops/SKILL.md",
       "source": "@solidjs/diagnostics",
       "sourceType": "node_modules",
-      "skillPath": "skills/agent-loops/SKILL.md",
-      "version": "2.0.1",
-      "computedHash": "8577c82ea98108b32b88ade02aaecbddb21a278166638eac2e679c6855574412"
+      "version": "2.0.4"
     },
     "modern-web-guidance": {
-      "source": "GoogleChrome/modern-web-guidance",
-      "sourceType": "github",
+      "computedHash": "9e69ce00dc314b64f6664031b70295ea46c7de93ac682c624808df6e48e08b66",
       "skillPath": "skills/modern-web-guidance/SKILL.md",
-      "computedHash": "9e69ce00dc314b64f6664031b70295ea46c7de93ac682c624808df6e48e08b66"
+      "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github"
     },
     "reactivity-diagnostics": {
+      "computedHash": "75d737cb83c842dd69ab6b64395710c131e4312b294d0211123840bd063f7bea",
+      "skillPath": "skills/reactivity-diagnostics/SKILL.md",
       "source": "solid-js",
       "sourceType": "node_modules",
-      "skillPath": "skills/reactivity-diagnostics/SKILL.md",
-      "version": "2.0.1",
-      "computedHash": "17142ebfd608ef4c13aea17dbbfe2780ac9cbf3a9440b38dda6c94057a8e3f79"
+      "version": "2.0.4"
     },
     "solid-2.0": {
+      "computedHash": "634a7ed28608d53a06256221f631c58932b8382dc56ae7a7101bf96e0b8fdf38",
+      "skillPath": "skills/solid-2.0/SKILL.md",
       "source": "solid-js",
       "sourceType": "node_modules",
-      "skillPath": "skills/solid-2.0/SKILL.md",
-      "version": "2.0.1",
-      "computedHash": "6725ba0e9117cb712e58192757c5edde33a8bf976e2343b96d0855ccc3dc7a69"
+      "version": "2.0.4"
     },
     "solid-2.0-cheatsheet": {
+      "computedHash": "6b4af98e774ada9ee3d91c23db4d732b97a76cb160fa460a62fe8265641de031",
+      "skillPath": "skills/solid-2.0-cheatsheet/SKILL.md",
       "source": "solid-js",
       "sourceType": "node_modules",
-      "skillPath": "skills/solid-2.0-cheatsheet/SKILL.md",
-      "version": "2.0.1",
-      "computedHash": "2260c9c10b438dec1fcfa4618de1867761c0a7e8ae62c5fe4da9c111d69bd530"
+      "version": "2.0.4"
     },
     "solid-router": {
+      "computedHash": "bf331960fe816a49b848daf12ac912a0f380320d3012ad0973b14806e3a06788",
+      "skillPath": "skills/solid-router/SKILL.md",
       "source": "@tanstack/solid-router",
       "sourceType": "node_modules",
-      "skillPath": "skills/solid-router/SKILL.md",
-      "version": "2.0.0-rc.10",
-      "computedHash": "8243048e43f11ecf52f30bda4e41a6ccb256c95ba6487195719cc0529755ea79"
+      "version": "2.0.0-rc.12"
     }
-  }
+  },
+  "version": 2
 }
