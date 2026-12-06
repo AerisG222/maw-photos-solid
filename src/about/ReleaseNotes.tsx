@@ -6,6 +6,14 @@ const ViewApplication: Component = () => {
             <h1 class="head1">Release Notes</h1>
 
             <h3 class="head3">
+                <span class="version">v6.0.1</span> : <span class="date">2026-12-06</span>
+            </h3>
+            <p>Keep things up to date:</p>
+            <ul class="list-inside list-disc mb-4">
+                <li>Update Solid, the sign-in library, and other dependencies</li>
+            </ul>
+
+            <h3 class="head3">
                 <span class="version">v6.0.0</span> : <span class="date">2026-11-29</span>
             </h3>
             <p>A new foundation, and a smoother experience on top of it:</p>
