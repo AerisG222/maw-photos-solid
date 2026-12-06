@@ -16,6 +16,7 @@ import { AssetSession, createAssetSession } from "./assetSession";
 import { Writable } from "./_writable";
 import { accountStatusQueryOptions } from "./api/_configQueries";
 import { useQuery } from "./api/_queryHooks";
+import Loading from "../_components/loading/Loading";
 
 export interface AuthState {
     readonly isLoggedIn: boolean;
@@ -118,6 +119,15 @@ export const AuthProvider: ParentComponent = props => {
 
         const user = await client.getUser();
 
+        /*
+           Handed to the actions before isLoggedIn turns on: that is what enables
+           the account query below, and its getToken reads this. Assigned only
+           once connect() returned, the first attempt found no client, failed
+           without a request, and the retry a second later held every signed-in
+           load on a blank page for that second.
+        */
+        auth0 = client;
+
         setState(s => {
             s.isLoggedIn = isLoggedIn;
             s.user = user;
@@ -143,10 +153,8 @@ export const AuthProvider: ParentComponent = props => {
     const [failure, setFailure] = createSignal<Error>();
 
     connect().then(
-        connected => {
-            auth0 = connected;
-            setAuth0Client(() => connected);
-        },
+        // `auth0` is already set, inside connect() - see there
+        connected => setAuth0Client(() => connected),
         (err: unknown) =>
             setFailure(() =>
                 err instanceof Error ? err : new Error("Sign-in failed", { cause: err })
@@ -216,8 +224,13 @@ export const AuthProvider: ParentComponent = props => {
 
     onCleanup(() => void assetSession?.stop());
 
+    /*
+       Signing in is most of a cold start - a silent round trip to Auth0, then a
+       token - so it shows the same dots the boot gate shows next, rather than a
+       blank page that then grows dots.
+    */
     return (
-        <Show when={ready()}>
+        <Show when={ready()} fallback={<Loading />}>
             <AuthContext
                 value={[
                     auth,

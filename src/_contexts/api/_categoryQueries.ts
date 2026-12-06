@@ -42,6 +42,21 @@ export const categoriesForYearQueryOptions = (getToken: GetToken, year: number) 
     staleTime: 1 * 60 * 1000
 });
 
+// the ids of a year's categories holding a photo with no location - the admin Missing GPS filter
+export const categoriesWithoutGpsForYearQueryOptions = (getToken: GetToken, year: number) => ({
+    queryKey: queryKeys.categories.withoutGpsForYear(year),
+    queryFn: () =>
+        runWithAccessToken(getToken, async accessToken => {
+            const categoryIds = await queryApi<Uuid[]>(
+                accessToken,
+                `categories/years/${year}/no-gps`
+            );
+
+            return { year, categoryIds };
+        }),
+    staleTime: 1 * 60 * 1000
+});
+
 export const categoryQueryOptions = (getToken: GetToken, id: Uuid) => ({
     queryKey: queryKeys.categories.detail(id),
     queryFn: () =>

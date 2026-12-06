@@ -8,8 +8,11 @@ const ViewApplication: Component = () => {
             <h3 class="head3">
                 <span class="version">v6.0.1</span> : <span class="date">2026-12-06</span>
             </h3>
-            <p>Keep things up to date:</p>
+            <p>A faster start, and keeping things up to date:</p>
             <ul class="list-inside list-disc mb-4">
+                <li>
+                    Open about a second sooner after signing in, with a loading indicator meanwhile
+                </li>
                 <li>Update Solid, the sign-in library, and other dependencies</li>
             </ul>
 

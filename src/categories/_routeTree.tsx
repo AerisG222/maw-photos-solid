@@ -8,6 +8,7 @@ import { loadAreaSettings } from "../_contexts/settings/_migrate";
 import { equalsIgnoreCase } from "../_models/utils/StringUtils";
 import {
     categoriesForYearQueryOptions,
+    categoriesWithoutGpsForYearQueryOptions,
     yearsQueryOptions
 } from "../_contexts/api/_categoryQueries";
 
@@ -25,17 +26,29 @@ export const categoriesRoute = createRoute({
        The years, then the ones the address asks for - one, or every one for
        "all". With no year yet the index is sending this on to one from the
        settings, which runs this again; there is nothing to guess at until then.
+
+       With the admin Missing GPS filter on, each year's no-gps list too, alongside
+       its categories. The listing waits for both, and left to the page they
+       started only once it had mounted - a second wave of one request per year
+       behind the first.
     */
-    loaderDeps: ({ search }) => ({ year: search.year }),
+    loaderDeps: ({ search }) => ({ year: search.year, noGps: !!search.noGps }),
     loader: ({ context, deps }) =>
         prefetch(context, async (queryClient, getToken) => {
             const years = await queryClient.ensureQueryData(yearsQueryOptions(getToken));
             const wanted = deps.year === undefined ? [] : deps.year === "all" ? years : [deps.year];
 
             await Promise.all(
-                wanted.map(year =>
-                    queryClient.prefetchQuery(categoriesForYearQueryOptions(getToken, year))
-                )
+                wanted.flatMap(year => [
+                    queryClient.prefetchQuery(categoriesForYearQueryOptions(getToken, year)),
+                    ...(deps.noGps
+                        ? [
+                              queryClient.prefetchQuery(
+                                  categoriesWithoutGpsForYearQueryOptions(getToken, year)
+                              )
+                          ]
+                        : [])
+                ])
             );
         })
 });

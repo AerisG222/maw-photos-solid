@@ -17,6 +17,7 @@ import { MediaFilters } from "../../_models/MediaFilters";
 import { GetToken } from "./_configQueries";
 import {
     categoriesForYearQueryOptions,
+    categoriesWithoutGpsForYearQueryOptions,
     categoryMediaGpsQueryOptions,
     categoryMediaQueryOptions,
     categoryQueryOptions,
@@ -24,13 +25,6 @@ import {
 } from "./_categoryQueries";
 
 const useToken = () => useContext(AuthContext)[1].getToken;
-
-const fetchCategoriesWithoutGpsForYear = async (getToken: GetToken, year: number) =>
-    runWithAccessToken(getToken, async accessToken => {
-        const categoryIds = await queryApi<Uuid[]>(accessToken, `categories/years/${year}/no-gps`);
-
-        return { year, categoryIds };
-    });
 
 const fetchCategorySearch = async (
     getToken: GetToken,
@@ -85,19 +79,13 @@ export const useCategoriesForYear = (year: Accessor<number>) => {
     });
 };
 
-const withoutGpsForYear = (getToken: GetToken, year: number) => ({
-    queryKey: queryKeys.categories.withoutGpsForYear(year),
-    queryFn: () => fetchCategoriesWithoutGpsForYear(getToken, year),
-    staleTime: 1 * 60 * 1000
-});
-
 // an empty accessor result means no queries at all, which is how callers
 // switch this off rather than fetching data nothing will read
 export const useCategoriesWithoutGpsForYears = (years: Accessor<number[]>) => {
     const getToken = useToken();
 
     return useQueries(() => ({
-        queries: years().map(year => withoutGpsForYear(getToken, year))
+        queries: years().map(year => categoriesWithoutGpsForYearQueryOptions(getToken, year))
     }));
 };
 
@@ -107,7 +95,10 @@ export const useCategoriesWithoutGpsForYear = (year: Accessor<number>) => {
     return useQuery(() => {
         const wanted = year();
 
-        return { ...withoutGpsForYear(getToken, wanted), enabled: wanted > 0 };
+        return {
+            ...categoriesWithoutGpsForYearQueryOptions(getToken, wanted),
+            enabled: wanted > 0
+        };
     });
 };
 
