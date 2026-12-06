@@ -3,6 +3,7 @@
 ## 2026-12-05 - e8fc410
 
 reviewed: badacfe..e8fc410 (268 commits, ~3 months; first run). e8fc410 had already moved private memory into the repo.
+
 - companions: revise-claude-md ran (2 additions approved); claude-md-improver ran (2 additions approved); dream not listed, skipped
 - memories: none left to review - MEMORY.md is an empty index, everything was promoted in e8fc410
 - repo docs: docs/ui-redesign-plan.md - status header (all steps done; 12b view transitions and step 4's AsyncBoundary since undone); prettier fixed its existing table padding, which had been failing `format:check`
