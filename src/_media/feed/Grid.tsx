@@ -1,4 +1,4 @@
-import { Component, onCleanup, Show, createEffect } from "solid-js";
+import { Component, onSettled, Show, createEffect } from "solid-js";
 
 import { MediaViewGrid } from "../../_models/MediaView";
 import { placeLink } from "../../places/_routes";
@@ -50,9 +50,8 @@ const Grid: Component = () => {
         }
     );
 
-    onCleanup(() => {
-        slideshowService.stop();
-    });
+    // stopping writes the playing signal: a write, so from onSettled's cleanup
+    onSettled(() => () => slideshowService.stop());
 
     const filterMenu = () => (
         <FeedFilterMenu

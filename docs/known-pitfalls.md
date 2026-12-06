@@ -17,6 +17,12 @@ pointer. The Solid 2 port's own history is in `solid2-migration-plan.md` §3-§4
   callback, an effect apply or an imperative library call. Allowlist only
   library-side reports, with the reason. A test that provokes one on purpose calls
   `expectDiagnostics(code)`.
+- **`onCleanup` must not write** (since 2.0.5: REACTIVE_WRITE_IN_OWNED_SCOPE, even
+  for a module-level signal). A teardown that writes - unregistering a shortcut,
+  leaving fullscreen, stopping the slideshow - returns its cleanup from `onSettled`
+  instead: `onSettled(() => () => stop())`. A cleanup returned from an effect apply
+  may write too. In the browser it is only a console report, and only on leaving,
+  so a teardown no test unmounts goes unnoticed.
 - **The strict-read window follows the component body, not the owner.**
   `runWithOwner(null, ...)` doesn't stop STRICT_READ_UNTRACKED; `untrack` does.
 - **Effect applies must not re-ask reactive questions.** Have the compute return the

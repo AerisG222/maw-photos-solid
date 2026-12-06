@@ -1,12 +1,4 @@
-import {
-    Component,
-    createSignal,
-    onCleanup,
-    onSettled,
-    Show,
-    createEffect,
-    useContext
-} from "solid-js";
+import { Component, createSignal, onSettled, Show, createEffect, useContext } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { useRouter } from "@tanstack/solid-router";
 import { useGoTo } from "./services/_navigation";
@@ -159,7 +151,7 @@ const ViewGrid: Component<Props> = props => {
     );
 
     // the view is being left entirely - a different area, a different feed
-    onCleanup(() => setFullscreen(false));
+    onSettled(() => () => setFullscreen(false));
 
     // Escape backs out one layer at a time - the order lives in `_escape`
 

@@ -1,4 +1,4 @@
-import { Component, onCleanup, Show, createEffect } from "solid-js";
+import { Component, onSettled, Show, createEffect } from "solid-js";
 
 import { useCategoryServices } from "./hooks/useCategoryServices";
 import { useCategoryMediaFilters } from "./hooks/useCategoryMediaFilters";
@@ -23,9 +23,8 @@ const Grid: Component = () => {
         }
     );
 
-    onCleanup(() => {
-        slideshowService.stop();
-    });
+    // stopping writes the playing signal: a write, so from onSettled's cleanup
+    onSettled(() => () => slideshowService.stop());
 
     return (
         <ViewGrid

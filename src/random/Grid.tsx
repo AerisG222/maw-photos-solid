@@ -1,4 +1,4 @@
-import { Component, onCleanup, createEffect } from "solid-js";
+import { Component, onSettled, createEffect } from "solid-js";
 
 import { MediaViewGrid } from "../_models/MediaView";
 import { useRandomServices } from "./hooks/useRandomService";
@@ -17,9 +17,8 @@ const Grid: Component = () => {
         }
     );
 
-    onCleanup(() => {
-        slideshowService.stop();
-    });
+    // stopping writes the playing signal: a write, so from onSettled's cleanup
+    onSettled(() => () => slideshowService.stop());
 
     return (
         <ViewGrid

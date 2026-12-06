@@ -11,7 +11,7 @@ on upstream - re-check these before more Solid 2 work:
   adapter over `@tanstack/virtual-core`. Restore the package when it peers Solid 2,
   then re-check the virtualization rules in `known-pitfalls.md`.
 - TypeScript 7 is held: `typescript-eslint` 8.74 peers `typescript <6.1.0`.
-- Done: `@kobalte/core` is on 2.0.0 final.
+- Done: `@kobalte/core` is on 2.1.0 (2.0.0 was the first final).
 
 Silent failure modes found during the port are collected in `known-pitfalls.md`.
 

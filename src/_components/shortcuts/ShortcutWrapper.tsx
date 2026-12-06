@@ -3,7 +3,7 @@ import {
     createRoot,
     createUniqueId,
     getOwner,
-    onCleanup,
+    onSettled,
     createEffect,
     runWithOwner,
     useContext
@@ -116,9 +116,8 @@ const ShortcutWrapper: ParentComponent<Props> = props => {
         }
     );
 
-    onCleanup(() => {
-        clearShortcut();
-    });
+    // a cleanup returned from onSettled may write; one from onCleanup may not (Solid 2.0.5)
+    onSettled(() => clearShortcut);
 
     return <>{props.children}</>;
 };

@@ -1,4 +1,4 @@
-import { Component, For, createUniqueId, onCleanup, onSettled, useContext } from "solid-js";
+import { Component, For, createUniqueId, onSettled, useContext } from "solid-js";
 
 import { ShortcutInfo, ShortcutContext } from "../../_contexts/ShortcutContext";
 import { createShortcut } from "@solid-primitives/keyboard";
@@ -20,6 +20,9 @@ const ShortcutDialog: Component = () => {
             shortcut: ["?"],
             description: "Show this help dialog"
         });
+
+        // and taken off again from the cleanup returned here, which may write
+        return () => removeShortcut(id);
     });
 
     // bound in the body, so it is the component's to dispose; see ShortcutWrapper on preventDefault
@@ -35,10 +38,6 @@ const ShortcutDialog: Component = () => {
         },
         { preventDefault: false }
     );
-
-    onCleanup(() => {
-        removeShortcut(id);
-    });
 
     const sortShortcuts = (a: ShortcutInfo, b: ShortcutInfo) => {
         return (a.shortcut[0] ?? "").localeCompare(b.shortcut[0] ?? "");
