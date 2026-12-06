@@ -137,6 +137,13 @@ props.link)` proxy - use `_router/RouteLink.tsx` and `_router/followLink.ts`.
 
 - Kobalte's tooltip logs `STRICT_READ_UNTRACKED "placement"` (it reads our reactive
   prop once). Placement works; ignore it.
+- The Solid Query devtools log one unnamed `STRICT_READ_UNTRACKED` per page load,
+  pointing at `AppContext.tsx` where they are mounted. The read is
+  `client: client()` in `SolidQueryDevtools`'s own body (6.0.0-rc.6). The client
+  never changes, so nothing is lost. It is dev-only - the devtools are not in the
+  build - and the tests don't render them. TanStack/query#11358 reported the same
+  read in the query hooks, which rc.6 now wraps in `untrack`; the devtools still
+  don't.
 
 ## Tried and rejected
 
