@@ -11,6 +11,13 @@ on upstream - re-check these before more Solid 2 work:
   adapter over `@tanstack/virtual-core`. Restore the package when it peers Solid 2,
   then re-check the virtualization rules in `known-pitfalls.md`.
 - TypeScript 7 is held: `typescript-eslint` 8.74 peers `typescript <6.1.0`.
+- Solid is held at 2.0.4: `solid-js`, `@solidjs/web` and `@solidjs/diagnostics`
+  pinned exactly, plus an `overrides` entry for `@solidjs/signals` (solid-js 2.0.4
+  asks for `^2.0.4`). In signals 2.0.5 a projection handed a nested object it has
+  already seen keeps the previous one's values, so stepping back to a photo left
+  the EXIF card showing the photo just left. `ExifCard.test.tsx` catches it; move
+  up once a release passes it. The `onSettled` cleanups 2.0.5 asked for stay -
+  they are right on 2.0.4 too.
 - Done: `@kobalte/core` is on 2.1.0 (2.0.0 was the first final).
 
 Silent failure modes found during the port are collected in `known-pitfalls.md`.
