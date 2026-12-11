@@ -111,7 +111,7 @@ const Browse: Component = () => {
        result of its own write.
     */
     const [coverForId, setCoverForId] = createSignal<Uuid>();
-    const [mergeIntoId, setMergeIntoId] = createSignal<Uuid>();
+    const [mergeId, setMergeId] = createSignal<Uuid>();
     const [moveId, setMoveId] = createSignal<Uuid>();
 
     /*
@@ -220,7 +220,7 @@ const Browse: Component = () => {
                     toggleEditing={toggleEditing}
                     chooseCover={() => setCoverForId(placeId())}
                     move={() => setMoveId(placeId())}
-                    merge={() => setMergeIntoId(placeId())}
+                    merge={() => setMergeId(placeId())}
                 />
             }
         >
@@ -331,9 +331,20 @@ const Browse: Component = () => {
                     onClose={() => setCoverForId(undefined)}
                 />
 
+                {/*
+                    Merged into another place, the one on this page no longer
+                    exists - it would answer 404 here. So the page goes to where
+                    it went, replacing the address rather than pushing, so Back
+                    does not lead to a place that is gone.
+                */}
                 <PlaceMergeDialog
-                    place={findPlace(mergeIntoId())}
-                    onClose={() => setMergeIntoId(undefined)}
+                    place={findPlace(mergeId())}
+                    onClose={() => setMergeId(undefined)}
+                    onMerged={(survivor, removed) => {
+                        if (removed.id === placeId()) {
+                            goTo(treeLink(survivor.id), { replace: true });
+                        }
+                    }}
                 />
 
                 <PlaceMoveDialog place={findPlace(moveId())} onClose={() => setMoveId(undefined)} />
