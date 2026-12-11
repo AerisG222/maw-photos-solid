@@ -48,7 +48,18 @@ const Dialog: ParentComponent<Props> = props => {
                 <KobalteDialog.Overlay class="fixed inset-0 z-50 bg-black/50" />
 
                 <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    {/*
+                        The role is spelled out because Kobalte will not keep it.
+                        `@kobalte/core/alert-dialog` builds its namespace with
+                        `Object.assign` on the same `DialogRoot` this one is, so
+                        once ConfirmDialog's code has loaded, `KobalteDialog.Content`
+                        *is* the alert dialog's content, and every dialog here
+                        would announce itself as an alert. A role given here
+                        wins over the one it adds. Remove when Kobalte stops
+                        sharing the root (2.1.0 still does).
+                    */}
                     <KobalteDialog.Content
+                        role="dialog"
                         class={[
                             "bg-base-100 rounded-box p-6 elev-overlay max-h-full w-full overflow-y-auto",
                             { "max-w-5xl": !!props.wide, "max-w-xl": !props.wide }

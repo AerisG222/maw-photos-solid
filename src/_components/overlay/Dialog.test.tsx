@@ -8,14 +8,18 @@ import Dialog from "./Dialog";
    `baseElement` and `screen` rather than from the container the component was
    mounted into.
 
-   That is also why the teardown is explicit, and why the alert dialog is tested
-   in a file of its own. The library's own cleanup removes the container, and a
-   portal is deliberately not inside it, so without the teardown below a dialog
-   from one test is still in the document during the next. This suite runs with
-   `isolate: false`, and exercising both dialogs in one file left the two
-   portals confusable - the role assertions read the wrong one. Kobalte itself
-   is fine: `AlertDialogContent` passes its role per instance, so nothing is
-   shared between them at runtime.
+   That is also why the teardown is explicit. The library's own cleanup removes
+   the container, and a portal is deliberately not inside it, so without the
+   teardown below a dialog from one test is still in the document during the
+   next.
+
+   The alert dialog was once moved to a file of its own because exercising both
+   here made the role assertion below read "alertdialog". That was not the
+   portals: Kobalte's two dialog namespaces share one `DialogRoot`, and loading
+   the alert dialog's swaps the plain dialog's content for its own. It went on
+   failing now and then from any file importing ConfirmDialog in the same
+   worker. Dialog now passes its role itself - see Dialog.tsx, and
+   Dialog.roles.test.tsx, which loads both on purpose.
 */
 afterEach(() => {
     cleanup();
