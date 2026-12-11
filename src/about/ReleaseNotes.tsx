@@ -6,6 +6,20 @@ const ViewApplication: Component = () => {
             <h1 class="head1">Release Notes</h1>
 
             <h3 class="head3">
+                <span class="version">v6.1.0</span> : <span class="date">2026-12-11</span>
+            </h3>
+            <p>Place merging both ways, and a few fixes:</p>
+            <ul class="list-inside list-disc mb-4">
+                <li>
+                    When merging places, choose whether this place goes into another or another
+                    comes into it
+                </li>
+                <li>Keep the EXIF details on the photo shown when stepping back and forth</li>
+                <li>Announce dialogs to screen readers as dialogs rather than alerts</li>
+                <li>Update dependencies</li>
+            </ul>
+
+            <h3 class="head3">
                 <span class="version">v6.0.1</span> : <span class="date">2026-12-06</span>
             </h3>
             <p>A faster start, and keeping things up to date:</p>
