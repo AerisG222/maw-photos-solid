@@ -454,7 +454,8 @@ const ViewBulkEdit: Component<Props> = props => {
     */
     const [rangeAnchorId, setRangeAnchorId] = createSignal<Uuid>();
 
-    const onItemClick = (id: Uuid, evt: MouseEvent) => {
+    // returns whether the photo clicked is now selected - for its checkbox, see below
+    const onItemClick = (id: Uuid, evt: MouseEvent): boolean => {
         setCurrentId(id);
         setIsStepped(false);
 
@@ -464,9 +465,13 @@ const ViewBulkEdit: Component<Props> = props => {
         const index = shown.findIndex(m => m.id === id);
 
         if (!evt.shiftKey || !anchor || index === -1) {
+            // worked out before the write: a read after it would still see the old value
+            const next = !isSelected(id);
+
             setRangeAnchorId(id);
-            toggle(id);
-            return;
+            selectIds([id], next);
+
+            return next;
         }
 
         const doSelect = isSelected(anchor.id);
@@ -477,6 +482,8 @@ const ViewBulkEdit: Component<Props> = props => {
         );
 
         selectIds(range, doSelect);
+
+        return doSelect;
     };
 
     const toggle = (id: Uuid) => selectIds([id], !isSelected(id));
@@ -694,9 +701,24 @@ const ViewBulkEdit: Component<Props> = props => {
                                             type="checkbox"
                                             class="checkbox checkbox-sm my-1"
                                             checked={isSelected(m.id)}
-                                            // the click on the photo around it decides the state - left to
-                                            // itself the box would flip even when a shift-click range does not
-                                            onClick={evt => evt.preventDefault()}
+                                            /*
+                                               The click decides the state, as a click on the photo
+                                               around it does, and the box is then set to that - left
+                                               to itself it would flip even when a shift-click range
+                                               does not.
+
+                                               Not by cancelling the click: a cancelled click on a
+                                               checkbox is put back to how it was once the click is
+                                               over - after Solid has already drawn the new state -
+                                               and as nothing changes again, nothing draws it back. A
+                                               box clicked to deselect its photo went on showing a
+                                               tick for a photo no longer selected. Not cancelled,
+                                               the box keeps what it is set to here.
+                                            */
+                                            onClick={evt => {
+                                                evt.stopPropagation();
+                                                evt.currentTarget.checked = onItemClick(m.id, evt);
+                                            }}
                                         />
                                         <Show when={describeRestriction(m.id)}>
                                             {description => (

@@ -45,6 +45,13 @@ QueryClient()}` made a new client per read. Compute it once in the body.
   enforces the name.
 - **Test accessors must be reactive.** `() => "beach"` reads nothing Solid tracks, so
   an untracked read never reports. Pass signals where the app passes stores/memos.
+- **Never `preventDefault()` a checkbox's click to control it.** The browser puts a
+  cancelled checkbox back the way it was once the click is over - after Solid has
+  drawn the new `checked` (writes land at a microtask, inside a real click) - and
+  as the state does not change again, nothing draws it back. Let the click through
+  and set `evt.currentTarget.checked` to the state you decided (`ViewBulkEdit.tsx`).
+  jsdom and script `el.click()` dispatch synchronously and never show it: check
+  with a real click.
 - **Use `fireEvent`, not a native `el.click()`** - `src/_testing/setup.ts` flushes
   after testing-library events only.
 - **Measure dev slowness in the browser before theorizing.** `performanceTracks` in
