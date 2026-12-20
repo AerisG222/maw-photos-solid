@@ -9,20 +9,16 @@ import { SearchSchemaInput } from "@tanstack/solid-router";
    keeping the two apart cost a duplicate copy of the browse and dropped the
    primary nav highlight every time an admin crossed between them.
 
-   So the actions live here instead, behind an edit mode an admin turns on. The
-   mode is in the query string rather than in a signal for the same reason the
-   level is in the path: it survives a reload, it can be handed to another tab,
-   and drilling deeper keeps it. Non-admins can type it, and it does nothing for
-   them - every write behind it is refused by the API and by the database
-   regardless.
+   So the actions live here instead. They were behind an edit mode, carried in
+   the query string as `edit`, which an admin turned on; they are now simply
+   shown to admins - see PlaceAdminTools for why. An old link that still says
+   `edit` is read as if it did not: nothing reads the flag any more.
 */
 export interface PlacesSearch {
     // a search across the whole tree
     q?: string;
-    edit?: boolean;
 }
 
-// `edit=1` is what the address said before it was typed, so old links still work
 export const validatePlacesSearch = (search: PlacesSearch & SearchSchemaInput): PlacesSearch => {
     // typed as what a link may pass; the address bar can hold anything
     const raw = search as unknown as Record<string, unknown>;
@@ -31,10 +27,6 @@ export const validatePlacesSearch = (search: PlacesSearch & SearchSchemaInput): 
 
     if (q) {
         result.q = q;
-    }
-
-    if (raw.edit === true || raw.edit === "true" || raw.edit === "1" || raw.edit === 1) {
-        result.edit = true;
     }
 
     return result;

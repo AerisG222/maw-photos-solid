@@ -1,4 +1,5 @@
 import { Component, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { LinkOptions } from "@tanstack/solid-router";
 
 import { getPlaceKindIcon, PlaceKind } from "../../_models/Place";
@@ -28,6 +29,8 @@ interface Props {
     links: PlaceChainLink[];
     // where a rung leads - the tree at that place, or its root with no id
     link: (id?: Uuid) => LinkOptions;
+    // inside the last rung, so it plainly belongs to it - an admin's menu for the place you are on
+    actions?: JSX.Element;
 }
 
 /*
@@ -102,6 +105,8 @@ const PlaceChain: Component<Props> = props => {
                             <Show when={isCurrent(idx()) && link.mediaCount !== undefined}>
                                 <span class="badge badge-sm opacity-70">{link.mediaCount}</span>
                             </Show>
+
+                            <Show when={isCurrent(idx())}>{props.actions}</Show>
                         </RouteLink>
                     </>
                 )}

@@ -1,4 +1,5 @@
 import { Component, Show, useContext } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { LinkOptions } from "@tanstack/solid-router";
 
 import { describePlaceAncestry, getPlaceKindName, Place } from "../../_models/Place";
@@ -22,27 +23,19 @@ interface Props {
     // rather than left to be discovered by clicking, so a tile's destination is
     // legible before it is followed
     leadsToMedia?: boolean;
-    // offered only where a cover can be chosen, which is the admin screen. Absent
-    // on the browse, where the tile does one thing
-    onChooseCover?: (place: Place) => void;
+    // an admin's menu for this place, over the picture's free corner. Absent for
+    // everybody else, for whom the tile does one thing
+    actions?: JSX.Element;
 }
 
 /*
-   One place in a listing, shared by the browse and by the administration of the
-   same tree. The tile itself drills in, so the cover button is the only thing on
-   it that does something else.
+   One place in a listing. The tile itself drills in, so the menu an admin gets is
+   the only thing on it that does something else.
 */
 const PlaceCard: Component<Props> = props => {
     const [listing] = useContext(ListingSettingsContext);
     const coverUrl = () => props.place.coverUrl ?? undefined;
     const { loaded: coverLoaded, reveal, ref: imgRef } = createImageReveal(coverUrl);
-
-    const chooseCover = (evt: MouseEvent) => {
-        evt.preventDefault();
-        evt.stopPropagation();
-
-        props.onChooseCover?.(props.place);
-    };
 
     return (
         <RouteLink
@@ -93,6 +86,10 @@ const PlaceCard: Component<Props> = props => {
                     </div>
                 </Show>
 
+                <Show when={props.actions}>
+                    <div class="absolute top-0 right-0 m-0.5">{props.actions}</div>
+                </Show>
+
                 <Show when={props.leadsToMedia}>
                     <div class="absolute bottom-0 left-0 m-0.5 badge badge-sm opacity-70">
                         <Icon classes="icon-[ic--round-image]" />
@@ -100,29 +97,14 @@ const PlaceCard: Component<Props> = props => {
                 </Show>
             </div>
 
-            {/* the cover button lives on this line, so editing keeps it without labels */}
-            <Show when={listing.labels.places || props.onChooseCover}>
-                <div class="flex items-center gap-1 px-2 py-1">
-                    <div class="min-w-0 grow text-center">
-                        <Show when={listing.labels.places}>
-                            <div class="truncate">{props.place.name}</div>
+            <Show when={listing.labels.places}>
+                <div class="px-2 py-1 text-center">
+                    <div class="truncate">{props.place.name}</div>
 
-                            <Show when={props.showAncestry && props.place.ancestorNames.length > 0}>
-                                <div class="truncate text-xs text-muted">
-                                    {describePlaceAncestry(props.place)}
-                                </div>
-                            </Show>
-                        </Show>
-                    </div>
-
-                    <Show when={props.onChooseCover}>
-                        <button
-                            class="btn btn-xs btn-ghost text-primary"
-                            title={props.place.coverUrl ? "Replace Cover" : "Choose Cover"}
-                            onClick={chooseCover}
-                        >
-                            <Icon classes="icon-[ic--round-photo-camera] text-lg" />
-                        </button>
+                    <Show when={props.showAncestry && props.place.ancestorNames.length > 0}>
+                        <div class="truncate text-xs text-muted">
+                            {describePlaceAncestry(props.place)}
+                        </div>
                     </Show>
                 </div>
             </Show>

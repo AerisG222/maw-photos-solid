@@ -1,4 +1,4 @@
-import { Component, Show, useContext } from "solid-js";
+import { Component, useContext } from "solid-js";
 
 import { AreaSettingsContext } from "../../_contexts/settings/AreaSettingsContext";
 import { feedCategoriesLink, feedGridLink } from "../../_media/feed/_routes";
@@ -8,7 +8,6 @@ import { Uuid } from "../../_models/Uuid";
 import { placeLink } from "../_routes";
 
 import ListingToolbar from "../../_components/listing/ListingToolbar";
-import ToolbarButton from "../../_components/toolbar/ToolbarButton";
 import ToolbarDivider from "../../_components/toolbar/ToolbarDivider";
 import ToolbarLayout from "../../_components/toolbar/ToolbarLayout";
 import NavGroup from "../../_components/toolbar/NavGroup";
@@ -28,12 +27,6 @@ const categoriesDisplay: RouteDisplay = {
 interface Props {
     // undefined at the root, where there is no one place to act on
     placeId: Uuid | undefined;
-    canEdit: boolean;
-    editing: boolean;
-    toggleEditing: () => void;
-    chooseCover: () => void;
-    move: () => void;
-    merge: () => void;
 }
 
 /*
@@ -53,10 +46,8 @@ interface Props {
    and a toolbar that changed width as you drilled would be worse than one with a
    pair of gray entries in it.
 
-   The corrections appear only while editing, next to the toggle that revealed
-   them. They act on the place the chain says you are on, so at the root - where
-   there is no such place - they are offered but disabled rather than hidden,
-   which keeps the toolbar from changing width as you drill.
+   An admin's corrections are not here: they are on the place they change, its
+   card and the last rung of the chain - see PlaceAdminTools.
 */
 const Toolbar: Component<Props> = props => {
     /*
@@ -111,46 +102,6 @@ const Toolbar: Component<Props> = props => {
             <ToolbarDivider />
 
             <ListingToolbar labels="places" />
-
-            <Show when={props.canEdit}>
-                <ToolbarDivider />
-
-                <ToolbarButton
-                    icon="icon-[ic--round-edit]"
-                    name="Edit"
-                    tooltip="Administer These Places"
-                    shortcutKeys={["e"]}
-                    active={props.editing}
-                    clickHandler={() => props.toggleEditing()}
-                />
-
-                <Show when={props.editing}>
-                    <ToolbarButton
-                        icon="icon-[ic--round-photo-camera]"
-                        name="Cover"
-                        tooltip="Choose This Place's Cover"
-                        shortcutKeys={["c"]}
-                        disabled={!props.placeId}
-                        clickHandler={() => props.chooseCover()}
-                    />
-                    <ToolbarButton
-                        icon="icon-[ic--round-drive-file-move]"
-                        name="Move"
-                        tooltip="Move This Place"
-                        shortcutKeys={["m"]}
-                        disabled={!props.placeId}
-                        clickHandler={() => props.move()}
-                    />
-                    <ToolbarButton
-                        icon="icon-[ic--round-merge-type]"
-                        name="Merge"
-                        tooltip="Merge Another Place Into This One"
-                        shortcutKeys={["g"]}
-                        disabled={!props.placeId}
-                        clickHandler={() => props.merge()}
-                    />
-                </Show>
-            </Show>
         </ToolbarLayout>
     );
 };

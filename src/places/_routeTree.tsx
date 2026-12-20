@@ -28,8 +28,7 @@ export const placesRoute = createRoute({
     validateSearch: validatePlacesSearch,
     /*
        The level's listing, under whatever search is on, and - below the
-       root - the place itself and the chain above it. The edit mode changes
-       nothing that is read, so it is not a reason to read again.
+       root - the place itself and the chain above it.
     */
     loaderDeps: ({ search }) => ({ q: search.q }),
     loader: ({ context, params, deps }) =>

@@ -23,9 +23,7 @@ import PlaceCard from "./components/PlaceCard";
 import PageHeader from "../_components/layout/PageHeader";
 import StickyHeader from "../_components/layout/StickyHeader";
 import PlaceChain from "./components/PlaceChain";
-import PlaceCoverDialog from "./components/PlaceCoverDialog";
-import PlaceMergeDialog from "./components/PlaceMergeDialog";
-import PlaceMoveDialog from "./components/PlaceMoveDialog";
+import { PlaceAdminDialogs, PlaceAdminMenu, PlaceAdminTool } from "./components/PlaceAdminTools";
 import PlaceSearchBar from "./components/PlaceSearchBar";
 import SkeletonGrid from "../_components/loading/SkeletonGrid";
 import Toolbar from "./components/Toolbar";
@@ -33,8 +31,8 @@ import { usePlaceChain } from "./usePlaceChain";
 import { placesRoute } from "./_routeTree";
 
 /*
-   Browsing by where a photograph was taken, and - for an administrator with edit
-   mode on - correcting the tree while looking at it.
+   Browsing by where a photograph was taken, and - for an administrator -
+   correcting the tree while looking at it.
 
    A drill-down rather than a list: countries, then their states, then their
    cities, with the photographs of a whole subtree one click away at every level.
@@ -44,8 +42,8 @@ import { placesRoute } from "./_routeTree";
    Every listing is scoped to what the caller can see, so a place holding nothing
    visible to them is absent rather than empty. That is the whole read access
    story: there is no permission to check here, because a place the caller may not
-   browse never arrives. Editing is different - it is offered on `isAdmin`, and
-   then refused again by the API and by the database, which is what actually
+   browse never arrives. Correcting it is different - it is offered on `isAdmin`,
+   and then refused again by the API and by the database, which is what actually
    enforces it.
 */
 const route = getRouteApi("/places/{-$placeId}");
@@ -79,15 +77,6 @@ const Browse: Component = () => {
 
     const isAdmin = () => !!authContext.accountStatus?.isAdmin;
 
-    /*
-       Edit mode. Read from the url so it survives a reload and can be linked, and
-       gated on the account rather than on the parameter alone - a non-admin who
-       types it gets the plain browse rather than buttons that would be refused.
-    */
-    const editing = () => isAdmin() && searchParams().edit === true;
-
-    const toggleEditing = () => changeSearch({ edit: editing() ? undefined : true });
-
     const filter = (): PlaceFilter => ({
         parentId: placeId(),
         search: search()
@@ -105,35 +94,29 @@ const Browse: Component = () => {
     const chain = usePlaceChain(placeId);
 
     /*
-       The dialogs are held by id rather than by value, and the place is looked up
-       again on every read. Choosing a cover patches the cached place, and that is
-       how the dialog sees the copy it just published - it never has to track the
-       result of its own write.
+       The correction open, and the place it is for - this page's own, from the
+       chain, or a tile's. Held by id rather than by value, and the place looked
+       up again on every read: choosing a cover patches the cached place, and that
+       is how the dialog sees the copy it just published.
     */
-    const [coverForId, setCoverForId] = createSignal<Uuid>();
-    const [mergeId, setMergeId] = createSignal<Uuid>();
-    const [moveId, setMoveId] = createSignal<Uuid>();
+    const [adminTarget, setAdminTarget] = createSignal<{ id: Uuid; tool: PlaceAdminTool }>();
+    const openAdminTool = (id: Uuid, tool: PlaceAdminTool) => setAdminTarget({ id, tool });
 
     /*
        A place with nothing inside it *is* its photographs, so its own page has
        nothing left to say - the chain names it, and the listing below would be
        empty. The tiles already skip it for that reason; this applies the same
-       rule to the page, which is how a leaf is reached by a link, a bookmark, or
-       by turning edit mode back off while standing on one.
+       rule to the page, which is how a leaf is reached by a link or a bookmark.
 
        Replaced rather than pushed, so Back returns to the level the place was
        reached from rather than bouncing through the redirect.
 
-       Not while editing - administering a leaf is done on this page, and it is
-       the only way to reach its cover, its move and its merge. Not while a search
-       is on either: that answers about the whole tree, and a redirect would throw
-       the answer away.
+       For an admin too: a leaf's corrections are on its photographs' chain, so
+       there is nothing to stop here for. Not while a search is on: that answers
+       about the whole tree, and a redirect would throw the answer away.
     */
     createEffect(
-        () =>
-            !editing() && !search() && place.data && isLeafPlace(place.data)
-                ? place.data.id
-                : undefined,
+        () => (!search() && place.data && isLeafPlace(place.data) ? place.data.id : undefined),
         leaf => {
             if (leaf) {
                 goTo(feedLink({ kind: "place", id: leaf }), { replace: true });
@@ -149,9 +132,7 @@ const Browse: Component = () => {
         return place.data?.id === id ? place.data : places.data?.find(p => p.id === id);
     };
 
-    // every link that moves around the tree keeps the mode, so drilling in while
-    // editing does not quietly drop back to the plain browse
-    const treeLink = (id?: Uuid) => placeLink(id, editing());
+    const treeLink = (id?: Uuid) => placeLink(id);
 
     const setSearch = (term: string) => changeSearch({ q: term.trim() || undefined });
 
@@ -165,14 +146,11 @@ const Browse: Component = () => {
        cities sit in categories this caller cannot reach is just as much a leaf to
        them.
 
-       Editing overrides it. A leaf still has a cover to choose and a duplicate to
-       be merged into, and the panel holding those is on its own page - so while
-       editing, every tile drills in.
+       For an admin as well: a leaf's corrections are on its tile, and on the
+       chain over its photographs, so its tile goes there like everybody else's.
     */
     const tileLink = (item: Place) =>
-        !editing() && isLeafPlace(item)
-            ? feedLink({ kind: "place", id: item.id })
-            : treeLink(item.id);
+        isLeafPlace(item) ? feedLink({ kind: "place", id: item.id }) : treeLink(item.id);
 
     /*
        The listing is left out entirely at a leaf rather than shown empty. Its
@@ -211,19 +189,7 @@ const Browse: Component = () => {
     };
 
     return (
-        <Layout
-            toolbar={
-                <Toolbar
-                    placeId={placeId()}
-                    canEdit={isAdmin()}
-                    editing={editing()}
-                    toggleEditing={toggleEditing}
-                    chooseCover={() => setCoverForId(placeId())}
-                    move={() => setMoveId(placeId())}
-                    merge={() => setMergeId(placeId())}
-                />
-            }
-        >
+        <Layout toolbar={<Toolbar placeId={placeId()} />}>
             {/*
                 Only at the root, where there is no chain to name the screen. Below
                 it the strip says where you are, and a heading repeating "Places"
@@ -239,7 +205,24 @@ const Browse: Component = () => {
             {/* the way back up the tree, wherever the listing has got to - and it can wrap */}
             <Show when={placeId()}>
                 <StickyHeader fromMd>
-                    <PlaceChain links={chain()} link={treeLink} />
+                    <PlaceChain
+                        links={chain()}
+                        link={treeLink}
+                        actions={
+                            <PlaceAdminMenu
+                                placement="chain"
+                                shortcuts
+                                place={findPlace(placeId())}
+                                open={tool => {
+                                    const id = placeId();
+
+                                    if (id) {
+                                        openAdminTool(id, tool);
+                                    }
+                                }}
+                            />
+                        }
+                    />
                 </StickyHeader>
             </Show>
 
@@ -307,11 +290,17 @@ const Browse: Component = () => {
                                 <PlaceCard
                                     place={item}
                                     link={tileLink(item)}
-                                    leadsToMedia={!editing() && isLeafPlace(item)}
+                                    leadsToMedia={isLeafPlace(item)}
                                     showAncestry={!!search()}
                                     eager={index <= EAGER_THRESHOLD}
-                                    onChooseCover={
-                                        editing() ? chosen => setCoverForId(chosen.id) : undefined
+                                    actions={
+                                        isAdmin() ? (
+                                            <PlaceAdminMenu
+                                                placement="card"
+                                                place={item}
+                                                open={tool => openAdminTool(item.id, tool)}
+                                            />
+                                        ) : undefined
                                     }
                                 />
                             )}
@@ -321,34 +310,21 @@ const Browse: Component = () => {
             </Show>
 
             {/*
-                Mounted only for the people who can open them. They are closed
-                until one of the buttons above sets its id, and those only exist
-                in edit mode.
+                Merged into another place, the one on this page no longer exists
+                - it would answer 404 here. So the page goes to where it went,
+                replacing the address rather than pushing, so Back does not lead
+                to a place that is gone.
             */}
-            <Show when={isAdmin()}>
-                <PlaceCoverDialog
-                    place={findPlace(coverForId())}
-                    onClose={() => setCoverForId(undefined)}
-                />
-
-                {/*
-                    Merged into another place, the one on this page no longer
-                    exists - it would answer 404 here. So the page goes to where
-                    it went, replacing the address rather than pushing, so Back
-                    does not lead to a place that is gone.
-                */}
-                <PlaceMergeDialog
-                    place={findPlace(mergeId())}
-                    onClose={() => setMergeId(undefined)}
-                    onMerged={(survivor, removed) => {
-                        if (removed.id === placeId()) {
-                            goTo(treeLink(survivor.id), { replace: true });
-                        }
-                    }}
-                />
-
-                <PlaceMoveDialog place={findPlace(moveId())} onClose={() => setMoveId(undefined)} />
-            </Show>
+            <PlaceAdminDialogs
+                place={findPlace(adminTarget()?.id)}
+                tool={adminTarget()?.tool}
+                onClose={() => setAdminTarget(undefined)}
+                onMerged={(survivor, removed) => {
+                    if (removed.id === placeId()) {
+                        goTo(treeLink(survivor.id), { replace: true });
+                    }
+                }}
+            />
         </Layout>
     );
 };

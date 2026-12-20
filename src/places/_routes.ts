@@ -13,15 +13,14 @@ export const places: RouteDisplay = {
 };
 
 /*
-   A level of the tree - or its root, with no id - carrying the edit mode when
-   it is on. Everything that moves around the tree builds its links through
-   here - the tiles, the breadcrumb, the toolbar - so an admin who turned
-   editing on stays in it while drilling, and a plain browse never accidentally
-   offers it.
+   A level of the tree - or its root, with no id. Everything that moves around
+   the tree builds its links through here - the tiles, the breadcrumb, the
+   toolbar. The search is left empty on purpose, so a link never carries a
+   search for the whole tree down into one level.
 */
-export const placeLink = (id?: Uuid, editing = false) =>
+export const placeLink = (id?: Uuid) =>
     linkOptions({
         to: placesRoute.to,
         params: { placeId: id },
-        search: editing ? { edit: true } : {}
+        search: {}
     });

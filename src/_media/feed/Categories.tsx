@@ -1,4 +1,4 @@
-import { Component, Show } from "solid-js";
+import { Component, Show, createSignal } from "solid-js";
 import ListingSurface from "../../_components/listing/ListingSurface";
 
 import { useCategoryFavorite } from "../../_contexts/api/categories";
@@ -6,6 +6,8 @@ import { EAGER_THRESHOLD } from "../../_models/utils/Constants";
 import { placeLink } from "../../places/_routes";
 import { usePlaceChain } from "../../places/usePlaceChain";
 import { useFeedCategories } from "./useFeedCategories";
+import { feedCategoriesLink } from "./_routes";
+import { useGoTo } from "../services/_navigation";
 import { feedLabelArea } from "./useFeedPreferences";
 
 import { useCategoryRowHeight } from "../../_components/categories/useCategoryRowHeight";
@@ -20,6 +22,11 @@ import ToolbarCategories from "./ToolbarCategories";
 import { favoriteSetter } from "../../_models/utils/FavoriteUtils";
 import FeedFilterMenu from "./FeedFilterMenu";
 import LoadMore from "../../_components/listing/LoadMore";
+import {
+    PlaceAdminDialogs,
+    PlaceAdminMenu,
+    PlaceAdminTool
+} from "../../places/components/PlaceAdminTools";
 
 /*
    The categories a person or clan turns up in, or the ones holding media taken at
@@ -33,6 +40,9 @@ const Categories: Component = () => {
     const setIsFavoriteMutation = useCategoryFavorite();
     const chain = usePlaceChain(feed.placeId);
     const rowHeight = useCategoryRowHeight(() => feedLabelArea(feed.subject()));
+    const goTo = useGoTo();
+    // an admin's correction open for this place - see PlaceAdminTools
+    const [adminTool, setAdminTool] = createSignal<PlaceAdminTool>();
 
     const setIsFavorite = favoriteSetter(setIsFavoriteMutation);
 
@@ -54,7 +64,19 @@ const Categories: Component = () => {
             header={
                 <Show when={feed.isPlace()}>
                     <div class="flex flex-wrap items-center justify-between gap-x-6">
-                        <PlaceChain links={chain()} link={id => placeLink(id)} />
+                        <PlaceChain
+                            links={chain()}
+                            link={id => placeLink(id)}
+                            // a leaf place has no page of its own: its corrections are here
+                            actions={
+                                <PlaceAdminMenu
+                                    placement="chain"
+                                    shortcuts
+                                    place={feed.place.data}
+                                    open={setAdminTool}
+                                />
+                            }
+                        />
                         {filterMenu()}
                     </div>
                 </Show>
@@ -127,6 +149,27 @@ const Categories: Component = () => {
                         />
                     </Show>
                 </QueryBoundary>
+            </Show>
+
+            {/* merged away, this place is gone - its categories are now the survivor's */}
+            <Show when={feed.isPlace()}>
+                <PlaceAdminDialogs
+                    place={feed.place.data}
+                    tool={adminTool()}
+                    onClose={() => setAdminTool(undefined)}
+                    onMerged={(survivor, removed) => {
+                        if (removed.id === feed.placeId()) {
+                            goTo(
+                                feedCategoriesLink(
+                                    { kind: "place", id: survivor.id },
+                                    feed.favoritesOnly(),
+                                    feed.mediaType()
+                                ),
+                                { replace: true }
+                            );
+                        }
+                    }}
+                />
             </Show>
         </Layout>
     );

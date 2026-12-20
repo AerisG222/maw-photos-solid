@@ -84,10 +84,17 @@ export const shortcutReference: ShortcutReferenceGroup[] = [
         title: "Administering places",
         detail: "Only where you have permission to change them.",
         entries: [
-            { keys: ["e"], action: "Edit mode", scope: "Places" },
-            { keys: ["c"], action: "Choose the cover photograph", scope: "Places" },
-            { keys: ["m"], action: "Move this place", scope: "Places" },
-            { keys: ["g"], action: "Merge another place into it", scope: "Places" }
+            {
+                keys: ["c"],
+                action: "Choose the cover photograph",
+                scope: "Places, and a place's media"
+            },
+            { keys: ["m"], action: "Move this place", scope: "Places, and a place's media" },
+            {
+                keys: ["g"],
+                action: "Merge this place with another",
+                scope: "Places, and a place's media"
+            }
         ]
     }
 ];

@@ -1,12 +1,17 @@
 # maw-photos — coherence proposal
 
-**Status: done.** Every step in §9 landed 2026-09-11 to 2026-09-13. Two have since
-been undone, so don't take them from here:
+**Status: done.** Every step in §9 landed 2026-09-11 to 2026-09-13. Some has since
+been undone, so don't take it from here:
 
 - Step 12b's view transitions were removed on 2026-10-30 (`510a462`) over a white
   flash in dark theme. See "Tried and rejected" in `known-pitfalls.md`.
 - Step 4's `AsyncBoundary` gave way to `QueryBoundary` in the Solid 2 port
   (`5c1eafc`, 2026-11-19).
+- The places edit mode (`e`, `?edit`) was removed on 2026-12-20, since a leaf's
+  tools could only be reached by turning edit on a level up. An admin's cover,
+  move and merge are now a menu on each place's card and inside the last rung of
+  the place chain, which covers a place's media too. See
+  `src/places/components/PlaceAdminTools.tsx`.
 
 The brief this answered is `ui-redesign-prompt.md`.
 
