@@ -194,8 +194,13 @@ html {
     .elev-hover {
         transition-property: none;
 
+        /*
+           The last for a card whose link is stretched over it rather than
+           being it (a place card): the card is not what takes focus, its link is.
+        */
         &:hover,
-        &:focus-visible {
+        &:focus-visible,
+        &:has(> .tile-link:focus-visible) {
             transform: translateY(-2px);
             box-shadow:
                 0 10px 15px -3px color-mix(in oklab, var(--color-primary) 20%, transparent),

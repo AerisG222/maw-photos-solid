@@ -1,11 +1,11 @@
 import { Component, useContext } from "solid-js";
 
 import { AreaSettingsContext } from "../../_contexts/settings/AreaSettingsContext";
-import { feedCategoriesLink, feedGridLink } from "../../_media/feed/_routes";
+import { feedCategoriesLink } from "../../_media/feed/_routes";
 import { RouteDisplay } from "../../_models/RouteDisplay";
-import { newMediaSeed } from "../../_models/utils/MediaUtils";
 import { Uuid } from "../../_models/Uuid";
 import { placeLink } from "../_routes";
+import { usePlaceMediaLink } from "../usePlaceMediaLink";
 
 import ListingToolbar from "../../_components/listing/ListingToolbar";
 import ToolbarDivider from "../../_components/toolbar/ToolbarDivider";
@@ -58,16 +58,9 @@ const Toolbar: Component<Props> = props => {
     */
     const [area] = useContext(AreaSettingsContext);
 
-    // one for as long as this is here, so hovering the link loads what a click opens
-    const seed = newMediaSeed();
+    const placeMediaLink = usePlaceMediaLink();
 
-    const mediaLink = () =>
-        props.placeId
-            ? feedGridLink({ kind: "place", id: props.placeId }, undefined, {
-                  ...area.placeFeedFilters,
-                  ...(area.placeFeedShuffle ? { seed } : {})
-              })
-            : placeLink();
+    const mediaLink = () => (props.placeId ? placeMediaLink(props.placeId) : placeLink());
 
     const categoriesLink = () =>
         props.placeId

@@ -11,41 +11,55 @@ import RouteLink from "../../_router/RouteLink";
 
 interface Props {
     place: Place;
-    // where the tile leads. The browse drills into the places inside this one;
-    // the admin screen drills to the panel where this one is changed
-    // where the card leads - built with `linkOptions`, so it is checked
+    // where the tile leads - the places inside this one, or for a leaf its
+    // photographs. Built with `linkOptions`, so it is checked
     link: LinkOptions;
+    // where this place's photographs are, whatever the tile leads to - the
+    // shortcut past the levels below it
+    mediaLink?: LinkOptions;
     // where the place sits in the tree, shown while searching - results come from
     // anywhere in it, and two cities can share a name and even a parent
     showAncestry: boolean;
     eager: boolean;
-    // whether the tile opens the photographs rather than the places inside. Shown
-    // rather than left to be discovered by clicking, so a tile's destination is
-    // legible before it is followed
-    leadsToMedia?: boolean;
     // an admin's menu for this place, over the picture's free corner. Absent for
-    // everybody else, for whom the tile does one thing
+    // everybody else
     actions?: JSX.Element;
 }
 
 /*
-   One place in a listing. The tile itself drills in, so the menu an admin gets is
-   the only thing on it that does something else.
+   One place in a listing. The tile drills in; its corners do the rest - the
+   photographs taken there in one, and an admin's corrections in another.
+
+   The tile's link is stretched over the card rather than wrapping it, with the
+   corners laid above it as siblings. A link or a button inside a link is not
+   valid HTML - browsers split nested links apart, and assistive technology
+   reads the inner control as part of the outer one - and as siblings the
+   photographs link is a real link, so it can be opened in a new tab. What is
+   drawn over the link lets the pointer through to it, except the corners.
 */
 const PlaceCard: Component<Props> = props => {
     const [listing] = useContext(ListingSettingsContext);
     const coverUrl = () => props.place.coverUrl ?? undefined;
     const { loaded: coverLoaded, reveal, ref: imgRef } = createImageReveal(coverUrl);
 
+    const cornerClass =
+        "pointer-events-auto flex items-center justify-center w-7 h-6 rounded-sm bg-base-100/80 " +
+        "text-base-content hover:bg-primary hover:text-primary-content transition-colors duration-150 ease-out";
+
     return (
-        <RouteLink
-            link={props.link}
-            class="group flex flex-col w-60 border border-secondary/20 rounded-sm bg-base-200
+        <div
+            class="group relative flex flex-col w-60 border border-secondary/20 rounded-sm bg-base-200
                 hover:bg-base-300 hover:border-primary hover:text-primary elev-hover"
-            title={`${props.place.name} (${props.place.mediaCount})`}
         >
+            <RouteLink
+                link={props.link}
+                class="tile-link absolute inset-0 rounded-sm outline-none"
+                title={`${props.place.name} (${props.place.mediaCount})`}
+                aria-label={props.place.name}
+            />
+
             {/* covers are published at 320x240, so the tile is shaped to match */}
-            <div class="relative w-full aspect-4/3 overflow-hidden rounded-t-sm bg-base-300">
+            <div class="pointer-events-none relative w-full aspect-4/3 overflow-hidden rounded-t-sm bg-base-300">
                 <Show
                     when={coverUrl()}
                     fallback={
@@ -90,15 +104,20 @@ const PlaceCard: Component<Props> = props => {
                     <div class="absolute top-0 right-0 m-0.5">{props.actions}</div>
                 </Show>
 
-                <Show when={props.leadsToMedia}>
-                    <div class="absolute bottom-0 left-0 m-0.5 badge badge-sm opacity-70">
+                <Show when={props.mediaLink}>
+                    <RouteLink
+                        link={props.mediaLink!}
+                        class={`absolute bottom-0 left-0 m-0.5 ${cornerClass}`}
+                        title={`Photos taken in ${props.place.name}`}
+                        aria-label={`Photos taken in ${props.place.name}`}
+                    >
                         <Icon classes="icon-[ic--round-image]" />
-                    </div>
+                    </RouteLink>
                 </Show>
             </div>
 
             <Show when={listing.labels.places}>
-                <div class="px-2 py-1 text-center">
+                <div class="pointer-events-none px-2 py-1 text-center">
                     <div class="truncate">{props.place.name}</div>
 
                     <Show when={props.showAncestry && props.place.ancestorNames.length > 0}>
@@ -108,7 +127,7 @@ const PlaceCard: Component<Props> = props => {
                     </Show>
                 </div>
             </Show>
-        </RouteLink>
+        </div>
     );
 };
 

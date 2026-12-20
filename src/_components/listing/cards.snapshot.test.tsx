@@ -121,6 +121,7 @@ const cards = () => (
             <PlaceCard
                 place={place}
                 link={{ href: "/places/place-1" }}
+                mediaLink={{ href: "/places/place-1/media" }}
                 showAncestry={true}
                 eager={false}
             />

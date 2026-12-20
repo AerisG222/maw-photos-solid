@@ -6,7 +6,6 @@ import { getRouteApi } from "@tanstack/solid-router";
 
 import { placeLink } from "./_routes";
 import { PlacesSearch } from "./_search";
-import { feedLink } from "../_media/feed/_routes";
 import { useGoTo } from "../_media/services/_navigation";
 import { PlaceFilter, usePlace, usePlaces } from "../_contexts/api/places";
 import { suspending } from "../_contexts/api/_queryHooks";
@@ -28,6 +27,7 @@ import PlaceSearchBar from "./components/PlaceSearchBar";
 import SkeletonGrid from "../_components/loading/SkeletonGrid";
 import Toolbar from "./components/Toolbar";
 import { usePlaceChain } from "./usePlaceChain";
+import { usePlaceMediaLink } from "./usePlaceMediaLink";
 import { placesRoute } from "./_routeTree";
 
 /*
@@ -92,6 +92,7 @@ const Browse: Component = () => {
     const listed = suspending(places);
     const place = usePlace(placeId);
     const chain = usePlaceChain(placeId);
+    const mediaLink = usePlaceMediaLink();
 
     /*
        The correction open, and the place it is for - this page's own, from the
@@ -119,7 +120,7 @@ const Browse: Component = () => {
         () => (!search() && place.data && isLeafPlace(place.data) ? place.data.id : undefined),
         leaf => {
             if (leaf) {
-                goTo(feedLink({ kind: "place", id: leaf }), { replace: true });
+                goTo(mediaLink(leaf), { replace: true });
             }
         }
     );
@@ -149,8 +150,7 @@ const Browse: Component = () => {
        For an admin as well: a leaf's corrections are on its tile, and on the
        chain over its photographs, so its tile goes there like everybody else's.
     */
-    const tileLink = (item: Place) =>
-        isLeafPlace(item) ? feedLink({ kind: "place", id: item.id }) : treeLink(item.id);
+    const tileLink = (item: Place) => (isLeafPlace(item) ? mediaLink(item.id) : treeLink(item.id));
 
     /*
        The listing is left out entirely at a leaf rather than shown empty. Its
@@ -290,7 +290,7 @@ const Browse: Component = () => {
                                 <PlaceCard
                                     place={item}
                                     link={tileLink(item)}
-                                    leadsToMedia={isLeafPlace(item)}
+                                    mediaLink={mediaLink(item.id)}
                                     showAncestry={!!search()}
                                     eager={index <= EAGER_THRESHOLD}
                                     actions={

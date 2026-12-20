@@ -47,7 +47,7 @@ const useIsAdmin = () => {
 // drawn to match what it sits in: a badge over the picture, or the last rung of the chain
 const triggerClass = {
     card:
-        "flex items-center justify-center w-7 h-6 rounded-sm bg-base-100/80 text-base-content " +
+        "pointer-events-auto flex items-center justify-center w-7 h-6 rounded-sm bg-base-100/80 text-base-content " +
         "hover:bg-primary hover:text-primary-content transition-colors duration-150 ease-out",
     chain:
         "flex items-center justify-center -mr-1 w-6 h-6 rounded-sm font-normal " +
@@ -95,10 +95,11 @@ export const PlaceAdminMenu: Component<MenuProps> = props => {
     const tools = () => allTools.filter(entry => entry.tool !== "move" || canMove());
 
     /*
-       Kept from reaching the card: the trigger sits inside the card's link, and
-       a click that opened the menu must not also follow it. The menu too - it is
-       portaled out of the card in the page, but Solid hands its clicks on up
-       through the card all the same, so picking an item also followed the link.
+       Kept from reaching the link around it: in the chain the trigger sits inside
+       the last rung, and a click that opened the menu must not also follow it.
+       The menu too - it is portaled out of the rung in the page, but Solid hands
+       its clicks on up through it all the same, so picking an item also followed
+       the link.
     */
     const keepFromLink = (evt: MouseEvent) => {
         evt.preventDefault();

@@ -15,6 +15,12 @@ vi.mock("./components/PlaceCard", () => ({
     default: (props: { place: Place }) => <div data-testid="place">{props.place.name}</div>
 }));
 vi.mock("./components/PlaceChain", () => ({ default: () => null }));
+vi.mock("./usePlaceMediaLink", () => ({
+    usePlaceMediaLink: () => (id: string) => ({
+        to: "/places/{-$placeId}/media",
+        params: { placeId: id }
+    })
+}));
 vi.mock("./components/PlaceCoverDialog", () => ({ default: () => null }));
 vi.mock("./components/PlaceMergeDialog", () => ({ default: () => null }));
 vi.mock("./components/PlaceMoveDialog", () => ({ default: () => null }));
