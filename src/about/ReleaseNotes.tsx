@@ -6,6 +6,22 @@ const ViewApplication: Component = () => {
             <h1 class="head1">Release Notes</h1>
 
             <h3 class="head3">
+                <span class="version">v6.2.0</span> : <span class="date">2026-12-21</span>
+            </h3>
+            <p>Landmarks nearby, and easier ways around places:</p>
+            <ul class="list-inside list-disc mb-4">
+                <li>Show landmarks near where a photo was taken, with a Wikipedia overview</li>
+                <li>Open a place's photos straight from its card, without drilling down</li>
+                <li>
+                    For admins, change a place from a menu on its card or in the breadcrumb,
+                    replacing the Edit mode
+                </li>
+                <li>For admins, review which landmark types are shown or hidden</li>
+                <li>Keep a photo's checkbox in step with whether it is selected in bulk edit</li>
+                <li>Update dependencies</li>
+            </ul>
+
+            <h3 class="head3">
                 <span class="version">v6.1.0</span> : <span class="date">2026-12-11</span>
             </h3>
             <p>Place merging both ways, and a few fixes:</p>
