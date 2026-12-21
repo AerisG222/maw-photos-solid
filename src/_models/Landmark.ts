@@ -27,6 +27,27 @@ export interface LandmarkSummary {
     articleUrl: string;
 }
 
+/*
+   A landmark type (a Wikidata class) as the admin review sees it. A landmark
+   is hidden only when every type it has is hidden, so hiding "pub" hides a pub
+   but not a pub that is also a listed building.
+
+   `hidden` is what applies now; `hiddenByRule` is what the built-in deny list
+   alone says; `hiddenOverride` is an admin's decision, null when none. `gone`
+   types mean an undated landmark no longer stands - decided by the API, not
+   here. `label` is null for a type Wikidata has no English name for, or one
+   not fetched yet.
+*/
+export interface LandmarkType {
+    id: string;
+    label: string | null;
+    landmarkCount: number;
+    hidden: boolean;
+    hiddenByRule: boolean;
+    hiddenOverride: boolean | null;
+    gone: boolean;
+}
+
 const compassPoints = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"] as const;
 
 // "40 m NE" - how far, and which way from where the photograph was taken

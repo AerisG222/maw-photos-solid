@@ -73,7 +73,9 @@ export const queryKeys = {
     },
     // a landmark's Wikipedia overview - the same for every photograph near it
     landmarks: {
-        summary: (id: string | undefined) => ["landmarks", id, "summary"] as const
+        summary: (id: string | undefined) => ["landmarks", id, "summary"] as const,
+        // every type landmarks carry, for the admin review
+        types: () => ["landmarks", "types"] as const
     },
     // every role a media can be restricted to, for the picker
     roles: {
@@ -150,5 +152,9 @@ export const queryKeyMatches = {
     mediaPlaces: (key: readonly unknown[]) => key[0] === "media" && key[2] === "places",
 
     // the restriction held against each media an admin has looked at
-    mediaRoles: (key: readonly unknown[]) => key[0] === "media" && key[2] === "roles"
+    mediaRoles: (key: readonly unknown[]) => key[0] === "media" && key[2] === "roles",
+
+    // the landmarks held against each media - all of them change when a type is
+    // hidden or shown
+    mediaLandmarks: (key: readonly unknown[]) => key[0] === "media" && key[2] === "landmarks"
 };

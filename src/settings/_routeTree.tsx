@@ -1,5 +1,6 @@
 import { createRoute, lazyRouteComponent, redirect } from "@tanstack/solid-router";
 
+import { accountStatusQueryOptions } from "../_contexts/api/_configQueries";
 import { rootRoute } from "../_router/rootRoute";
 
 // a group with no screen of its own - each page is one setting area
@@ -56,6 +57,28 @@ export const settingsPlacesRoute = createRoute({
     component: lazyRouteComponent(() => import("./Places"))
 });
 
+/*
+   The landmark type review - an admin's page, guarded the way category bulk
+   edit is: decided before the page loads, so a non-admin following a link is
+   sent on to the category settings rather than seeing it flash.
+*/
+export const settingsLandmarksRoute = createRoute({
+    getParentRoute: () => settingsRoute,
+    path: "landmarks",
+    beforeLoad: async ({ context }) => {
+        const status = context.isLoggedIn()
+            ? await context.queryClient
+                  .ensureQueryData(accountStatusQueryOptions(context.getToken))
+                  .catch(() => undefined)
+            : undefined;
+
+        if (!status?.isAdmin) {
+            throw redirect({ to: settingsCategoriesRoute.to, replace: true });
+        }
+    },
+    component: lazyRouteComponent(() => import("./Landmarks"))
+});
+
 export const settingsSearchRoute = createRoute({
     getParentRoute: () => settingsRoute,
     path: "search",
@@ -73,6 +96,7 @@ export const settingsRouteTree = settingsRoute.addChildren([
     settingsAppearanceRoute,
     settingsBrowsingRedirectRoute,
     settingsCategoriesRoute,
+    settingsLandmarksRoute,
     settingsMediaRoute,
     settingsPeopleRoute,
     settingsPlacesRoute,
