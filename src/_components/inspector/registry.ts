@@ -10,6 +10,7 @@ import {
     metadataQueryOptions
 } from "../../_contexts/api/_mediaQueries";
 import { mediaPlacesQueryOptions } from "../../_contexts/api/_placesQueries";
+import { mediaLandmarksQueryOptions } from "../../_contexts/api/_landmarkQueries";
 import { peopleQueryOptions } from "../../_contexts/api/_peopleQueries";
 
 import { Category } from "../../_models/Category";
@@ -125,8 +126,12 @@ export const inspectorCards: InspectorCardDescriptor[] = [
         icon: "icon-[ic--round-place]",
         appliesTo: always,
         component: lazy(() => import("../../_media/detail/WhereCard")),
-        prefetch: (queryClient, getToken, media) =>
-            void queryClient.prefetchQuery(mediaPlacesQueryOptions(getToken, media.id))
+        // the places and what is nearby - not the landmark summaries, which wait
+        // to be opened
+        prefetch: (queryClient, getToken, media) => {
+            void queryClient.prefetchQuery(mediaPlacesQueryOptions(getToken, media.id));
+            void queryClient.prefetchQuery(mediaLandmarksQueryOptions(getToken, media.id));
+        }
     },
     {
         id: InspectorCardEffects,
@@ -181,8 +186,12 @@ export const inspectorCards: InspectorCardDescriptor[] = [
         icon: "icon-[ic--round-place]",
         appliesTo: context => context.isAdmin,
         component: lazy(() => import("../../_media/detail/PlaceCoversCard")),
-        prefetch: (queryClient, getToken, media) =>
-            void queryClient.prefetchQuery(mediaPlacesQueryOptions(getToken, media.id))
+        // the places and what is nearby - not the landmark summaries, which wait
+        // to be opened
+        prefetch: (queryClient, getToken, media) => {
+            void queryClient.prefetchQuery(mediaPlacesQueryOptions(getToken, media.id));
+            void queryClient.prefetchQuery(mediaLandmarksQueryOptions(getToken, media.id));
+        }
     },
     {
         // who may see it, when that is fewer than its category is shared with

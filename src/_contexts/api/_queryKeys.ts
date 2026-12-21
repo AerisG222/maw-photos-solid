@@ -66,7 +66,14 @@ export const queryKeys = {
         // the chain of places one media was taken at. Keyed under the media
         // rather than under places because it is asked with a media id in hand -
         // it is the one read that runs the tree backwards
-        places: (id: Uuid | undefined) => ["media", id, "places"] as const
+        places: (id: Uuid | undefined) => ["media", id, "places"] as const,
+        // the landmarks near where one media was taken. Under the media for the
+        // same reason as places, and so a moved photograph drops both together
+        landmarks: (id: Uuid | undefined) => ["media", id, "landmarks"] as const
+    },
+    // a landmark's Wikipedia overview - the same for every photograph near it
+    landmarks: {
+        summary: (id: string | undefined) => ["landmarks", id, "summary"] as const
     },
     // every role a media can be restricted to, for the picker
     roles: {

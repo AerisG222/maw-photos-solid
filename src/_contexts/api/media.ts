@@ -280,9 +280,17 @@ export const useMediaFavorite = () => {
     return useMutation(() => options);
 };
 
-// a moved photo moves the place its category views show it in
+// a moved photo moves the place its category views show it in, and the places
+// and landmarks its Where card names
 const refetchMovedMedia = (queryClient: QueryClient, mediaId?: Uuid) => {
-    refetch(queryClient, mediaId ? queryKeys.media.gps(mediaId) : queryKeys.media.all());
+    if (mediaId) {
+        refetch(queryClient, queryKeys.media.gps(mediaId));
+        refetch(queryClient, queryKeys.media.places(mediaId));
+        refetch(queryClient, queryKeys.media.landmarks(mediaId));
+    } else {
+        refetch(queryClient, queryKeys.media.all());
+    }
+
     refetch(queryClient, queryKeys.categories.all());
 };
 

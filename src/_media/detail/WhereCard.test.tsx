@@ -36,6 +36,11 @@ const mount = (first = "a") => {
     answering(path => {
         const match = /^media\/([^/]+)\/places/.exec(path);
 
+        // nothing nearby - NearbyLandmarks has tests of its own
+        if (/^media\/[^/]+\/landmarks/.test(path)) {
+            return [];
+        }
+
         return match ? answerPlaces(match[1] ?? "") : failure(404);
     });
 
