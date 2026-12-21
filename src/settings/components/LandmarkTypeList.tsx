@@ -17,6 +17,18 @@ const hiddenFor = (choice: Choice) => (choice === "default" ? null : choice === 
 
 const nameOf = (type: LandmarkType) => type.label ?? type.id;
 
+// which types to list, by what is decided for them now - override and rule together
+type Visibility = "all" | "shown" | "hidden";
+
+const visibilities: { value: Visibility; label: string }[] = [
+    { value: "all", label: "All" },
+    { value: "shown", label: "Shown" },
+    { value: "hidden", label: "Hidden" }
+];
+
+const isVisible = (visibility: Visibility, type: LandmarkType) =>
+    visibility === "all" || type.hidden === (visibility === "hidden");
+
 /*
    Which kinds of landmark the Where card names - an admin's review of the
    noise, a type at a time.
@@ -34,8 +46,9 @@ const LandmarkTypeList: Component = () => {
     const setHidden = useSetLandmarkTypeHidden();
 
     const [filter, setFilter] = createSignal("");
+    const [visibility, setVisibility] = createSignal<Visibility>("all");
 
-    const shown = createMemo(
+    const matchesTerm = createMemo(
         () => {
             const term = filter().trim().toLowerCase();
             const all = types.data ?? [];
@@ -49,14 +62,22 @@ const LandmarkTypeList: Component = () => {
         { lazy: true }
     );
 
+    const shown = createMemo(() => matchesTerm().filter(t => isVisible(visibility(), t)), {
+        lazy: true
+    });
+
+    // counts for what the search finds, so each choice says what it would list
+    const countOf = (v: Visibility) => matchesTerm().filter(t => isVisible(v, t)).length;
+
     const pendingId = () => (setHidden.isPending ? setHidden.variables?.id : undefined);
 
     return (
         <div class="mx-auto flex max-w-3xl flex-col gap-3 px-4">
             <p class="text-sm text-muted">
-                The types of landmark named on a photograph's Where card. A landmark is hidden only
-                when every type it has is hidden. Each type follows the built-in list unless you
-                choose otherwise.
+                The landmarks on a photograph's Where card are the Wikipedia articles about places
+                near where it was taken, and their types come from Wikidata, Wikipedia's sister
+                project. A landmark is hidden only when every type it has is hidden. Each type
+                follows the built-in list unless you choose otherwise.
             </p>
 
             <SearchField
@@ -74,9 +95,23 @@ const LandmarkTypeList: Component = () => {
             </Show>
 
             <QueryBoundary errorTitle="Could not load the landmark types" skeleton={<Loading />}>
+                <div class="join" role="radiogroup" aria-label="Show types that are">
+                    <For each={visibilities}>
+                        {v => (
+                            <input
+                                type="radio"
+                                name="landmark-type-visibility"
+                                class="btn join-item btn-sm"
+                                aria-label={`${v.label} (${countOf(v.value)})`}
+                                checked={visibility() === v.value}
+                                onChange={() => setVisibility(v.value)}
+                            />
+                        )}
+                    </For>
+                </div>
                 <Show
                     when={shown().length > 0}
-                    fallback={<p class="text-sm text-muted">No landmark types to review.</p>}
+                    fallback={<p class="text-sm text-muted">No landmark types to list.</p>}
                 >
                     <ul class="flex flex-col" aria-label="Landmark types">
                         <For each={shown()}>

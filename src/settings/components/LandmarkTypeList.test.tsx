@@ -144,6 +144,35 @@ describe("reviewing the types of landmark", () => {
         expect(await names()).toEqual(["church"]);
     });
 
+    test("lists only the shown or only the hidden types, counting each", async () => {
+        failSaves = false;
+        saved = [
+            type("Q1", "pub", { hidden: true, hiddenByRule: true }),
+            type("Q2", "church"),
+            type("Q3", "public house", { hiddenOverride: true, hidden: true }),
+            type("Q4", "parish", { hiddenByRule: true, hiddenOverride: false })
+        ];
+
+        mount();
+
+        expect(await names()).toHaveLength(4);
+
+        fireEvent.click(screen.getByRole("radio", { name: "Hidden (2)" }));
+        expect(await names()).toEqual(["pub", "public house"]);
+
+        fireEvent.click(screen.getByRole("radio", { name: "Shown (2)" }));
+        expect(await names()).toEqual(["church", "parish"]);
+
+        // the counts follow the search, so each choice says what it would list
+        fireEvent.input(screen.getByPlaceholderText("Find a type"), { target: { value: "pub" } });
+        expect(await screen.findByRole("radio", { name: "Hidden (2)" })).toBeTruthy();
+        expect(screen.getByRole("radio", { name: "Shown (0)" })).toBeTruthy();
+        expect(await screen.findByText("No landmark types to list.")).toBeTruthy();
+
+        fireEvent.click(screen.getByRole("radio", { name: "All (2)" }));
+        expect(await names()).toEqual(["pub", "public house"]);
+    });
+
     test("a failed save says so", async () => {
         failSaves = true;
         saved = [type("Q1", "pub")];
