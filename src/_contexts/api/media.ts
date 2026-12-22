@@ -241,7 +241,7 @@ const applyMediaIsFavorite = (queryClient: QueryClient, id: Uuid, isFavorite: bo
     );
 
     /*
-       The feeds behind each person and clan, which hold pages of search
+       The feeds behind each person, clan and place, which hold pages of search
        results rather than plain arrays. There is one cache entry per filter,
        and an item can be favorited from any of them, so this matches on the
        shape of the key rather than naming a single feed.
@@ -253,7 +253,7 @@ const applyMediaIsFavorite = (queryClient: QueryClient, id: Uuid, isFavorite: bo
     */
     queryClient.setQueriesData<InfiniteData<SearchResults<Media> | undefined>>(
         {
-            predicate: query => queryKeyMatches.faceFeedMedia(query.queryKey)
+            predicate: query => queryKeyMatches.feedMedia(query.queryKey)
         },
         prev =>
             prev && {

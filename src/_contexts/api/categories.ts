@@ -187,11 +187,14 @@ export const useCategoryFavorite = () => {
             prev => prev && { ...prev, categories: patchOne(prev.categories) }
         );
 
-        // any search results currently held. `fetchCategorySearch` yields
-        // undefined for an empty query, so a page is not guaranteed to be there
+        // any search results currently held, and the categories listed for each
+        // person, clan and place. `fetchCategorySearch` yields undefined for an
+        // empty query, so a page is not guaranteed to be there
         queryClient.setQueriesData<InfiniteData<SearchResults<Category> | undefined>>(
             {
-                predicate: query => queryKeyMatches.categorySearch(query.queryKey)
+                predicate: query =>
+                    queryKeyMatches.categorySearch(query.queryKey) ||
+                    queryKeyMatches.feedCategories(query.queryKey)
             },
             prev =>
                 prev && {

@@ -124,6 +124,10 @@ export const queryKeys = {
     }
 };
 
+// the subjects a feed can be about
+const isFeedKey = (key: readonly unknown[]) =>
+    key[0] === "people" || key[0] === "clans" || key[0] === "places";
+
 /*
    The shapes the cache patchers match on. Each names the group of entries it
    covers rather than restating a key, so a caller reads what it is looking for
@@ -140,9 +144,11 @@ export const queryKeyMatches = {
     // the media held for each category
     categoryMedia: (key: readonly unknown[]) => key[0] === "categories" && key[2] === "media",
 
-    // every person and clan feed, whatever filter it was fetched under
-    faceFeedMedia: (key: readonly unknown[]) =>
-        (key[0] === "people" || key[0] === "clans") && key[2] === "media",
+    // every person, clan and place feed, whatever filter it was fetched under
+    feedMedia: (key: readonly unknown[]) => isFeedKey(key) && key[2] === "media",
+
+    // the categories each of those subjects turns up in, likewise
+    feedCategories: (key: readonly unknown[]) => isFeedKey(key) && key[2] === "categories",
 
     // the place listings, whichever level or search term produced them. Pinned
     // to the lists so the single-place and ancestor entries - which hold a
