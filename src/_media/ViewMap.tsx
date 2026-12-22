@@ -65,6 +65,8 @@ const ViewMap: Component<Props> = props => {
     });
 
     const [markersAdded, setMarkersAdded] = createSignal(false);
+    // google's script, or a part of it, that did not arrive
+    const [mapError, setMapError] = createSignal<unknown>();
     let el: HTMLDivElement | undefined;
     let map: google.maps.Map;
     let infoWindow: google.maps.InfoWindow;
@@ -231,7 +233,11 @@ const ViewMap: Component<Props> = props => {
     });
 
     async function initMap(initialLocation: GpsCoordinate | undefined): Promise<void> {
-        const { InfoWindow, Map } = await google.maps.importLibrary("maps");
+        // the markers' library too, so nothing is left to fail once there is a map
+        const [{ InfoWindow, Map }] = await Promise.all([
+            google.maps.importLibrary("maps"),
+            google.maps.importLibrary("marker")
+        ]);
 
         if (el) {
             const options = defaultMapOptions(initialLocation);
@@ -677,6 +683,27 @@ const ViewMap: Component<Props> = props => {
     */
     let started = false;
 
+    // again after a failure: google's script asks for itself once more
+    const startMap = () => {
+        setMapError(undefined);
+
+        // where to open, read once - see above
+        const initial = untrack(() => {
+            const service = props.mediaService;
+            const first = service.mediaWithGps()[0];
+
+            return (
+                service.activeMediaGps() ??
+                (first ? service.preferredGpsLocation(first) : undefined)
+            );
+        });
+
+        initMap(initial).catch((err: unknown) => {
+            console.error("Google Maps did not load:", err);
+            setMapError(() => err);
+        });
+    };
+
     createEffect(
         () => props.mediaService.isReady(),
         ready => {
@@ -685,19 +712,7 @@ const ViewMap: Component<Props> = props => {
             }
 
             started = true;
-
-            // where to open, read once - see above
-            const initial = untrack(() => {
-                const service = props.mediaService;
-                const first = service.mediaWithGps()[0];
-
-                return (
-                    service.activeMediaGps() ??
-                    (first ? service.preferredGpsLocation(first) : undefined)
-                );
-            });
-
-            void initMap(initial);
+            startMap();
         }
     );
 
@@ -774,6 +789,14 @@ const ViewMap: Component<Props> = props => {
                 />
             </Show>
 
+            <Show when={mapError() && !props.loadError}>
+                <ErrorMessage
+                    title="Could not load the map"
+                    error={mapError()}
+                    onRetry={startMap}
+                />
+            </Show>
+
             <Show when={props.isLoading && !props.loadError}>
                 <Loading />
             </Show>
@@ -794,7 +817,7 @@ const ViewMap: Component<Props> = props => {
                     Always here, for the map to be made in once the photos are:
                     that waits on `isReady`, not on this being drawn.
                 */}
-            <div class={["h-dvh w-full", { hidden: !!props.loadError }]} ref={el} />
+            <div class={["h-dvh w-full", { hidden: !!props.loadError || !!mapError() }]} ref={el} />
 
             <MapMediaPreview media={previewMedia()} onClose={() => setPreviewMedia(undefined)} />
         </Layout>

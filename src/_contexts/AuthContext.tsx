@@ -83,7 +83,16 @@ export const AuthProvider: ParentComponent = props => {
         const url = window.location.href;
 
         if (isRedirect(url)) {
-            const response = await client.handleRedirectCallback(url);
+            const response = await client.handleRedirectCallback(url).catch((err: unknown) => {
+                /*
+                   Out of the address before anything is shown: what came back is
+                   good for one use, so asked again - by a reload or by Try Again
+                   - it would only fail the same way.
+                */
+                window.history.replaceState(undefined, "", "/");
+
+                throw err;
+            });
             const returnTo = (response.appState as { returnTo?: string } | undefined)?.returnTo;
 
             /*
@@ -247,7 +256,13 @@ export const AuthProvider: ParentComponent = props => {
     );
 };
 
+/*
+   Back from Auth0's sign-in page, with a code or with the reason there is none.
+   A refusal has to be handled as well: passed over, nobody is signed in, and
+   the first guarded screen sends them straight back to be refused again.
+*/
 function isRedirect(url: string) {
-    const [, query] = url.split("?");
-    return query && query.includes("code=") && query.includes("state=");
+    const params = new URL(url).searchParams;
+
+    return params.has("state") && (params.has("code") || params.has("error"));
 }

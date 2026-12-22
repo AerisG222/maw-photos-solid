@@ -36,10 +36,21 @@ const fetchCategorySearch = async (
         return undefined;
     }
 
+    const params: Record<string, string> = { s: query, o: startOffset.toString() };
+
+    if (filters.f) {
+        params.f = "true";
+    }
+
+    if (filters.t) {
+        params.t = filters.t;
+    }
+
     return runWithAccessToken(getToken, async accessToken => {
         const searchResults = await queryApi<SearchResults<CategoryDto>>(
             accessToken,
-            `categories/search?s=${encodeURI(query)}&o=${startOffset}${filters.f ? "&f=true" : ""}${filters.t ? `&t=${filters.t}` : ""}`
+            "categories/search",
+            params
         );
 
         return {
@@ -261,6 +272,12 @@ export const useSetCategoryTeaser = () => {
 
             void queryClient.invalidateQueries({
                 queryKey: queryKeys.categories.searchRoot(),
+                refetchType: "all"
+            });
+
+            // and the categories each person, clan and place turns up in
+            void queryClient.invalidateQueries({
+                predicate: query => queryKeyMatches.feedCategories(query.queryKey),
                 refetchType: "all"
             });
         }

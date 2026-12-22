@@ -17,8 +17,8 @@ export const tap = (onTap: () => void) => {
             return;
         }
 
-        const horizontalDifference = end.x - start.x;
-        const verticalDifference = end.y - start.y;
+        const horizontalDifference = Math.abs(end.x - start.x);
+        const verticalDifference = Math.abs(end.y - start.y);
 
         if (horizontalDifference <= THRESHOLD && verticalDifference <= THRESHOLD) {
             onTap();

@@ -10,11 +10,12 @@ import { Uuid } from "../_models/Uuid";
 import { IMapsMediaService } from "./services/IMapsMediaService";
 import ViewBulkEdit from "./ViewBulkEdit";
 import { queryKeys } from "../_contexts/api/_queryKeys";
-import { ApiProvider, answering, testQueryClient } from "../_testing/api";
+import { ApiProvider, answering, failure, testQueryClient } from "../_testing/api";
 
 // what the sidebar was last told, and its buttons, without drawing it
 const sidebar: {
     selectedCount?: number;
+    gpsMessage?: string;
     onSelectAll?: () => void;
     onDeselectAll?: () => void;
     onSave?: (gps: { latitude: number; longitude: number }) => Promise<void>;
@@ -27,6 +28,10 @@ vi.mock("./bulk-edit/BulkEditSidebar", () => ({
     default: (props: typeof sidebar) => {
         Object.defineProperty(sidebar, "selectedCount", {
             get: () => props.selectedCount,
+            configurable: true
+        });
+        Object.defineProperty(sidebar, "gpsMessage", {
+            get: () => props.gpsMessage,
             configurable: true
         });
         // eslint-disable-next-line solid/reactivity -- handed to the test, which calls it as a click would
@@ -182,5 +187,38 @@ describe("saving a location for the chosen photos", () => {
 
         answer();
         await saving;
+    });
+
+    const refuseWhile = async (meanwhile: () => void) => {
+        mount();
+        let refuse!: () => void;
+        answering(path =>
+            path === "media/bulk-gps-override"
+                ? new Promise(resolve => (refuse = () => resolve(failure(500))))
+                : []
+        );
+
+        fireEvent.click(tile("a"));
+        fireEvent.click(tile("b"));
+
+        const saving = sidebar.onSave!({ latitude: 41.69, longitude: -70.2 });
+        await vi.waitFor(() => expect(refuse).toBeDefined());
+        flush();
+
+        meanwhile();
+        refuse();
+        await saving;
+        await vi.waitFor(() => expect(sidebar.gpsMessage).toContain("could not be changed"));
+        flush();
+
+        return [box("a"), box("b"), box("c")].map(b => b.checked);
+    };
+
+    test("says so when it is refused, and chooses them again", async () => {
+        expect(await refuseWhile(() => undefined)).toEqual([true, true, false]);
+    });
+
+    test("leaves alone what was chosen since", async () => {
+        expect(await refuseWhile(() => fireEvent.click(tile("c")))).toEqual([false, false, true]);
     });
 });

@@ -1,7 +1,17 @@
-import { Component, createSignal, createUniqueId, onCleanup } from "solid-js";
+import {
+    Component,
+    Show,
+    createEffect,
+    createMemo,
+    createSignal,
+    createUniqueId,
+    onCleanup
+} from "solid-js";
 
 import { GpsOverride, copyGps, isValidLatLng, parseGps } from "../../_models/utils/GpsUtils";
 import { GpsCoordinate } from "../../_models/GpsCoordinate";
+import { describeError } from "../../_contexts/api/ApiError";
+import { afterSuccess } from "../../_contexts/api/afterSuccess";
 import { useClearGpsOverride, useGps, useSetGpsOverride } from "../../_contexts/api/media";
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
@@ -71,36 +81,56 @@ const MetadataEditorCard: Component<Props> = props => {
         }
     };
 
-    const cancel = (evt: Event) => {
-        evt.preventDefault();
-
+    const cancel = () => {
+        setGpsOverrideMutation.reset();
+        clearGpsOverrideMutation.reset();
         setOverride(stored());
     };
 
-    const save = async (evt: Event) => {
-        evt.preventDefault();
+    // a refusal belongs to the photo it was about
+    createEffect(
+        createMemo(() => props.activeMedia?.id),
+        () => {
+            setGpsOverrideMutation.reset();
+            clearGpsOverrideMutation.reset();
+        },
+        { defer: true }
+    );
 
-        if (props.activeMedia && isValidLatLng(override().lat) && isValidLatLng(override().lng)) {
+    // the save under way, or nothing where there is nothing fit to save
+    const save = () => {
+        if (props.activeMedia && isOverrideValid()) {
             const req = {
                 mediaId: props.activeMedia.id,
                 latitude: parseFloat(override().lat!),
                 longitude: parseFloat(override().lng!)
             };
 
-            await setGpsOverrideMutation.mutate(req);
+            clearGpsOverrideMutation.reset();
+
+            return setGpsOverrideMutation.mutate(req);
         }
+
+        return undefined;
+    };
+
+    const onSubmit = (evt: Event) => {
+        evt.preventDefault();
+
+        void save();
     };
 
     // back to the coordinate the file recorded, which is what is then shown
-    const clearOverride = async (evt: Event) => {
-        evt.preventDefault();
-
+    const clearOverride = () => {
         if (props.activeMedia) {
-            await clearGpsOverrideMutation.mutate(props.activeMedia.id);
-
-            setOverride({ lat: undefined, lng: undefined });
+            setGpsOverrideMutation.reset();
+            afterSuccess(clearGpsOverrideMutation.mutate(props.activeMedia.id), () =>
+                setOverride({ lat: undefined, lng: undefined })
+            );
         }
     };
+
+    const saveError = () => setGpsOverrideMutation.error ?? clearGpsOverrideMutation.error;
 
     const hasOverride = () => !!gps.data?.override;
 
@@ -119,9 +149,7 @@ const MetadataEditorCard: Component<Props> = props => {
 
     onCleanup(() => clearTimeout(copyResultTimer));
 
-    const copy = async (evt: Event, which: "recorded" | "override", gps: GpsCoordinate) => {
-        evt.preventDefault();
-
+    const copy = async (which: "recorded" | "override", gps: GpsCoordinate) => {
         const copied = await copyGps(gps);
 
         setCopyResult({ which, copied });
@@ -139,9 +167,14 @@ const MetadataEditorCard: Component<Props> = props => {
         return result.copied ? "Copied" : "Copy Failed";
     };
 
-    const saveAndMoveNext = async (evt: Event) => {
-        await save(evt);
-        props.requestMoveNext();
+    // only once saved: moving on from a refusal would leave it unseen
+    const saveAndMoveNext = () => {
+        const saving = save();
+
+        if (saving) {
+            // eslint-disable-next-line solid/reactivity -- runs once the save has landed, not a tracked read
+            afterSuccess(saving, () => props.requestMoveNext());
+        }
     };
 
     const isOverrideValid = () => {
@@ -172,7 +205,8 @@ const MetadataEditorCard: Component<Props> = props => {
             skeleton={<Loading />}
             on={mediaId()}
         >
-            <form>
+            {/* Save is the one submit button, so Enter in either box saves */}
+            <form onSubmit={onSubmit}>
                 <div class="grid grid-cols-3 grid-rows-5 gap-2">
                     <div>
                         <label class="label">Latitude</label>
@@ -247,16 +281,17 @@ const MetadataEditorCard: Component<Props> = props => {
                     {/* each under the column it copies, as latitude,longitude */}
                     <div class="col-start-2">
                         <button
+                            type="button"
                             class={[
                                 "btn btn-sm btn-outline w-full",
                                 { "btn-disabled": !loaded.data.recorded }
                             ]}
                             title="Copy the recorded location as latitude,longitude"
-                            onClick={evt => {
+                            onClick={() => {
                                 const recorded = gps.data?.recorded;
 
                                 if (recorded) {
-                                    void copy(evt, "recorded", recorded);
+                                    void copy("recorded", recorded);
                                 }
                             }}
                             disabled={!loaded.data.recorded}
@@ -266,16 +301,17 @@ const MetadataEditorCard: Component<Props> = props => {
                     </div>
                     <div>
                         <button
+                            type="button"
                             class={[
                                 "btn btn-sm btn-outline w-full",
                                 { "btn-disabled": !overrideToCopy() }
                             ]}
                             title="Copy the override as latitude,longitude"
-                            onClick={evt => {
+                            onClick={() => {
                                 const ov = overrideToCopy();
 
                                 if (ov) {
-                                    void copy(evt, "override", ov);
+                                    void copy("override", ov);
                                 }
                             }}
                             disabled={!overrideToCopy()}
@@ -285,14 +321,18 @@ const MetadataEditorCard: Component<Props> = props => {
                     </div>
 
                     <div>
-                        <button class="btn btn-sm btn-outline btn-error w-full" onClick={cancel}>
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-outline btn-error w-full"
+                            onClick={cancel}
+                        >
                             Cancel
                         </button>
                     </div>
                     <div>
                         <button
+                            type="submit"
                             class={["btn btn-sm btn-outline w-full", getButtonClass()]}
-                            onClick={save}
                             disabled={!isOverrideValid()}
                         >
                             Save
@@ -300,6 +340,7 @@ const MetadataEditorCard: Component<Props> = props => {
                     </div>
                     <div>
                         <button
+                            type="button"
                             class={["btn btn-sm btn-outline w-full", getButtonClass()]}
                             onClick={saveAndMoveNext}
                             disabled={!isOverrideValid()}
@@ -311,6 +352,7 @@ const MetadataEditorCard: Component<Props> = props => {
                     {/* under the override column, as the thing it removes */}
                     <div class="col-start-3">
                         <button
+                            type="button"
                             class={[
                                 "btn btn-sm btn-outline btn-error w-full",
                                 { "btn-disabled": !hasOverride() }
@@ -322,6 +364,12 @@ const MetadataEditorCard: Component<Props> = props => {
                         </button>
                     </div>
                 </div>
+
+                <Show when={saveError()}>
+                    <p class="text-sm text-error mt-2" role="alert">
+                        That location could not be saved. {describeError(saveError())}
+                    </p>
+                </Show>
             </form>
         </QueryBoundary>
     );

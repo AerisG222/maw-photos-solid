@@ -1,5 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/solid-query";
 
+import { ApiError } from "./ApiError";
 import { queryApi, runWithAccessToken } from "./_shared";
 import { queryKeys } from "./_queryKeys";
 import { GetToken } from "./_configQueries";
@@ -49,11 +50,21 @@ export const fetchComments = async (getToken: GetToken, id: Uuid) =>
         return comments.map(mapComment);
     });
 
+/*
+   A 404 is how the api says a photo has no location, so it is an answer. Any
+   other failure is not: taken for one, a server error read as "no location"
+   for as long as the answer stayed fresh, and invited an override over a
+   location the photo already had.
+*/
 export const fetchGps = async (getToken: GetToken, id: Uuid) =>
     runWithAccessToken(getToken, async accessToken => {
         try {
             return await queryApi<GpsDetail>(accessToken, `media/${id}/gps`);
-        } catch {
+        } catch (err) {
+            if (!(err instanceof ApiError && err.status === 404)) {
+                throw err;
+            }
+
             return {
                 mediaId: id,
                 recorded: undefined,

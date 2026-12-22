@@ -1,4 +1,4 @@
-import { Component, createSignal } from "solid-js";
+import { Component, Show, createSignal } from "solid-js";
 
 import { GpsOverride, isValidLatLng, parseGps } from "../../_models/utils/GpsUtils";
 import { GpsCoordinate } from "../../_models/GpsCoordinate";
@@ -10,6 +10,8 @@ interface Props {
     onClearOverride: () => void;
     // how many photos a save or a clear would touch - nothing selected, nothing to clear
     selectedCount: number;
+    // why the last edit was not saved
+    message?: string | undefined;
 }
 
 const BulkEditGpsCard: Component<Props> = props => {
@@ -127,6 +129,12 @@ const BulkEditGpsCard: Component<Props> = props => {
                     Clear Override
                 </button>
             </div>
+
+            <Show when={props.message}>
+                <p class="text-sm text-error mt-2" role="alert">
+                    {props.message}
+                </p>
+            </Show>
         </div>
     );
 };

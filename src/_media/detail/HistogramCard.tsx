@@ -36,7 +36,6 @@ const HistogramCard: Component<Props> = props => {
     });
 
     let histogramCanvas!: HTMLCanvasElement;
-    let lastVideoSampleTime = 0;
     const tempCanvas = document.createElement("canvas");
     const tempCtx = tempCanvas.getContext("2d", {
         willReadFrequently: true
@@ -77,28 +76,80 @@ const HistogramCard: Component<Props> = props => {
         setHistogram(calcHistogram(data));
     };
 
-    const updateHistogramFromVideoFrame = async (
-        timestamp?: DOMHighResTimeStamp,
-        _frame?: VideoFrameCallbackMetadata
-    ) => {
-        const video = props.mediaElement as HTMLVideoElement;
+    /*
+       Follows one image or video, and returns what stops it. Each holds its own
+       element: read from the props as it ran, a video's loop outlived the video
+       and went on to ask the next photo for frames it does not have.
+    */
+    const followImage = (img: HTMLImageElement) => {
+        let stopped = false;
 
-        // keep receiving frames, but only recompute a few times per second
-        const now = timestamp ?? performance.now();
+        const read = () => {
+            if (!stopped) {
+                updateHistogramFromImage(img);
+            }
+        };
 
-        if (now - lastVideoSampleTime >= VIDEO_SAMPLE_INTERVAL_MS) {
-            lastVideoSampleTime = now;
+        // decoded first, off the main thread - refused if the photo changes meanwhile, which loads again
+        const onLoad = () => void img.decode().then(read, () => undefined);
 
-            const bitmap = await createImageBitmap(video);
+        img.addEventListener("load", onLoad);
 
-            updateHistogramFromImage(bitmap);
-
-            bitmap.close();
+        // already loaded, it will not say so again
+        if (img.complete) {
+            read();
         }
 
-        if (!video.ended) {
-            video.requestVideoFrameCallback(() => void updateHistogramFromVideoFrame());
+        return () => {
+            stopped = true;
+            img.removeEventListener("load", onLoad);
+        };
+    };
+
+    const followVideo = (video: HTMLVideoElement) => {
+        let stopped = false;
+        let lastSampleTime = -Infinity;
+        let request: number;
+
+        const sample = async () => {
+            try {
+                const bitmap = await createImageBitmap(video);
+
+                if (!stopped) {
+                    updateHistogramFromImage(bitmap);
+                }
+
+                bitmap.close();
+            } catch {
+                // nothing to read from this frame - the next one is asked for all the same
+            }
+        };
+
+        /*
+           Every frame shown, though only a few a second are read. Asked for
+           after the last one too: none comes while the video is paused or over,
+           and the wait picks up again when it is played or moved.
+        */
+        const onFrame = (now: DOMHighResTimeStamp) => {
+            if (now - lastSampleTime >= VIDEO_SAMPLE_INTERVAL_MS) {
+                lastSampleTime = now;
+                void sample();
+            }
+
+            request = video.requestVideoFrameCallback(onFrame);
+        };
+
+        request = video.requestVideoFrameCallback(onFrame);
+
+        // the frame already on screen, which is not shown again until the video moves
+        if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+            void sample();
         }
+
+        return () => {
+            stopped = true;
+            video.cancelVideoFrameCallback(request);
+        };
     };
 
     // the tallest bar among the channels being drawn, so they share one scale
@@ -240,29 +291,9 @@ const HistogramCard: Component<Props> = props => {
                 return;
             }
 
-            if (el.nodeName === "IMG") {
-                const img = el as HTMLImageElement;
-
-                img.onload = async () => {
-                    await img.decode();
-
-                    updateHistogramFromImage(img);
-                };
-
-                if (img.complete) {
-                    updateHistogramFromImage(img);
-                }
-            }
-
-            if (el.nodeName === "VIDEO") {
-                (el as HTMLVideoElement).requestVideoFrameCallback(
-                    // run by the browser on the next decoded frame, not a tracked computation
-                    // eslint-disable-next-line solid/reactivity
-                    () => void updateHistogramFromVideoFrame()
-                );
-
-                void updateHistogramFromVideoFrame();
-            }
+            return el.nodeName === "VIDEO"
+                ? followVideo(el as HTMLVideoElement)
+                : followImage(el as HTMLImageElement);
         }
     );
 

@@ -1,5 +1,6 @@
-import { Component, For, createSignal } from "solid-js";
+import { Component, For, Show, createEffect, createMemo, createSignal } from "solid-js";
 
+import { describeError } from "../../_contexts/api/ApiError";
 import { suspending } from "../../_contexts/api/_queryHooks";
 import { afterSuccess } from "../../_contexts/api/afterSuccess";
 import { useAddComment, useComments } from "../../_contexts/api/media";
@@ -30,9 +31,17 @@ const CommentsCard: Component<Props> = props => {
     // read under the boundary below: the first answer waits there, a failure throws to it
     const comments = suspending(useComments(mediaId));
 
+    // a refusal belongs to the photo it was about
+    createEffect(
+        createMemo(() => props.activeMedia?.id),
+        () => addCommentMutation.reset(),
+        { defer: true }
+    );
+
     const clearComment = (evt: Event) => {
         evt.preventDefault();
 
+        addCommentMutation.reset();
         setCommentText("");
     };
 
@@ -102,6 +111,12 @@ const CommentsCard: Component<Props> = props => {
                         Cancel
                     </button>
                 </div>
+
+                <Show when={addCommentMutation.error}>
+                    <p class="text-sm text-error mt-2" role="alert">
+                        That comment could not be saved. {describeError(addCommentMutation.error)}
+                    </p>
+                </Show>
             </form>
         </>
     );

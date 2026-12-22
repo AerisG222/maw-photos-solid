@@ -12,6 +12,8 @@ import BulkEditCategoryAccessCard from "./BulkEditCategoryAccessCard";
 interface Props {
     onSave: (gps: GpsCoordinate) => void;
     onClearOverride: () => void;
+    // why the last gps edit was not saved
+    gpsMessage?: string | undefined;
     selectedCount: number;
     selectedNotShownCount: number;
     filter: BulkEditFilter;
@@ -76,6 +78,7 @@ const BulkEditSidebar: Component<Props> = props => {
                 <BulkEditGpsCard
                     onSave={props.onSave}
                     onClearOverride={props.onClearOverride}
+                    message={props.gpsMessage}
                     selectedCount={props.selectedCount}
                 />
             )

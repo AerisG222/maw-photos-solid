@@ -16,6 +16,7 @@ import { GpsCoordinate } from "../../_models/GpsCoordinate";
 import { useGps } from "../../_contexts/api/media";
 import { getGoogleMapsUrl } from "../../_models/utils/GpsUtils";
 
+import ErrorMessage from "../../_components/error/ErrorMessage";
 import Icon from "../../_components/icon/Icon";
 
 interface Props {
@@ -61,6 +62,7 @@ const Minimap: Component<Props & { theme: ResolvedThemeIdType }> = props => {
     });
 
     const [initialized, setInitialized] = createSignal(false);
+    const [loadError, setLoadError] = createSignal<unknown>();
     let el: HTMLDivElement | undefined;
     let map: google.maps.Map;
     let marker: google.maps.marker.AdvancedMarkerElement;
@@ -112,7 +114,29 @@ const Minimap: Component<Props & { theme: ResolvedThemeIdType }> = props => {
         }
     };
 
-    onSettled(() => void initMap());
+    // google's script asks again after a failure, so trying again is worth offering
+    const start = () => {
+        setLoadError(undefined);
+        initMap().catch((err: unknown) => {
+            console.error("Google Maps did not load:", err);
+            setLoadError(() => err);
+        });
+    };
+
+    onSettled(start);
+
+    // without the map or without the location, there is nothing to draw
+    const failure = () => loadError() ?? (gps.isError ? gps.error : undefined);
+
+    const retry = () => {
+        if (loadError()) {
+            start();
+        }
+
+        if (gps.isError) {
+            void gps.refetch();
+        }
+    };
 
     /*
        Undefined until there is a map and an answer about the photo; after that,
@@ -131,7 +155,11 @@ const Minimap: Component<Props & { theme: ResolvedThemeIdType }> = props => {
 
     return (
         <>
-            <div class="h-[320px] w-full" ref={el} />
+            <Show when={failure()}>
+                <ErrorMessage title="Could not load the map" error={failure()} onRetry={retry} />
+            </Show>
+
+            <div class={["h-[320px] w-full", { hidden: !!failure() }]} ref={el} />
 
             {/* google maps itself, for street view, directions and the rest */}
             <Show when={effectiveGps()}>

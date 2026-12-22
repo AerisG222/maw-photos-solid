@@ -4,6 +4,11 @@ import ErrorMessage from "./ErrorMessage";
 
 interface Props {
     title?: string;
+    /*
+       What Try Again does, where drawing the same thing again cannot help - a
+       failure held in state above whatever threw. Left out, it draws again.
+    */
+    onRetry?: () => void;
 }
 
 /*
@@ -32,7 +37,13 @@ const AppErrorBoundary: ParentComponent<Props> = props => {
                 */
                 console.error(props.title ?? "Unhandled error", error);
 
-                return <ErrorMessage title={props.title} error={error} onRetry={reset} />;
+                return (
+                    <ErrorMessage
+                        title={props.title}
+                        error={error}
+                        onRetry={props.onRetry ?? reset}
+                    />
+                );
             }}
         >
             {props.children}

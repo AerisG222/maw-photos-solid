@@ -79,3 +79,24 @@ describe("the comments on a photo", () => {
         expect(box.value).toBe("still here");
     });
 });
+
+test("a comment that is refused says so, and is kept to try again", async () => {
+    const client = testQueryClient();
+
+    client.setQueryData(queryKeys.media.comments("a" as Uuid), []);
+    answering((_path, init) => (init?.method === "POST" ? failure(500) : []));
+
+    render(() => (
+        <ApiProvider client={client}>
+            <CommentsCard activeCategory={undefined} activeMedia={media("a")} />
+        </ApiProvider>
+    ));
+
+    const box = screen.getByPlaceholderText<HTMLTextAreaElement>("Comment");
+
+    fireEvent.input(box, { target: { value: "lovely light" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("That comment could not be saved.");
+    expect(box.value).toBe("lovely light");
+});

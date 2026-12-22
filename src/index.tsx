@@ -44,7 +44,11 @@ render(
     () => (
         // outermost net: the page-level boundary lives inside the provider tree,
         // so it cannot catch a provider itself failing to initialize
-        <AppErrorBoundary title="MaW Photos could not start">
+        // sign-in runs once, as the page loads, so trying it again is loading again
+        <AppErrorBoundary
+            title="MaW Photos could not start"
+            onRetry={() => window.location.reload()}
+        >
             {/* outside sign-in, so the account it signs in to is a query like any other */}
             <QueryClientProvider client={queryClient}>
                 <AuthProvider>

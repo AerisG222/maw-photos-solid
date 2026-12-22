@@ -6,7 +6,7 @@ import { Media } from "../../_models/Media";
 import { Uuid } from "../../_models/Uuid";
 import { GpsDetail } from "../../_models/GpsDetail";
 import { queryKeys } from "../../_contexts/api/_queryKeys";
-import { ApiProvider, answering, testQueryClient } from "../../_testing/api";
+import { ApiProvider, answering, failure, testQueryClient } from "../../_testing/api";
 import MetadataEditorCard from "./MetadataEditorCard";
 
 /*
@@ -106,5 +106,73 @@ describe("the GPS override boxes", () => {
         flush();
 
         expect(box).toHaveAttribute("aria-invalid", "false");
+    });
+});
+
+describe("saving an override", () => {
+    const type = (name: string, value: string) => {
+        fireEvent.input(screen.getByRole("textbox", { name }), { target: { value } });
+        flush();
+    };
+
+    // the card, with the api refusing or taking each write
+    const mountSaving = (refuse: boolean) => {
+        storeOverride(undefined);
+        storeOverride(undefined, "b");
+
+        const [active, setActive] = createSignal(media("a"));
+        const requestMoveNext = vi.fn();
+        const asked = answering((_path, init) =>
+            init?.method === "PUT" && refuse ? failure(500) : {}
+        );
+
+        render(() => (
+            <ApiProvider client={client}>
+                <MetadataEditorCard
+                    activeCategory={undefined}
+                    activeMedia={active()}
+                    requestMoveNext={requestMoveNext}
+                />
+            </ApiProvider>
+        ));
+        flush();
+
+        type("Override latitude", "41.69");
+        type("Override longitude", "-70.2");
+
+        return { asked, requestMoveNext, setActive };
+    };
+
+    // the browser's own rule: Enter presses the form's first submit button
+    test("is what Enter does", () => {
+        mountSaving(false);
+
+        expect(document.querySelector("form button:not([type=button])")).toBe(
+            screen.getByRole("button", { name: "Save" })
+        );
+    });
+
+    test("moves on once it is saved", async () => {
+        const { asked, requestMoveNext } = mountSaving(false);
+
+        fireEvent.click(screen.getByRole("button", { name: "Save Move Next" }));
+
+        await vi.waitFor(() => expect(requestMoveNext).toHaveBeenCalledOnce());
+        expect(asked).toContain("PUT media/a/gps");
+    });
+
+    test("says so when it is refused, stays there, and forgets it on the next photo", async () => {
+        const { requestMoveNext, setActive } = mountSaving(true);
+
+        fireEvent.click(screen.getByRole("button", { name: "Save Move Next" }));
+
+        expect(await screen.findByRole("alert")).toHaveTextContent(
+            "That location could not be saved."
+        );
+        expect(requestMoveNext).not.toHaveBeenCalled();
+
+        setActive(media("b"));
+        flush();
+        expect(screen.queryByRole("alert")).toBeNull();
     });
 });

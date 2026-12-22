@@ -169,8 +169,22 @@ const ViewBulkEdit: Component<Props> = props => {
     );
 
     const hiddenCount = () => (restrictions.data ?? []).filter(r => !r.isVisibleToYou).length;
+
+    /*
+       The photos a refused gps edit was for, chosen again so it can be retried.
+       Not if others have been chosen since: the two together would be a
+       selection nobody made.
+    */
+    const chooseAgain = (ids: Uuid[]) => {
+        if (selectedIds().length === 0) {
+            selectIds(ids, true);
+        }
+    };
+
     const onSave = async (gps: GpsCoordinate) => {
         const mediaToUpdate = selectedIds();
+
+        bulkClearGpsOverrideMutation.reset();
 
         /*
            Assume success - make sure photos that may be removed from view are
@@ -180,10 +194,9 @@ const ViewBulkEdit: Component<Props> = props => {
         */
         onFlush(() => setAll(false));
 
-        await bulkGpsOverrideMutation.mutate({
-            mediaIds: mediaToUpdate,
-            gpsCoordinate: gps
-        });
+        await bulkGpsOverrideMutation
+            .mutate({ mediaIds: mediaToUpdate, gpsCoordinate: gps })
+            .catch(() => chooseAgain(mediaToUpdate));
     };
 
     // in the order they are listed, and only those still here
@@ -199,13 +212,23 @@ const ViewBulkEdit: Component<Props> = props => {
     const onConfirmClearOverride = async () => {
         const mediaToClear = selectedIds();
 
+        bulkGpsOverrideMutation.reset();
+
         // as with a save: the cleared photos may leave the "with an override" view
         onFlush(() => {
             setAll(false);
             setIsConfirmingClear(false);
         });
 
-        await bulkClearGpsOverrideMutation.mutate({ mediaIds: mediaToClear });
+        await bulkClearGpsOverrideMutation
+            .mutate({ mediaIds: mediaToClear })
+            .catch(() => chooseAgain(mediaToClear));
+    };
+
+    const gpsMessage = () => {
+        const error = bulkGpsOverrideMutation.error ?? bulkClearGpsOverrideMutation.error;
+
+        return error ? `Those locations could not be changed. ${describeError(error)}` : undefined;
     };
 
     /*
@@ -608,6 +631,7 @@ const ViewBulkEdit: Component<Props> = props => {
                 sidebar={
                     <BulkEditSidebar
                         onSave={onSave}
+                        gpsMessage={gpsMessage()}
                         onSelectAll={selectAllShown}
                         onDeselectAll={() => {
                             setAll(false);
