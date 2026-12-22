@@ -49,6 +49,17 @@ describe("categories", () => {
             await landingFrom("/categories?year=2007&f=true", { categoryYearFilter: 2019 })
         ).toBe("/categories/grid?year=2007&f=true");
     });
+
+    test("falls back to the year last used where the address has something else", async () => {
+        expect(await landingFrom("/categories?year=soon", { categoryYearFilter: 2019 })).toBe(
+            "/categories/grid?year=2019"
+        );
+    });
+});
+
+test("statistics for something that is not a year are the summary's", async () => {
+    expect(await landingFrom("/stats/summary/soon")).toMatch(/^\/stats\/summary(\?|$)/);
+    expect(await landingFrom("/stats/summary/2019")).toMatch(/^\/stats\/summary\/2019/);
 });
 
 test("search opens on the view last used", async () => {

@@ -58,6 +58,7 @@ const PlacePicker: Component<Props> = props => {
                 <input
                     type="text"
                     placeholder="Find a Place"
+                    aria-label="Find a Place"
                     class="input input-bordered input-sm grow"
                     value={term()}
                     onInput={evt => setTerm(evt.currentTarget.value)}
@@ -104,6 +105,9 @@ const PlacePicker: Component<Props> = props => {
                                             "bg-primary/10": place.id === props.selected?.id
                                         }
                                     ]}
+                                    aria-pressed={
+                                        place.id === props.selected?.id ? "true" : "false"
+                                    }
                                     onClick={() => props.onSelect(place)}
                                 >
                                     <span class="min-w-0 grow">

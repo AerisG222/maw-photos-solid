@@ -35,6 +35,12 @@ export const statsYearRoute = createRoute({
     getParentRoute: () => statsRoute,
     path: "summary/$year",
     validateSearch: validateStatsSearch("count"),
+    // not a year - a typed or mangled address - has no statistics, and would wait for them forever
+    beforeLoad: ({ params }) => {
+        if (!(parseInt(params.year, 10) > 0)) {
+            throw redirect({ to: statsSummaryRoute.to, replace: true });
+        }
+    },
     loader: ({ context, params }) =>
         prefetch(context, (queryClient, getToken) =>
             queryClient.prefetchQuery(statsForYearQueryOptions(getToken, parseInt(params.year, 10)))

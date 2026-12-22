@@ -81,6 +81,8 @@ const PlaceCoverDialog: Component<Props> = props => {
         const place = props.place;
 
         if (place && !pending()) {
+            // one error line for both, so it is about the last thing tried
+            clearCoverMutation.reset();
             void setCoverMutation.mutate({ placeId: place.id, mediaId: item.id });
         }
     };
@@ -89,6 +91,7 @@ const PlaceCoverDialog: Component<Props> = props => {
         const place = props.place;
 
         if (place && !pending()) {
+            setCoverMutation.reset();
             void clearCoverMutation.mutate(place.id);
         }
     };
@@ -98,6 +101,7 @@ const PlaceCoverDialog: Component<Props> = props => {
     // hanging over an unrelated set of photographs
     const browse = (mode: Browsing) => {
         setCoverMutation.reset();
+        clearCoverMutation.reset();
         setBrowsing(mode);
         setCategory(undefined);
     };
@@ -165,6 +169,7 @@ const PlaceCoverDialog: Component<Props> = props => {
                     <div class="flex flex-wrap gap-2">
                         <button
                             class={["btn btn-sm", { "btn-active": favoritesOnly() }]}
+                            aria-pressed={favoritesOnly() ? "true" : "false"}
                             onClick={() => setFavoritesOnly(!favoritesOnly())}
                         >
                             <Icon classes="icon-[ic--round-favorite]" />
@@ -203,6 +208,7 @@ const PlaceCoverDialog: Component<Props> = props => {
                 <button
                     role="tab"
                     class={["tab", { "tab-active": browsing() === "media" }]}
+                    aria-selected={browsing() === "media" ? "true" : "false"}
                     onClick={() => browse("media")}
                 >
                     <Icon classes="icon-[ic--round-photo-library] mr-1" />
@@ -211,6 +217,7 @@ const PlaceCoverDialog: Component<Props> = props => {
                 <button
                     role="tab"
                     class={["tab", { "tab-active": browsing() === "categories" }]}
+                    aria-selected={browsing() === "categories" ? "true" : "false"}
                     onClick={() => browse("categories")}
                 >
                     <Icon classes="icon-[ic--round-collections] mr-1" />
@@ -219,7 +226,9 @@ const PlaceCoverDialog: Component<Props> = props => {
             </div>
 
             <Show when={errorMessage()}>
-                <p class="text-sm text-error mb-2">{errorMessage()}</p>
+                <p class="text-sm text-error mb-2" role="alert">
+                    {errorMessage()}
+                </p>
             </Show>
 
             <div ref={setScroller} class="max-h-[50vh] overflow-y-auto">

@@ -2,6 +2,7 @@ import { useContext } from "solid-js";
 import { getRouteApi } from "@tanstack/solid-router";
 
 import { AreaSettingsContext } from "../../_contexts/settings/AreaSettingsContext";
+import { addressedYear } from "../_search";
 
 const route = getRouteApi("/categories");
 
@@ -18,5 +19,5 @@ export const useCategoryYear = () => {
     const [area] = useContext(AreaSettingsContext);
     const search = route.useSearch();
 
-    return () => search().year ?? area.categoryYearFilter;
+    return () => addressedYear(search()) ?? area.categoryYearFilter;
 };

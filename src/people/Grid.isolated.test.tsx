@@ -14,7 +14,13 @@ import { ApiProvider, answering, failure } from "../_testing/api";
 vi.mock("./components/PersonCard", () => ({
     default: (props: { person: Person }) => <div data-testid="person">{props.person.name}</div>
 }));
-vi.mock("./components/ClanSection", () => ({ default: () => null }));
+vi.mock("./components/ClanSection", () => ({
+    default: (props: { onEditMembers: (clan: unknown) => void }) => (
+        <button onClick={() => props.onEditMembers({ id: "kids", name: "the kids", members: [] })}>
+            edit clan
+        </button>
+    )
+}));
 vi.mock("./components/Toolbar", () => ({ default: () => <nav /> }));
 vi.mock("../_components/filters/FilterMenu", () => ({ default: () => null }));
 vi.mock("../_components/listing/ListingSurface", () => ({
@@ -92,5 +98,21 @@ describe("the people grid", () => {
         fireEvent.click(screen.getByRole("button", { name: /try again/i }));
 
         expect(await screen.findByText("Cy")).toBeInTheDocument();
+    });
+
+    test("says when a clan's people could not be saved, and forgets it on the way out", async () => {
+        fetchPeople = () => [person("Ann")];
+        mount();
+
+        fireEvent.click(await screen.findByText("edit clan"));
+        fireEvent.click(await screen.findByRole("button", { name: "Save People" }));
+
+        expect(await screen.findByRole("alert")).toHaveTextContent(/could not be saved/);
+
+        fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+        fireEvent.click(await screen.findByText("edit clan"));
+
+        expect(await screen.findByRole("button", { name: "Save People" })).toBeInTheDocument();
+        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
 });

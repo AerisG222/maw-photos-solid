@@ -71,43 +71,47 @@ const PlaceChain: Component<Props> = props => {
                             or a move that reshaped the chain gets read again, and
                             it costs nothing to leave working.
                         */}
-                        <RouteLink
-                            link={props.link(link.id)}
-                            // one class string: TanStack's Link joins `class` with its own as strings, so an array or object would be printed
-                            // eslint-disable-next-line solid/prefer-structured-class
-                            class={`flex items-center gap-2 pr-2 rounded-sm border transition-colors duration-150 ease-out ${
+                        <div
+                            class={[
+                                "flex items-center rounded-sm border transition-colors duration-150 ease-out",
                                 isCurrent(idx())
                                     ? "border-primary bg-primary/10 font-bold"
                                     : "border-secondary/20 hover:border-primary hover:text-primary"
-                            }`}
-                            title={link.name}
+                            ]}
                         >
-                            <Show
-                                when={link.coverUrl}
-                                fallback={
-                                    <span class="flex items-center justify-center w-10 aspect-4/3 rounded-l-sm bg-base-300 text-base-content/50">
-                                        <Icon
-                                            classes={`${getPlaceKindIcon(link.kind)} text-base`}
-                                        />
-                                    </span>
-                                }
+                            <RouteLink
+                                link={props.link(link.id)}
+                                class="flex items-center gap-2 pr-2"
+                                title={link.name}
                             >
-                                <img
-                                    src={link.coverUrl!}
-                                    alt=""
-                                    class="w-10 aspect-4/3 object-cover rounded-l-sm"
-                                />
-                            </Show>
+                                <Show
+                                    when={link.coverUrl}
+                                    fallback={
+                                        <span class="flex items-center justify-center w-10 aspect-4/3 rounded-l-sm bg-base-300 text-base-content/50">
+                                            <Icon
+                                                classes={`${getPlaceKindIcon(link.kind)} text-base`}
+                                            />
+                                        </span>
+                                    }
+                                >
+                                    <img
+                                        src={link.coverUrl!}
+                                        alt=""
+                                        class="w-10 aspect-4/3 object-cover rounded-l-sm"
+                                    />
+                                </Show>
 
-                            <span class="text-sm">{link.name}</span>
+                                <span class="text-sm">{link.name}</span>
 
-                            {/* only on the rung you are on: the others are a path, not a subject */}
-                            <Show when={isCurrent(idx()) && link.mediaCount !== undefined}>
-                                <span class="badge badge-sm opacity-70">{link.mediaCount}</span>
-                            </Show>
+                                {/* only on the rung you are on: the others are a path, not a subject */}
+                                <Show when={isCurrent(idx()) && link.mediaCount !== undefined}>
+                                    <span class="badge badge-sm opacity-70">{link.mediaCount}</span>
+                                </Show>
+                            </RouteLink>
 
+                            {/* beside the link, not in it: a button inside a link is not valid HTML */}
                             <Show when={isCurrent(idx())}>{props.actions}</Show>
-                        </RouteLink>
+                        </div>
                     </>
                 )}
             </For>

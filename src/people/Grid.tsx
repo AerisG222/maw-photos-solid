@@ -147,6 +147,7 @@ const GridView: Component = () => {
     const stopPicking = () => {
         setPicking({ kind: "off" });
         setSelected(new Set<Uuid>());
+        setClanPersonsMutation.reset();
     };
 
     const selectedIds = () => [...selected()];
@@ -261,6 +262,11 @@ const GridView: Component = () => {
                         submitLabel={picking().kind === "create" ? "Name Clan" : "Save People"}
                         canSubmit={picking().kind !== "create" || selected().size > 0}
                         pending={setClanPersonsMutation.isPending}
+                        error={
+                            setClanPersonsMutation.error
+                                ? "The people in this clan could not be saved. Please try again."
+                                : undefined
+                        }
                         onSubmit={submitPicking}
                         onClear={() => setSelected(new Set<Uuid>())}
                         onCancel={stopPicking}
@@ -285,7 +291,11 @@ const GridView: Component = () => {
                         fallback={
                             <NoMatches
                                 favoritesOnly={favoritesOnly()}
-                                clear={() => setFavoritesOnly(false)}
+                                clear={() => {
+                                    // both, or a name that matches nobody still lists nobody
+                                    setFilter("");
+                                    setFavoritesOnly(false);
+                                }}
                             />
                         }
                     >

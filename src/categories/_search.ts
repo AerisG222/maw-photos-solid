@@ -56,3 +56,12 @@ export const validateCategoriesSearch = (
 
     return result;
 };
+
+/*
+   The year an address asks for, if it is one. The router lays the validated
+   search over the raw one, so a year the validator dropped - `?year=soon` -
+   comes straight back, and was listed, asked of the API and saved as the year
+   to open on next time.
+*/
+export const addressedYear = (search: CategoriesSearch): CategoriesSearch["year"] =>
+    validateCategoriesSearch(search as Parameters<typeof validateCategoriesSearch>[0]).year;

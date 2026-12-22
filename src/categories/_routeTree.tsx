@@ -2,7 +2,7 @@ import { createRoute, lazyRouteComponent, redirect } from "@tanstack/solid-route
 
 import { rootRoute } from "../_router/rootRoute";
 import { requireLogin } from "../_router/guards";
-import { validateCategoriesSearch } from "./_search";
+import { addressedYear, validateCategoriesSearch } from "./_search";
 import { prefetch } from "../_router/prefetch";
 import { loadAreaSettings } from "../_contexts/settings/_migrate";
 import { equalsIgnoreCase } from "../_models/utils/StringUtils";
@@ -32,7 +32,7 @@ export const categoriesRoute = createRoute({
        started only once it had mounted - a second wave of one request per year
        behind the first.
     */
-    loaderDeps: ({ search }) => ({ year: search.year, noGps: !!search.noGps }),
+    loaderDeps: ({ search }) => ({ year: addressedYear(search), noGps: !!search.noGps }),
     loader: ({ context, deps }) =>
         prefetch(context, async (queryClient, getToken) => {
             const years = await queryClient.ensureQueryData(yearsQueryOptions(getToken));
@@ -72,7 +72,7 @@ const categoriesIndexRoute = createRoute({
             search: {
                 ...area.categoriesFilters,
                 ...search,
-                year: search.year ?? area.categoryYearFilter
+                year: addressedYear(search) ?? area.categoryYearFilter
             },
             replace: true
         });

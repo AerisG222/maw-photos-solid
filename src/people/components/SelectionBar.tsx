@@ -13,6 +13,8 @@ interface Props {
     // member is removed - but creating an empty clan is not worth allowing
     canSubmit: boolean;
     pending: boolean;
+    // why the last save failed, in words
+    error?: string;
     onSubmit: () => void;
     onClear: () => void;
     onCancel: () => void;
@@ -59,6 +61,12 @@ const SelectionBar: Component<Props> = props => {
             <Show when={overLimit()}>
                 <p class="text-sm text-error text-center mt-1">
                     A clan may hold at most {ClanRules.maxMembers} people.
+                </p>
+            </Show>
+
+            <Show when={props.error}>
+                <p class="text-sm text-error text-center mt-1" role="alert">
+                    {props.error}
                 </p>
             </Show>
         </div>

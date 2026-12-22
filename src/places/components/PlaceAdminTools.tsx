@@ -50,7 +50,7 @@ const triggerClass = {
         "pointer-events-auto flex items-center justify-center w-7 h-6 rounded-sm bg-base-100/80 text-base-content " +
         "hover:bg-primary hover:text-primary-content transition-colors duration-150 ease-out",
     chain:
-        "flex items-center justify-center -mr-1 w-6 h-6 rounded-sm font-normal " +
+        "flex items-center justify-center mr-1 w-6 h-6 rounded-sm font-normal " +
         "hover:bg-primary hover:text-primary-content transition-colors duration-150 ease-out " +
         "disabled:opacity-40"
 };
@@ -94,18 +94,6 @@ export const PlaceAdminMenu: Component<MenuProps> = props => {
     ];
     const tools = () => allTools.filter(entry => entry.tool !== "move" || canMove());
 
-    /*
-       Kept from reaching the link around it: in the chain the trigger sits inside
-       the last rung, and a click that opened the menu must not also follow it.
-       The menu too - it is portaled out of the rung in the page, but Solid hands
-       its clicks on up through it all the same, so picking an item also followed
-       the link.
-    */
-    const keepFromLink = (evt: MouseEvent) => {
-        evt.preventDefault();
-        evt.stopPropagation();
-    };
-
     return (
         <Show when={isAdmin()}>
             <Show when={props.shortcuts}>
@@ -135,16 +123,12 @@ export const PlaceAdminMenu: Component<MenuProps> = props => {
                     disabled={!props.place}
                     title={`Change ${name()}`}
                     aria-label={`Change ${name()}`}
-                    onClick={keepFromLink}
                 >
                     <Icon classes="icon-[ic--round-more-horiz] text-lg" />
                 </DropdownMenu.Trigger>
 
                 <DropdownMenu.Portal>
-                    <DropdownMenu.Content
-                        class="z-50 min-w-48 bg-base-100 rounded-box p-1 elev-overlay"
-                        onClick={keepFromLink}
-                    >
+                    <DropdownMenu.Content class="z-50 min-w-48 bg-base-100 rounded-box p-1 elev-overlay">
                         <For each={tools()}>
                             {entry => (
                                 <DropdownMenu.Item

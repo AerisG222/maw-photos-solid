@@ -1,4 +1,4 @@
-import { Component, Show, createSignal, createEffect, useContext } from "solid-js";
+import { Component, Show, createSignal, createEffect, untrack, useContext } from "solid-js";
 
 import { ScrollContainerContext } from "../layout/ScrollContainerContext";
 
@@ -67,7 +67,8 @@ const LoadMore: Component<Props> = props => {
         () => isNearEnd() && props.hasMore && !props.isLoading && !props.failed,
         load => {
             if (load) {
-                props.onLoad();
+                // whatever the asking reads - which feed this is, say - is read once, for this page
+                untrack(() => props.onLoad());
             }
         }
     );

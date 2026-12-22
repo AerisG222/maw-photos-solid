@@ -117,10 +117,13 @@ const Browse: Component = () => {
        about the whole tree, and a redirect would throw the answer away.
     */
     createEffect(
-        () => (!search() && place.data && isLeafPlace(place.data) ? place.data.id : undefined),
-        leaf => {
-            if (leaf) {
-                goTo(mediaLink(leaf), { replace: true });
+        () =>
+            !search() && place.data && isLeafPlace(place.data)
+                ? mediaLink(place.data.id)
+                : undefined,
+        photographs => {
+            if (photographs) {
+                goTo(photographs, { replace: true });
             }
         }
     );

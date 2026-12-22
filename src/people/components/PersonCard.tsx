@@ -68,6 +68,7 @@ const PersonCard: Component<Props> = props => {
                         >
                             <Show when={props.selected}>
                                 <Icon classes="icon-[ic--round-check] text-sm" />
+                                <span class="sr-only">Selected</span>
                             </Show>
                         </span>
                     </Show>

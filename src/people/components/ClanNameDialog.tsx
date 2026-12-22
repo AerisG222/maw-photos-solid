@@ -86,6 +86,7 @@ const ClanNameDialog: Component<Props> = props => {
                 type="text"
                 class="input input-bordered w-full"
                 placeholder="Clan Name"
+                aria-label="Clan Name"
                 maxlength={ClanRules.maxNameLength}
                 value={name()}
                 onInput={evt => setName(evt.currentTarget.value)}

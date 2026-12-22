@@ -64,6 +64,23 @@ describe("asking for the next page", () => {
         expect(onLoad).toHaveBeenCalledOnce();
     });
 
+    // which feed to ask for is a signal; read untracked it is a warning, which fails a test here
+    test("may read whatever it needs to ask", () => {
+        const [feed, setFeed] = createSignal("ann");
+        const asked: string[] = [];
+
+        render(() => (
+            <LoadMore hasMore isLoading={false} failed={false} onLoad={() => asked.push(feed())} />
+        ));
+
+        setFeed("bob");
+        flush();
+        report(true);
+        flush();
+
+        expect(asked).toEqual(["bob"]);
+    });
+
     test("does not ask again while a page is on its way", () => {
         const { setIsLoading } = renderLoadMore();
 

@@ -80,6 +80,7 @@ const ClanCard: Component<Props> = props => {
                 <button
                     class="btn btn-xs btn-outline btn-primary"
                     title="Choose who belongs to this clan"
+                    aria-label={`People in ${props.clan.name}`}
                     onClick={() => props.onEditMembers(props.clan)}
                 >
                     <Icon classes="icon-[ic--round-group-add]" />
@@ -88,6 +89,7 @@ const ClanCard: Component<Props> = props => {
                 <button
                     class="btn btn-xs btn-outline"
                     title="Rename this clan"
+                    aria-label={`Rename ${props.clan.name}`}
                     onClick={() => props.onRename(props.clan)}
                 >
                     <Icon classes="icon-[ic--round-edit]" />
@@ -97,7 +99,7 @@ const ClanCard: Component<Props> = props => {
                     as="button"
                     content="Delete this clan"
                     class="btn btn-xs btn-outline btn-error"
-                    aria-label="Delete this clan"
+                    aria-label={`Delete ${props.clan.name}`}
                     onClick={() => props.onDelete(props.clan)}
                 >
                     <Icon classes="icon-[ic--round-delete]" />

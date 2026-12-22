@@ -40,4 +40,17 @@ describe("the year being listed", () => {
 
         expect(screen.getByTestId("year")).toHaveTextContent("2019");
     });
+
+    // the router hands back what the validator dropped, so it is checked again here
+    test("is the kept one where the address has something that is not a year", () => {
+        setSearch({ year: "soon" as never });
+        flush();
+        render(() => (
+            <AreaSettingsContext value={areaSettings}>
+                <Probe />
+            </AreaSettingsContext>
+        ));
+
+        expect(screen.getByTestId("year")).toHaveTextContent("2015");
+    });
 });

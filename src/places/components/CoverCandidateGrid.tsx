@@ -43,6 +43,7 @@ const CoverCandidateGrid: Component<Props> = props => {
                             height: `${size().height}px`
                         }}
                         disabled={props.disabled}
+                        aria-pressed={item.id === props.coverMediaId ? "true" : "false"}
                         title="Publish as the cover"
                         onClick={() => props.onChoose(item)}
                     >

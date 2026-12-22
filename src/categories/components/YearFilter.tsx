@@ -5,6 +5,7 @@ import { AreaSettingsContext } from "../../_contexts/settings/AreaSettingsContex
 import { useYears } from "../../_contexts/api/categories";
 import { suspending } from "../../_contexts/api/_queryHooks";
 
+import { addressedYear } from "../_search";
 import { useCategoryYear } from "../hooks/useCategoryYear";
 
 import Select from "../../_components/input/Select";
@@ -27,7 +28,7 @@ const YearFilter: Component = () => {
     const year = useCategoryYear();
 
     createEffect(
-        () => [search().year, area.categoryYearFilter] as const,
+        () => [addressedYear(search()), area.categoryYearFilter] as const,
         ([year, kept]) => {
             if (year !== undefined && year !== kept) {
                 updateArea({ categoryYearFilter: year });
