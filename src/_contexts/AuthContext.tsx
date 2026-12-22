@@ -54,7 +54,6 @@ export const AuthProvider: ParentComponent = props => {
         "openid",
         "email",
         "profile",
-        "offline_access",
         `${import.meta.env.VITE_AUTH0_AUDIENCE}/media:read`,
         `${import.meta.env.VITE_AUTH0_AUDIENCE}/media:write`,
         `${import.meta.env.VITE_AUTH0_AUDIENCE}/comments:read`,

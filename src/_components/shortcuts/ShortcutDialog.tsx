@@ -44,7 +44,7 @@ const ShortcutDialog: Component = () => {
     };
 
     const getShortcuts = () => {
-        return [...shortcutContext.shortcuts].sort(sortShortcuts);
+        return shortcutContext.shortcuts.toSorted(sortShortcuts);
     };
 
     return (

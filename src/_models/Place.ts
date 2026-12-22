@@ -77,7 +77,7 @@ export const getParentPlaceKinds = (kind: PlaceKind): PlaceKind[] =>
    Macao and Hong Kong have no state level, so a photograph there has two.
 */
 export const broadestFirst = (places: readonly Place[]) =>
-    [...places].sort((a, b) => placeKindLevels[a.kind] - placeKindLevels[b.kind]);
+    places.toSorted((a, b) => placeKindLevels[a.kind] - placeKindLevels[b.kind]);
 
 /*
    A browsable location: a country, a state or a city.
@@ -144,8 +144,7 @@ export interface PlaceAncestor {
 
 // "Massachusetts, United States" - the ancestors of a place, nearest first,
 // which is how an address reads
-export const describePlaceAncestry = (place: Place) =>
-    [...place.ancestorNames].reverse().join(", ");
+export const describePlaceAncestry = (place: Place) => place.ancestorNames.toReversed().join(", ");
 
 // whether drilling into a place would show anything. A place with nothing inside
 // it is not a lesser place - at the bottom of the tree the photographs are the

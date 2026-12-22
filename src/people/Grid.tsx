@@ -114,7 +114,7 @@ const GridView: Component = () => {
             ? all.filter(person => person.name.toLocaleLowerCase().includes(term))
             : all;
 
-        return [...matches].sort(listing.peopleSort === PersonSortName ? byName : byMediaCount);
+        return matches.toSorted(listing.peopleSort === PersonSortName ? byName : byMediaCount);
     });
 
     const isPicking = () => picking().kind !== "off";

@@ -112,3 +112,24 @@ describe("who may see the photo, being asked", () => {
         expect(ticked("admin")).toBe(true);
     });
 });
+
+/*
+   Enter on a role's box presses the form's first submit button. That was
+   Cancel, which quietly put the boxes back to how they were.
+*/
+test("Enter among the boxes saves, rather than cancelling", () => {
+    const client = unrestricted("a");
+
+    render(() => (
+        <ApiProvider client={client}>
+            <AccessCard activeMedia={media("a")} />
+        </ApiProvider>
+    ));
+    flush();
+
+    const submits = screen
+        .getAllByRole<HTMLButtonElement>("button")
+        .filter(button => button.type === "submit");
+
+    expect(submits.map(button => button.textContent)).toEqual(["Restrict"]);
+});

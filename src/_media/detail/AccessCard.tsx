@@ -165,7 +165,12 @@ const AccessCard: Component<Props> = props => {
                 </div>
 
                 <div class="grid grid-cols-3 gap-2 mt-2">
-                    <button class="btn btn-sm btn-outline btn-error w-full" onClick={cancel}>
+                    {/* Enter presses a form's first submit button: that has to be Save, not this */}
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-outline btn-error w-full"
+                        onClick={cancel}
+                    >
                         Cancel
                     </button>
                     <button
@@ -179,6 +184,7 @@ const AccessCard: Component<Props> = props => {
                         {isRestricted() ? "Save" : "Restrict"}
                     </button>
                     <button
+                        type="button"
                         class={[
                             "btn btn-sm btn-outline btn-error w-full",
                             { "btn-disabled": !isRestricted() }

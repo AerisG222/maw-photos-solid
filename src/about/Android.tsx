@@ -14,6 +14,7 @@ const ViewApplication: Component = () => {
             <p class="text-center my-6">
                 <a
                     target="_blank"
+                    rel="noopener noreferrer"
                     href="https://play.google.com/store/apps/details?id=us.mikeandwan.pictures"
                 >
                     <img

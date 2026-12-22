@@ -26,6 +26,7 @@ const Inactive: Component = () => {
                     <a
                         class="text-secondary"
                         target="_blank"
+                        rel="noopener noreferrer"
                         href="mailto:webmaster@mikeandwan.us?subject=photos.mikeandwan.us account activation"
                     >
                         send a note

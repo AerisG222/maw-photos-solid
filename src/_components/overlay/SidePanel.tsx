@@ -50,6 +50,47 @@ interface Props {
 */
 const SidePanel: ParentComponent<Props> = props => {
     const { docked, gteMd } = usePanelShape();
+    let panel: HTMLDivElement | undefined;
+    let opener: HTMLElement | undefined;
+
+    /*
+       Opened over the page, it takes the keyboard with it, and closed it hands
+       it back to whatever opened it.
+
+       Only on being opened. A panel already open as the page arrives - it is a
+       setting, and stays as it was left - or one a narrower window has just
+       turned into an overlay was not asked for this time, and taking the
+       keyboard then would take it from something else.
+    */
+    createEffect(
+        () => ({ open: props.open, overlaid: !docked() }),
+        (now, before) => {
+            if (!before || now.open === before.open) {
+                return;
+            }
+
+            if (now.open) {
+                opener = undefined;
+
+                if (now.overlaid && panel) {
+                    if (document.activeElement instanceof HTMLElement) {
+                        opener = document.activeElement;
+                    }
+
+                    panel.focus({ preventScroll: true });
+                }
+
+                return;
+            }
+
+            const active = document.activeElement;
+
+            // gone with the panel, rather than moved on to something else since
+            if (!active || active === document.body || panel?.contains(active)) {
+                opener?.focus({ preventScroll: true });
+            }
+        }
+    );
 
     /*
        Escape closes it, but only where it is covering something. Docked it is
@@ -101,11 +142,14 @@ const SidePanel: ParentComponent<Props> = props => {
 
             <Show when={props.open}>
                 <div
+                    ref={el => (panel = el)}
+                    // to be given focus as it opens, not to be stopped at on the way through
+                    tabindex="-1"
                     role={docked() ? "complementary" : "dialog"}
                     aria-label={props.title}
                     aria-modal={docked() ? undefined : "false"}
                     class={[
-                        "flex min-h-0 flex-col bg-base-200 border-base-content/30",
+                        "flex min-h-0 flex-col bg-base-200 border-base-content/30 outline-none",
                         {
                             "w-[500px] border-l-1": docked(),
                             "fixed z-40 inset-y-0 right-0 w-[min(500px,80vw)] border-l-1 elev-overlay":
