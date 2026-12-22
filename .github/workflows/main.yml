@@ -5,12 +5,50 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
+
+      # eslint, tsc and vitest run on node; bun installs and starts them
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1
+
+      - run: bun install --frozen-lockfile
+
+      # each runs whatever the others said, so one push reports everything wrong with it
+      - name: typecheck
+        if: ${{ !cancelled() }}
+        run: bun run typecheck
+
+      - name: lint
+        if: ${{ !cancelled() }}
+        run: bun run lint
+
+      - name: format
+        if: ${{ !cancelled() }}
+        run: bun run format:check
+
+      - name: test
+        if: ${{ !cancelled() }}
+        run: bun run test --run
+
+  build:
+    needs: check
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
 
       - name: build container
         run: ./_prod-build-and-push.sh

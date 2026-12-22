@@ -9,6 +9,7 @@ import { createAppRouter } from "./_router/router";
 
 import AppErrorBoundary from "./_components/error/AppErrorBoundary";
 import { installCensus } from "./_dev/census";
+import { installMapsLoader } from "./_media/_mapsLoader";
 
 // self-hosted webfonts - no render-blocking request to fonts.googleapis.com
 import "@fontsource-variable/nunito-sans";
@@ -20,6 +21,8 @@ import "./index.css";
 if (import.meta.env.DEV) {
     installCensus();
 }
+
+installMapsLoader();
 
 const queryClient = createAppQueryClient();
 
