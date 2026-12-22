@@ -36,4 +36,14 @@ export const adminDataRoute = createRoute({
     component: lazyRouteComponent(() => import("./Data"))
 });
 
-export const adminRouteTree = adminRoute.addChildren([adminIndexRoute, adminDataRoute]);
+export const adminLandmarksRoute = createRoute({
+    getParentRoute: () => adminRoute,
+    path: "landmarks",
+    component: lazyRouteComponent(() => import("./Landmarks"))
+});
+
+export const adminRouteTree = adminRoute.addChildren([
+    adminIndexRoute,
+    adminDataRoute,
+    adminLandmarksRoute
+]);

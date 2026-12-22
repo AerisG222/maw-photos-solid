@@ -1,18 +1,21 @@
 import { Component } from "solid-js";
 import { linkOptions } from "@tanstack/solid-router";
 
-import { adminData } from "../_routes";
-import { adminDataRoute } from "../_routeTree";
+import { adminData, adminLandmarks } from "../_routes";
+import { adminDataRoute, adminLandmarksRoute } from "../_routeTree";
 
 import NavGroup from "../../_components/toolbar/NavGroup";
 import ToolbarLayout from "../../_components/toolbar/ToolbarLayout";
 
-// the area's pages - which draws nothing while there is only the one
+// the area's pages
 const Toolbar: Component = () => (
     <ToolbarLayout
         nav={
             <NavGroup
-                entries={[{ route: adminData, link: linkOptions({ to: adminDataRoute.to }) }]}
+                entries={[
+                    { route: adminData, link: linkOptions({ to: adminDataRoute.to }) },
+                    { route: adminLandmarks, link: linkOptions({ to: adminLandmarksRoute.to }) }
+                ]}
             />
         }
     />

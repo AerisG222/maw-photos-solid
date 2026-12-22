@@ -52,3 +52,8 @@ test("signed out, it goes to sign in and comes back", async () => {
         "/admin/data"
     );
 });
+
+test("the landmark review's old address, in the settings, still finds it", async () => {
+    expect((await visit("/settings/landmarks", { isAdmin: true })).path).toBe("/admin/landmarks");
+    expect((await visit("/settings/landmarks", { isAdmin: false })).path).toMatch(/^\/categories/);
+});

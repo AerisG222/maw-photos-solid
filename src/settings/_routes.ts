@@ -20,13 +20,6 @@ export const settingsPlaces: RouteDisplay = {
     tooltip: "Places Settings"
 };
 
-// admin only - which landmark types the Where card names
-export const settingsLandmarks: RouteDisplay = {
-    icon: "icon-[ic--round-account-balance]",
-    name: "Landmarks",
-    tooltip: "Landmark Types"
-};
-
 export const settingsMedia: RouteDisplay = {
     icon: "icon-[ic--round-image]",
     name: "Media",

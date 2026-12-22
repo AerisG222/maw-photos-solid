@@ -1,10 +1,9 @@
-import { ParentComponent, useContext } from "solid-js";
+import { ParentComponent } from "solid-js";
 import { linkOptions } from "@tanstack/solid-router";
 
 import {
     settingsAppearance,
     settingsCategories,
-    settingsLandmarks,
     settingsMedia,
     settingsPeople,
     settingsPlaces,
@@ -12,13 +11,11 @@ import {
     settingsShortcuts
 } from "../_routes";
 
-import { AuthContext } from "../../_contexts/AuthContext";
 import NavGroup from "../../_components/toolbar/NavGroup";
 import ToolbarLayout from "../../_components/toolbar/ToolbarLayout";
 import {
     settingsAppearanceRoute,
     settingsCategoriesRoute,
-    settingsLandmarksRoute,
     settingsMediaRoute,
     settingsPeopleRoute,
     settingsPlacesRoute,
@@ -27,19 +24,6 @@ import {
 } from "../_routeTree";
 
 const Toolbar: ParentComponent = () => {
-    const [auth] = useContext(AuthContext);
-
-    // the landmark review is an admin's page; its route sends anyone else away
-    const adminEntries = () =>
-        auth.accountStatus?.isAdmin
-            ? [
-                  {
-                      route: settingsLandmarks,
-                      link: linkOptions({ to: settingsLandmarksRoute.to })
-                  }
-              ]
-            : [];
-
     return (
         <ToolbarLayout
             nav={
@@ -53,7 +37,6 @@ const Toolbar: ParentComponent = () => {
                             route: settingsCategories,
                             link: linkOptions({ to: settingsCategoriesRoute.to })
                         },
-                        ...adminEntries(),
                         { route: settingsMedia, link: linkOptions({ to: settingsMediaRoute.to }) },
                         {
                             route: settingsPeople,
