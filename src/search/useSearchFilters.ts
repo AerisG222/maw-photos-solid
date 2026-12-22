@@ -18,9 +18,7 @@ export const useSearchFilters = () => {
     const goTo = useGoTo();
     const [, { updateArea }] = useContext(AreaSettingsContext);
     // validated again - see useCategoryMediaFilters
-    const filters = createMemo(() =>
-        validateMediaFilters(search() as unknown as Record<string, unknown>)
-    );
+    const filters = createMemo(() => validateMediaFilters(search()));
 
     return {
         filters,

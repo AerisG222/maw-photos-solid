@@ -22,9 +22,7 @@ export const useCategoryMediaFilters = () => {
        lays the result over the raw query string, so a value the validator dropped
        comes straight back - `?t=audio` hid every photo in the category.
     */
-    const filters = createMemo(() =>
-        validateMediaFilters(search() as unknown as Record<string, unknown>)
-    );
+    const filters = createMemo(() => validateMediaFilters(search()));
 
     return {
         filters,

@@ -56,7 +56,7 @@ const Dialog: ParentComponent<Props> = props => {
                         *is* the alert dialog's content, and every dialog here
                         would announce itself as an alert. A role given here
                         wins over the one it adds. Remove when Kobalte stops
-                        sharing the root (2.1.0 still does).
+                        sharing the root (2.1.1 still does).
                     */}
                     <KobalteDialog.Content
                         role="dialog"

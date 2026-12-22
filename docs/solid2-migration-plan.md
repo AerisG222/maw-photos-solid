@@ -5,12 +5,12 @@ deleted) and released as v6.0.0 (`main` at `185e251`, 2026-11-29). Still waiting
 on upstream - re-check these before more Solid 2 work:
 
 - `@tanstack/solid-router` and `@tanstack/solid-query` shipped on release candidates
-  (`2.0.0-rc.12`, `6.0.0-rc.6`). Move to the final releases when they land.
+  (`2.0.0-rc.12`, `6.0.0-rc.7`). Move to the final releases when they land.
 - `@tanstack/solid-virtual` has no Solid 2 build;
   `src/_components/listing/_virtualizer.ts` is a temporary drop-in copy of its
   adapter over `@tanstack/virtual-core`. Restore the package when it peers Solid 2,
   then re-check the virtualization rules in `known-pitfalls.md`.
-- TypeScript 7 is held: `typescript-eslint` 8.74 peers `typescript <6.1.0`.
+- TypeScript 7 is held: `typescript-eslint` 8.77 peers `typescript <6.1.0`.
 - Solid is held at 2.0.4: `solid-js`, `@solidjs/web` and `@solidjs/diagnostics`
   pinned exactly, plus an `overrides` entry for `@solidjs/signals` (solid-js 2.0.4
   asks for `^2.0.4`). In signals 2.0.5 a projection handed a nested object it has
@@ -18,7 +18,7 @@ on upstream - re-check these before more Solid 2 work:
   the EXIF card showing the photo just left. `ExifCard.test.tsx` catches it; move
   up once a release passes it. The `onSettled` cleanups 2.0.5 asked for stay -
   they are right on 2.0.4 too.
-- Done: `@kobalte/core` is on 2.1.0 (2.0.0 was the first final).
+- Done: `@kobalte/core` is on 2.1.1 (2.0.0 was the first final).
 
 Silent failure modes found during the port are collected in `known-pitfalls.md`.
 
