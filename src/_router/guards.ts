@@ -1,5 +1,6 @@
-import { ParsedLocation } from "@tanstack/solid-router";
+import { ParsedLocation, redirect } from "@tanstack/solid-router";
 
+import { accountStatusQueryOptions } from "../_contexts/api/_configQueries";
 import { RouterContext } from "./rootRoute";
 
 /*
@@ -28,5 +29,24 @@ export const requireLogin = async ({
         await context.login(location.href);
 
         return new Promise<never>(() => undefined);
+    }
+};
+
+/*
+   Signed in, and an admin - anybody else signed in is sent to the categories
+   before the screen exists, rather than seeing it flash.
+
+   This only keeps people out of screens that would be empty for them; the API
+   decides who is an admin for itself, on every request.
+*/
+export const requireAdmin = async (route: { context: RouterContext; location: ParsedLocation }) => {
+    await requireLogin(route);
+
+    const status = await route.context.queryClient
+        .ensureQueryData(accountStatusQueryOptions(route.context.getToken))
+        .catch(() => undefined);
+
+    if (!status?.isAdmin) {
+        throw redirect({ to: "/categories", replace: true });
     }
 };

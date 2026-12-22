@@ -5,6 +5,7 @@ import { queryKeys } from "./_queryKeys";
 import { GetToken } from "./_configQueries";
 import { YearStat } from "../../_models/YearStat";
 import { CategoryStat } from "../../_models/CategoryStat";
+import { AdminSummary } from "../../_models/AdminSummary";
 
 /*
    The query definitions for statistics: key, fetch and freshness together, shared
@@ -22,6 +23,9 @@ export const fetchStatsForYear = async (getToken: GetToken, year: number) =>
         queryApi<CategoryStat[]>(accessToken, `stats/${year}`)
     );
 
+export const fetchAdminSummary = async (getToken: GetToken) =>
+    runWithAccessToken(getToken, accessToken => queryApi<AdminSummary>(accessToken, "stats/admin"));
+
 export const statsByYearQueryOptions = (getToken: GetToken) =>
     queryOptions({
         queryKey: queryKeys.stats.all(),
@@ -34,4 +38,12 @@ export const statsForYearQueryOptions = (getToken: GetToken, year: number) =>
         queryKey: queryKeys.stats.year(year),
         queryFn: () => fetchStatsForYear(getToken, year),
         staleTime: 15 * 60 * 1000
+    });
+
+// short-lived, unlike the others: it is for watching the jobs work through what is waiting
+export const adminSummaryQueryOptions = (getToken: GetToken) =>
+    queryOptions({
+        queryKey: queryKeys.stats.admin(),
+        queryFn: () => fetchAdminSummary(getToken),
+        staleTime: 30 * 1000
     });

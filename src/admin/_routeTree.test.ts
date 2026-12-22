@@ -1,0 +1,54 @@
+import { createMemoryHistory, createRouter } from "@tanstack/solid-router";
+import { afterEach, expect, test, vi } from "vitest";
+
+import { routeTree } from "../_router/routeTree";
+import { parseSearch, stringifySearch } from "../_router/search";
+import { answering, failure, testQueryClient } from "../_testing/api";
+
+afterEach(() => vi.unstubAllGlobals());
+
+const visit = async (href: string, status: unknown, signedIn = true) => {
+    const asked = answering(path => (path === "auth/account-status" ? status : {}));
+    const login = vi.fn(() => Promise.resolve());
+
+    const router = createRouter({
+        routeTree,
+        context: {
+            queryClient: testQueryClient(),
+            getToken: () => Promise.resolve(signedIn ? "a-token" : undefined),
+            isLoggedIn: () => signedIn,
+            login
+        },
+        history: createMemoryHistory({ initialEntries: [href] }),
+        parseSearch,
+        stringifySearch
+    });
+
+    const loading = router.load();
+
+    // signed out, the guard never settles - the browser is on its way to sign in
+    await (signedIn ? loading : vi.waitFor(() => expect(login).toHaveBeenCalled()));
+
+    return { path: router.state.location.pathname, asked, login };
+};
+
+test("the area opens on the data summary for an admin", async () => {
+    expect((await visit("/admin", { isAdmin: true })).path).toBe("/admin/data");
+});
+
+test("anybody else is sent to the categories, and nothing is asked for them", async () => {
+    const { path, asked } = await visit("/admin/data", { isAdmin: false });
+
+    expect(path).toMatch(/^\/categories/);
+    expect(asked).not.toContain("GET stats/admin");
+});
+
+test("not knowing whether they are an admin is not being one", async () => {
+    expect((await visit("/admin/data", failure())).path).toMatch(/^\/categories/);
+});
+
+test("signed out, it goes to sign in and comes back", async () => {
+    expect((await visit("/admin/data", undefined, false)).login).toHaveBeenCalledWith(
+        "/admin/data"
+    );
+});

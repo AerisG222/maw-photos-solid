@@ -1,9 +1,12 @@
-import { Component, For } from "solid-js";
+import { Component, For, useContext } from "solid-js";
 
+import { AuthContext } from "../_contexts/AuthContext";
 import { getAreas } from "../areas";
 
 const ViewReleaseNotes: Component = () => {
     const areas = getAreas();
+    const [auth] = useContext(AuthContext);
+
     return (
         <>
             <h1 class="head1">Help</h1>
@@ -17,6 +20,7 @@ const ViewReleaseNotes: Component = () => {
                     areas.search,
                     areas.stats,
                     areas.about,
+                    ...(auth.accountStatus?.isAdmin ? [areas.admin] : []),
                     areas.settings
                 ].map(area => area.display)}
             >

@@ -8,8 +8,10 @@ import { search } from "./search/_routes";
 import { random } from "./random/_routes";
 import { stats } from "./stats/_routes";
 import { about } from "./about/_routes";
+import { admin } from "./admin/_routes";
 import { settings } from "./settings/_routes";
 import { aboutRoute } from "./about/_routeTree";
+import { adminRoute } from "./admin/_routeTree";
 import { categoriesRoute } from "./categories/_routeTree";
 import { peopleRoute } from "./people/_routeTree";
 import { placesRoute } from "./places/_routeTree";
@@ -44,5 +46,7 @@ export const getAreas = () =>
         random: { display: random, link: linkOptions({ to: randomRoute.to }) },
         stats: { display: stats, link: linkOptions({ to: statsRoute.to }) },
         about: { display: about, link: linkOptions({ to: aboutRoute.to }) },
+        // only for admins - whoever lists the areas leaves it out for everyone else
+        admin: { display: admin, link: linkOptions({ to: adminRoute.to }) },
         settings: { display: settings, link: linkOptions({ to: settingsRoute.to }) }
     }) satisfies Record<string, Area>;

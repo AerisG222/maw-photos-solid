@@ -1,5 +1,6 @@
 import { categoryRouteTree } from "../category/_routeTree";
 import { authRouteTree } from "../auth/_routeTree";
+import { adminRouteTree } from "../admin/_routeTree";
 import { aboutRouteTree } from "../about/_routeTree";
 import { settingsRouteTree } from "../settings/_routeTree";
 import { searchRouteTree } from "../search/_routeTree";
@@ -31,6 +32,7 @@ import { rootRoute } from "./rootRoute";
 export const routeTree = rootRoute.addChildren([
     authRouteTree,
     aboutRouteTree,
+    adminRouteTree,
     settingsRouteTree,
     searchRouteTree,
     statsRouteTree,

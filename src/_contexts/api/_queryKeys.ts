@@ -37,7 +37,9 @@ export const queryKeys = {
     },
     stats: {
         all: () => ["stats"] as const,
-        year: (year: number) => ["stats", year] as const
+        year: (year: number) => ["stats", year] as const,
+        // the state of the data - an admin's question only
+        admin: () => ["stats", "admin"] as const
     },
     categories: {
         all: () => ["categories"] as const,

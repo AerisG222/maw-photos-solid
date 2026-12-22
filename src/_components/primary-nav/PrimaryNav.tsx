@@ -81,6 +81,13 @@ const PrimaryNav: Component = () => {
                 route={areas.about.display}
                 link={areas.about.link}
             />
+            <Show when={authContext.accountStatus?.isAdmin}>
+                <PrimaryNavLink
+                    showTitle={state.navExpanded}
+                    route={areas.admin.display}
+                    link={areas.admin.link}
+                />
+            </Show>
             <PrimaryNavLink
                 showTitle={state.navExpanded}
                 route={areas.settings.display}
