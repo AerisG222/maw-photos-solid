@@ -36,7 +36,11 @@ const MapMediaPreview: Component<Props> = props => {
                 <KobalteDialog.Overlay class="fixed inset-0 z-50 bg-black/80" />
 
                 <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <KobalteDialog.Content class="bg-base-100 rounded-box p-4 elev-overlay flex flex-col max-h-full max-w-full outline-none">
+                    {/* the role is spelled out because Kobalte will not keep it - see Dialog */}
+                    <KobalteDialog.Content
+                        role="dialog"
+                        class="bg-base-100 rounded-box p-4 elev-overlay flex flex-col max-h-full max-w-full outline-none"
+                    >
                         <Show when={props.media}>
                             {media => (
                                 <>

@@ -75,7 +75,11 @@ const service = {
     getMediaList: () => photos,
     mediaWithGps: () => [],
     preferredGpsLocation: () => undefined,
-    getActiveCategory: () => ({ id: CATEGORY }),
+    getActiveCategory: () => ({
+        id: CATEGORY,
+        name: "A Trip",
+        effectiveDate: new Date(2020, 0, 1)
+    }),
     getActiveMedia: () => undefined,
     getEntryLinkByView: () => ({ href: "/" })
 } as unknown as IMapsMediaService;

@@ -36,7 +36,8 @@ import PlaceCard from "../../places/components/PlaceCard";
 const id = (value: string) => value as unknown as Uuid;
 
 const media: Media = {
-    id: id("media-1"),
+    // its own: a favorite clicked in another file on the same worker leaves its heart about to animate
+    id: id("snapshot-media"),
     slug: "a-photo",
     categoryId: id("cat-1"),
     categoryYear: 2019,
@@ -84,7 +85,7 @@ const place: Place = {
     mediaCount: 34,
     ancestorNames: ["A Country", "A State"],
     coverUrl: "/cover.jpg",
-    coverMediaId: id("media-1"),
+    coverMediaId: id("snapshot-media"),
     childCount: 0
 };
 

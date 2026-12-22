@@ -75,7 +75,7 @@ export default defineConfig({
         setupFiles: ["src/_testing/setup.ts"],
         /*
            Files share a worker's modules, which halves a run - except where a
-           file mocks one of the app's own modules. Shared, an earlier file has
+           file mocks a module, the app's or a package's. Shared, an earlier file has
            usually loaded the real one already, the mock never reaches it, and
            the test runs against the real thing: the AuthContext test signed in
            through the real Auth0 client, which never answers in jsdom, and

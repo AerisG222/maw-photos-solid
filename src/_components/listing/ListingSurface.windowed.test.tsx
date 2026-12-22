@@ -75,7 +75,9 @@ afterAll(() => {
 
 afterEach(cleanup);
 
-const settle = () => new Promise(resolve => setTimeout(resolve, 50));
+// measured over a few frames, however long those take on a busy machine
+const rowsDrawn = () =>
+    vi.waitFor(() => expect(screen.queryAllByTestId("tile").length).toBeGreaterThan(0));
 
 describe("a listing on a page", () => {
     test("draws the rows near the screen, and not the rest", async () => {
@@ -91,7 +93,7 @@ describe("a listing on a page", () => {
             </FullscreenProvider>
         ));
 
-        await settle();
+        await rowsDrawn();
 
         const drawn = screen.queryAllByTestId("tile").length;
 
@@ -148,7 +150,7 @@ describe("a listing on a page", () => {
         // the width is read at once, but the margin only comes with the observer
         const before = screen.queryAllByTestId("tile").length;
 
-        await settle();
+        await rowsDrawn();
 
         const after = screen.queryAllByTestId("tile").length;
 

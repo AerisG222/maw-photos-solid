@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@solidjs/testing-li
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { Media } from "../../_models/Media";
+// loaded as it is in the app, where it turns a dialog with no role of its own into an alert - see Dialog.roles.test
+import "../../_components/overlay/ConfirmDialog";
 import BulkEditPreview, { PreviewItem } from "./BulkEditPreview";
 import { ApiProvider, testQueryClient } from "../../_testing/api";
 import { WindowSizeContext } from "../../_contexts/WindowSizeContext";
