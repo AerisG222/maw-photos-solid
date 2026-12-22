@@ -6,6 +6,33 @@ const ViewApplication: Component = () => {
             <h1 class="head1">Release Notes</h1>
 
             <h3 class="head3">
+                <span class="version">v6.3.0</span> : <span class="date">2026-12-22</span>
+            </h3>
+            <p>Fewer surprises when saving, and easier to use from the keyboard:</p>
+            <ul class="list-inside list-disc mb-4">
+                <li>
+                    Show a saved favorite everywhere the photo or category is listed, including
+                    places
+                </li>
+                <li>
+                    Say so when a comment, a location, or the people in a clan could not be saved
+                </li>
+                <li>Log out, and open the account menu, from the keyboard</li>
+                <li>
+                    Name every page in its browser tab, and more of the controls for screen readers
+                </li>
+                <li>Find categories when searching for text with &amp;, #, + or %</li>
+                <li>Save with Enter when setting a photo's location or who can see it</li>
+                <li>
+                    Offer to try again when a map does not load, and stop sign-in from looping on an
+                    error
+                </li>
+                <li>For admins, a new area with the state of the data and the landmark types</li>
+                <li>A number of other fixes, and tighter security settings</li>
+                <li>Update dependencies</li>
+            </ul>
+
+            <h3 class="head3">
                 <span class="version">v6.2.0</span> : <span class="date">2026-12-21</span>
             </h3>
             <p>Landmarks nearby, and easier ways around places:</p>
