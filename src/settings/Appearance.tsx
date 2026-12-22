@@ -24,7 +24,7 @@ const ViewAppearance: Component = () => {
     const [settings, { updateApp }] = useContext(AppSettingsContext);
 
     return (
-        <Layout toolbar={<Toolbar />} title="Appearance">
+        <Layout toolbar={<Toolbar />} title="Appearance" pageTitle="Appearance Settings">
             <PanelContainer>
                 <Panel title="Theme">
                     <RadioGroup

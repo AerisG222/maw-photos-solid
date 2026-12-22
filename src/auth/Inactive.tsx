@@ -1,11 +1,14 @@
 import { Component } from "solid-js";
 
 import BrandHeader from "../_components/brand/BrandHeader";
+import { usePageTitle } from "../_components/layout/usePageTitle";
 
 const Inactive: Component = () => {
+    usePageTitle(() => "Account Pending");
+
     return (
         <>
-            <div class="text-center">
+            <main class="text-center">
                 <BrandHeader />
 
                 <p class="mb-8 max-w-130 mx-auto">
@@ -29,7 +32,7 @@ const Inactive: Component = () => {
                     </a>{" "}
                     to wake them up!
                 </p>
-            </div>
+            </main>
         </>
     );
 };

@@ -83,6 +83,7 @@ const BulkEditGpsCard: Component<Props> = props => {
                     type="text"
                     class={["input input-sm w-300px", getValidationClass(override().lat)]}
                     placeholder="Latitude"
+                    aria-label="Latitude"
                     onPaste={onPaste}
                     value={override().lat ?? ""}
                     onInput={evt =>
@@ -96,6 +97,7 @@ const BulkEditGpsCard: Component<Props> = props => {
                     type="text"
                     class={["input input-sm w-300px", getValidationClass(override().lng)]}
                     placeholder="Longitude"
+                    aria-label="Longitude"
                     onPaste={onPaste}
                     value={override().lng ?? ""}
                     onInput={evt =>

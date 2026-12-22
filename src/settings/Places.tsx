@@ -15,7 +15,7 @@ const ViewPlaces: Component = () => {
     const [listing, { setShowLabels }] = useContext(ListingSettingsContext);
 
     return (
-        <Layout toolbar={<Toolbar />} title="Places">
+        <Layout toolbar={<Toolbar />} title="Places" pageTitle="Places Settings">
             <PanelContainer>
                 <Panel title="Places Page">
                     <Toggle

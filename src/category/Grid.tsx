@@ -3,6 +3,7 @@ import { Component, onSettled, Show, createEffect } from "solid-js";
 import { useCategoryServices } from "./hooks/useCategoryServices";
 import { useCategoryMediaFilters } from "./hooks/useCategoryMediaFilters";
 import { MediaViewGrid } from "../_models/MediaView";
+import { categoryPageTitle } from "../_components/categories/_pageTitle";
 
 import CategoryFilterMenu from "./components/CategoryFilterMenu";
 import EmptyState from "../_components/state/EmptyState";
@@ -30,6 +31,7 @@ const Grid: Component = () => {
         <ViewGrid
             mediaService={mediaService}
             slideshowService={slideshowService}
+            pageTitle={categoryPageTitle(mediaService.getActiveCategory())}
             showBreadcrumbsOnGrid={true}
             showBreadcrumbsOnMedia={false}
             titleActions={<CategoryFilterMenu />}

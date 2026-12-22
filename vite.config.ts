@@ -38,7 +38,36 @@ export default defineConfig({
         }
     },
     build: {
-        target: "esnext"
+        target: "esnext",
+        rolldownOptions: {
+            output: {
+                /*
+                   The libraries every visit starts with, in files of their own.
+                   A release usually changes only the app's code, and a file is
+                   named by its contents, so these stay in the browser's cache
+                   from one release to the next.
+
+                   `$initial` is what keeps this to those: a library only some
+                   pages load - Highcharts - stays with the pages that load it.
+                */
+                codeSplitting: {
+                    groups: [
+                        {
+                            name: "auth0",
+                            test: /[\\/]node_modules[\\/]@auth0[\\/]/,
+                            tags: ["$initial"],
+                            priority: 2
+                        },
+                        {
+                            name: "vendor",
+                            test: /[\\/]node_modules[\\/].*\.[cm]?[jt]sx?$/,
+                            tags: ["$initial"],
+                            priority: 1
+                        }
+                    ]
+                }
+            }
+        }
     },
     test: {
         environment: "jsdom",

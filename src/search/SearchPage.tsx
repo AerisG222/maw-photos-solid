@@ -61,7 +61,10 @@ const SearchPage: Component<Props> = props => {
     const setIsFavorite = favoriteSetter(setIsFavoriteMutation);
 
     return (
-        <Layout toolbar={<Toolbar>{props.toolbar}</Toolbar>}>
+        <Layout
+            toolbar={<Toolbar>{props.toolbar}</Toolbar>}
+            pageTitle={state.activeTerm ? `Search: ${state.activeTerm}` : "Search"}
+        >
             <SearchBar filterMenu={<SearchFilterMenu />} />
 
             {/*

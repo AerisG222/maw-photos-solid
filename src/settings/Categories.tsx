@@ -17,7 +17,7 @@ const ViewCategories: Component = () => {
     const [listing, { setShowLabels }] = useContext(ListingSettingsContext);
 
     return (
-        <Layout toolbar={<Toolbar />} title="Categories">
+        <Layout toolbar={<Toolbar />} title="Categories" pageTitle="Category Settings">
             <PanelContainer>
                 <Panel title="Category Page">
                     <RadioGroup

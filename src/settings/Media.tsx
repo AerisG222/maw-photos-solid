@@ -32,7 +32,7 @@ const ViewMedia: Component = () => {
     const [listing, { updateListing }] = useContext(ListingSettingsContext);
 
     return (
-        <Layout toolbar={<Toolbar />} title="Media">
+        <Layout toolbar={<Toolbar />} title="Media" pageTitle="Media Settings">
             <PanelContainer>
                 <Panel title="Media Page">
                     <RadioGroup

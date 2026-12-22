@@ -36,6 +36,8 @@ interface Props {
     // names the feed when it is not self-evident from the media - a person's
     // photos span categories, so the breadcrumbs alone do not say whose they are
     title?: string;
+    // the name for the browser tab - see Layout
+    pageTitle?: string;
     // the feed's controls, at the far end of the row its name is on
     titleActions?: JSX.Element;
     // a heading that is a component rather than a string - see Layout. The place
@@ -276,6 +278,7 @@ const ViewGrid: Component<Props> = props => {
     return (
         <Layout
             title={props.title}
+            pageTitle={props.pageTitle}
             titleActions={props.titleActions}
             header={props.header}
             toolbar={

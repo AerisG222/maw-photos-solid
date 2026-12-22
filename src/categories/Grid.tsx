@@ -30,6 +30,7 @@ const GridView: Component = () => {
            show while the categories are still on their way.
         */
         <Layout
+            pageTitle="Categories"
             toolbar={
                 <Toolbar>
                     <GridToolbar />

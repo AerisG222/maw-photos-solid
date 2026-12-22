@@ -19,7 +19,7 @@ import Toolbar from "./components/Toolbar";
 */
 const ViewShortcuts: Component = () => {
     return (
-        <Layout toolbar={<Toolbar />} title="Shortcuts">
+        <Layout toolbar={<Toolbar />} title="Shortcuts" pageTitle="Shortcut Settings">
             <PanelContainer>
                 <For each={shortcutReference}>
                     {group => (

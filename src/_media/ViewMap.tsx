@@ -25,6 +25,7 @@ import { Uuid } from "../_models/Uuid";
 import MediaToolbar from "./MediaToolbar";
 import Toolbar from "./Toolbar";
 import Inspector from "../_components/inspector/Inspector";
+import { categoryPageTitle } from "../_components/categories/_pageTitle";
 import Layout from "../_components/layout/Layout";
 import EmptyState from "../_components/state/EmptyState";
 import ErrorMessage from "../_components/error/ErrorMessage";
@@ -758,6 +759,7 @@ const ViewMap: Component<Props> = props => {
     return (
         <Layout
             xPad={false}
+            pageTitle={categoryPageTitle(props.mediaService.getActiveCategory())}
             toolbar={
                 <Toolbar
                     mediaService={props.mediaService}

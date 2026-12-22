@@ -18,7 +18,7 @@ const ViewSearch: Component = () => {
     const [listing, { setShowLabels }] = useContext(ListingSettingsContext);
 
     return (
-        <Layout toolbar={<Toolbar />} title="Search">
+        <Layout toolbar={<Toolbar />} title="Search" pageTitle="Search Settings">
             <PanelContainer>
                 <Panel title="Search Page">
                     <RadioGroup

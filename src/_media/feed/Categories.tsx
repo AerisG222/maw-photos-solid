@@ -60,6 +60,7 @@ const Categories: Component = () => {
         <Layout
             // see the note in the media listing: a place names itself in its chain
             title={feed.isPlace() ? undefined : feed.subjectName()}
+            pageTitle={feed.subjectName()}
             titleActions={filterMenu()}
             header={
                 <Show when={feed.isPlace()}>

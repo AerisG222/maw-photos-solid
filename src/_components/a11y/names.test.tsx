@@ -9,6 +9,8 @@ import { MediaBreakpointProvider } from "../../_contexts/MediaBreakpointContext"
 import { RouteDisplay } from "../../_models/RouteDisplay";
 
 import IconButton from "../icon/IconButton";
+import PrimaryNavCollapseButton from "../primary-nav/PrimaryNavCollapseButton";
+import ToolbarCollapseButton from "../toolbar/ToolbarCollapseButton";
 import ToolbarButton from "../toolbar/ToolbarButton";
 import ToolbarLink from "../toolbar/ToolbarLink";
 
@@ -158,5 +160,18 @@ describe("icon-only controls", () => {
         frame(() => <IconButton label="Add to favorites" onClick={() => undefined} />);
 
         expect(screen.getByRole("button")).toHaveAttribute("title", "Add to favorites");
+    });
+
+    // the tooltip only describes a control, and an arrow was all these had to be named by
+    test("the buttons that collapse the navigation and the toolbar are named", () => {
+        frame(() => (
+            <>
+                <PrimaryNavCollapseButton />
+                <ToolbarCollapseButton />
+            </>
+        ));
+
+        expect(screen.getByRole("button", { name: "Expand/Collapse Nav" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Expand/Collapse Toolbar" })).toBeInTheDocument();
     });
 });

@@ -189,7 +189,10 @@ const Browse: Component = () => {
     };
 
     return (
-        <Layout toolbar={<Toolbar placeId={placeId()} />}>
+        <Layout
+            toolbar={<Toolbar placeId={placeId()} />}
+            pageTitle={placeId() ? place.data?.name : "Places"}
+        >
             {/*
                 Only at the root, where there is no chain to name the screen. Below
                 it the strip says where you are, and a heading repeating "Places"

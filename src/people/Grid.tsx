@@ -227,7 +227,7 @@ const GridView: Component = () => {
            categories grid: it owns the backdrop and toolbar, and both are driven
            by settings alone, so they are safe to show while the list is in flight.
         */
-        <Layout toolbar={<Toolbar />}>
+        <Layout toolbar={<Toolbar />} pageTitle="People">
             <PageHeader
                 title="People"
                 actions={

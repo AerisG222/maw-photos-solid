@@ -126,6 +126,7 @@ const ViewCombined: Component = () => {
 
     return (
         <Layout
+            pageTitle="Stats"
             toolbar={
                 <Toolbar
                     search={search()}

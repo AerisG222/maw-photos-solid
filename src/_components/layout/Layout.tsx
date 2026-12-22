@@ -6,6 +6,7 @@ import { ScrollContainerProvider } from "./ScrollContainerContext";
 import { createScrollRestoration } from "./_scrollRestore";
 import PageHeader from "./PageHeader";
 import StickyHeader from "./StickyHeader";
+import { usePageTitle } from "./usePageTitle";
 
 interface Props {
     xPad?: boolean;
@@ -14,6 +15,8 @@ interface Props {
     // available space with flex/grid instead of computing pixel offsets.
     fill?: boolean;
     title?: string;
+    // the name of the page for the browser tab, where `title` is missing or says too little there
+    pageTitle?: string;
     // the page's controls, on the row with the title - see PageHeader
     titleActions?: JSX.Element;
     /*
@@ -29,6 +32,8 @@ interface Props {
 
 const Layout: ParentComponent<Props> = props => {
     const merged = merge({ xPad: true }, props);
+
+    usePageTitle(() => props.pageTitle ?? props.title);
 
     const toolbar = children(() => props.toolbar);
     const sidebar = children(() => props.sidebar);
@@ -77,7 +82,8 @@ const Layout: ParentComponent<Props> = props => {
                 </div>
             </Show>
 
-            <div
+            {/* a landmark, so a screen reader can jump past the navigation and the toolbar */}
+            <main
                 ref={setScroller}
                 class={[
                     "stage-backdrop row-start-1 col-span-2 md:row-start-1 md:col-start-2 md:col-span-1",
@@ -109,7 +115,7 @@ const Layout: ParentComponent<Props> = props => {
                         {props.children}
                     </ScrollContainerProvider>
                 </div>
-            </div>
+            </main>
 
             <Show when={!fullscreen.isFullscreen}>
                 <div class="row-start-2 col-start-2 md:row-start-1 md:col-start-3 flex">

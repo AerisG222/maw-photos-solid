@@ -28,6 +28,7 @@ const PrimaryNavCollapseButton: Component = () => {
         <Tooltip
             as="button"
             content="Expand/Collapse Nav"
+            aria-label="Expand/Collapse Nav"
             class="hidden md:block py-1 text-secondary hover:text-secondary-content hover:bg-secondary cursor-pointer transition-colors duration-150 ease-out"
             onClick={toggleNavExpanded}
         >

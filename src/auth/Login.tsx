@@ -3,13 +3,16 @@ import { Component, Show, useContext } from "solid-js";
 import { AuthContext } from "../_contexts/AuthContext";
 
 import BrandHeader from "../_components/brand/BrandHeader";
+import { usePageTitle } from "../_components/layout/usePageTitle";
 
 const Login: Component = () => {
     const [state, { login }] = useContext(AuthContext);
 
+    usePageTitle(() => "Sign In");
+
     return (
         <>
-            <div class="text-center">
+            <main class="text-center">
                 <BrandHeader />
 
                 <p class="mb-4">Welcome to photos.mikeandwan.us!</p>
@@ -30,7 +33,7 @@ const Login: Component = () => {
                     <p>You are already logged in.</p>
                     <p>Please use the navigation on the left to start browsing.</p>
                 </Show>
-            </div>
+            </main>
         </>
     );
 };

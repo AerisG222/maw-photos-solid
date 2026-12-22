@@ -4,6 +4,7 @@ import { Link } from "@tanstack/solid-router";
 import { AuthContext } from "../_contexts/AuthContext";
 
 import BrandHeader from "../_components/brand/BrandHeader";
+import { usePageTitle } from "../_components/layout/usePageTitle";
 import { loginRoute } from "./_routeTree";
 
 const Logout: Component = () => {
@@ -13,9 +14,11 @@ const Logout: Component = () => {
         void logout();
     }
 
+    usePageTitle(() => "Signed Out");
+
     return (
         <>
-            <div class="text-center">
+            <main class="text-center">
                 <BrandHeader />
 
                 <Show when={!authContext.isLoggedIn}>
@@ -29,7 +32,7 @@ const Logout: Component = () => {
                     </Link>
                     .
                 </p>
-            </div>
+            </main>
         </>
     );
 };

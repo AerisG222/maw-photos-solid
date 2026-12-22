@@ -108,6 +108,7 @@ const ViewYear: Component = () => {
 
     return (
         <Layout
+            pageTitle={`${params().year} Stats`}
             toolbar={
                 <Toolbar
                     search={search()}

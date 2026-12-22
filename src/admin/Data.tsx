@@ -7,7 +7,7 @@ import QueryBoundary from "../_components/state/QueryBoundary";
 import Toolbar from "./components/Toolbar";
 
 const Data: Component = () => (
-    <Layout toolbar={<Toolbar />} title="Data">
+    <Layout toolbar={<Toolbar />} title="Data" pageTitle="Data Admin">
         <QueryBoundary errorTitle="Could not load the data summary" skeleton={<Loading />}>
             <DataSummary />
         </QueryBoundary>

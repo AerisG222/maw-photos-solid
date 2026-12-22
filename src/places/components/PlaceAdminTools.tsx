@@ -57,7 +57,7 @@ const triggerClass = {
 
 const itemClass =
     "flex items-center gap-2 px-3 py-2 text-body cursor-pointer rounded-field " +
-    "ui-highlighted:bg-secondary ui-highlighted:text-secondary-content outline-none";
+    "data-highlighted:bg-secondary data-highlighted:text-secondary-content outline-none";
 
 interface MenuProps {
     place: Place | undefined;

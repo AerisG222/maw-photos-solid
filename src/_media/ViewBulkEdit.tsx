@@ -42,6 +42,7 @@ import { RestrictedMedia } from "../_models/RestrictedMedia";
 import { AdminRole, excludesAdmin } from "./access/_restriction";
 
 import Toolbar from "./Toolbar";
+import { categoryPageTitle } from "../_components/categories/_pageTitle";
 import Layout from "../_components/layout/Layout";
 import StickyCategoryHeader from "../_components/categories/StickyCategoryHeader";
 import BulkEditSidebar from "./bulk-edit/BulkEditSidebar";
@@ -621,6 +622,7 @@ const ViewBulkEdit: Component<Props> = props => {
         // admins only - the route refuses anybody else before this exists, see category/_routeTree.tsx
         <Show when={docked()}>
             <Layout
+                pageTitle={categoryPageTitle(props.mediaService.getActiveCategory())}
                 toolbar={
                     <Toolbar
                         mediaService={props.mediaService}
@@ -724,6 +726,7 @@ const ViewBulkEdit: Component<Props> = props => {
                                         <input
                                             type="checkbox"
                                             class="checkbox checkbox-sm my-1"
+                                            aria-label={`Select ${m.slug}`}
                                             checked={isSelected(m.id)}
                                             /*
                                                The click decides the state, as a click on the photo

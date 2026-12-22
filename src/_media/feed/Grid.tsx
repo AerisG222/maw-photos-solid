@@ -86,6 +86,7 @@ const Grid: Component = () => {
                        chain and keeps the title.
                     */
                 title={isPlace() ? undefined : subjectName()}
+                pageTitle={subjectName()}
                 titleActions={filterMenu()}
                 header={
                     <Show when={isPlace()}>

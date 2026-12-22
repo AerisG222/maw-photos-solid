@@ -7,7 +7,7 @@ import BrandHeader from "../_components/brand/BrandHeader";
 
 const AboutLayout: Component = () => {
     return (
-        <Layout toolbar={<Toolbar />}>
+        <Layout toolbar={<Toolbar />} pageTitle="About">
             <BrandHeader showVersion />
 
             {/* prose: the page runs the full width, but a line of text should not */}

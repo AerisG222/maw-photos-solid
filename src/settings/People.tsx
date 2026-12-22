@@ -18,7 +18,7 @@ const ViewPeople: Component = () => {
     const [listing, { setShowLabels, updateListing }] = useContext(ListingSettingsContext);
 
     return (
-        <Layout toolbar={<Toolbar />} title="People">
+        <Layout toolbar={<Toolbar />} title="People" pageTitle="People Settings">
             <PanelContainer>
                 <Panel title="People Page">
                     <RadioGroup

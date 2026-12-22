@@ -29,6 +29,7 @@ const ToolbarCollapseButton: Component = () => {
         <Tooltip
             as="button"
             content="Expand/Collapse Toolbar"
+            aria-label="Expand/Collapse Toolbar"
             class="hidden md:block py-1 text-secondary hover:text-secondary-content hover:bg-secondary cursor-pointer transition-colors duration-150 ease-out"
             onClick={toggleToolbarLabels}
         >
