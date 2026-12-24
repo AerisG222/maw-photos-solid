@@ -15,9 +15,16 @@ export const adminLandmarks: RouteDisplay = {
     tooltip: "Landmark Types"
 };
 
+// categories whose overrides may have reached photos they were not meant for
+export const adminGpsOverrides: RouteDisplay = {
+    icon: "icon-[ic--round-wrong-location]",
+    name: "GPS",
+    tooltip: "GPS Overrides to Review"
+};
+
 export const admin: RouteDisplay = {
     icon: "icon-[ic--round-admin-panel-settings]",
     name: "Admin",
     helpText:
-        "Look after the site as a whole: how much data there is, and how far the background jobs have got with it, and which kinds of landmark are named near a photo. Only administrators see this area."
+        "Look after the site as a whole: how much data there is, and how far the background jobs have got with it, which kinds of landmark are named near a photo, and which GPS overrides may have been a mistake. Only administrators see this area."
 };

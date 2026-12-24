@@ -62,6 +62,8 @@ const sidebar = ({
                     selectedNotShownCount={selectedNotShownCount}
                     filter={filter}
                     onFilterChange={() => undefined}
+                    isGrouped={false}
+                    onGroupedChange={() => undefined}
                     hiddenCount={hiddenCount}
                     onSelectAll={() => undefined}
                     onDeselectAll={() => undefined}

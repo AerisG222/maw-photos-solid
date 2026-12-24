@@ -18,6 +18,8 @@ interface Props {
     selectedNotShownCount: number;
     filter: BulkEditFilter;
     onFilterChange: (filter: BulkEditFilter) => void;
+    isGrouped: boolean;
+    onGroupedChange: (isGrouped: boolean) => void;
     hiddenCount: number;
     onSelectAll: () => void;
     onDeselectAll: () => void;
@@ -67,6 +69,8 @@ const BulkEditSidebar: Component<Props> = props => {
                     hasNextMissingGps={props.hasNextMissingGps}
                     filter={props.filter}
                     onFilterChange={props.onFilterChange}
+                    isGrouped={props.isGrouped}
+                    onGroupedChange={props.onGroupedChange}
                     hiddenCount={props.hiddenCount}
                 />
             )

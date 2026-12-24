@@ -9,22 +9,28 @@ import { photos } from "./SelectionScope";
 /*
    One choice rather than a checkbox per filter: "without gps" and "with an
    override" cannot both hold for the same photo, so offering them together
-   only ever offers an empty grid. Restricted photos join them as a choice of
+   only ever offers an empty grid. Overrides replacing an original are the ones
+   that can be cleared without leaving a photo with no location at all. Restricted photos join them as a choice of
    their own - each filter here is the set of photos one card works on, and the
    restricted ones include photos the gps filters cannot see at all.
 */
-export type BulkEditFilter = "all" | "withoutGps" | "withOverride" | "restricted";
+export type BulkEditFilter =
+    "all" | "withoutGps" | "withOverride" | "movedByOverride" | "restricted";
 
 const filters: KeyValuePair<BulkEditFilter>[] = [
     { id: "all", name: "All Photos" },
     { id: "withoutGps", name: "Photos without GPS Data" },
     { id: "withOverride", name: "Photos with a GPS Override" },
+    { id: "movedByOverride", name: "Overrides Replacing an Original" },
     { id: "restricted", name: "Restricted Photos" }
 ];
 
 interface Props {
     filter: BulkEditFilter;
     onFilterChange: (filter: BulkEditFilter) => void;
+    // photos sharing an override kept together, under a header - see _overrideGroups
+    isGrouped: boolean;
+    onGroupedChange: (isGrouped: boolean) => void;
     // restricted photos in this category that the admin cannot see themselves
     hiddenCount: number;
     onSelectAll: () => void;
@@ -63,6 +69,16 @@ const BulkEditFilterCard: Component<Props> = props => {
                     onChange={props.onFilterChange}
                 />
             </div>
+
+            <label class="label cursor-pointer gap-2 mt-3">
+                <input
+                    type="checkbox"
+                    class="checkbox checkbox-sm"
+                    checked={props.isGrouped}
+                    onChange={evt => props.onGroupedChange(evt.currentTarget.checked)}
+                />
+                <span class="label-text">Group by Shared Override</span>
+            </label>
 
             {/* otherwise nothing on screen says they exist */}
             <Show when={props.hiddenCount > 0 && props.filter !== "restricted"}>

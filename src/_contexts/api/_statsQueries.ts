@@ -6,6 +6,7 @@ import { GetToken } from "./_configQueries";
 import { YearStat } from "../../_models/YearStat";
 import { CategoryStat } from "../../_models/CategoryStat";
 import { AdminSummary } from "../../_models/AdminSummary";
+import { GpsOverrideReview } from "../../_models/GpsOverrideReview";
 
 /*
    The query definitions for statistics: key, fetch and freshness together, shared
@@ -26,6 +27,11 @@ export const fetchStatsForYear = async (getToken: GetToken, year: number) =>
 export const fetchAdminSummary = async (getToken: GetToken) =>
     runWithAccessToken(getToken, accessToken => queryApi<AdminSummary>(accessToken, "stats/admin"));
 
+export const fetchGpsOverrideReview = async (getToken: GetToken) =>
+    runWithAccessToken(getToken, accessToken =>
+        queryApi<GpsOverrideReview[]>(accessToken, "stats/gps-overrides")
+    );
+
 export const statsByYearQueryOptions = (getToken: GetToken) =>
     queryOptions({
         queryKey: queryKeys.stats.all(),
@@ -45,5 +51,13 @@ export const adminSummaryQueryOptions = (getToken: GetToken) =>
     queryOptions({
         queryKey: queryKeys.stats.admin(),
         queryFn: () => fetchAdminSummary(getToken),
+        staleTime: 30 * 1000
+    });
+
+// short-lived too: it is worked down a category at a time
+export const gpsOverrideReviewQueryOptions = (getToken: GetToken) =>
+    queryOptions({
+        queryKey: queryKeys.stats.gpsOverrides(),
+        queryFn: () => fetchGpsOverrideReview(getToken),
         staleTime: 30 * 1000
     });

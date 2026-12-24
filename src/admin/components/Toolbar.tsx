@@ -1,8 +1,8 @@
 import { Component } from "solid-js";
 import { linkOptions } from "@tanstack/solid-router";
 
-import { adminData, adminLandmarks } from "../_routes";
-import { adminDataRoute, adminLandmarksRoute } from "../_routeTree";
+import { adminData, adminGpsOverrides, adminLandmarks } from "../_routes";
+import { adminDataRoute, adminGpsOverridesRoute, adminLandmarksRoute } from "../_routeTree";
 
 import NavGroup from "../../_components/toolbar/NavGroup";
 import ToolbarLayout from "../../_components/toolbar/ToolbarLayout";
@@ -14,7 +14,11 @@ const Toolbar: Component = () => (
             <NavGroup
                 entries={[
                     { route: adminData, link: linkOptions({ to: adminDataRoute.to }) },
-                    { route: adminLandmarks, link: linkOptions({ to: adminLandmarksRoute.to }) }
+                    { route: adminLandmarks, link: linkOptions({ to: adminLandmarksRoute.to }) },
+                    {
+                        route: adminGpsOverrides,
+                        link: linkOptions({ to: adminGpsOverridesRoute.to })
+                    }
                 ]}
             />
         }

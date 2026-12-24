@@ -7,7 +7,6 @@ import {
     createProjection,
     createSignal,
     createStore,
-    onCleanup,
     onFlush
 } from "solid-js";
 import { useGoTo } from "./services/_navigation";
@@ -18,7 +17,7 @@ import { ThumbnailSizeDefault, getThumbnailSize } from "../_models/ThumbnailSize
 import { MediaViewGrid } from "../_models/MediaView";
 import { Uuid } from "../_models/Uuid";
 import { getMediaTeaserUrl } from "../_models/utils/MediaUtils";
-import { copyGps } from "../_models/utils/GpsUtils";
+import { MediaWithGps } from "./models/MediaWithGps";
 import { IMapsMediaService } from "./services/IMapsMediaService";
 import { afterSuccess } from "../_contexts/api/afterSuccess";
 import {
@@ -53,7 +52,11 @@ import IconButton from "../_components/icon/IconButton";
 import QueryBoundary from "../_components/state/QueryBoundary";
 import SkeletonGrid from "../_components/loading/SkeletonGrid";
 import BulkEditPreview from "./bulk-edit/BulkEditPreview";
+import GpsBadges from "./bulk-edit/GpsBadges";
+import OverrideGroupHeader from "./bulk-edit/OverrideGroupHeader";
 import { findMissingGps } from "./bulk-edit/_missingGps";
+import { movedMeters } from "./bulk-edit/_movedGps";
+import { groupByOverride } from "./bulk-edit/_overrideGroups";
 import { usePanelShape } from "../_components/overlay/SidePanel";
 
 /*
@@ -124,6 +127,7 @@ const ViewBulkEdit: Component<Props> = props => {
     const [selection, setSelection] = createStore<Record<string, true>>({});
     const isSelected = (id: Uuid) => selection[id] === true;
     const [filter, setFilter] = createSignal<BulkEditFilter>("all");
+    const [isGrouped, setIsGrouped] = createSignal(false);
     const [isConfirmingClear, setIsConfirmingClear] = createSignal(false);
     // the roles waiting on an answer to "hide these from admins?"
     const [pendingLockoutRoles, setPendingLockoutRoles] = createSignal<string[]>();
@@ -517,7 +521,7 @@ const ViewBulkEdit: Component<Props> = props => {
        there to have its restriction changed; the gps filters know nothing of
        it, and a select-all for a gps edit should not reach it.
     */
-    const mediaToShow = createMemo(() => {
+    const filteredMedia = createMemo(() => {
         const current = filter();
 
         if (current === "restricted") {
@@ -540,10 +544,34 @@ const ViewBulkEdit: Component<Props> = props => {
             return visible.filter(m => !ids.has(m.id));
         }
 
-        const ids = new Set(withGps.filter(x => x.gps.override).map(x => x.media.id));
+        const matches =
+            current === "movedByOverride"
+                ? (x: MediaWithGps) => movedMeters(x.gps) !== undefined
+                : (x: MediaWithGps) => !!x.gps.override;
+        const ids = new Set(withGps.filter(matches).map(x => x.media.id));
 
         return visible.filter(m => ids.has(m.id));
     });
+
+    // where each photo's location comes from, for the grouping and the pins that show and copy it
+    const gpsDetailById = createMemo(
+        () => new Map(props.mediaService.mediaWithGps().map(x => [x.media.id, x.gps] as const))
+    );
+
+    const groups = createMemo(() =>
+        isGrouped() ? groupByOverride(filteredMedia(), id => gpsDetailById().get(id)) : []
+    );
+
+    /*
+       In the order they are on screen, groups included: a shift-click range, the
+       preview and the Missing GPS steps all go by it.
+    */
+    const mediaToShow = createMemo(() =>
+        isGrouped() ? groups().flatMap(g => g.items) : filteredMedia()
+    );
+
+    // the group each photo is the first of, to put its header above
+    const groupByFirstId = createMemo(() => new Map(groups().map(g => [g.items[0]!.id, g])));
 
     /*
        What the preview steps through: the photos on screen, in their order,
@@ -560,50 +588,6 @@ const ViewBulkEdit: Component<Props> = props => {
         const index = id ? previewItems().findIndex(item => item.media.id === id) : -1;
 
         return index === -1 ? undefined : index;
-    };
-
-    // each photo's location to copy - the override where there is one, else what the file recorded
-    const gpsById = createMemo(
-        () =>
-            new Map(
-                props.mediaService
-                    .mediaWithGps()
-                    .map(x => [x.media.id, props.mediaService.preferredGpsLocation(x)] as const)
-            )
-    );
-
-    // the photo whose location was last copied, and whether it took - shown on its button for a moment
-    const [copyResult, setCopyResult] = createSignal<{ id: Uuid; copied: boolean }>();
-    let copyResultTimer: ReturnType<typeof setTimeout> | undefined;
-
-    onCleanup(() => clearTimeout(copyResultTimer));
-
-    const copyLocation = async (id: Uuid, gps: GpsCoordinate) => {
-        const copied = await copyGps(gps);
-
-        setCopyResult({ id, copied });
-        clearTimeout(copyResultTimer);
-        copyResultTimer = setTimeout(() => setCopyResult(undefined), 1500);
-    };
-
-    const copyLabel = (id: Uuid) => {
-        const result = copyResult();
-
-        if (result?.id !== id) {
-            return "Copy Location";
-        }
-
-        return result.copied ? "Copied" : "Copy Failed";
-    };
-
-    const copyIcon = (id: Uuid) => {
-        const result = copyResult();
-
-        if (result?.id !== id) {
-            return "icon-[ic--round-content-copy]";
-        }
-
-        return result.copied ? "icon-[ic--round-check]" : "icon-[ic--round-error-outline]";
     };
 
     const describeRestriction = (id: Uuid) => {
@@ -648,6 +632,8 @@ const ViewBulkEdit: Component<Props> = props => {
                         selectedNotShownCount={selectedNotShownCount()}
                         filter={filter()}
                         onFilterChange={onFilterChange}
+                        isGrouped={isGrouped()}
+                        onGroupedChange={setIsGrouped}
                         hiddenCount={hiddenCount()}
                         /*
                            Read where the access cards draw them, under their
@@ -691,44 +677,55 @@ const ViewBulkEdit: Component<Props> = props => {
                     <div ref={grid} class="listing-flow mb-4">
                         <For each={mediaToShow()}>
                             {m => (
-                                <div
-                                    data-media-id={m.id}
-                                    aria-current={isMarked(m.id) ? "true" : undefined}
-                                    // clear of the sticky header when a Missing GPS step scrolls up to it
-                                    class={[
-                                        "border-1 cursor-pointer text-center rounded-sm scroll-mt-10",
-                                        {
-                                            // where a Missing GPS button stepped to - dashed, unlike a selection; a problem's outline wins
-                                            "outline-2 outline-dashed outline-offset-2 outline-info":
-                                                isMarked(m.id) && !messagesByMedia().has(m.id),
-                                            /*
+                                <>
+                                    <Show when={groupByFirstId().get(m.id)}>
+                                        {group => (
+                                            <OverrideGroupHeader
+                                                group={group()}
+                                                onSelect={ids => selectIds(ids, true)}
+                                            />
+                                        )}
+                                    </Show>
+                                    <div
+                                        data-media-id={m.id}
+                                        aria-current={isMarked(m.id) ? "true" : undefined}
+                                        // clear of the sticky header when a Missing GPS step scrolls up to it
+                                        class={[
+                                            "border-1 cursor-pointer text-center rounded-sm scroll-mt-10",
+                                            {
+                                                // where a Missing GPS button stepped to - dashed, unlike a selection; a problem's outline wins
+                                                "outline-2 outline-dashed outline-offset-2 outline-info":
+                                                    isMarked(m.id) && !messagesByMedia().has(m.id),
+                                                /*
                                            Short of the selected border on hover. Full
                                            strength was the same color, so a photo just
                                            deselected - still under the pointer - looked
                                            as chosen as before until the pointer left.
                                         */
-                                            "border-primary/40 hover:border-primary/70":
-                                                !isSelected(m.id) && !messagesByMedia().has(m.id),
-                                            // chosen: what the next edit will change
-                                            "border-primary ring-1 ring-primary":
-                                                isSelected(m.id) && !messagesByMedia().has(m.id),
-                                            "bg-primary/15": isSelected(m.id),
-                                            "border-error outline-2 outline-error":
-                                                messagesByMedia().has(m.id)
-                                        }
-                                    ]}
-                                    title={describeProblems(m.id) ?? describeRestriction(m.id)}
-                                    // keep a shift-click from also selecting text across the grid
-                                    onMouseDown={evt => evt.shiftKey && evt.preventDefault()}
-                                    onClick={evt => onItemClick(m.id, evt)}
-                                >
-                                    <div class="flex items-center justify-center gap-1">
-                                        <input
-                                            type="checkbox"
-                                            class="checkbox checkbox-sm my-1"
-                                            aria-label={`Select ${m.slug}`}
-                                            checked={isSelected(m.id)}
-                                            /*
+                                                "border-primary/40 hover:border-primary/70":
+                                                    !isSelected(m.id) &&
+                                                    !messagesByMedia().has(m.id),
+                                                // chosen: what the next edit will change
+                                                "border-primary ring-1 ring-primary":
+                                                    isSelected(m.id) &&
+                                                    !messagesByMedia().has(m.id),
+                                                "bg-primary/15": isSelected(m.id),
+                                                "border-error outline-2 outline-error":
+                                                    messagesByMedia().has(m.id)
+                                            }
+                                        ]}
+                                        title={describeProblems(m.id) ?? describeRestriction(m.id)}
+                                        // keep a shift-click from also selecting text across the grid
+                                        onMouseDown={evt => evt.shiftKey && evt.preventDefault()}
+                                        onClick={evt => onItemClick(m.id, evt)}
+                                    >
+                                        <div class="flex items-center justify-center gap-1">
+                                            <input
+                                                type="checkbox"
+                                                class="checkbox checkbox-sm my-1"
+                                                aria-label={`Select ${m.slug}`}
+                                                checked={isSelected(m.id)}
+                                                /*
                                                The click decides the state, as a click on the photo
                                                around it does, and the box is then set to that - left
                                                to itself it would flip even when a shift-click range
@@ -742,73 +739,68 @@ const ViewBulkEdit: Component<Props> = props => {
                                                tick for a photo no longer selected. Not cancelled,
                                                the box keeps what it is set to here.
                                             */
-                                            onClick={evt => {
-                                                evt.stopPropagation();
-                                                evt.currentTarget.checked = onItemClick(m.id, evt);
-                                            }}
-                                        />
-                                        <Show when={describeRestriction(m.id)}>
-                                            {description => (
-                                                <>
-                                                    <Icon classes="icon-[ic--round-lock] text-warning" />
-                                                    <span class="sr-only">{description()}</span>
-                                                </>
-                                            )}
-                                        </Show>
-                                    </div>
-                                    <Show
-                                        when={m.imageUrl && m.media}
-                                        fallback={
-                                            <div
-                                                class="flex flex-col items-center justify-center gap-1 rounded-b-sm bg-base-200 text-base-content/60 text-xs px-1"
-                                                style={{
-                                                    width: `${getThumbnailSize(ThumbnailSizeDefault).width}px`,
-                                                    height: `${getThumbnailSize(ThumbnailSizeDefault).height}px`
+                                                onClick={evt => {
+                                                    evt.stopPropagation();
+                                                    evt.currentTarget.checked = onItemClick(
+                                                        m.id,
+                                                        evt
+                                                    );
                                                 }}
-                                            >
-                                                <Icon classes="icon-[ic--round-visibility-off] text-2xl" />
-                                                <span class="truncate max-w-full">{m.slug}</span>
-                                                <span>Hidden from you</span>
-                                            </div>
-                                        }
-                                    >
-                                        {/* preview shows on hover, or when tabbed to; copy always shows, marking a photo with a location */}
-                                        <div class="relative group">
-                                            <img
-                                                src={m.imageUrl}
-                                                /* the checkbox beside it carries the meaning */
-                                                alt=""
-                                                class="rounded-b-sm"
-                                                width={getThumbnailSize(ThumbnailSizeDefault).width}
-                                                height={
-                                                    getThumbnailSize(ThumbnailSizeDefault).height
-                                                }
                                             />
-                                            <Show when={gpsById().get(m.id)}>
-                                                {gps => (
-                                                    <IconButton
-                                                        label={copyLabel(m.id)}
-                                                        buttonClasses="btn-sm absolute bottom-1 left-1 bg-base-100/80"
-                                                        onClick={() =>
-                                                            void copyLocation(m.id, gps())
-                                                        }
-                                                    >
-                                                        <Icon
-                                                            classes={`${copyIcon(m.id)} text-base`}
-                                                        />
-                                                    </IconButton>
+                                            <GpsBadges gps={gpsDetailById().get(m.id)} />
+                                            <Show when={describeRestriction(m.id)}>
+                                                {description => (
+                                                    <>
+                                                        <Icon classes="icon-[ic--round-lock] text-warning" />
+                                                        <span class="sr-only">{description()}</span>
+                                                    </>
                                                 )}
                                             </Show>
-                                            <IconButton
-                                                label="Preview"
-                                                buttonClasses="btn-sm absolute bottom-1 right-1 bg-base-100/80 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-                                                onClick={() => setPreviewId(m.id)}
-                                            >
-                                                <Icon classes="icon-[ic--round-zoom-in] text-lg" />
-                                            </IconButton>
                                         </div>
-                                    </Show>
-                                </div>
+                                        <Show
+                                            when={m.imageUrl && m.media}
+                                            fallback={
+                                                <div
+                                                    class="flex flex-col items-center justify-center gap-1 rounded-b-sm bg-base-200 text-base-content/60 text-xs px-1"
+                                                    style={{
+                                                        width: `${getThumbnailSize(ThumbnailSizeDefault).width}px`,
+                                                        height: `${getThumbnailSize(ThumbnailSizeDefault).height}px`
+                                                    }}
+                                                >
+                                                    <Icon classes="icon-[ic--round-visibility-off] text-2xl" />
+                                                    <span class="truncate max-w-full">
+                                                        {m.slug}
+                                                    </span>
+                                                    <span>Hidden from you</span>
+                                                </div>
+                                            }
+                                        >
+                                            {/* preview shows on hover, or when tabbed to */}
+                                            <div class="relative group">
+                                                <img
+                                                    src={m.imageUrl}
+                                                    /* the checkbox beside it carries the meaning */
+                                                    alt=""
+                                                    class="rounded-b-sm"
+                                                    width={
+                                                        getThumbnailSize(ThumbnailSizeDefault).width
+                                                    }
+                                                    height={
+                                                        getThumbnailSize(ThumbnailSizeDefault)
+                                                            .height
+                                                    }
+                                                />
+                                                <IconButton
+                                                    label="Preview"
+                                                    buttonClasses="btn-sm absolute bottom-1 right-1 bg-base-100/80 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                                                    onClick={() => setPreviewId(m.id)}
+                                                >
+                                                    <Icon classes="icon-[ic--round-zoom-in] text-lg" />
+                                                </IconButton>
+                                            </div>
+                                        </Show>
+                                    </div>
+                                </>
                             )}
                         </For>
                     </div>

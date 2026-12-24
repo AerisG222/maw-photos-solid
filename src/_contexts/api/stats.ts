@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/solid-query";
 import { AuthContext } from "../AuthContext";
 import {
     adminSummaryQueryOptions,
+    gpsOverrideReviewQueryOptions,
     statsByYearQueryOptions,
     statsForYearQueryOptions
 } from "./_statsQueries";
@@ -37,4 +38,11 @@ export const useAdminSummary = () => {
     const [, { getToken }] = useContext(AuthContext);
 
     return useQuery(() => adminSummaryQueryOptions(getToken));
+};
+
+// the categories whose GPS overrides want checking; refused to anyone but an admin
+export const useGpsOverrideReview = () => {
+    const [, { getToken }] = useContext(AuthContext);
+
+    return useQuery(() => gpsOverrideReviewQueryOptions(getToken));
 };

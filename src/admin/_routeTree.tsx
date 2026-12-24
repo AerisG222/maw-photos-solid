@@ -1,6 +1,9 @@
 import { createRoute, lazyRouteComponent, redirect } from "@tanstack/solid-router";
 
-import { adminSummaryQueryOptions } from "../_contexts/api/_statsQueries";
+import {
+    adminSummaryQueryOptions,
+    gpsOverrideReviewQueryOptions
+} from "../_contexts/api/_statsQueries";
 import { requireAdmin } from "../_router/guards";
 import { prefetch } from "../_router/prefetch";
 import { rootRoute } from "../_router/rootRoute";
@@ -42,8 +45,19 @@ export const adminLandmarksRoute = createRoute({
     component: lazyRouteComponent(() => import("./Landmarks"))
 });
 
+export const adminGpsOverridesRoute = createRoute({
+    getParentRoute: () => adminRoute,
+    path: "gps-overrides",
+    loader: ({ context }) =>
+        prefetch(context, (queryClient, getToken) =>
+            queryClient.prefetchQuery(gpsOverrideReviewQueryOptions(getToken))
+        ),
+    component: lazyRouteComponent(() => import("./GpsOverrides"))
+});
+
 export const adminRouteTree = adminRoute.addChildren([
     adminIndexRoute,
     adminDataRoute,
-    adminLandmarksRoute
+    adminLandmarksRoute,
+    adminGpsOverridesRoute
 ]);

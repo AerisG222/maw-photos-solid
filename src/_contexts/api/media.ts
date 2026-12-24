@@ -280,8 +280,8 @@ export const useMediaFavorite = () => {
     return useMutation(() => options);
 };
 
-// a moved photo moves the place its category views show it in, and the places
-// and landmarks its Where card names
+// a moved photo moves the place its category views show it in, the places and
+// landmarks its Where card names, and the review of overrides it may have been in
 const refetchMovedMedia = (queryClient: QueryClient, mediaId?: Uuid) => {
     if (mediaId) {
         refetch(queryClient, queryKeys.media.gps(mediaId));
@@ -292,6 +292,7 @@ const refetchMovedMedia = (queryClient: QueryClient, mediaId?: Uuid) => {
     }
 
     refetch(queryClient, queryKeys.categories.all());
+    refetch(queryClient, queryKeys.stats.gpsOverrides());
 };
 
 export const useSetGpsOverride = () =>

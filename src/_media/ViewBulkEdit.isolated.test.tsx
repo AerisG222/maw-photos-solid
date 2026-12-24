@@ -7,6 +7,8 @@ import { WithRouter } from "../_router/testing";
 import { Media } from "../_models/Media";
 import { RestrictedMedia } from "../_models/RestrictedMedia";
 import { Uuid } from "../_models/Uuid";
+import { GpsDetail } from "../_models/GpsDetail";
+import { BulkEditFilter } from "./bulk-edit/BulkEditFilterCard";
 import { IMapsMediaService } from "./services/IMapsMediaService";
 import ViewBulkEdit from "./ViewBulkEdit";
 import { queryKeys } from "../_contexts/api/_queryKeys";
@@ -16,6 +18,8 @@ import { ApiProvider, answering, failure, testQueryClient } from "../_testing/ap
 const sidebar: {
     selectedCount?: number;
     gpsMessage?: string;
+    onFilterChange?: (filter: BulkEditFilter) => void;
+    onGroupedChange?: (isGrouped: boolean) => void;
     onSelectAll?: () => void;
     onDeselectAll?: () => void;
     onSave?: (gps: { latitude: number; longitude: number }) => Promise<void>;
@@ -40,6 +44,10 @@ vi.mock("./bulk-edit/BulkEditSidebar", () => ({
         sidebar.onDeselectAll = () => props.onDeselectAll?.();
         // eslint-disable-next-line solid/reactivity -- as above
         sidebar.onSave = gps => props.onSave!(gps);
+        // eslint-disable-next-line solid/reactivity -- as above
+        sidebar.onFilterChange = filter => props.onFilterChange!(filter);
+        // eslint-disable-next-line solid/reactivity -- as above
+        sidebar.onGroupedChange = isGrouped => props.onGroupedChange!(isGrouped);
 
         return null;
     }
@@ -87,7 +95,10 @@ const service = {
 const tile = (id: string) => document.querySelector<HTMLElement>(`[data-media-id="${id}"]`)!;
 const box = (id: string) => tile(id).querySelector<HTMLInputElement>("input[type=checkbox]")!;
 
-const mount = () => {
+const pin = (id: string, label: string) =>
+    tile(id).querySelector<HTMLElement>(`button[aria-label="${label}"]`);
+
+const mount = (mediaService = service) => {
     client = testQueryClient();
     client.setQueryData(queryKeys.roles.all(), ["admin"]);
     client.setQueryData(queryKeys.categories.roles(CATEGORY), []);
@@ -99,7 +110,7 @@ const mount = () => {
             <WithRouter>
                 <FullscreenProvider>
                     {/* the service is handed its photos directly, so there is nothing to wait for */}
-                    <ViewBulkEdit mediaService={service} awaitLoaded={() => undefined} />
+                    <ViewBulkEdit mediaService={mediaService} awaitLoaded={() => undefined} />
                 </FullscreenProvider>
             </WithRouter>
         </ApiProvider>
@@ -160,6 +171,110 @@ describe("choosing photos to edit", () => {
         flush();
         expect(sidebar.selectedCount).toBe(0);
         expect(box("a").checked).toBe(false);
+    });
+});
+
+describe("where each photo's location comes from", () => {
+    const here = { latitude: 50, longitude: 20 };
+    const aKilometerAway = { latitude: 50.01, longitude: 20 };
+
+    // a was moved, b never knew where it was, c is where its file says
+    const located: Record<string, Omit<GpsDetail, "mediaId">> = {
+        a: { recorded: aKilometerAway, override: here },
+        b: { recorded: undefined, override: here },
+        c: { recorded: here, override: undefined }
+    };
+
+    const locatedService = {
+        ...service,
+        mediaWithGps: () =>
+            photos.map(media => ({ media, gps: { mediaId: media.id, ...located[media.id]! } }))
+    };
+
+    test("each tile says original, override or both, and how far apart", () => {
+        mount(locatedService);
+
+        expect(pin("a", "Copy Original Location")).toBeInTheDocument();
+        expect(pin("a", "Copy GPS Override")).toBeInTheDocument();
+        expect(tile("a")).toHaveTextContent("1.1 km");
+        expect(pin("b", "Copy Original Location")).toBeNull();
+        expect(pin("b", "Copy GPS Override")).toBeInTheDocument();
+        expect(pin("c", "Copy Original Location")).toBeInTheDocument();
+        expect(pin("c", "Copy GPS Override")).toBeNull();
+    });
+
+    test("each pin copies its own location, and leaves the selection alone", async () => {
+        const writeText = vi.fn(() => Promise.resolve());
+        vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+        mount(locatedService);
+
+        fireEvent.click(pin("a", "Copy Original Location")!);
+        expect(writeText).toHaveBeenLastCalledWith("50.01,20");
+        await vi.waitFor(() => expect(pin("a", "Copied")).toBeInTheDocument());
+
+        fireEvent.click(pin("a", "Copy GPS Override")!);
+        expect(writeText).toHaveBeenLastCalledWith("50,20");
+
+        expect(sidebar.selectedCount).toBe(0);
+    });
+
+    test("a copy that is refused says so", async () => {
+        const writeText = () => Promise.reject(new Error("no permission"));
+        vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+        mount(locatedService);
+
+        fireEvent.click(pin("b", "Copy GPS Override")!);
+
+        await vi.waitFor(() => expect(pin("b", "Copy Failed")).toBeInTheDocument());
+    });
+
+    test("grouped, each override has a header that selects the photos it moved far", () => {
+        mount(locatedService);
+        const order = () =>
+            [...document.querySelectorAll<HTMLElement>("[data-media-id]")].map(
+                t => t.dataset.mediaId
+            );
+        const before = tile("a");
+
+        expect(document.querySelector("h2")).toBeNull();
+
+        sidebar.onGroupedChange!(true);
+        flush();
+
+        const headers = [...document.querySelectorAll("h2")].map(h => h.textContent);
+        expect(headers).toEqual(["2 photos at 50.00000, 20.00000", "1 photo without an override"]);
+        expect(order()).toEqual(["a", "b", "c"]);
+        expect(tile("a")).toBe(before);
+
+        const button = (name: string) =>
+            [...document.querySelectorAll("button")].find(b => b.textContent === name)!;
+
+        // b shares the override, but has no original to go back to
+        fireEvent.click(button("Select 1 over 500 m"));
+        expect([box("a"), box("b"), box("c")].map(b => b.checked)).toEqual([true, false, false]);
+
+        fireEvent.click(button("Select Group"));
+        expect([box("a"), box("b"), box("c")].map(b => b.checked)).toEqual([true, true, false]);
+    });
+
+    // so they can all be cleared without taking the only location b has
+    test("the filter finds only the overrides with an original to go back to", () => {
+        mount(locatedService);
+
+        sidebar.onFilterChange!("movedByOverride");
+        flush();
+        sidebar.onSelectAll!();
+        flush();
+
+        expect(tile("a")).toBeInTheDocument();
+        expect(tile("b")).toBeNull();
+        expect(tile("c")).toBeNull();
+        expect(sidebar.selectedCount).toBe(1);
+
+        sidebar.onFilterChange!("withOverride");
+        flush();
+        expect(tile("b")).toBeInTheDocument();
+        expect(tile("c")).toBeNull();
     });
 });
 
