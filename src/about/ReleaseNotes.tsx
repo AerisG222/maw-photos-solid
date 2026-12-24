@@ -6,6 +6,27 @@ const ViewApplication: Component = () => {
             <h1 class="head1">Release Notes</h1>
 
             <h3 class="head3">
+                <span class="version">v6.4.0</span> : <span class="date">2026-12-24</span>
+            </h3>
+            <p>For admins, help finding and clearing GPS overrides set by mistake:</p>
+            <ul class="list-inside list-disc mb-4">
+                <li>
+                    List the categories where an override replaced a photo's original location, and
+                    how far it moved
+                </li>
+                <li>
+                    Mark photos in bulk edit with an original location, an override or both, and
+                    show how far apart they are
+                </li>
+                <li>Copy either location by clicking its pin</li>
+                <li>Show only the overrides that replaced an original location</li>
+                <li>
+                    Group photos that share an override, furthest moved first, and select the ones
+                    from far away
+                </li>
+            </ul>
+
+            <h3 class="head3">
                 <span class="version">v6.3.0</span> : <span class="date">2026-12-22</span>
             </h3>
             <p>Fewer surprises when saving, and easier to use from the keyboard:</p>
