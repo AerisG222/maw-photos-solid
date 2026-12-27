@@ -102,14 +102,7 @@ const Minimap: Component<Props & { theme: ResolvedThemeIdType }> = props => {
 
             map.setCenter(pos);
             marker.position = pos;
-
-            if (el) {
-                el.style.visibility = "visible";
-            }
         } else {
-            if (el) {
-                el.style.visibility = "hidden";
-            }
             marker.position = null;
         }
     };
@@ -127,6 +120,9 @@ const Minimap: Component<Props & { theme: ResolvedThemeIdType }> = props => {
 
     // without the map or without the location, there is nothing to draw
     const failure = () => loadError() ?? (gps.isError ? gps.error : undefined);
+
+    // answered, and there is none - rather than not answered yet
+    const isUnplaced = () => !failure() && !!gps.data && !effectiveGps();
 
     const retry = () => {
         if (loadError()) {
@@ -159,7 +155,13 @@ const Minimap: Component<Props & { theme: ResolvedThemeIdType }> = props => {
                 <ErrorMessage title="Could not load the map" error={failure()} onRetry={retry} />
             </Show>
 
-            <div class={["h-[320px] w-full", { hidden: !!failure() }]} ref={el} />
+            <Show when={isUnplaced()}>
+                <p class="text-sm text-muted">
+                    No location for this {props.activeMedia?.type === "video" ? "video" : "photo"}.
+                </p>
+            </Show>
+
+            <div class={["h-[320px] w-full", { hidden: !!failure() || isUnplaced() }]} ref={el} />
 
             {/* google maps itself, for street view, directions and the rest */}
             <Show when={effectiveGps()}>
