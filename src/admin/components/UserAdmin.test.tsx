@@ -295,3 +295,54 @@ test("asks before taking away a way to sign in", async () => {
         ])
     );
 });
+
+// it opens before the list with them in it has come back
+test("opens somebody just added with the groups they were given", async () => {
+    const users = [user("anna")];
+    const written = servingAccess({
+        users,
+        write: path => {
+            if (path === "access/users") {
+                setTimeout(() => users.push(user("gran", { groupIds: [id("family")] })), 0);
+
+                return id("gran");
+            }
+        }
+    });
+    const answer = globalThis.fetch;
+
+    vi.stubGlobal("fetch", async (...args: Parameters<typeof fetch>) => {
+        if (written.length > 0) {
+            await new Promise(resolve => setTimeout(resolve, 30));
+        }
+
+        return answer(...args);
+    });
+    mount();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Add a user" }));
+
+    let dialog = within(await screen.findByRole("dialog", { name: "Add a User" }));
+
+    fireEvent.input(dialog.getByLabelText("Name"), { target: { value: "gran" } });
+    fireEvent.input(dialog.getByLabelText("Email address"), {
+        target: { value: "g@example.test" }
+    });
+    fireEvent.click(dialog.getByRole("checkbox", { name: "family" }));
+    fireEvent.click(dialog.getByRole("button", { name: "Add" }));
+
+    dialog = within(await screen.findByRole("dialog", { name: "gran" }));
+
+    const family = dialog.getByRole("checkbox", { name: "family" });
+    const save = dialog.getByRole("button", { name: "Save" });
+
+    expect(family).toBeChecked();
+    expect(save).toBeDisabled();
+    fireEvent.click(family);
+    expect(family).not.toBeChecked();
+    expect(save).toBeEnabled();
+    expect(dialog.getByText("Cancel")).toBeInTheDocument();
+    fireEvent.click(family);
+    expect(save).toBeDisabled();
+    expect(dialog.getByText("Close")).toBeInTheDocument();
+});

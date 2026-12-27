@@ -1,4 +1,4 @@
-import { Component, For, Show, createSignal, untrack } from "solid-js";
+import { Component, For, Show, createSignal } from "solid-js";
 
 import {
     useAccessGroups,
@@ -34,18 +34,20 @@ const UserDialog: Component<Props> = props => {
 
     const user = () => users.data?.find(u => u.id === props.id);
 
-    // as it was on opening. Made anew each time, so there is nothing to reset
-    const [draft, setDraft] = createSignal<AccessDraft>(
-        untrack(() => ({
-            groups: [...(user()?.groupIds ?? [])],
-            roles: [...(user()?.roleIds ?? [])]
-        }))
-    );
+    /*
+       What was ticked, once something was; until then, what is stored. Not a
+       copy made on opening: somebody just added is opened before the list with
+       them in it is back, and the copy said they had been given nothing.
+    */
+    const [draft, setDraft] = createSignal<AccessDraft>();
+
+    const access = (): AccessDraft =>
+        draft() ?? { groups: user()?.groupIds ?? [], roles: user()?.roleIds ?? [] };
 
     const changes = () => {
         const stored = user();
 
-        return stored ? changesToSave(stored, draft(), groups.data ?? [], roles.data ?? []) : {};
+        return stored ? changesToSave(stored, access(), groups.data ?? [], roles.data ?? []) : {};
     };
     const isDirty = () => Object.keys(changes()).length > 0;
     const isPending = () => save.isPending || setDisabled.isPending;
@@ -70,7 +72,8 @@ const UserDialog: Component<Props> = props => {
             wide
             title={user()?.name ?? ""}
             error={error() ? describeRefusal(error()) : undefined}
-            cancelLabel={user()?.canManage ? undefined : "Close"}
+            // until something is changed there is nothing to cancel
+            cancelLabel={isDirty() ? undefined : "Close"}
             onClose={props.onClose}
             actions={
                 <Show when={user()?.canManage}>
@@ -99,7 +102,7 @@ const UserDialog: Component<Props> = props => {
                         <AccessPicker
                             groups={groups.data ?? []}
                             roles={roles.data ?? []}
-                            value={draft()}
+                            value={access()}
                             held={user().roleIds}
                             disabled={!user().canManage}
                             onChange={setDraft}
