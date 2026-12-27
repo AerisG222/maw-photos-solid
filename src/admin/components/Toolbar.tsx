@@ -1,28 +1,50 @@
-import { Component } from "solid-js";
+import { Component, createMemo, useContext } from "solid-js";
 import { linkOptions } from "@tanstack/solid-router";
 
-import { adminData, adminGpsOverrides, adminLandmarks } from "../_routes";
-import { adminDataRoute, adminGpsOverridesRoute, adminLandmarksRoute } from "../_routeTree";
+import {
+    adminData,
+    adminGpsOverrides,
+    adminGroups,
+    adminLandmarks,
+    adminRoles,
+    adminUsers
+} from "../_routes";
+import {
+    adminDataRoute,
+    adminGpsOverridesRoute,
+    adminGroupsRoute,
+    adminLandmarksRoute,
+    adminRolesRoute,
+    adminUsersRoute
+} from "../_routeTree";
+import { AuthContext } from "../../_contexts/AuthContext";
+import { canManageUsers } from "../../_models/AccountStatus";
 
-import NavGroup from "../../_components/toolbar/NavGroup";
+import NavGroup, { NavEntry } from "../../_components/toolbar/NavGroup";
 import ToolbarLayout from "../../_components/toolbar/ToolbarLayout";
 
-// the area's pages
-const Toolbar: Component = () => (
-    <ToolbarLayout
-        nav={
-            <NavGroup
-                entries={[
-                    { route: adminData, link: linkOptions({ to: adminDataRoute.to }) },
-                    { route: adminLandmarks, link: linkOptions({ to: adminLandmarksRoute.to }) },
-                    {
-                        route: adminGpsOverrides,
-                        link: linkOptions({ to: adminGpsOverridesRoute.to })
-                    }
-                ]}
-            />
-        }
-    />
-);
+// the area's pages, or those of them that are for this reader
+const Toolbar: Component = () => {
+    const [auth] = useContext(AuthContext);
+
+    const entries = createMemo((): NavEntry[] => [
+        ...(auth.accountStatus?.isAdmin
+            ? [
+                  { route: adminData, link: linkOptions({ to: adminDataRoute.to }) },
+                  { route: adminLandmarks, link: linkOptions({ to: adminLandmarksRoute.to }) },
+                  { route: adminGpsOverrides, link: linkOptions({ to: adminGpsOverridesRoute.to }) }
+              ]
+            : []),
+        ...(canManageUsers(auth.accountStatus)
+            ? [
+                  { route: adminUsers, link: linkOptions({ to: adminUsersRoute.to }) },
+                  { route: adminGroups, link: linkOptions({ to: adminGroupsRoute.to }) },
+                  { route: adminRoles, link: linkOptions({ to: adminRolesRoute.to }) }
+              ]
+            : [])
+    ]);
+
+    return <ToolbarLayout nav={<NavGroup entries={entries()} />} />;
+};
 
 export default Toolbar;

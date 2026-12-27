@@ -1,4 +1,4 @@
-import { Component, omit } from "solid-js";
+import { Component, Show, omit } from "solid-js";
 import { LinkOptions, useLinkProps } from "@tanstack/solid-router";
 
 import { RouteDisplay } from "../../_models/RouteDisplay";
@@ -12,6 +12,8 @@ interface Props {
     // the area's entry point - built with `linkOptions`, so it is checked
     link: LinkOptions;
     showTitle: boolean;
+    // how many things in there are waiting for the reader - nothing is drawn for none
+    waiting?: number;
 }
 
 const PrimaryNavLink: Component<Props> = props => {
@@ -37,18 +39,22 @@ const PrimaryNavLink: Component<Props> = props => {
         })
     );
 
+    const label = () => {
+        const name = props.route.tooltip ?? props.route.name;
+
+        return props.waiting ? `${name} (${props.waiting} waiting)` : name;
+    };
+
     // an anchor's `type` is a hint nobody sets here, and the tooltip types it as a button's
     const anchorProps = omit(linkProps, "type");
 
     return (
-        <Tooltip<"a">
-            as="a"
-            {...anchorProps}
-            content={props.route.tooltip ?? props.route.name}
-            aria-label={props.route.tooltip ?? props.route.name}
-        >
+        <Tooltip<"a"> as="a" {...anchorProps} content={label()} aria-label={label()}>
             <Icon classes={props.route.icon!} />
             <span class={nameClass()}>{props.route.name}</span>
+            <Show when={props.waiting}>
+                <span class="badge badge-sm badge-neutral ml-2 self-center">{props.waiting}</span>
+            </Show>
         </Tooltip>
     );
 };

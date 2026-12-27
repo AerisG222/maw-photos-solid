@@ -57,3 +57,18 @@ test("the landmark review's old address, in the settings, still finds it", async
     expect((await visit("/settings/landmarks", { isAdmin: true })).path).toBe("/admin/landmarks");
     expect((await visit("/settings/landmarks", { isAdmin: false })).path).toMatch(/^\/categories/);
 });
+
+test("somebody who manages users has those pages, and no others", async () => {
+    const manager = { isAdmin: false, permissions: ["user:manage"] };
+
+    expect((await visit("/admin", manager)).path).toBe("/admin/users");
+    expect((await visit("/admin/groups", manager)).path).toBe("/admin/groups");
+    expect((await visit("/admin/data", manager)).path).toMatch(/^\/categories/);
+});
+
+test("some other permission opens nothing here", async () => {
+    const editor = { isAdmin: false, permissions: ["gps:edit"] };
+
+    expect((await visit("/admin", editor)).path).toMatch(/^\/categories/);
+    expect((await visit("/admin/users", editor)).path).toMatch(/^\/categories/);
+});

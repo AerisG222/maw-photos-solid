@@ -3,6 +3,8 @@ import { Component, Show, useContext } from "solid-js";
 import { getAreas } from "../../areas";
 import { AppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
 import { AuthContext } from "../../_contexts/AuthContext";
+import { usePendingCount } from "../../_contexts/api/access";
+import { canUseAdminArea } from "../../_models/AccountStatus";
 
 import PrimaryNavLink from "./PrimaryNavLink";
 import ThemeSelector from "./ThemeSelector";
@@ -14,6 +16,7 @@ const PrimaryNav: Component = () => {
     const areas = getAreas();
     const [authContext] = useContext(AuthContext);
     const [state] = useContext(AppSettingsContext);
+    const pendingCount = usePendingCount();
     /*
        `z-45`, above the page and everything it floats: an open photograph is
        `z-30` and the overlaid side panels `z-40`, and at the old `z-30` the
@@ -81,11 +84,12 @@ const PrimaryNav: Component = () => {
                 route={areas.about.display}
                 link={areas.about.link}
             />
-            <Show when={authContext.accountStatus?.isAdmin}>
+            <Show when={canUseAdminArea(authContext.accountStatus)}>
                 <PrimaryNavLink
                     showTitle={state.navExpanded}
                     route={areas.admin.display}
                     link={areas.admin.link}
+                    waiting={pendingCount()}
                 />
             </Show>
             <PrimaryNavLink

@@ -1,6 +1,7 @@
 import { ParsedLocation, redirect } from "@tanstack/solid-router";
 
 import { accountStatusQueryOptions } from "../_contexts/api/_configQueries";
+import { AccountStatus, canManageUsers, canUseAdminArea } from "../_models/AccountStatus";
 import { RouterContext } from "./rootRoute";
 
 /*
@@ -33,20 +34,28 @@ export const requireLogin = async ({
 };
 
 /*
-   Signed in, and an admin - anybody else signed in is sent to the categories
+   Signed in, and allowed - anybody else signed in is sent to the categories
    before the screen exists, rather than seeing it flash.
 
    This only keeps people out of screens that would be empty for them; the API
-   decides who is an admin for itself, on every request.
+   decides who may do what for itself, on every request.
 */
-export const requireAdmin = async (route: { context: RouterContext; location: ParsedLocation }) => {
-    await requireLogin(route);
+const requireStatus =
+    (allows: (status: AccountStatus | undefined) => boolean) =>
+    async (route: { context: RouterContext; location: ParsedLocation }) => {
+        await requireLogin(route);
 
-    const status = await route.context.queryClient
-        .ensureQueryData(accountStatusQueryOptions(route.context.getToken))
-        .catch(() => undefined);
+        const status = await route.context.queryClient
+            .ensureQueryData(accountStatusQueryOptions(route.context.getToken))
+            .catch(() => undefined);
 
-    if (!status?.isAdmin) {
-        throw redirect({ to: "/categories", replace: true });
-    }
-};
+        if (!allows(status)) {
+            throw redirect({ to: "/categories", replace: true });
+        }
+    };
+
+export const requireAdmin = requireStatus(status => !!status?.isAdmin);
+
+export const requireAdminArea = requireStatus(canUseAdminArea);
+
+export const requireUserManager = requireStatus(canManageUsers);

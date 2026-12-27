@@ -81,6 +81,20 @@ export const queryKeys = {
         // every type landmarks carry, for the admin review
         types: () => ["landmarks", "types"] as const
     },
+    /*
+       Who may see and do what, for whoever manages users. One root, because one
+       change reaches several of them: letting somebody in moves them from one
+       list to another, and into the counts of a third.
+    */
+    access: {
+        all: () => ["access"] as const,
+        users: () => ["access", "users"] as const,
+        pending: () => ["access", "pending"] as const,
+        groups: () => ["access", "groups"] as const,
+        roles: () => ["access", "roles"] as const,
+        permissions: () => ["access", "permissions"] as const,
+        history: (id: Uuid) => ["access", "history", id] as const
+    },
     // every group a media can be restricted to, for the picker
     groups: {
         all: () => ["groups"] as const

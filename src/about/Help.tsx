@@ -1,6 +1,7 @@
 import { Component, For, useContext } from "solid-js";
 
 import { AuthContext } from "../_contexts/AuthContext";
+import { canUseAdminArea } from "../_models/AccountStatus";
 import { getAreas } from "../areas";
 
 const ViewReleaseNotes: Component = () => {
@@ -20,7 +21,7 @@ const ViewReleaseNotes: Component = () => {
                     areas.random,
                     areas.stats,
                     areas.about,
-                    ...(auth.accountStatus?.isAdmin ? [areas.admin] : []),
+                    ...(canUseAdminArea(auth.accountStatus) ? [areas.admin] : []),
                     areas.settings
                 ].map(area => area.display)}
             >

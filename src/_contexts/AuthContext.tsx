@@ -63,7 +63,10 @@ export const AuthProvider: ParentComponent = props => {
         // administering places: choosing the photograph that represents one, and
         // correcting a tree the geocoder derived. Reading places needs nothing
         // beyond media:read, so a caller without this simply cannot write
-        `${import.meta.env.VITE_AUTH0_AUDIENCE}/location:write`
+        `${import.meta.env.VITE_AUTH0_AUDIENCE}/location:write`,
+        // letting people in, and what each may see and do. The API also asks for a
+        // permission, so for nearly everybody this allows nothing
+        `${import.meta.env.VITE_AUTH0_AUDIENCE}/users:manage`
     ];
 
     const authParams = {

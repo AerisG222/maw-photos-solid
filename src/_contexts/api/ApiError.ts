@@ -70,3 +70,21 @@ export const getRefusalMessage = (error: unknown): string | undefined =>
     error instanceof ApiError && error.status === 400 && typeof error.body === "string"
         ? error.body
         : undefined;
+
+/*
+   Why a change to who may see or do what was refused. The API's /access routes
+   write the reason to be shown, as the `detail` of a problem document - and most
+   of them are not the reader's mistake, so a bare "error 409" would leave them
+   nowhere. A server error's detail is not trusted the same way.
+*/
+export const describeRefusal = (error: unknown): string => {
+    if (error instanceof ApiError && error.isClientError) {
+        const detail = (error.body as { detail?: unknown } | null | undefined)?.detail;
+
+        if (typeof detail === "string") {
+            return detail;
+        }
+    }
+
+    return describeError(error);
+};

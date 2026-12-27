@@ -46,7 +46,7 @@ export const getAreas = () =>
         random: { display: random, link: linkOptions({ to: randomRoute.to }) },
         stats: { display: stats, link: linkOptions({ to: statsRoute.to }) },
         about: { display: about, link: linkOptions({ to: aboutRoute.to }) },
-        // only for admins - whoever lists the areas leaves it out for everyone else
+        // for admins and whoever manages users - whoever lists the areas leaves it out for everyone else
         admin: { display: admin, link: linkOptions({ to: adminRoute.to }) },
         settings: { display: settings, link: linkOptions({ to: settingsRoute.to }) }
     }) satisfies Record<string, Area>;
