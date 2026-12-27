@@ -80,6 +80,9 @@ test("says what was changed about somebody", () => {
     expect(event("user.confirm_sign_in", { ...github, using: "google-oauth2|2" })).toBe(
         "Said that signing in with GitHub (anna@example.test) is really them, while signed in with Google."
     );
+    expect(event("user.accept_invitation", { ...github, invitedBy: "Mike" })).toBe(
+        "Joined by accepting an invitation from Mike, signing in with GitHub (anna@example.test)."
+    );
     // as it was recorded before 2026-12-27
     expect(event("user.confirm_sign_in", { externalId: "github|1" })).toBe(
         "Said that signing in with GitHub is really them, while signed in another way."

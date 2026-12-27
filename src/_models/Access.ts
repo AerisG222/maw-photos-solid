@@ -100,6 +100,8 @@ export interface AuditEvent {
         externalId?: string;
         email?: string;
         using?: string;
+        // whose invitation they accepted
+        invitedBy?: string;
     };
 }
 
@@ -141,6 +143,8 @@ export const describeUserEvent = ({ action, detail }: AuditEvent) => {
     switch (action) {
         case "user.approve":
             return `Approved, after signing in with ${signIn}.`;
+        case "user.accept_invitation":
+            return `Joined by accepting an invitation from ${detail.invitedBy ?? "somebody"}, signing in with ${signIn}.`;
         case "user.match_sign_in":
             return `Signed in for the first time, with ${signIn}. It was matched to this user by its email address.`;
         case "user.attach_sign_in":

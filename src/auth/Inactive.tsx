@@ -3,8 +3,12 @@ import { Component } from "solid-js";
 import BrandHeader from "../_components/brand/BrandHeader";
 import { usePageTitle } from "../_components/layout/usePageTitle";
 
+/*
+   For somebody who signed in and has not been let in. That takes an invitation, or an
+   admin who knows them, so this does not suggest that anything is on its way.
+*/
 const Inactive: Component = () => {
-    usePageTitle(() => "Account Pending");
+    usePageTitle(() => "By Invitation");
 
     return (
         <>
@@ -12,17 +16,17 @@ const Inactive: Component = () => {
                 <BrandHeader />
 
                 <p class="mb-8 max-w-130 mx-auto">
-                    Thank you for logging into photos.mikeandwan.us!
+                    photos.mikeandwan.us is where our family and friends share photos, and is by
+                    invitation only.
                 </p>
 
                 <p class="mb-8 max-w-130 mx-auto text-info">
-                    At this time your account has been created but has not been assigned any
-                    permissions. An administrator will review this shortly and get back to you once
-                    your account is all set.
+                    You are signed in, but this account has not been let in. If you were sent a
+                    link, open it again and sign in from there.
                 </p>
 
                 <p class="my-16 max-w-130 italic mx-auto">
-                    If you think the admin fell asleep, please{" "}
+                    If you know us and think you should be here, please{" "}
                     <a
                         class="text-secondary"
                         target="_blank"
@@ -31,7 +35,7 @@ const Inactive: Component = () => {
                     >
                         send a note
                     </a>{" "}
-                    to wake them up!
+                    to say who you are.
                 </p>
             </main>
         </>
