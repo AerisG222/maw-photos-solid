@@ -2,7 +2,7 @@ import { cleanup, render, waitFor } from "@solidjs/testing-library";
 import { createSignal } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { useCategoriesWithoutGpsForYear, useCategoryRoles, useCategorySearch } from "./categories";
+import { useCategoriesWithoutGpsForYear, useCategoryGroups, useCategorySearch } from "./categories";
 import { useCategoryRestrictions, useMedia } from "./media";
 import { Uuid } from "../../_models/Uuid";
 import { ApiProvider } from "../../_testing/api";
@@ -86,11 +86,11 @@ describe("a query keyed by an accessor", () => {
         await askedFor("2019");
     });
 
-    test("a category's roles asks for that category", async () => {
+    test("a category's groups asks for that category", async () => {
         answering([]);
 
         mount(() => {
-            useCategoryRoles(signal<Uuid | undefined>(ID));
+            useCategoryGroups(signal<Uuid | undefined>(ID));
         });
 
         await askedFor(ID);

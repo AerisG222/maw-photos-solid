@@ -9,7 +9,7 @@ import { Uuid } from "../../_models/Uuid";
 import { CategoriesForYearResult } from "./models/CategoriesForYearResult";
 import { IsFavoriteRequest } from "../../_models/IsFavoriteRequest";
 import { CategoryTeaserRequest } from "../../_models/CategoryTeaserRequest";
-import { CategoryRolesRequest } from "../../_models/CategoryRolesRequest";
+import { CategoryGroupsRequest } from "../../_models/CategoryGroupsRequest";
 import { favoriteMutationOptions } from "./_favoriteMutation";
 import { patchById } from "./_cacheUtils";
 import { queryKeys, queryKeyMatches } from "./_queryKeys";
@@ -288,17 +288,17 @@ export const useSetCategoryTeaser = () => {
    Admin only, and answered 403 to anyone else - asked only from a screen
    already behind an admin check.
 */
-export const useCategoryRoles = (id: Accessor<Uuid | undefined>) => {
+export const useCategoryGroups = (id: Accessor<Uuid | undefined>) => {
     const getToken = useToken();
 
     return useQuery(() => {
         const categoryId = id();
 
         return {
-            queryKey: queryKeys.categories.roles(categoryId),
+            queryKey: queryKeys.categories.groups(categoryId),
             queryFn: () =>
                 runWithAccessToken(getToken, accessToken =>
-                    queryApi<string[]>(accessToken, `categories/${categoryId}/roles`)
+                    queryApi<Uuid[]>(accessToken, `categories/${categoryId}/groups`)
                 ),
             enabled: !!categoryId,
             staleTime: 15 * 60 * 1000
@@ -307,27 +307,27 @@ export const useCategoryRoles = (id: Accessor<Uuid | undefined>) => {
 };
 
 /*
-   Answers with the roles as stored, which is what the screen then shows.
+   Answers with the groups as stored, which is what the screen then shows.
 
    Nothing else this admin has cached moves. The server refuses a change
    that would hide the category from them, so their own listings are
    unchanged; who else now sees it is not something this client holds.
 */
-export const useSetCategoryRoles = () => {
+export const useSetCategoryGroups = () => {
     const getToken = useToken();
     const queryClient = useQueryClient();
 
     return useMutation(() => ({
-        mutationFn: (req: CategoryRolesRequest) =>
+        mutationFn: (req: CategoryGroupsRequest) =>
             runWithAccessToken(getToken, async accessToken => {
-                const response = await putApi(accessToken, `categories/${req.categoryId}/roles`, {
-                    roles: req.roles
+                const response = await putApi(accessToken, `categories/${req.categoryId}/groups`, {
+                    groups: req.groups
                 });
 
-                return (await response.json()) as string[];
+                return (await response.json()) as Uuid[];
             }),
-        onSuccess: (roles: string[], req: CategoryRolesRequest) => {
-            queryClient.setQueryData(queryKeys.categories.roles(req.categoryId), roles);
+        onSuccess: (groups: Uuid[], req: CategoryGroupsRequest) => {
+            queryClient.setQueryData(queryKeys.categories.groups(req.categoryId), groups);
         }
     }));
 };

@@ -13,6 +13,7 @@ import { IMapsMediaService } from "./services/IMapsMediaService";
 import ViewBulkEdit from "./ViewBulkEdit";
 import { queryKeys } from "../_contexts/api/_queryKeys";
 import { ApiProvider, answering, failure, testQueryClient } from "../_testing/api";
+import { siteGroup } from "../_testing/groups";
 
 // what the sidebar was last told, and its buttons, without drawing it
 const sidebar: {
@@ -60,7 +61,7 @@ vi.mock("./services/_navigation", () => ({ useGoTo: () => () => undefined }));
 const CATEGORY = "cat-1" as Uuid;
 
 /*
-   The roles, and the category's restrictions, as the cache holds them. A test
+   The groups, and the category's restrictions, as the cache holds them. A test
    writes new restrictions in as an answer landing after the media would - see
    the projection in the view.
 */
@@ -100,10 +101,10 @@ const pin = (id: string, label: string) =>
 
 const mount = (mediaService = service) => {
     client = testQueryClient();
-    client.setQueryData(queryKeys.roles.all(), ["admin"]);
-    client.setQueryData(queryKeys.categories.roles(CATEGORY), []);
+    client.setQueryData(queryKeys.groups.all(), [siteGroup("admin")]);
+    client.setQueryData(queryKeys.categories.groups(CATEGORY), []);
     land([]);
-    answering(path => (path === "roles" ? ["admin"] : []));
+    answering(path => (path === "groups" ? [siteGroup("admin")] : []));
 
     render(() => (
         <ApiProvider client={client}>

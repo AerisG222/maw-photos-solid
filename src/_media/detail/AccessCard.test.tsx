@@ -6,23 +6,26 @@ import { Media } from "../../_models/Media";
 import { Uuid } from "../../_models/Uuid";
 import { queryKeys } from "../../_contexts/api/_queryKeys";
 import { ApiProvider, answering, failure, testQueryClient } from "../../_testing/api";
+import { groupId, siteGroup } from "../../_testing/groups";
 import AccessCard from "./AccessCard";
 
+const groups = ["admin", "friend", "family"].map(siteGroup);
+
 /*
-   The roles there are, and each photo's restriction, as the cache holds them.
+   The groups there are, and each photo's restriction, as the cache holds them.
    solid-query 6 reconciles each new answer into one store, so stepping between
    two unrestricted photos changes nothing the card can see in the answer.
 */
 const unrestricted = (...ids: string[]) => {
     const client = testQueryClient();
 
-    client.setQueryData(queryKeys.roles.all(), ["admin", "friend", "family"]);
+    client.setQueryData(queryKeys.groups.all(), groups);
 
     for (const id of ids) {
-        client.setQueryData(queryKeys.media.roles(id as Uuid), []);
+        client.setQueryData(queryKeys.media.groups(id as Uuid), []);
     }
 
-    answering(path => (path === "roles" ? ["admin", "friend", "family"] : []));
+    answering(path => (path === "groups" ? groups : []));
 
     return client;
 };
@@ -34,8 +37,8 @@ afterEach(() => {
 
 const media = (id: string) => ({ id: id as Uuid }) as unknown as Media;
 
-const ticked = (role: string) =>
-    screen.getByRole<HTMLInputElement>("checkbox", { name: role }).checked;
+const ticked = (group: string) =>
+    screen.getByRole<HTMLInputElement>("checkbox", { name: group }).checked;
 
 describe("who may see the photo", () => {
     test("starts again on another photo, even where neither is restricted", () => {
@@ -68,10 +71,10 @@ describe("who may see the photo, being asked", () => {
     test("waits for the answer, then shows the photo's restriction", async () => {
         let land!: () => void;
         answering(path =>
-            path === "roles"
-                ? ["admin", "friend", "family"]
+            path === "groups"
+                ? groups
                 : new Promise(resolve => {
-                      land = () => resolve(["friend"]);
+                      land = () => resolve([groupId("friend")]);
                   })
         );
 
@@ -93,7 +96,7 @@ describe("who may see the photo, being asked", () => {
 
     test("says it could not load, and asks again when told to", async () => {
         let fail = true;
-        answering(path => (path === "roles" ? ["admin", "friend"] : fail ? failure(500) : []));
+        answering(path => (path === "groups" ? groups : fail ? failure(500) : []));
 
         render(() => (
             <ApiProvider>
@@ -114,7 +117,7 @@ describe("who may see the photo, being asked", () => {
 });
 
 /*
-   Enter on a role's box presses the form's first submit button. That was
+   Enter on a group's box presses the form's first submit button. That was
    Cancel, which quietly put the boxes back to how they were.
 */
 test("Enter among the boxes saves, rather than cancelling", () => {
@@ -132,4 +135,23 @@ test("Enter among the boxes saves, rather than cancelling", () => {
         .filter(button => button.type === "submit");
 
     expect(submits.map(button => button.textContent)).toEqual(["Restrict"]);
+});
+
+// restricted to one somebody made and called admin, an admin would not see the photo themselves
+test("ticks the site's admin group, not one of somebody's own by that name", () => {
+    const client = unrestricted("a");
+    const theirs = { id: "id-theirs" as Uuid, name: "admin", ownerId: "id-somebody" as Uuid };
+
+    client.setQueryData(queryKeys.groups.all(), [theirs, ...groups]);
+
+    render(() => (
+        <ApiProvider client={client}>
+            <AccessCard activeMedia={media("a")} />
+        </ApiProvider>
+    ));
+    flush();
+
+    expect(
+        screen.getAllByRole<HTMLInputElement>("checkbox", { name: "admin" }).map(box => box.checked)
+    ).toEqual([false, true]);
 });

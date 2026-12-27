@@ -52,7 +52,7 @@ export const queryKeys = {
         media: (id: Uuid | undefined) => ["categories", id, "media"] as const,
         gps: (id: Uuid | undefined) => ["categories", id, "gps"] as const,
         // who the category is granted to - an admin's question only
-        roles: (id: Uuid | undefined) => ["categories", id, "roles"] as const,
+        groups: (id: Uuid | undefined) => ["categories", id, "groups"] as const,
         searchRoot: () => ["categories", "search"] as const,
         search: (term: string, filters: { f?: boolean; t?: string } = {}) =>
             ["categories", "search", term, filters] as const
@@ -65,8 +65,8 @@ export const queryKeys = {
         comments: (id: Uuid | undefined) => ["media", id, "comments"] as const,
         gps: (id: Uuid | undefined) => ["media", id, "gps"] as const,
         faces: (id: Uuid | undefined) => ["media", id, "faces"] as const,
-        // the roles one media is restricted to - an admin's question only
-        roles: (id: Uuid | undefined) => ["media", id, "roles"] as const,
+        // the groups one media is restricted to - an admin's question only
+        groups: (id: Uuid | undefined) => ["media", id, "groups"] as const,
         // the chain of places one media was taken at. Keyed under the media
         // rather than under places because it is asked with a media id in hand -
         // it is the one read that runs the tree backwards
@@ -81,9 +81,9 @@ export const queryKeys = {
         // every type landmarks carry, for the admin review
         types: () => ["landmarks", "types"] as const
     },
-    // every role a media can be restricted to, for the picker
-    roles: {
-        all: () => ["roles"] as const
+    // every group a media can be restricted to, for the picker
+    groups: {
+        all: () => ["groups"] as const
     },
     /*
        Which media are restricted, across the library or within one category.
@@ -162,7 +162,7 @@ export const queryKeyMatches = {
     mediaPlaces: (key: readonly unknown[]) => key[0] === "media" && key[2] === "places",
 
     // the restriction held against each media an admin has looked at
-    mediaRoles: (key: readonly unknown[]) => key[0] === "media" && key[2] === "roles",
+    mediaGroups: (key: readonly unknown[]) => key[0] === "media" && key[2] === "groups",
 
     // the landmarks held against each media - all of them change when a type is
     // hidden or shown

@@ -18,9 +18,10 @@ import { IsFavoriteRequest } from "../../_models/IsFavoriteRequest";
 import { GpsOverrideRequest } from "../../_models/GpsOverrideRequest";
 import { BulkGpsOverrideRequest } from "../../_models/BulkGpsOverrideRequest";
 import { BulkClearGpsOverrideRequest } from "../../_models/BulkClearGpsOverrideRequest";
-import { MediaRolesRequest } from "../../_models/MediaRolesRequest";
-import { BulkMediaRolesRequest } from "../../_models/BulkMediaRolesRequest";
-import { BulkClearMediaRolesRequest } from "../../_models/BulkClearMediaRolesRequest";
+import { Group } from "../../_models/Group";
+import { MediaGroupsRequest } from "../../_models/MediaGroupsRequest";
+import { BulkMediaGroupsRequest } from "../../_models/BulkMediaGroupsRequest";
+import { BulkClearMediaGroupsRequest } from "../../_models/BulkClearMediaGroupsRequest";
 import { RestrictedMedia } from "../../_models/RestrictedMedia";
 import { favoriteMutationOptions } from "./_favoriteMutation";
 import { patchById } from "./_cacheUtils";
@@ -28,7 +29,7 @@ import {
     commentsQueryOptions,
     facesQueryOptions,
     gpsQueryOptions,
-    mediaRolesQueryOptions,
+    mediaGroupsQueryOptions,
     metadataQueryOptions,
     randomMediaQueryOptions
 } from "./_mediaQueries";
@@ -111,27 +112,27 @@ export const useFaces = (id: Accessor<Uuid | undefined>) => {
 
 /*
    Admin only, and the server answers 403 to anyone else - so these are
-   only ever asked from screens already behind an admin check. The role list
+   only ever asked from screens already behind an admin check. The group list
    changes about as often as the people using the site do.
 */
-export const useRoles = () => {
+export const useGroups = () => {
     const getToken = useToken();
 
     return useQuery(() => ({
-        queryKey: queryKeys.roles.all(),
+        queryKey: queryKeys.groups.all(),
         queryFn: () =>
-            runWithAccessToken(getToken, accessToken => queryApi<string[]>(accessToken, "roles")),
+            runWithAccessToken(getToken, accessToken => queryApi<Group[]>(accessToken, "groups")),
         staleTime: 60 * 60 * 1000
     }));
 };
 
-export const useMediaRoles = (id: Accessor<Uuid | undefined>) => {
+export const useMediaGroups = (id: Accessor<Uuid | undefined>) => {
     const getToken = useToken();
 
     return useQuery(() => {
         const mediaId = id();
 
-        return { ...mediaRolesQueryOptions(getToken, mediaId!), enabled: !!mediaId };
+        return { ...mediaGroupsQueryOptions(getToken, mediaId!), enabled: !!mediaId };
     });
 };
 
@@ -356,7 +357,7 @@ const refetchRestrictionListings = (queryClient: QueryClient) => {
 
 const refetchAllRestrictions = (queryClient: QueryClient) => {
     void queryClient.invalidateQueries({
-        predicate: query => queryKeyMatches.mediaRoles(query.queryKey),
+        predicate: query => queryKeyMatches.mediaGroups(query.queryKey),
         refetchType: "all"
     });
 
@@ -364,45 +365,48 @@ const refetchAllRestrictions = (queryClient: QueryClient) => {
 };
 
 // answers with the restriction as stored, which is what the screen then shows
-export const useSetMediaRoles = () =>
+export const useSetMediaGroups = () =>
     useWrite(
-        async (accessToken, req: MediaRolesRequest) => {
-            const response = await putApi(accessToken, `media/${req.mediaId}/roles`, {
-                roles: req.roles
+        async (accessToken, req: MediaGroupsRequest) => {
+            const response = await putApi(accessToken, `media/${req.mediaId}/groups`, {
+                groups: req.groups
             });
 
-            return (await response.json()) as string[];
+            return (await response.json()) as Uuid[];
         },
         queryClient => ({
-            onSuccess: (roles, req) => {
-                queryClient.setQueryData(queryKeys.media.roles(req.mediaId), roles);
+            onSuccess: (groups, req) => {
+                queryClient.setQueryData(queryKeys.media.groups(req.mediaId), groups);
                 refetchRestrictionListings(queryClient);
             }
         })
     );
 
-export const useClearMediaRoles = () =>
+export const useClearMediaGroups = () =>
     useWrite(
-        (accessToken, mediaId: Uuid) => deleteApi(accessToken, `media/${mediaId}/roles`),
+        (accessToken, mediaId: Uuid) => deleteApi(accessToken, `media/${mediaId}/groups`),
         queryClient => ({
             onSuccess: (_response, mediaId) => {
-                queryClient.setQueryData<string[]>(queryKeys.media.roles(mediaId), []);
+                queryClient.setQueryData<Uuid[]>(queryKeys.media.groups(mediaId), []);
                 refetchRestrictionListings(queryClient);
             }
         })
     );
 
-export const useBulkSetMediaRoles = () =>
+export const useBulkSetMediaGroups = () =>
     useWrite(
-        (accessToken, req: BulkMediaRolesRequest) =>
-            postApi(accessToken, "media/bulk-roles", { mediaIds: req.mediaIds, roles: req.roles }),
+        (accessToken, req: BulkMediaGroupsRequest) =>
+            postApi(accessToken, "media/bulk-groups", {
+                mediaIds: req.mediaIds,
+                groups: req.groups
+            }),
         queryClient => ({ onSuccess: () => refetchAllRestrictions(queryClient) })
     );
 
 // a POST rather than a DELETE with a body, as with the bulk gps clear
-export const useBulkClearMediaRoles = () =>
+export const useBulkClearMediaGroups = () =>
     useWrite(
-        (accessToken, req: BulkClearMediaRolesRequest) =>
-            postApi(accessToken, "media/bulk-roles/clear", { mediaIds: req.mediaIds }),
+        (accessToken, req: BulkClearMediaGroupsRequest) =>
+            postApi(accessToken, "media/bulk-groups/clear", { mediaIds: req.mediaIds }),
         queryClient => ({ onSuccess: () => refetchAllRestrictions(queryClient) })
     );

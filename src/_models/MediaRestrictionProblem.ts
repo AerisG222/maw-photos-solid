@@ -6,8 +6,9 @@ import { Uuid } from "./Uuid";
 
    A refusal is all or nothing, and it lists every problem rather than the first,
    so a selection can be marked photo by photo in one pass. `mediaId` is null for
-   a problem with the request itself - an unknown role, say - and `detail` names
-   what the problem is about: a role, a category or a place.
+   a problem with the request itself - an unknown group, say - and `detail` names
+   what the problem is about: a group, a category or a place. A group that does
+   not exist has no name, so there it is the id.
 */
 export interface MediaRestrictionProblem {
     mediaId: Uuid | null;
@@ -34,14 +35,14 @@ export const describeRestrictionProblem = (problem: MediaRestrictionProblem): st
             return `It is the teaser of ${detail}. Choose another teaser first.`;
         case "place_cover":
             return `It is the cover of ${detail}. Change or clear that cover first.`;
-        case "role_not_granted":
-            return `Its category is not shared with ${detail}, so that role could never see it.`;
-        case "unknown_role":
-            return `There is no role named ${detail}.`;
+        case "group_not_granted":
+            return `Its category is not shared with ${detail}, so that group could never see it.`;
+        case "unknown_group":
+            return "One of those groups no longer exists. Reload the page to see the ones there are.";
         case "not_found":
             return "It could not be found.";
-        case "no_roles":
-            return "Choose at least one role.";
+        case "no_groups":
+            return "Choose at least one group.";
         case "no_media":
             return "Nothing was selected.";
         default:
@@ -50,24 +51,24 @@ export const describeRestrictionProblem = (problem: MediaRestrictionProblem): st
 };
 
 /*
-   Why a change to a category's roles was refused. The same shape as a photo's
+   Why a change to a category's groups was refused. The same shape as a photo's
    refusal, and read the same way; only the reasons differ. `mediaId` is set for
    restriction_depends alone - a restricted photo in the category whose list
-   names a role being taken away.
+   names a group being taken away.
 */
-export const describeCategoryRolesProblem = (problem: MediaRestrictionProblem): string => {
+export const describeCategoryGroupsProblem = (problem: MediaRestrictionProblem): string => {
     const detail = problem.detail ?? "";
 
     switch (problem.reason) {
         case "restriction_depends":
             return `A restricted photo here is visible to ${detail}. Change its restriction before removing ${detail} from the category.`;
         case "would_hide_from_you":
-            return "You hold none of those roles, so the category would be hidden from you. Keep one of yours.";
-        case "unknown_role":
-            return `There is no role named ${detail}.`;
-        case "no_roles":
-            return "Choose at least one role.";
+            return "You are in none of those groups, so the category would be hidden from you. Keep one of yours.";
+        case "unknown_group":
+            return "One of those groups no longer exists. Reload the page to see the ones there are.";
+        case "no_groups":
+            return "Choose at least one group.";
         default:
-            return `The roles could not be changed (${problem.reason}).`;
+            return `The groups could not be changed (${problem.reason}).`;
     }
 };

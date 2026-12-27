@@ -7,6 +7,8 @@ import BulkEditSidebar from "./BulkEditSidebar";
 import { BulkEditFilter } from "./BulkEditFilterCard";
 import { atWidth } from "../../_testing/breakpoints";
 import { ApiProvider } from "../../_testing/api";
+import { groupId, siteGroup } from "../../_testing/groups";
+import { Uuid } from "../../_models/Uuid";
 
 /*
    Bulk edit's tools were a second copy of what the Inspector had been before it
@@ -26,14 +28,14 @@ interface SidebarOptions {
     selectedCount?: number;
     selectedNotShownCount?: number;
     onClearOverride?: () => void;
-    onRestrict?: (roles: string[]) => void;
+    onRestrict?: (groups: Uuid[]) => void;
     onClearRestriction?: () => void;
     restrictionMessages?: string[];
     hiddenCount?: number;
     filter?: BulkEditFilter;
-    categoryRoles?: string[];
-    onSaveCategoryRoles?: (roles: string[]) => void;
-    categoryRolesMessages?: string[];
+    categoryGroups?: Uuid[];
+    onSaveCategoryGroups?: (groups: Uuid[]) => void;
+    categoryGroupsMessages?: string[];
 }
 
 const sidebar = ({
@@ -45,9 +47,9 @@ const sidebar = ({
     restrictionMessages = [],
     hiddenCount = 0,
     filter = "all",
-    categoryRoles = ["admin", "friend"],
-    onSaveCategoryRoles = () => undefined,
-    categoryRolesMessages = []
+    categoryGroups = ["admin", "friend"].map(groupId),
+    onSaveCategoryGroups = () => undefined,
+    categoryGroupsMessages = []
 }: SidebarOptions = {}) => {
     atWidth(1280);
 
@@ -71,15 +73,16 @@ const sidebar = ({
                     onNextMissingGps={() => undefined}
                     hasPreviousMissingGps={false}
                     hasNextMissingGps={false}
-                    roles={["admin", "demo", "friend"]}
+                    groups={["admin", "demo", "friend"].map(siteGroup)}
+                    adminGroupId={groupId("admin")}
                     onRestrict={onRestrict}
                     onClearRestriction={onClearRestriction}
                     isRestrictionPending={false}
                     restrictionMessages={restrictionMessages}
-                    categoryRoles={categoryRoles}
-                    onSaveCategoryRoles={onSaveCategoryRoles}
-                    isCategoryRolesPending={false}
-                    categoryRolesMessages={categoryRolesMessages}
+                    categoryGroups={categoryGroups}
+                    onSaveCategoryGroups={onSaveCategoryGroups}
+                    isCategoryGroupsPending={false}
+                    categoryGroupsMessages={categoryGroupsMessages}
                 />
             </MediaBreakpointProvider>
         </ApiProvider>
@@ -92,7 +95,7 @@ afterEach(() => {
 });
 
 /*
-   One card's controls. The two access cards offer the same role checkboxes,
+   One card's controls. The two access cards offer the same group checkboxes,
    and the gps card has a Save of its own, so a control is only unambiguous
    within its card.
 */
@@ -146,7 +149,7 @@ describe("the bulk edit tools", () => {
     });
 
     /*
-       A photo restricted to roles the admin does not hold is missing from the
+       A photo restricted to groups the admin does not hold is missing from the
        grid they normally see, so without this nothing would say it exists.
     */
     test("point out restricted photos hidden from you", () => {
@@ -192,11 +195,11 @@ describe("the bulk edit tools", () => {
     });
 
     /*
-       A restriction applies to admins too, so one that leaves the admin role
+       A restriction applies to admins too, so one that leaves the admin group
        off can hide the photos from the person setting it. Ticked by default,
        so that takes a deliberate choice.
     */
-    test("start a restriction with the admin role chosen", () => {
+    test("start a restriction with the admin group chosen", () => {
         const onRestrict = vi.fn();
 
         sidebar({ selectedCount: 2, onRestrict });
@@ -209,10 +212,10 @@ describe("the bulk edit tools", () => {
         fireEvent.click(screen.getByRole("button", { name: "Restrict" }));
 
         flush();
-        expect(onRestrict).toHaveBeenCalledWith(["admin", "friend"]);
+        expect(onRestrict).toHaveBeenCalledWith(["admin", "friend"].map(groupId));
     });
 
-    test("cannot restrict to no roles at all", () => {
+    test("cannot restrict to no groups at all", () => {
         sidebar({ selectedCount: 2 });
 
         fireEvent.click(photoAccess().getByLabelText("admin"));
@@ -232,16 +235,16 @@ describe("the bulk edit tools", () => {
     });
 
     test("say why a restriction was refused", () => {
-        sidebar({ restrictionMessages: ["There is no role named nope."] });
+        sidebar({ restrictionMessages: ["One of those groups no longer exists."] });
 
         flush();
-        expect(screen.getByText("There is no role named nope.")).toBeInTheDocument();
+        expect(screen.getByText("One of those groups no longer exists.")).toBeInTheDocument();
     });
 });
 
 describe("the category access card", () => {
     test("says who the category is shared with, and ticks them", () => {
-        sidebar({ categoryRoles: ["admin", "friend"] });
+        sidebar({ categoryGroups: ["admin", "friend"].map(groupId) });
 
         flush();
         expect(categoryAccess().getByText("admin, friend")).toBeInTheDocument();
@@ -251,10 +254,10 @@ describe("the category access card", () => {
     });
 
     // it acts on the category, so nothing has to be selected first
-    test("saves the roles chosen, whatever is selected", () => {
-        const onSaveCategoryRoles = vi.fn();
+    test("saves the groups chosen, whatever is selected", () => {
+        const onSaveCategoryGroups = vi.fn();
 
-        sidebar({ selectedCount: 0, onSaveCategoryRoles });
+        sidebar({ selectedCount: 0, onSaveCategoryGroups });
 
         flush();
         expect(categoryAccess().getByRole("button", { name: "Save" })).toBeDisabled();
@@ -263,10 +266,10 @@ describe("the category access card", () => {
         fireEvent.click(categoryAccess().getByRole("button", { name: "Save" }));
 
         flush();
-        expect(onSaveCategoryRoles).toHaveBeenCalledWith(["admin", "demo", "friend"]);
+        expect(onSaveCategoryGroups).toHaveBeenCalledWith(["admin", "demo", "friend"].map(groupId));
     });
 
-    test("puts the roles back on cancel", () => {
+    test("puts the groups back on cancel", () => {
         sidebar();
 
         fireEvent.click(categoryAccess().getByLabelText("friend"));
@@ -279,7 +282,7 @@ describe("the category access card", () => {
 
     // a category granted to nobody would be hidden from everyone
     test("cannot be shared with no one", () => {
-        sidebar({ categoryRoles: ["admin"] });
+        sidebar({ categoryGroups: ["admin"].map(groupId) });
 
         fireEvent.click(categoryAccess().getByLabelText("admin"));
 
@@ -288,10 +291,12 @@ describe("the category access card", () => {
     });
 
     test("say why a change was refused", () => {
-        sidebar({ categoryRolesMessages: ["There is no role named nope."] });
+        sidebar({ categoryGroupsMessages: ["One of those groups no longer exists."] });
 
         flush();
-        expect(categoryAccess().getByText("There is no role named nope.")).toBeInTheDocument();
+        expect(
+            categoryAccess().getByText("One of those groups no longer exists.")
+        ).toBeInTheDocument();
     });
 
     describe("say how much an edit will change", () => {

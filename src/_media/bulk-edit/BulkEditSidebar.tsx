@@ -1,6 +1,8 @@
 import { Component, For } from "solid-js";
 
 import { GpsCoordinate } from "../../_models/GpsCoordinate";
+import { Group } from "../../_models/Group";
+import { Uuid } from "../../_models/Uuid";
 
 import InfoCard from "../../_components/inspector/InspectorCard";
 import SidePanel from "../../_components/overlay/SidePanel";
@@ -27,15 +29,16 @@ interface Props {
     onNextMissingGps: () => void;
     hasPreviousMissingGps: boolean;
     hasNextMissingGps: boolean;
-    roles: string[] | undefined;
-    onRestrict: (roles: string[]) => void;
+    groups: Group[] | undefined;
+    adminGroupId: Uuid | undefined;
+    onRestrict: (groups: Uuid[]) => void;
     onClearRestriction: () => void;
     isRestrictionPending: boolean;
     restrictionMessages: string[];
-    categoryRoles: string[] | undefined;
-    onSaveCategoryRoles: (roles: string[]) => void;
-    isCategoryRolesPending: boolean;
-    categoryRolesMessages: string[];
+    categoryGroups: Uuid[] | undefined;
+    onSaveCategoryGroups: (groups: Uuid[]) => void;
+    isCategoryGroupsPending: boolean;
+    categoryGroupsMessages: string[];
 }
 
 /*
@@ -93,7 +96,8 @@ const BulkEditSidebar: Component<Props> = props => {
             icon: "icon-[ic--round-lock]",
             component: (
                 <BulkEditAccessCard
-                    roles={props.roles}
+                    groups={props.groups}
+                    adminGroupId={props.adminGroupId}
                     onRestrict={props.onRestrict}
                     onClearRestriction={props.onClearRestriction}
                     selectedCount={props.selectedCount}
@@ -107,11 +111,11 @@ const BulkEditSidebar: Component<Props> = props => {
             icon: "icon-[ic--round-folder-shared]",
             component: (
                 <BulkEditCategoryAccessCard
-                    roles={props.roles}
-                    categoryRoles={props.categoryRoles}
-                    onSave={props.onSaveCategoryRoles}
-                    isPending={props.isCategoryRolesPending}
-                    messages={props.categoryRolesMessages}
+                    groups={props.groups}
+                    categoryGroups={props.categoryGroups}
+                    onSave={props.onSaveCategoryGroups}
+                    isPending={props.isCategoryGroupsPending}
+                    messages={props.categoryGroupsMessages}
                 />
             )
         }

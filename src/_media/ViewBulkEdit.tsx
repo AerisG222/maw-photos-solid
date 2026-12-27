@@ -22,23 +22,23 @@ import { IMapsMediaService } from "./services/IMapsMediaService";
 import { afterSuccess } from "../_contexts/api/afterSuccess";
 import {
     useBulkClearGpsOverride,
-    useBulkClearMediaRoles,
+    useBulkClearMediaGroups,
     useBulkGpsOverride,
-    useBulkSetMediaRoles,
+    useBulkSetMediaGroups,
     useCategoryRestrictions,
-    useRoles
+    useGroups
 } from "../_contexts/api/media";
-import { useCategoryRoles, useSetCategoryRoles } from "../_contexts/api/categories";
+import { useCategoryGroups, useSetCategoryGroups } from "../_contexts/api/categories";
 import { suspending } from "../_contexts/api/_queryHooks";
 import { describeError } from "../_contexts/api/ApiError";
 import {
     MediaRestrictionProblem,
-    describeCategoryRolesProblem,
+    describeCategoryGroupsProblem,
     describeRestrictionProblem,
     getRestrictionProblems
 } from "../_models/MediaRestrictionProblem";
 import { RestrictedMedia } from "../_models/RestrictedMedia";
-import { AdminRole, excludesAdmin } from "./access/_restriction";
+import { AdminGroup, excludesAdmin, findAdminGroupId, groupNames } from "./access/_restriction";
 
 import Toolbar from "./Toolbar";
 import { categoryPageTitle } from "../_components/categories/_pageTitle";
@@ -61,7 +61,7 @@ import { usePanelShape } from "../_components/overlay/SidePanel";
 
 /*
    A photo on offer for selection. Most come from the category's media; a photo
-   restricted to roles this admin does not hold is not among those - it is
+   restricted to groups this admin does not hold is not among those - it is
    hidden from them like anyone else - so it comes from the restrictions list
    instead, with no image to show, since /assets would refuse it.
 */
@@ -89,13 +89,15 @@ interface Props {
 const ViewBulkEdit: Component<Props> = props => {
     const bulkGpsOverrideMutation = useBulkGpsOverride();
     const bulkClearGpsOverrideMutation = useBulkClearGpsOverride();
-    const bulkSetMediaRolesMutation = useBulkSetMediaRoles();
-    const bulkClearMediaRolesMutation = useBulkClearMediaRoles();
-    const setCategoryRolesMutation = useSetCategoryRoles();
-    const roles = useRoles();
+    const bulkSetMediaGroupsMutation = useBulkSetMediaGroups();
+    const bulkClearMediaGroupsMutation = useBulkClearMediaGroups();
+    const setCategoryGroupsMutation = useSetCategoryGroups();
+    const accessGroups = useGroups();
+    // read plainly, as an answer to have rather than one to wait for
+    const adminGroupId = () => findAdminGroupId(accessGroups.data);
     const activeCategoryId = () => props.mediaService.getActiveCategory()?.id;
     const restrictions = useCategoryRestrictions(activeCategoryId);
-    const categoryRoles = useCategoryRoles(activeCategoryId);
+    const categoryGroups = useCategoryGroups(activeCategoryId);
     const { docked } = usePanelShape();
     const goTo = useGoTo();
 
@@ -129,11 +131,11 @@ const ViewBulkEdit: Component<Props> = props => {
     const [filter, setFilter] = createSignal<BulkEditFilter>("all");
     const [isGrouped, setIsGrouped] = createSignal(false);
     const [isConfirmingClear, setIsConfirmingClear] = createSignal(false);
-    // the roles waiting on an answer to "hide these from admins?"
-    const [pendingLockoutRoles, setPendingLockoutRoles] = createSignal<string[]>();
+    // the groups waiting on an answer to "hide these from admins?"
+    const [pendingLockoutGroups, setPendingLockoutGroups] = createSignal<Uuid[]>();
     const [isConfirmingUnrestrict, setIsConfirmingUnrestrict] = createSignal(false);
-    // the category roles waiting on an answer to "take this category from them?"
-    const [pendingCategoryRoles, setPendingCategoryRoles] = createSignal<string[]>();
+    // the category groups waiting on an answer to "take this category from them?"
+    const [pendingCategoryGroups, setPendingCategoryGroups] = createSignal<Uuid[]>();
     // the photo open in the preview, by id so a refetch beneath it does not move it
     const [previewId, setPreviewId] = createSignal<Uuid>();
 
@@ -243,41 +245,41 @@ const ViewBulkEdit: Component<Props> = props => {
        deselect them - or go change the teaser - and try again with the rest
        still chosen.
     */
-    const restrict = (roles: string[]) => {
-        setPendingLockoutRoles(undefined);
-        bulkClearMediaRolesMutation.reset();
-        setCategoryRolesMutation.reset();
+    const restrict = (groups: Uuid[]) => {
+        setPendingLockoutGroups(undefined);
+        bulkClearMediaGroupsMutation.reset();
+        setCategoryGroupsMutation.reset();
 
-        afterSuccess(bulkSetMediaRolesMutation.mutate({ mediaIds: selectedIds(), roles }), () =>
+        afterSuccess(bulkSetMediaGroupsMutation.mutate({ mediaIds: selectedIds(), groups }), () =>
             setAll(false)
         );
     };
 
-    const onRestrict = (roles: string[]) => {
-        if (excludesAdmin(roles)) {
-            setPendingLockoutRoles(roles);
+    const onRestrict = (groups: Uuid[]) => {
+        if (excludesAdmin(groups, adminGroupId())) {
+            setPendingLockoutGroups(groups);
         } else {
-            restrict(roles);
+            restrict(groups);
         }
     };
 
     const onConfirmUnrestrict = () => {
         setIsConfirmingUnrestrict(false);
-        bulkSetMediaRolesMutation.reset();
-        setCategoryRolesMutation.reset();
+        bulkSetMediaGroupsMutation.reset();
+        setCategoryGroupsMutation.reset();
 
-        afterSuccess(bulkClearMediaRolesMutation.mutate({ mediaIds: selectedIds() }), () =>
+        afterSuccess(bulkClearMediaGroupsMutation.mutate({ mediaIds: selectedIds() }), () =>
             setAll(false)
         );
     };
 
-    const restrictionProblems = () => getRestrictionProblems(bulkSetMediaRolesMutation.error);
-    const categoryRolesProblems = () => getRestrictionProblems(setCategoryRolesMutation.error);
+    const restrictionProblems = () => getRestrictionProblems(bulkSetMediaGroupsMutation.error);
+    const categoryGroupsProblems = () => getRestrictionProblems(setCategoryGroupsMutation.error);
 
     /*
        What to say on each photo that stopped the last change, for marking it in
        the grid. Both kinds of refusal can name photos: a selection that could
-       not be restricted, and restricted photos that depend on a role being taken
+       not be restricted, and restricted photos that depend on a group being taken
        away from the category. Only the latest attempt's are ever present - each
        card clears the other's refusal when it acts.
     */
@@ -299,7 +301,7 @@ const ViewBulkEdit: Component<Props> = props => {
         };
 
         add(restrictionProblems(), describeRestrictionProblem);
-        add(categoryRolesProblems(), describeCategoryRolesProblem);
+        add(categoryGroupsProblems(), describeCategoryGroupsProblem);
 
         return byMedia;
     });
@@ -337,48 +339,48 @@ const ViewBulkEdit: Component<Props> = props => {
 
     const restrictionMessages = () =>
         describeRefusal(
-            bulkSetMediaRolesMutation.error ?? bulkClearMediaRolesMutation.error,
+            bulkSetMediaGroupsMutation.error ?? bulkClearMediaGroupsMutation.error,
             restrictionProblems(),
             describeRestrictionProblem,
             count =>
                 `Nothing was changed. ${photos(count)} could not be restricted - ${outlined(count)}`
         );
 
-    const categoryRolesMessages = () =>
+    const categoryGroupsMessages = () =>
         describeRefusal(
-            setCategoryRolesMutation.error,
-            categoryRolesProblems(),
-            describeCategoryRolesProblem,
+            setCategoryGroupsMutation.error,
+            categoryGroupsProblems(),
+            describeCategoryGroupsProblem,
             count =>
-                `Nothing was changed. ${photos(count)} restricted to a role you removed - ${outlined(count)} Change ${count === 1 ? "its" : "their"} restriction first.`
+                `Nothing was changed. ${photos(count)} restricted to a group you removed - ${outlined(count)} Change ${count === 1 ? "its" : "their"} restriction first.`
         );
 
     const describeProblems = (id: Uuid) => messagesByMedia().get(id)?.join(" ");
 
-    const saveCategoryRoles = (roles: string[]) => {
+    const saveCategoryGroups = (groups: Uuid[]) => {
         const categoryId = activeCategoryId();
 
-        setPendingCategoryRoles(undefined);
-        bulkSetMediaRolesMutation.reset();
-        bulkClearMediaRolesMutation.reset();
+        setPendingCategoryGroups(undefined);
+        bulkSetMediaGroupsMutation.reset();
+        bulkClearMediaGroupsMutation.reset();
 
         if (categoryId) {
-            void setCategoryRolesMutation.mutate({ categoryId, roles });
+            void setCategoryGroupsMutation.mutate({ categoryId, groups });
         }
     };
 
     /*
-       Taking a role away takes the whole category from everyone who saw it
-       through that role, so that is asked about. Granting one is not.
+       Taking a group away takes the whole category from everyone who saw it
+       through that group, so that is asked about. Granting one is not.
     */
-    const removedRoles = (roles: string[]) =>
-        (categoryRoles.data ?? []).filter(role => !roles.includes(role));
+    const removedGroups = (groups: Uuid[]) =>
+        (categoryGroups.data ?? []).filter(group => !groups.includes(group));
 
-    const onSaveCategoryRoles = (roles: string[]) => {
-        if (removedRoles(roles).length > 0) {
-            setPendingCategoryRoles(roles);
+    const onSaveCategoryGroups = (groups: Uuid[]) => {
+        if (removedGroups(groups).length > 0) {
+            setPendingCategoryGroups(groups);
         } else {
-            saveCategoryRoles(roles);
+            saveCategoryGroups(groups);
         }
     };
 
@@ -597,9 +599,11 @@ const ViewBulkEdit: Component<Props> = props => {
             return undefined;
         }
 
+        const names = groupNames(restriction.groups, accessGroups.data).join(", ");
+
         return restriction.isVisibleToYou
-            ? `Restricted to ${restriction.roles.join(", ")}`
-            : `Restricted to ${restriction.roles.join(", ")} - hidden from you`;
+            ? `Restricted to ${names}`
+            : `Restricted to ${names} - hidden from you`;
     };
 
     return (
@@ -640,12 +644,13 @@ const ViewBulkEdit: Component<Props> = props => {
                            own boundaries: there the first answer waits, and a
                            failure is shown in place of the picker.
                         */
-                        roles={suspending(roles).data}
+                        groups={suspending(accessGroups).data}
+                        adminGroupId={adminGroupId()}
                         onRestrict={onRestrict}
                         onClearRestriction={() => setIsConfirmingUnrestrict(true)}
                         isRestrictionPending={
-                            bulkSetMediaRolesMutation.isPending ||
-                            bulkClearMediaRolesMutation.isPending
+                            bulkSetMediaGroupsMutation.isPending ||
+                            bulkClearMediaGroupsMutation.isPending
                         }
                         restrictionMessages={[
                             ...(restrictions.isError
@@ -656,12 +661,12 @@ const ViewBulkEdit: Component<Props> = props => {
                             ...restrictionMessages()
                         ]}
                         // no category is no query - it never runs, and reading it would wait for good
-                        categoryRoles={
-                            categoryRoles.isEnabled ? suspending(categoryRoles).data : undefined
+                        categoryGroups={
+                            categoryGroups.isEnabled ? suspending(categoryGroups).data : undefined
                         }
-                        onSaveCategoryRoles={onSaveCategoryRoles}
-                        isCategoryRolesPending={setCategoryRolesMutation.isPending}
-                        categoryRolesMessages={categoryRolesMessages()}
+                        onSaveCategoryGroups={onSaveCategoryGroups}
+                        isCategoryGroupsPending={setCategoryGroupsMutation.isPending}
+                        categoryGroupsMessages={categoryGroupsMessages()}
                     />
                 }
             >
@@ -829,18 +834,21 @@ const ViewBulkEdit: Component<Props> = props => {
                 </ConfirmDialog>
 
                 <ConfirmDialog
-                    open={!!pendingCategoryRoles()}
+                    open={!!pendingCategoryGroups()}
                     title="Stop Sharing Category"
                     confirmLabel="Save"
                     destructive
-                    onConfirm={() => saveCategoryRoles(pendingCategoryRoles()!)}
-                    onCancel={() => setPendingCategoryRoles(undefined)}
+                    onConfirm={() => saveCategoryGroups(pendingCategoryGroups()!)}
+                    onCancel={() => setPendingCategoryGroups(undefined)}
                 >
-                    Anyone who sees this category only as{" "}
-                    {removedRoles(pendingCategoryRoles() ?? []).join(" or ")} will lose it, along
-                    with every photo in it. Their browser may keep photos they already viewed for up
-                    to a week, and an app that already synced the category may keep listing it until
-                    it syncs from scratch.
+                    Anyone who sees this category only through{" "}
+                    {groupNames(
+                        removedGroups(pendingCategoryGroups() ?? []),
+                        accessGroups.data
+                    ).join(" or ")}{" "}
+                    will lose it, along with every photo in it. Their browser may keep photos they
+                    already viewed for up to a week, and an app that already synced the category may
+                    keep listing it until it syncs from scratch.
                 </ConfirmDialog>
 
                 <ConfirmDialog
@@ -857,16 +865,16 @@ const ViewBulkEdit: Component<Props> = props => {
                 </ConfirmDialog>
 
                 <ConfirmDialog
-                    open={!!pendingLockoutRoles()}
+                    open={!!pendingLockoutGroups()}
                     title="Hide from Admins?"
                     confirmLabel="Restrict"
                     destructive
-                    onConfirm={() => restrict(pendingLockoutRoles()!)}
-                    onCancel={() => setPendingLockoutRoles(undefined)}
+                    onConfirm={() => restrict(pendingLockoutGroups()!)}
+                    onCancel={() => setPendingLockoutGroups(undefined)}
                 >
-                    Without the {AdminRole} role, you will only see these photos if you hold one of
-                    the roles you chose. If you do not, they will drop out of this category for you
-                    too - though they stay listed here under Restricted Photos, where the
+                    Without the {AdminGroup} group, you will only see these photos if you are in one
+                    of the groups you chose. If you are not, they will drop out of this category for
+                    you too - though they stay listed here under Restricted Photos, where the
                     restriction can be changed or removed.
                 </ConfirmDialog>
             </Layout>

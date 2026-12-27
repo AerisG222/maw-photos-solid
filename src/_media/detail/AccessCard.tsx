@@ -3,22 +3,29 @@ import { Component, createSignal, For, Show, createMemo, createEffect } from "so
 import { suspending } from "../../_contexts/api/_queryHooks";
 import { describeError } from "../../_contexts/api/ApiError";
 import {
-    useClearMediaRoles,
-    useMediaRoles,
-    useRoles,
-    useSetMediaRoles
+    useClearMediaGroups,
+    useMediaGroups,
+    useGroups,
+    useSetMediaGroups
 } from "../../_contexts/api/media";
 import {
     describeRestrictionProblem,
     getRestrictionProblems
 } from "../../_models/MediaRestrictionProblem";
 import { Media } from "../../_models/Media";
-import { AdminRole, excludesAdmin, sameRoles } from "../access/_restriction";
+import { Uuid } from "../../_models/Uuid";
+import {
+    AdminGroup,
+    excludesAdmin,
+    findAdminGroupId,
+    groupNames,
+    sameGroups
+} from "../access/_restriction";
 
 import Loading from "../../_components/loading/Loading";
 import ConfirmDialog from "../../_components/overlay/ConfirmDialog";
 import QueryBoundary from "../../_components/state/QueryBoundary";
-import RolePicker from "../access/RolePicker";
+import GroupPicker from "../access/GroupPicker";
 
 interface Props {
     activeMedia: Media | undefined;
@@ -34,17 +41,18 @@ interface Props {
    remove the restriction, in the places the GPS override has them.
 */
 const AccessCard: Component<Props> = props => {
-    const setMediaRolesMutation = useSetMediaRoles();
-    const clearMediaRolesMutation = useClearMediaRoles();
+    const setMediaGroupsMutation = useSetMediaGroups();
+    const clearMediaGroupsMutation = useClearMediaGroups();
 
-    // read under the boundary below: the first answers wait there, a failure throws to it
-    const roles = suspending(useRoles());
     /*
-       Read plainly - undefined until it lands - by what is ticked, which keeps
-       what it has while an answer is on its way; read through `suspending` by
-       what is drawn, so the form waits for it under the boundary.
+       Both read plainly - undefined until they land - by what is ticked, which
+       keeps what it has while an answer is on its way; read through `suspending`
+       by what is drawn, so the form waits under the boundary below, and a
+       failure throws to it.
     */
-    const restriction = useMediaRoles(() => props.activeMedia?.id);
+    const allGroups = useGroups();
+    const groups = suspending(allGroups);
+    const restriction = useMediaGroups(() => props.activeMedia?.id);
     const shown = suspending(restriction);
 
     const [isConfirmingLockout, setIsConfirmingLockout] = createSignal(false);
@@ -58,24 +66,32 @@ const AccessCard: Component<Props> = props => {
     */
     const mediaId = createMemo(() => props.activeMedia?.id);
 
+    // a memo, so the groups being asked for again does not put the ticks back
+    const adminGroupId = createMemo(() => findAdminGroupId(allGroups.data));
+    const adminOnly = () => {
+        const id = adminGroupId();
+
+        return id ? [id] : [];
+    };
+
     // what is stored, as the boxes start: see `selected`
-    const initialSelection = () => (isRestricted() ? [...stored()] : [AdminRole]);
+    const initialSelection = () => (isRestricted() ? [...stored()] : adminOnly());
 
     /*
        What is ticked: what is stored, edited by ticking. Back to what is stored
        whenever that changes - a different photo, or a save landing - and kept
        as it is while an answer is on its way. An unrestricted photo starts
-       with the admin role ticked, since the first thing a restriction should
+       with the admin group ticked, since the first thing a restriction should
        not do is hide the photo from the person setting it.
 
        The photo is read for itself: between two unrestricted photos the
        stored answer reconciles to the same empty list and says nothing has
        changed, and what was ticked for one stayed ticked for the next.
     */
-    const [selected, setSelected] = createSignal<string[]>(prev => {
+    const [selected, setSelected] = createSignal<Uuid[]>(prev => {
         void mediaId();
 
-        return restriction.data ? initialSelection() : (prev ?? [AdminRole]);
+        return restriction.data ? initialSelection() : (prev ?? adminOnly());
     });
 
     const reset = () => setSelected(initialSelection());
@@ -85,14 +101,14 @@ const AccessCard: Component<Props> = props => {
     createEffect(
         mediaId,
         () => {
-            setMediaRolesMutation.reset();
-            clearMediaRolesMutation.reset();
+            setMediaGroupsMutation.reset();
+            clearMediaGroupsMutation.reset();
         },
         { defer: true }
     );
 
-    const isDirty = () => !sameRoles(selected(), stored());
-    const isPending = () => setMediaRolesMutation.isPending || clearMediaRolesMutation.isPending;
+    const isDirty = () => !sameGroups(selected(), stored());
+    const isPending = () => setMediaGroupsMutation.isPending || clearMediaGroupsMutation.isPending;
     const canSave = () => selected().length > 0 && isDirty() && !isPending();
 
     const apply = () => {
@@ -101,15 +117,15 @@ const AccessCard: Component<Props> = props => {
         setIsConfirmingLockout(false);
 
         if (media) {
-            clearMediaRolesMutation.reset();
-            void setMediaRolesMutation.mutate({ mediaId: media.id, roles: selected() });
+            clearMediaGroupsMutation.reset();
+            void setMediaGroupsMutation.mutate({ mediaId: media.id, groups: selected() });
         }
     };
 
     const save = (evt: Event) => {
         evt.preventDefault();
 
-        if (excludesAdmin(selected())) {
+        if (excludesAdmin(selected(), adminGroupId())) {
             setIsConfirmingLockout(true);
         } else {
             apply();
@@ -119,7 +135,7 @@ const AccessCard: Component<Props> = props => {
     const cancel = (evt: Event) => {
         evt.preventDefault();
 
-        setMediaRolesMutation.reset();
+        setMediaGroupsMutation.reset();
         reset();
     };
 
@@ -129,15 +145,15 @@ const AccessCard: Component<Props> = props => {
         const media = props.activeMedia;
 
         if (media) {
-            setMediaRolesMutation.reset();
-            void clearMediaRolesMutation.mutate(media.id);
+            setMediaGroupsMutation.reset();
+            void clearMediaGroupsMutation.mutate(media.id);
         }
     };
 
-    const problems = () => getRestrictionProblems(setMediaRolesMutation.error);
+    const problems = () => getRestrictionProblems(setMediaGroupsMutation.error);
 
     const otherError = () => {
-        const error = setMediaRolesMutation.error ?? clearMediaRolesMutation.error;
+        const error = setMediaGroupsMutation.error ?? clearMediaGroupsMutation.error;
 
         return error && problems().length === 0 ? describeError(error) : undefined;
     };
@@ -155,13 +171,18 @@ const AccessCard: Component<Props> = props => {
                         when={(shown.data ?? []).length > 0}
                         fallback="Not restricted - everyone who can see its category can see it."
                     >
-                        Restricted to <strong>{stored().join(", ")}</strong>, where its category is
-                        shared with them.
+                        Restricted to{" "}
+                        <strong>{groupNames(stored(), groups.data).join(", ")}</strong>, where its
+                        category is shared with them.
                     </Show>
                 </p>
 
                 <div class="mt-2">
-                    <RolePicker roles={roles.data} selected={selected()} onChange={setSelected} />
+                    <GroupPicker
+                        groups={groups.data}
+                        selected={selected()}
+                        onChange={setSelected}
+                    />
                 </div>
 
                 <div class="grid grid-cols-3 gap-2 mt-2">
@@ -222,10 +243,10 @@ const AccessCard: Component<Props> = props => {
                 onConfirm={apply}
                 onCancel={() => setIsConfirmingLockout(false)}
             >
-                Without the {AdminRole} role, you will only see this photo if you hold one of the
-                roles you chose. If you do not, it will disappear from this category for you too. To
-                change or remove the restriction later, find it under Restricted Photos in this
-                category's bulk edit.
+                Without the {AdminGroup} group, you will only see this photo if you are in one of
+                the groups you chose. If you are not, it will disappear from this category for you
+                too. To change or remove the restriction later, find it under Restricted Photos in
+                this category's bulk edit.
             </ConfirmDialog>
         </QueryBoundary>
     );

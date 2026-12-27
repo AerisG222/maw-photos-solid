@@ -6,7 +6,7 @@ import {
     commentsQueryOptions,
     facesQueryOptions,
     gpsQueryOptions,
-    mediaRolesQueryOptions,
+    mediaGroupsQueryOptions,
     metadataQueryOptions
 } from "../../_contexts/api/_mediaQueries";
 import { mediaPlacesQueryOptions } from "../../_contexts/api/_placesQueries";
@@ -201,7 +201,7 @@ export const inspectorCards: InspectorCardDescriptor[] = [
         appliesTo: context => context.isAdmin,
         component: lazy(() => import("../../_media/detail/AccessCard")),
         prefetch: (queryClient, getToken, media) =>
-            void queryClient.prefetchQuery(mediaRolesQueryOptions(getToken, media.id))
+            void queryClient.prefetchQuery(mediaGroupsQueryOptions(getToken, media.id))
     }
 ];
 

@@ -87,9 +87,9 @@ export const fetchFaces = async (getToken: GetToken, id: Uuid) =>
         queryApi<DetectedFace[]>(accessToken, `media/${id}/faces`)
     );
 
-export const fetchMediaRoles = async (getToken: GetToken, id: Uuid) =>
+export const fetchMediaGroups = async (getToken: GetToken, id: Uuid) =>
     runWithAccessToken(getToken, accessToken =>
-        queryApi<string[]>(accessToken, `media/${id}/roles`)
+        queryApi<Uuid[]>(accessToken, `media/${id}/groups`)
     );
 
 // the questions asked about one photo - the inspector's cards, and the face overlay
@@ -122,9 +122,9 @@ export const facesQueryOptions = (getToken: GetToken, id: Uuid) =>
         staleTime: 30 * 60 * 1000
     });
 
-export const mediaRolesQueryOptions = (getToken: GetToken, id: Uuid) =>
+export const mediaGroupsQueryOptions = (getToken: GetToken, id: Uuid) =>
     queryOptions({
-        queryKey: queryKeys.media.roles(id),
-        queryFn: () => fetchMediaRoles(getToken, id),
+        queryKey: queryKeys.media.groups(id),
+        queryFn: () => fetchMediaGroups(getToken, id),
         staleTime: 15 * 60 * 1000
     });

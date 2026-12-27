@@ -1,20 +1,22 @@
 import { Component, createSignal, For, Show } from "solid-js";
 
-import { sameRoles } from "../access/_restriction";
+import { Group } from "../../_models/Group";
+import { Uuid } from "../../_models/Uuid";
+import { groupNames, sameGroups } from "../access/_restriction";
 
 import Loading from "../../_components/loading/Loading";
 import QueryBoundary from "../../_components/state/QueryBoundary";
-import RolePicker from "../access/RolePicker";
+import GroupPicker from "../access/GroupPicker";
 
 interface Props {
     /*
-       Every role there is, and those the category is granted to now - both
+       Every group there is, and those the category is granted to now - both
        read under the card's boundary, where the first answers wait. The
        category's are undefined when there is no category to ask about.
     */
-    roles: string[] | undefined;
-    categoryRoles: string[] | undefined;
-    onSave: (roles: string[]) => void;
+    groups: Group[] | undefined;
+    categoryGroups: Uuid[] | undefined;
+    onSave: (groups: Uuid[]) => void;
     isPending: boolean;
     // what the last attempt was refused for, already in words
     messages: string[];
@@ -29,18 +31,18 @@ interface Props {
    Unlike the cards above it, it acts on the category, not the selection.
 */
 const BulkEditCategoryAccessCard: Component<Props> = props => {
-    const stored = () => props.categoryRoles ?? [];
+    const stored = () => props.categoryGroups ?? [];
 
     // what is ticked: what is stored, edited by ticking - and back to it whenever that changes, on load and after a save
     // lazy, so it is first worked out where it is first read - under the boundary
-    const [selected, setSelected] = createSignal<string[]>(
-        prev => (props.categoryRoles ? [...props.categoryRoles] : (prev ?? [])),
+    const [selected, setSelected] = createSignal<Uuid[]>(
+        prev => (props.categoryGroups ? [...props.categoryGroups] : (prev ?? [])),
         { lazy: true }
     );
 
     const reset = () => setSelected([...stored()]);
 
-    const isDirty = () => !sameRoles(selected(), stored());
+    const isDirty = () => !sameGroups(selected(), stored());
     const canSave = () => selected().length > 0 && isDirty() && !props.isPending;
 
     const save = (evt: Event) => {
@@ -62,14 +64,15 @@ const BulkEditCategoryAccessCard: Component<Props> = props => {
             skeleton={<Loading />}
         >
             <div class="mx-4">
-                <Show when={props.categoryRoles}>
+                <Show when={props.categoryGroups}>
                     <p class="text-sm mb-2">
-                        Shared with <strong>{stored().join(", ")}</strong>.
+                        Shared with <strong>{groupNames(stored(), props.groups).join(", ")}</strong>
+                        .
                     </p>
                 </Show>
 
-                <RolePicker
-                    roles={props.roles ?? []}
+                <GroupPicker
+                    groups={props.groups ?? []}
                     selected={selected()}
                     onChange={setSelected}
                 />

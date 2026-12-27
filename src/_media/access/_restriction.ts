@@ -1,16 +1,26 @@
+import { Group } from "../../_models/Group";
+import { Uuid } from "../../_models/Uuid";
+
 /*
-   The role an admin holds by being one.
+   The site group every admin is in.
 
    A restriction applies to admins like anyone else - maw-media makes no
-   exception - so a photo restricted to roles its admin does not hold drops out
+   exception - so a photo restricted to groups its admin is not in drops out
    of everything they browse. Bulk edit's Restricted Photos still lists it, so
    it is not lost, but it is rarely what was meant: the screens that set a
-   restriction ask before leaving this role off.
+   restriction ask before leaving this group off.
 */
-export const AdminRole = "admin";
+export const AdminGroup = "admin";
 
-export const excludesAdmin = (roles: readonly string[]) =>
-    roles.length > 0 && !roles.includes(AdminRole);
+// the site's own, not one somebody made and called admin
+export const findAdminGroupId = (groups: readonly Group[] | undefined) =>
+    groups?.find(group => group.name === AdminGroup && !group.ownerId)?.id;
 
-export const sameRoles = (a: readonly string[], b: readonly string[]) =>
-    a.length === b.length && a.every(role => b.includes(role));
+export const excludesAdmin = (selected: readonly Uuid[], adminGroupId: Uuid | undefined) =>
+    selected.length > 0 && !selected.some(id => id === adminGroupId);
+
+export const sameGroups = (a: readonly Uuid[], b: readonly Uuid[]) =>
+    a.length === b.length && a.every(id => b.includes(id));
+
+export const groupNames = (ids: readonly Uuid[], groups: readonly Group[] | undefined) =>
+    ids.map(id => groups?.find(group => group.id === id)?.name ?? "unknown group");

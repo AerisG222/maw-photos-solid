@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ApiError } from "../_contexts/api/ApiError";
 import {
-    describeCategoryRolesProblem,
+    describeCategoryGroupsProblem,
     describeRestrictionProblem,
     getRestrictionProblems
 } from "./MediaRestrictionProblem";
@@ -14,7 +14,7 @@ describe("getRestrictionProblems", () => {
     it("reads the problems a refused restriction carried", () => {
         const body = [
             { mediaId: "m-1", reason: "teaser", detail: "November" },
-            { mediaId: null, reason: "unknown_role", detail: "nope" }
+            { mediaId: null, reason: "unknown_group", detail: "nope" }
         ];
 
         expect(getRestrictionProblems(new ApiError(400, "Bad Request", "x", body))).toEqual(body);
@@ -45,7 +45,7 @@ describe("describeRestrictionProblem", () => {
         expect(
             describeRestrictionProblem({
                 mediaId: id("m"),
-                reason: "role_not_granted",
+                reason: "group_not_granted",
                 detail: "demo"
             })
         ).toContain("demo");
@@ -59,10 +59,10 @@ describe("describeRestrictionProblem", () => {
     });
 });
 
-describe("describeCategoryRolesProblem", () => {
-    it("names the role a restricted photo still depends on", () => {
+describe("describeCategoryGroupsProblem", () => {
+    it("names the group a restricted photo still depends on", () => {
         expect(
-            describeCategoryRolesProblem({
+            describeCategoryGroupsProblem({
                 mediaId: id("m"),
                 reason: "restriction_depends",
                 detail: "friend"
@@ -72,7 +72,7 @@ describe("describeCategoryRolesProblem", () => {
 
     it("explains a change that would hide the category from you", () => {
         expect(
-            describeCategoryRolesProblem({
+            describeCategoryGroupsProblem({
                 mediaId: null,
                 reason: "would_hide_from_you",
                 detail: null
@@ -82,7 +82,7 @@ describe("describeCategoryRolesProblem", () => {
 
     it("falls back for a reason it does not know", () => {
         expect(
-            describeCategoryRolesProblem({ mediaId: null, reason: "brand_new", detail: null })
+            describeCategoryGroupsProblem({ mediaId: null, reason: "brand_new", detail: null })
         ).toContain("brand_new");
     });
 });

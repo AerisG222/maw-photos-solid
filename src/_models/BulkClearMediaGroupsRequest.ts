@@ -1,5 +1,5 @@
 import { Uuid } from "./Uuid";
 
-export interface BulkClearMediaRolesRequest {
+export interface BulkClearMediaGroupsRequest {
     mediaIds: Uuid[];
 }
