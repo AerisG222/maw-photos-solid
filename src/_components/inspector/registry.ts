@@ -29,6 +29,13 @@ import {
     InspectorCardWhere,
     InspectorCardWho
 } from "../../_models/InspectorCard";
+import {
+    AccountStatus,
+    canEditCategories,
+    canEditGps,
+    canEditPlaces,
+    canShareCategories
+} from "../../_models/AccountStatus";
 import { MediaView, MediaViewMap } from "../../_models/MediaView";
 
 // everything a card needs to decide whether it has anything to say
@@ -36,7 +43,8 @@ export interface InspectorContext {
     readonly view: MediaView;
     readonly media: Media | undefined;
     readonly category: Category | undefined;
-    readonly isAdmin: boolean;
+    // who is looking, for the cards that change something
+    readonly accountStatus: AccountStatus | undefined;
     // a category teaser only means something while browsing that category
     readonly enableCategoryTeaser: boolean;
     // the histogram reads pixels off the element showing the photograph
@@ -119,7 +127,7 @@ export const inspectorCards: InspectorCardDescriptor[] = [
     {
         /*
            Where it was taken, by name. Everyone, unlike Place Covers below, which
-           reads the same data for an admin's purposes - see WhereCard.
+           reads the same data to choose covers with - see WhereCard.
         */
         id: InspectorCardWhere,
         title: "Where",
@@ -162,7 +170,7 @@ export const inspectorCards: InspectorCardDescriptor[] = [
         id: InspectorCardMetadata,
         title: "Metadata Editor",
         icon: "icon-[ic--round-edit]",
-        appliesTo: context => context.isAdmin,
+        appliesTo: context => canEditGps(context.accountStatus),
         component: lazy(() => import("../../_media/detail/MetadataEditorCard")),
         prefetch: (queryClient, getToken, media) =>
             void queryClient.prefetchQuery(gpsQueryOptions(getToken, media.id))
@@ -171,7 +179,8 @@ export const inspectorCards: InspectorCardDescriptor[] = [
         id: InspectorCardCategoryTeaser,
         title: "Category Teaser",
         icon: "icon-[ic--round-image-search]",
-        appliesTo: context => context.isAdmin && context.enableCategoryTeaser,
+        appliesTo: context =>
+            context.enableCategoryTeaser && canEditCategories(context.accountStatus),
         component: lazy(() => import("../../_media/detail/CategoryTeaserCard"))
     },
     {
@@ -184,7 +193,7 @@ export const inspectorCards: InspectorCardDescriptor[] = [
         id: InspectorCardPlaceCovers,
         title: "Place Covers",
         icon: "icon-[ic--round-place]",
-        appliesTo: context => context.isAdmin,
+        appliesTo: context => canEditPlaces(context.accountStatus),
         component: lazy(() => import("../../_media/detail/PlaceCoversCard")),
         // the places and what is nearby - not the landmark summaries, which wait
         // to be opened
@@ -198,7 +207,7 @@ export const inspectorCards: InspectorCardDescriptor[] = [
         id: InspectorCardAccess,
         title: "Access",
         icon: "icon-[ic--round-lock]",
-        appliesTo: context => context.isAdmin,
+        appliesTo: context => canShareCategories(context.accountStatus),
         component: lazy(() => import("../../_media/detail/AccessCard")),
         prefetch: (queryClient, getToken, media) =>
             void queryClient.prefetchQuery(mediaGroupsQueryOptions(getToken, media.id))

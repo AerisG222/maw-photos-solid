@@ -2,7 +2,7 @@ import { MediaType } from "./MediaType";
 import { Uuid } from "./Uuid";
 
 /*
-   One restricted media, as maw-media lists them for an admin.
+   One restricted media, as maw-media lists them for whoever shares the library.
 
    Metadata only, with no files: the list includes photos restricted to groups the
    admin asking does not hold - `isVisibleToYou: false` - which drop out of every

@@ -1,7 +1,13 @@
 import { ParsedLocation, redirect } from "@tanstack/solid-router";
 
 import { accountStatusQueryOptions } from "../_contexts/api/_configQueries";
-import { AccountStatus, canManageUsers, canUseAdminArea } from "../_models/AccountStatus";
+import {
+    AccountStatus,
+    canEditGps,
+    canEditPlaces,
+    canManageUsers,
+    canUseAdminArea
+} from "../_models/AccountStatus";
 import { RouterContext } from "./rootRoute";
 
 /*
@@ -57,5 +63,9 @@ const requireStatus =
 export const requireAdmin = requireStatus(status => !!status?.isAdmin);
 
 export const requireAdminArea = requireStatus(canUseAdminArea);
+
+export const requireGpsEditor = requireStatus(canEditGps);
+
+export const requirePlaceEditor = requireStatus(canEditPlaces);
 
 export const requireUserManager = requireStatus(canManageUsers);

@@ -8,7 +8,8 @@ import { Uuid } from "../../_models/Uuid";
    exception - so a photo restricted to groups its admin is not in drops out
    of everything they browse. Bulk edit's Restricted Photos still lists it, so
    it is not lost, but it is rarely what was meant: the screens that set a
-   restriction ask before leaving this group off.
+   restriction ask an admin before leaving this group off. Nobody else is asked,
+   as maw-media keeps it on whatever they send.
 */
 export const AdminGroup = "admin";
 

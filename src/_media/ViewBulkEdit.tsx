@@ -7,7 +7,8 @@ import {
     createProjection,
     createSignal,
     createStore,
-    onFlush
+    onFlush,
+    useContext
 } from "solid-js";
 import { useGoTo } from "./services/_navigation";
 
@@ -19,6 +20,8 @@ import { Uuid } from "../_models/Uuid";
 import { getMediaTeaserUrl } from "../_models/utils/MediaUtils";
 import { MediaWithGps } from "./models/MediaWithGps";
 import { IMapsMediaService } from "./services/IMapsMediaService";
+import { AuthContext } from "../_contexts/AuthContext";
+import { canEditGps, canShareCategories } from "../_models/AccountStatus";
 import { afterSuccess } from "../_contexts/api/afterSuccess";
 import {
     useBulkClearGpsOverride,
@@ -87,17 +90,21 @@ interface Props {
 }
 
 const ViewBulkEdit: Component<Props> = props => {
+    const [auth] = useContext(AuthContext);
+    // a gps editor is refused everything about who sees what, so it is not asked for
+    const canShare = () => canShareCategories(auth.accountStatus);
     const bulkGpsOverrideMutation = useBulkGpsOverride();
     const bulkClearGpsOverrideMutation = useBulkClearGpsOverride();
     const bulkSetMediaGroupsMutation = useBulkSetMediaGroups();
     const bulkClearMediaGroupsMutation = useBulkClearMediaGroups();
     const setCategoryGroupsMutation = useSetCategoryGroups();
-    const accessGroups = useGroups();
+    const accessGroups = useGroups(canShare);
     // read plainly, as an answer to have rather than one to wait for
     const adminGroupId = () => findAdminGroupId(accessGroups.data);
     const activeCategoryId = () => props.mediaService.getActiveCategory()?.id;
-    const restrictions = useCategoryRestrictions(activeCategoryId);
-    const categoryGroups = useCategoryGroups(activeCategoryId);
+    const sharedCategoryId = () => (canShare() ? activeCategoryId() : undefined);
+    const restrictions = useCategoryRestrictions(sharedCategoryId);
+    const categoryGroups = useCategoryGroups(sharedCategoryId);
     const { docked } = usePanelShape();
     const goTo = useGoTo();
 
@@ -111,7 +118,7 @@ const ViewBulkEdit: Component<Props> = props => {
 
        The toolbar stops offering it, and this catches the rest: a bookmarked
        URL, a link from elsewhere, or a window dragged narrower while it is
-       open. Same shape as the admin check on the route itself - see
+       open. Same shape as the permission check on the route itself - see
        category/_routeTree.tsx - leave, rather than render something that cannot
        do its job.
     */
@@ -256,7 +263,7 @@ const ViewBulkEdit: Component<Props> = props => {
     };
 
     const onRestrict = (groups: Uuid[]) => {
-        if (excludesAdmin(groups, adminGroupId())) {
+        if (auth.accountStatus?.isAdmin && excludesAdmin(groups, adminGroupId())) {
             setPendingLockoutGroups(groups);
         } else {
             restrict(groups);
@@ -620,6 +627,8 @@ const ViewBulkEdit: Component<Props> = props => {
                 }
                 sidebar={
                     <BulkEditSidebar
+                        canEditGps={canEditGps(auth.accountStatus)}
+                        canShare={canShare()}
                         onSave={onSave}
                         gpsMessage={gpsMessage()}
                         onSelectAll={selectAllShown}
@@ -644,7 +653,7 @@ const ViewBulkEdit: Component<Props> = props => {
                            own boundaries: there the first answer waits, and a
                            failure is shown in place of the picker.
                         */
-                        groups={suspending(accessGroups).data}
+                        groups={canShare() ? suspending(accessGroups).data : undefined}
                         adminGroupId={adminGroupId()}
                         onRestrict={onRestrict}
                         onClearRestriction={() => setIsConfirmingUnrestrict(true)}

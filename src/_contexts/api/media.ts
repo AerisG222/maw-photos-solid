@@ -111,17 +111,18 @@ export const useFaces = (id: Accessor<Uuid | undefined>) => {
 };
 
 /*
-   Admin only, and the server answers 403 to anyone else - so these are
-   only ever asked from screens already behind an admin check. The group list
+   For those who share the library, and the server answers 403 to anyone else - so
+   these are only ever asked from screens that have checked. The group list
    changes about as often as the people using the site do.
 */
-export const useGroups = () => {
+export const useGroups = (enabled: Accessor<boolean> = () => true) => {
     const getToken = useToken();
 
     return useQuery(() => ({
         queryKey: queryKeys.groups.all(),
         queryFn: () =>
             runWithAccessToken(getToken, accessToken => queryApi<Group[]>(accessToken, "groups")),
+        enabled: enabled(),
         staleTime: 60 * 60 * 1000
     }));
 };

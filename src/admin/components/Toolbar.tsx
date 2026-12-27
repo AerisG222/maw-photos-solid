@@ -18,7 +18,7 @@ import {
     adminUsersRoute
 } from "../_routeTree";
 import { AuthContext } from "../../_contexts/AuthContext";
-import { canManageUsers } from "../../_models/AccountStatus";
+import { canEditGps, canEditPlaces, canManageUsers } from "../../_models/AccountStatus";
 
 import NavGroup, { NavEntry } from "../../_components/toolbar/NavGroup";
 import ToolbarLayout from "../../_components/toolbar/ToolbarLayout";
@@ -29,11 +29,13 @@ const Toolbar: Component = () => {
 
     const entries = createMemo((): NavEntry[] => [
         ...(auth.accountStatus?.isAdmin
-            ? [
-                  { route: adminData, link: linkOptions({ to: adminDataRoute.to }) },
-                  { route: adminLandmarks, link: linkOptions({ to: adminLandmarksRoute.to }) },
-                  { route: adminGpsOverrides, link: linkOptions({ to: adminGpsOverridesRoute.to }) }
-              ]
+            ? [{ route: adminData, link: linkOptions({ to: adminDataRoute.to }) }]
+            : []),
+        ...(canEditPlaces(auth.accountStatus)
+            ? [{ route: adminLandmarks, link: linkOptions({ to: adminLandmarksRoute.to }) }]
+            : []),
+        ...(canEditGps(auth.accountStatus)
+            ? [{ route: adminGpsOverrides, link: linkOptions({ to: adminGpsOverridesRoute.to }) }]
             : []),
         ...(canManageUsers(auth.accountStatus)
             ? [

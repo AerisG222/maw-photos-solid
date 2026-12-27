@@ -12,6 +12,9 @@ import BulkEditAccessCard from "./BulkEditAccessCard";
 import BulkEditCategoryAccessCard from "./BulkEditCategoryAccessCard";
 
 interface Props {
+    // each brings its own cards; the filter is for both
+    canEditGps: boolean;
+    canShare: boolean;
     onSave: (gps: GpsCoordinate) => void;
     onClearOverride: () => void;
     // why the last gps edit was not saved
@@ -56,12 +59,14 @@ interface Props {
    second implementation of it.
 */
 const BulkEditSidebar: Component<Props> = props => {
-    const cards = [
+    const allCards = [
         {
+            isOffered: () => true,
             title: "Filter/Selection Tools",
             icon: "icon-[ic--round-filter-alt]",
-            component: (
+            component: () => (
                 <BulkEditFilterCard
+                    canShare={props.canShare}
                     onSelectAll={props.onSelectAll}
                     onDeselectAll={props.onDeselectAll}
                     selectedCount={props.selectedCount}
@@ -79,9 +84,10 @@ const BulkEditSidebar: Component<Props> = props => {
             )
         },
         {
+            isOffered: () => props.canEditGps,
             title: "GPS",
             icon: "icon-[ic--round-place]",
-            component: (
+            component: () => (
                 <BulkEditGpsCard
                     onSave={props.onSave}
                     onClearOverride={props.onClearOverride}
@@ -91,10 +97,11 @@ const BulkEditSidebar: Component<Props> = props => {
             )
         },
         {
+            isOffered: () => props.canShare,
             // who may see the selected photos, within the category
             title: "Photo Access",
             icon: "icon-[ic--round-lock]",
-            component: (
+            component: () => (
                 <BulkEditAccessCard
                     groups={props.groups}
                     adminGroupId={props.adminGroupId}
@@ -107,9 +114,10 @@ const BulkEditSidebar: Component<Props> = props => {
             )
         },
         {
+            isOffered: () => props.canShare,
             title: "Category Access",
             icon: "icon-[ic--round-folder-shared]",
-            component: (
+            component: () => (
                 <BulkEditCategoryAccessCard
                     groups={props.groups}
                     categoryGroups={props.categoryGroups}
@@ -120,14 +128,15 @@ const BulkEditSidebar: Component<Props> = props => {
             )
         }
     ];
+    const cards = () => allCards.filter(card => card.isOffered());
 
     return (
         <div class="flex">
             <SidePanel open onClose={() => undefined} title="Bulk Edit Tools">
-                <For each={cards}>
+                <For each={cards()}>
                     {card => (
                         <InfoCard title={card.title} icon={card.icon}>
-                            {card.component}
+                            {card.component()}
                         </InfoCard>
                     )}
                 </For>

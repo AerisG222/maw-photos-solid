@@ -18,6 +18,7 @@ import { requireLogin } from "../_router/guards";
 import { prefetch } from "../_router/prefetch";
 import { redirectToGrid } from "../_media/_legacyViews";
 import { loadAreaSettings, loadMediaSettings } from "../_contexts/settings/_migrate";
+import { canBulkEdit } from "../_models/AccountStatus";
 import { MediaFilters, validateMediaFilters } from "../_models/MediaFilters";
 import { MediaView, MediaViewBulkEdit, MediaViewMap } from "../_models/MediaView";
 
@@ -110,9 +111,9 @@ export const categoryMapRoute = createRoute({
 });
 
 /*
-   Admins only, decided before the screen exists. This replaces the AdminGuard
+   Only for those with something to do there, decided before the screen exists. This replaces the AdminGuard
    the screen used to wrap itself in, which had to render first, wait for the
-   account status to arrive, and then send a non-admin away - so a non-admin
+   account status to arrive, and then send everybody else away - so somebody
    following a link saw the redirect happen, rather than never landing at all.
 
    The account status is the same cached query the rest of the application
@@ -128,7 +129,7 @@ export const categoryBulkEditRoute = createRoute({
                   .catch(() => undefined)
             : undefined;
 
-        if (!status?.isAdmin) {
+        if (!canBulkEdit(status)) {
             // checked when compiled: a wrong path, or a missing param, is a type error
             throw redirect({
                 to: categoryGridRoute.to,

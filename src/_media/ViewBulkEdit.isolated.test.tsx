@@ -14,6 +14,8 @@ import ViewBulkEdit from "./ViewBulkEdit";
 import { queryKeys } from "../_contexts/api/_queryKeys";
 import { ApiProvider, answering, failure, testQueryClient } from "../_testing/api";
 import { siteGroup } from "../_testing/groups";
+import { signedIn } from "../_testing/auth";
+import { AuthContext } from "../_contexts/AuthContext";
 
 // what the sidebar was last told, and its buttons, without drawing it
 const sidebar: {
@@ -99,7 +101,9 @@ const box = (id: string) => tile(id).querySelector<HTMLInputElement>("input[type
 const pin = (id: string, label: string) =>
     tile(id).querySelector<HTMLElement>(`button[aria-label="${label}"]`);
 
-const mount = (mediaService = service) => {
+const admin = { isAdmin: true, permissions: [] as string[] };
+
+const mount = (mediaService = service, accountStatus = admin) => {
     client = testQueryClient();
     client.setQueryData(queryKeys.groups.all(), [siteGroup("admin")]);
     client.setQueryData(queryKeys.categories.groups(CATEGORY), []);
@@ -111,7 +115,9 @@ const mount = (mediaService = service) => {
             <WithRouter>
                 <FullscreenProvider>
                     {/* the service is handed its photos directly, so there is nothing to wait for */}
-                    <ViewBulkEdit mediaService={mediaService} awaitLoaded={() => undefined} />
+                    <AuthContext value={signedIn({ accountStatus })}>
+                        <ViewBulkEdit mediaService={mediaService} awaitLoaded={() => undefined} />
+                    </AuthContext>
                 </FullscreenProvider>
             </WithRouter>
         </ApiProvider>
@@ -340,5 +346,46 @@ describe("saving a location for the chosen photos", () => {
 
     test("leaves alone what was chosen since", async () => {
         expect(await refuseWhile(() => fireEvent.click(tile("c")))).toEqual([false, false, true]);
+    });
+});
+
+// refused by the API, which would show as a failure to somebody who did nothing wrong
+describe("who may see the photos", () => {
+    const askedAs = async (permission: string) => {
+        cleanup();
+        client = testQueryClient();
+        const asked = answering(() => []);
+
+        render(() => (
+            <ApiProvider client={client}>
+                <WithRouter>
+                    <FullscreenProvider>
+                        <AuthContext
+                            value={signedIn({
+                                accountStatus: { isAdmin: false, permissions: [permission] }
+                            })}
+                        >
+                            <ViewBulkEdit mediaService={service} awaitLoaded={() => undefined} />
+                        </AuthContext>
+                    </FullscreenProvider>
+                </WithRouter>
+            </ApiProvider>
+        ));
+        flush();
+        await new Promise(resolve => setTimeout(resolve, 20));
+
+        return asked;
+    };
+
+    test("is not asked for a gps editor", async () => {
+        expect(await askedAs("gps:edit")).toEqual([]);
+    });
+
+    test("is for whoever shares the library", async () => {
+        expect([...(await askedAs("category:share"))].sort()).toEqual([
+            `GET categories/${CATEGORY}/groups`,
+            `GET categories/${CATEGORY}/restrictions`,
+            "GET groups"
+        ]);
     });
 });

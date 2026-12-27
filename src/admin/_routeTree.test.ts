@@ -66,8 +66,23 @@ test("somebody who manages users has those pages, and no others", async () => {
     expect((await visit("/admin/data", manager)).path).toMatch(/^\/categories/);
 });
 
-test("some other permission opens nothing here", async () => {
-    const editor = { isAdmin: false, permissions: ["gps:edit"] };
+test.each([
+    ["gps:edit", "/admin/gps-overrides"],
+    ["place:edit", "/admin/landmarks"]
+])("%s opens its own page and no other", async (permission, own) => {
+    const editor = { isAdmin: false, permissions: [permission] };
+
+    expect((await visit("/admin", editor)).path).toBe(own);
+
+    for (const page of ["data", "landmarks", "gps-overrides", "users", "groups", "roles"]) {
+        const path = `/admin/${page}`;
+
+        expect((await visit(path, editor)).path).toMatch(path === own ? own : /^\/categories/);
+    }
+});
+
+test("a permission with no page here opens nothing", async () => {
+    const editor = { isAdmin: false, permissions: ["category:edit", "category:share"] };
 
     expect((await visit("/admin", editor)).path).toMatch(/^\/categories/);
     expect((await visit("/admin/users", editor)).path).toMatch(/^\/categories/);

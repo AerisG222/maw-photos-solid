@@ -1,6 +1,7 @@
 import { Component, Show, useContext } from "solid-js";
 
 import { AuthContext } from "../../_contexts/AuthContext";
+import { canBulkEdit, canEditGps, canShareCategories } from "../../_models/AccountStatus";
 import type { CategoryFilters } from "../../categories/_search";
 
 import Checkbox from "../input/Checkbox";
@@ -18,16 +19,21 @@ const CategoryFilterOptions: Component<Props> = props => {
         <>
             <MediaFilterOptions filters={props.filters} onChange={props.onChange} />
 
-            <Show when={state.accountStatus?.isAdmin}>
+            <Show when={canBulkEdit(state.accountStatus)}>
                 <h3 class="head3 mt-3">Admin</h3>
+            </Show>
 
+            {/* each finds what bulk edit then changes */}
+            <Show when={canEditGps(state.accountStatus)}>
                 <Checkbox
                     title="Missing GPS"
                     name="missing_gps"
                     isSelected={!!props.filters.noGps}
                     onChange={noGps => props.onChange({ noGps: noGps || undefined })}
                 />
+            </Show>
 
+            <Show when={canShareCategories(state.accountStatus)}>
                 {/* the categories holding a restricted photo - including any hidden from you */}
                 <Checkbox
                     title="Restricted"

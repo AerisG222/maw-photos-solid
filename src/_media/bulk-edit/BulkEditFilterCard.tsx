@@ -26,6 +26,8 @@ const filters: KeyValuePair<BulkEditFilter>[] = [
 ];
 
 interface Props {
+    // whether restricted photos are theirs to find
+    canShare: boolean;
     filter: BulkEditFilter;
     onFilterChange: (filter: BulkEditFilter) => void;
     // photos sharing an override kept together, under a header - see _overrideGroups
@@ -64,7 +66,9 @@ const BulkEditFilterCard: Component<Props> = props => {
                 <RadioGroup
                     title="Show"
                     groupName="bulkEditFilter"
-                    itemArray={filters}
+                    itemArray={
+                        props.canShare ? filters : filters.filter(f => f.id !== "restricted")
+                    }
                     selectedValue={props.filter}
                     onChange={props.onFilterChange}
                 />

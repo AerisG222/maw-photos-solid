@@ -4,6 +4,8 @@ import { afterEach, describe, expect, test } from "vitest";
 
 import { routeTree } from "../_router/routeTree";
 import { parseSearch, stringifySearch } from "../_router/search";
+import { accountStatusQueryOptions } from "../_contexts/api/_configQueries";
+import { AccountStatus } from "../_models/AccountStatus";
 import { KEY_SETTINGS_V2_MEDIA, KEY_SETTINGS_V2_MIGRATED } from "../_contexts/settings/_storage";
 
 /*
@@ -14,14 +16,23 @@ import { KEY_SETTINGS_V2_MEDIA, KEY_SETTINGS_V2_MIGRATED } from "../_contexts/se
    `isLoggedIn: false` would be sent to sign in, so this one is signed in, with
    nothing to answer the queries the routes start - where it lands is the point.
 */
-const landingFrom = async (href: string, savedView: string) => {
+const landingFrom = async (href: string, savedView: string, accountStatus?: AccountStatus) => {
     localStorage.setItem(KEY_SETTINGS_V2_MIGRATED, "true");
     localStorage.setItem(KEY_SETTINGS_V2_MEDIA, JSON.stringify({ view: savedView }));
+
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+    if (accountStatus) {
+        queryClient.setQueryData(
+            accountStatusQueryOptions(() => Promise.resolve("a-token")).queryKey,
+            accountStatus
+        );
+    }
 
     const router = createRouter({
         routeTree,
         context: {
-            queryClient: new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+            queryClient,
             getToken: () => Promise.resolve("a-token"),
             isLoggedIn: () => true,
             login: () => Promise.resolve()
@@ -56,5 +67,22 @@ describe("opening a category", () => {
         expect(await landingFrom("/categories/2019/a-trip", "detail")).toBe(
             "/categories/2019/a-trip/grid"
         );
+    });
+});
+
+describe("bulk edit", () => {
+    test.each([
+        ["gps:edit", "bulk-edit"],
+        ["category:share", "bulk-edit"],
+        ["category:edit", "grid"],
+        ["place:edit", "grid"]
+    ])("somebody with %s lands on %s", async (permission, view) => {
+        expect(
+            await landingFrom("/categories/2019/a-trip/bulk-edit", "grid", {
+                status: "active",
+                isAdmin: false,
+                permissions: [permission]
+            })
+        ).toBe(`/categories/2019/a-trip/${view}`);
     });
 });

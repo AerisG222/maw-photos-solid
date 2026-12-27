@@ -5,9 +5,9 @@ import { MediaFilters, isFlagSet, validateMediaFilters } from "../_models/MediaF
 export interface CategoriesSearch extends MediaFilters {
     // one year, or every year; absent means whatever was chosen last
     year?: number | "all";
-    // admin only: categories with a photo that has no location
+    // offered to gps editors: categories with a photo that has no location
     noGps?: boolean;
-    // admin only: categories holding a restricted photo
+    // only for those who share the library: categories holding a restricted photo
     restricted?: boolean;
 }
 

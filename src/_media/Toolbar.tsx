@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web";
 
 import { MediaSettingsContext } from "../_contexts/settings/MediaSettingsContext";
 import { AuthContext } from "../_contexts/AuthContext";
+import { canBulkEdit } from "../_models/AccountStatus";
 import { Media } from "../_models/Media";
 import { Category } from "../_models/Category";
 import { MediaViewRoute } from "../_models/MediaViewRoute";
@@ -61,17 +62,17 @@ const Toolbar: ParentComponent<Props> = props => {
        works where the tools sit *beside* the photographs rather than over them
        - which is exactly where the panel docks, so that is the test.
 
-       It is also an admin's tool. Every edit it makes is refused to anyone else,
-       and the view itself sends a non-admin back to the grid, so offering it
+       It is also for those who may use some of it. Every edit it makes is refused
+       to anyone else, and the view itself sends them back to the grid, so offering it
        would only be a button that bounces.
     */
-    const canBulkEdit = () => docked() && !!authState.accountStatus?.isAdmin;
+    const offersBulkEdit = () => docked() && canBulkEdit(authState.accountStatus);
 
     const entries = createMemo<NavEntry[]>(() => {
         const available = props.mediaService.getAvailableViews();
 
         return viewOrder
-            .filter(view => view !== MediaViewBulkEdit || canBulkEdit())
+            .filter(view => view !== MediaViewBulkEdit || offersBulkEdit())
             .map(view => ({ view, route: available.find(r => r.mediaView === view) }))
             .filter(
                 (candidate): candidate is { view: MediaView; route: MediaViewRoute } =>

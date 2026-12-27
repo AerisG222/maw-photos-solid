@@ -7,7 +7,18 @@ import { Uuid } from "../../_models/Uuid";
 import { queryKeys } from "../../_contexts/api/_queryKeys";
 import { ApiProvider, answering, failure, testQueryClient } from "../../_testing/api";
 import { groupId, siteGroup } from "../../_testing/groups";
-import AccessCard from "./AccessCard";
+import { signedIn } from "../../_testing/auth";
+import { AuthContext } from "../../_contexts/AuthContext";
+import Card from "./AccessCard";
+
+// who is looking: an admin, unless a test says otherwise
+const reader = { isAdmin: true, permissions: [] as string[] };
+
+const AccessCard = (props: { activeMedia: Media }) => (
+    <AuthContext value={signedIn({ accountStatus: reader })}>
+        <Card activeMedia={props.activeMedia} />
+    </AuthContext>
+);
 
 const groups = ["admin", "friend", "family"].map(siteGroup);
 
@@ -32,6 +43,7 @@ const unrestricted = (...ids: string[]) => {
 
 afterEach(() => {
     cleanup();
+    reader.isAdmin = true;
     vi.unstubAllGlobals();
 });
 
@@ -154,4 +166,34 @@ test("ticks the site's admin group, not one of somebody's own by that name", () 
     expect(
         screen.getAllByRole<HTMLInputElement>("checkbox", { name: "admin" }).map(box => box.checked)
     ).toEqual([false, true]);
+});
+
+/*
+   Left without the admin group, an admin would lose the photo themselves. For
+   anybody else the API keeps the group on, so there is nothing to warn about.
+*/
+test.each([
+    [true, 0],
+    [false, 1]
+])("leaving the admin group off is asked about first (admin: %s)", async (isAdmin, saves) => {
+    reader.isAdmin = isAdmin;
+    const client = unrestricted("a");
+    const asked = answering(path => (path === "groups" ? groups : [groupId("friend")]));
+
+    render(() => (
+        <ApiProvider client={client}>
+            <AccessCard activeMedia={media("a")} />
+        </ApiProvider>
+    ));
+    flush();
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "admin" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "friend" }));
+    fireEvent.click(screen.getByRole("button", { name: "Restrict" }));
+    flush();
+
+    await vi.waitFor(() =>
+        expect(asked.filter(call => call === "PUT media/a/groups")).toHaveLength(saves)
+    );
+    expect(screen.queryAllByText("Hide from Admins?")).toHaveLength(1 - saves);
 });

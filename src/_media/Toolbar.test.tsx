@@ -29,8 +29,9 @@ import { tooltipOf } from "../_testing/tooltip";
    where the tools dock beside the grid rather than covering it.
 */
 
-// bulk edit is an administrator's alone, so whether the reader is one is switchable per test
-const auth = { isAdmin: true };
+// bulk edit is for those who may use some of it, so who the reader is can be switched per test
+const admin = { isAdmin: true, permissions: [] as string[] };
+const auth = { status: admin };
 
 // the route builders ask a category for its year and slug
 const category = { year: 2019, slug: "a-category" } as unknown as Category;
@@ -66,7 +67,7 @@ const toolbar = (width: number, mediaService = service) => {
 
     render(() => (
         <WithRouter>
-            <AuthContext value={signedIn({ accountStatus: { isAdmin: auth.isAdmin } })}>
+            <AuthContext value={signedIn({ accountStatus: auth.status })}>
                 <AppSettingsProvider>
                     <ShortcutProvider>
                         <MediaSettingsProvider>
@@ -85,7 +86,7 @@ afterEach(() => {
     cleanup();
     localStorage.clear();
     vi.unstubAllGlobals();
-    auth.isAdmin = true;
+    auth.status = admin;
 });
 
 describe("which views a feed offers", () => {
@@ -113,8 +114,8 @@ describe("which views a feed offers", () => {
     });
 
     // every edit it makes would be refused, and the view sends them back to the grid
-    test("nor is a reader who is not an admin, at any width", () => {
-        auth.isAdmin = false;
+    test("nor is a reader who may use none of it, at any width", () => {
+        auth.status = { isAdmin: false, permissions: ["place:edit"] };
         toolbar(1280);
 
         const titles = offered().join(" ").toLowerCase();
@@ -122,6 +123,13 @@ describe("which views a feed offers", () => {
         expect(titles).not.toMatch(/bulk/);
         expect(titles).toContain("grid");
         expect(titles).toContain("map");
+    });
+
+    test.each(["gps:edit", "category:share"])("but one with %s is", permission => {
+        auth.status = { isAdmin: false, permissions: [permission] };
+        toolbar(1280);
+
+        expect(offered().some(t => /bulk/i.test(t))).toBe(true);
     });
 
     // the three that were only ever hidden for want of somewhere to put the chrome

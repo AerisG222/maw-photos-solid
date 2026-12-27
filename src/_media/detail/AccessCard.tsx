@@ -1,5 +1,6 @@
-import { Component, createSignal, For, Show, createMemo, createEffect } from "solid-js";
+import { Component, createSignal, For, Show, createMemo, createEffect, useContext } from "solid-js";
 
+import { AuthContext } from "../../_contexts/AuthContext";
 import { suspending } from "../../_contexts/api/_queryHooks";
 import { describeError } from "../../_contexts/api/ApiError";
 import {
@@ -41,6 +42,7 @@ interface Props {
    remove the restriction, in the places the GPS override has them.
 */
 const AccessCard: Component<Props> = props => {
+    const [auth] = useContext(AuthContext);
     const setMediaGroupsMutation = useSetMediaGroups();
     const clearMediaGroupsMutation = useClearMediaGroups();
 
@@ -125,7 +127,7 @@ const AccessCard: Component<Props> = props => {
     const save = (evt: Event) => {
         evt.preventDefault();
 
-        if (excludesAdmin(selected(), adminGroupId())) {
+        if (auth.accountStatus?.isAdmin && excludesAdmin(selected(), adminGroupId())) {
             setIsConfirmingLockout(true);
         } else {
             apply();

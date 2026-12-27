@@ -27,7 +27,7 @@ export const categoriesRoute = createRoute({
        "all". With no year yet the index is sending this on to one from the
        settings, which runs this again; there is nothing to guess at until then.
 
-       With the admin Missing GPS filter on, each year's no-gps list too, alongside
+       With the Missing GPS filter on, each year's no-gps list too, alongside
        its categories. The listing waits for both, and left to the page they
        started only once it had mounted - a second wave of one request per year
        behind the first.

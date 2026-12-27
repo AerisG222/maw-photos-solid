@@ -40,7 +40,7 @@ export const useAdminSummary = () => {
     return useQuery(() => adminSummaryQueryOptions(getToken));
 };
 
-// the categories whose GPS overrides want checking; refused to anyone but an admin
+// the categories whose GPS overrides want checking; refused to anyone who may not edit gps
 export const useGpsOverrideReview = () => {
     const [, { getToken }] = useContext(AuthContext);
 

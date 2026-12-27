@@ -10,6 +10,7 @@ import { useGoTo } from "../_media/services/_navigation";
 import { PlaceFilter, usePlace, usePlaces } from "../_contexts/api/places";
 import { suspending } from "../_contexts/api/_queryHooks";
 import { AuthContext } from "../_contexts/AuthContext";
+import { canEditPlaces } from "../_models/AccountStatus";
 import { isLeafPlace, Place } from "../_models/Place";
 import { isUuid, Uuid } from "../_models/Uuid";
 import { EAGER_THRESHOLD } from "../_models/utils/Constants";
@@ -42,8 +43,8 @@ import { placesRoute } from "./_routeTree";
    Every listing is scoped to what the caller can see, so a place holding nothing
    visible to them is absent rather than empty. That is the whole read access
    story: there is no permission to check here, because a place the caller may not
-   browse never arrives. Correcting it is different - it is offered on `isAdmin`,
-   and then refused again by the API and by the database, which is what actually
+   browse never arrives. Correcting it is different - it is offered to those
+   who may, and then refused again by the API and by the database, which is what actually
    enforces it.
 */
 const route = getRouteApi("/places/{-$placeId}");
@@ -75,7 +76,7 @@ const Browse: Component = () => {
             search: { ...searchParams(), ...change }
         });
 
-    const isAdmin = () => !!authContext.accountStatus?.isAdmin;
+    const canEdit = () => canEditPlaces(authContext.accountStatus);
 
     const filter = (): PlaceFilter => ({
         parentId: placeId(),
@@ -300,7 +301,7 @@ const Browse: Component = () => {
                                     showAncestry={!!search()}
                                     eager={index <= EAGER_THRESHOLD}
                                     actions={
-                                        isAdmin() ? (
+                                        canEdit() ? (
                                             <PlaceAdminMenu
                                                 placement="card"
                                                 place={item}

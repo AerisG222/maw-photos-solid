@@ -2,6 +2,7 @@ import { Component, For, Show, useContext } from "solid-js";
 import { DropdownMenu } from "@kobalte/core/dropdown-menu";
 
 import { AuthContext } from "../../_contexts/AuthContext";
+import { canEditPlaces } from "../../_models/AccountStatus";
 import { getParentPlaceKinds, Place } from "../../_models/Place";
 
 import Icon from "../../_components/icon/Icon";
@@ -34,14 +35,14 @@ export type PlaceAdminTool = "cover" | "move" | "merge";
    menu lives inside a virtualized listing, where a dialog would be unmounted
    with the card once it scrolled away.
 
-   Shown only to admins. The API and the database refuse everybody else anyway;
+   Shown only to those who may edit places. The API and the database refuse everybody else anyway;
    this only keeps them from being offered corrections that would be refused.
 */
 
-const useIsAdmin = () => {
+const useCanEdit = () => {
     const [auth] = useContext(AuthContext);
 
-    return () => !!auth.accountStatus?.isAdmin;
+    return () => canEditPlaces(auth.accountStatus);
 };
 
 // drawn to match what it sits in: a badge over the picture, or the last rung of the chain
@@ -72,7 +73,7 @@ interface MenuProps {
 }
 
 export const PlaceAdminMenu: Component<MenuProps> = props => {
-    const isAdmin = useIsAdmin();
+    const canEdit = useCanEdit();
     const name = () => props.place?.name ?? "this place";
 
     /*
@@ -95,7 +96,7 @@ export const PlaceAdminMenu: Component<MenuProps> = props => {
     const tools = () => allTools.filter(entry => entry.tool !== "move" || canMove());
 
     return (
-        <Show when={isAdmin()}>
+        <Show when={canEdit()}>
             <Show when={props.shortcuts}>
                 <ShortcutWrapper
                     name="Choose This Place's Cover"
@@ -164,11 +165,11 @@ interface DialogsProps {
 }
 
 export const PlaceAdminDialogs: Component<DialogsProps> = props => {
-    const isAdmin = useIsAdmin();
+    const canEdit = useCanEdit();
     const placeFor = (tool: PlaceAdminTool) => (props.tool === tool ? props.place : undefined);
 
     return (
-        <Show when={isAdmin()}>
+        <Show when={canEdit()}>
             <PlaceCoverDialog place={placeFor("cover")} onClose={() => props.onClose()} />
 
             <PlaceMoveDialog place={placeFor("move")} onClose={() => props.onClose()} />

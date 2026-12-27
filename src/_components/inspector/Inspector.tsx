@@ -60,7 +60,7 @@ const Inspector: Component<Props> = props => {
             view: props.view,
             media: props.activeMedia,
             category: props.activeCategory,
-            isAdmin: !!authContext.accountStatus?.isAdmin,
+            accountStatus: authContext.accountStatus,
             enableCategoryTeaser: !!props.enableCategoryTeaser,
             hasMediaElement: !!props.mediaElement
         });

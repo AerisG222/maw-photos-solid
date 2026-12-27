@@ -12,14 +12,23 @@ import {
 } from "../../_models/InspectorCard";
 import { MediaView, MediaViewBulkEdit, MediaViewGrid, MediaViewMap } from "../../_models/MediaView";
 import { MediaTypePhoto, MediaTypeVideo } from "../../_models/MediaType";
+import { AccountStatus } from "../../_models/AccountStatus";
 import { InspectorContext, applicableCards, inspectorCards } from "./registry";
+
+const admin: AccountStatus = { status: "active", isAdmin: true };
+
+const withPermission = (permission: string): AccountStatus => ({
+    status: "active",
+    isAdmin: false,
+    permissions: [permission]
+});
 
 const context = (over: Partial<InspectorContext> = {}): InspectorContext => ({
     view: MediaViewGrid,
     // a photograph, so the photos-only cards have their gate open too
     media: { id: "media-1", type: MediaTypePhoto } as unknown as InspectorContext["media"],
     category: undefined,
-    isAdmin: false,
+    accountStatus: undefined,
     enableCategoryTeaser: false,
     hasMediaElement: true,
     ...over
@@ -55,14 +64,30 @@ describe("which cards apply", () => {
     });
 
     test("the editing cards are for administrators", () => {
-        const asReader = ids(context({ isAdmin: false }));
+        const asReader = ids(context());
 
         expect(asReader).not.toContain(InspectorCardMetadata);
         expect(asReader).not.toContain(InspectorCardPlaceCovers);
         expect(asReader).not.toContain(InspectorCardAccess);
 
-        expect(ids(context({ isAdmin: true }))).toContain(InspectorCardMetadata);
-        expect(ids(context({ isAdmin: true }))).toContain(InspectorCardAccess);
+        expect(ids(context({ accountStatus: admin }))).toContain(InspectorCardMetadata);
+        expect(ids(context({ accountStatus: admin }))).toContain(InspectorCardAccess);
+    });
+
+    test.each([
+        ["gps:edit", InspectorCardMetadata],
+        ["category:edit", InspectorCardCategoryTeaser],
+        ["place:edit", InspectorCardPlaceCovers],
+        ["category:share", InspectorCardAccess]
+    ])("%s brings its own card and no other", (permission, card) => {
+        const over = { enableCategoryTeaser: true };
+        const reader = ids(context(over));
+
+        expect(
+            ids(context({ ...over, accountStatus: withPermission(permission) })).filter(
+                id => !reader.includes(id)
+            )
+        ).toEqual([card]);
     });
 
     /*
@@ -71,13 +96,13 @@ describe("which cards apply", () => {
        gated the same way.
     */
     test("the category teaser needs a category being browsed, as well as admin", () => {
-        expect(ids(context({ isAdmin: true, enableCategoryTeaser: false }))).not.toContain(
+        expect(ids(context({ accountStatus: admin, enableCategoryTeaser: false }))).not.toContain(
             InspectorCardCategoryTeaser
         );
-        expect(ids(context({ isAdmin: true, enableCategoryTeaser: true }))).toContain(
+        expect(ids(context({ accountStatus: admin, enableCategoryTeaser: true }))).toContain(
             InspectorCardCategoryTeaser
         );
-        expect(ids(context({ isAdmin: true, enableCategoryTeaser: false }))).toContain(
+        expect(ids(context({ accountStatus: admin, enableCategoryTeaser: false }))).toContain(
             InspectorCardPlaceCovers
         );
     });
@@ -86,7 +111,9 @@ describe("which cards apply", () => {
         const declared = inspectorCards.map(card => card.id);
 
         expect(declared).toEqual([...new Set(declared)]);
-        expect(ids(context({ isAdmin: true, enableCategoryTeaser: true }))).toEqual(declared);
+        expect(ids(context({ accountStatus: admin, enableCategoryTeaser: true }))).toEqual(
+            declared
+        );
     });
 
     /*
@@ -98,7 +125,7 @@ describe("which cards apply", () => {
     */
     test("nothing applies when nothing is selected", () => {
         expect(
-            ids(context({ media: undefined, isAdmin: true, enableCategoryTeaser: true }))
+            ids(context({ media: undefined, accountStatus: admin, enableCategoryTeaser: true }))
         ).toEqual([]);
     });
 
@@ -120,7 +147,7 @@ describe("which cards apply", () => {
        photograph was taken except as an unlabeled pin on the MiniMap.
     */
     test("where it was taken is offered to everyone, not only admins", () => {
-        expect(ids(context({ isAdmin: false }))).toContain(InspectorCardWhere);
-        expect(ids(context({ isAdmin: false }))).not.toContain(InspectorCardPlaceCovers);
+        expect(ids(context())).toContain(InspectorCardWhere);
+        expect(ids(context())).not.toContain(InspectorCardPlaceCovers);
     });
 });

@@ -25,6 +25,8 @@ import { Uuid } from "../../_models/Uuid";
 */
 
 interface SidebarOptions {
+    canEditGps?: boolean;
+    canShare?: boolean;
     selectedCount?: number;
     selectedNotShownCount?: number;
     onClearOverride?: () => void;
@@ -39,6 +41,8 @@ interface SidebarOptions {
 }
 
 const sidebar = ({
+    canEditGps = true,
+    canShare = true,
     selectedCount = 0,
     selectedNotShownCount = 0,
     onClearOverride = () => undefined,
@@ -58,6 +62,8 @@ const sidebar = ({
         <ApiProvider>
             <MediaBreakpointProvider>
                 <BulkEditSidebar
+                    canEditGps={canEditGps}
+                    canShare={canShare}
                     onSave={() => undefined}
                     onClearOverride={onClearOverride}
                     selectedCount={selectedCount}
@@ -136,6 +142,25 @@ describe("the bulk edit tools", () => {
         flush();
         expect(screen.getByText("Select All")).toBeInTheDocument();
         expect(screen.getByText("GPS")).toBeInTheDocument();
+    });
+
+    test("a gps editor has those tools, and nothing about who sees what", () => {
+        sidebar({ canShare: false });
+
+        flush();
+        expect(screen.getByText("GPS")).toBeInTheDocument();
+        expect(screen.queryByText("Photo Access")).not.toBeInTheDocument();
+        expect(screen.queryByText("Category Access")).not.toBeInTheDocument();
+        expect(screen.queryByLabelText("Restricted Photos")).not.toBeInTheDocument();
+    });
+
+    test("and whoever shares the library has the opposite", () => {
+        sidebar({ canEditGps: false });
+
+        flush();
+        expect(screen.queryByText("GPS")).not.toBeInTheDocument();
+        expect(screen.getByText("Photo Access")).toBeInTheDocument();
+        expect(screen.getByText("Category Access")).toBeInTheDocument();
     });
 
     test("offer every filter as one choice", () => {

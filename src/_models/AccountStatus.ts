@@ -6,11 +6,36 @@ export interface AccountStatus {
     permissions?: readonly string[];
 }
 
+// the codes the screens ask about - maw-media's media.permission says what each allows
 const ManageUsers = "user:manage";
+const EditCategories = "category:edit";
+const ShareCategories = "category:share";
+const EditGps = "gps:edit";
+const EditPlaces = "place:edit";
 
+// no exception for an admin: an API that does not send this has nothing to manage them with
 export const canManageUsers = (status: AccountStatus | undefined) =>
     !!status?.permissions?.includes(ManageUsers);
 
+/*
+   An admin may do everything, and is asked about apart from the codes so that
+   nothing is lost with an API too old to send them.
+
+   All of these only decide what is offered. The API decides for itself, and
+   more closely: what somebody made is theirs to change without any of them.
+*/
+const holds = (permission: string) => (status: AccountStatus | undefined) =>
+    !!status?.isAdmin || !!status?.permissions?.includes(permission);
+
+export const canEditCategories = holds(EditCategories);
+export const canShareCategories = holds(ShareCategories);
+export const canEditGps = holds(EditGps);
+export const canEditPlaces = holds(EditPlaces);
+
+// bulk edit has a card for each of these, and nothing else
+export const canBulkEdit = (status: AccountStatus | undefined) =>
+    canEditGps(status) || canShareCategories(status);
+
 // whether any page of the admin area is for them
 export const canUseAdminArea = (status: AccountStatus | undefined) =>
-    !!status?.isAdmin || canManageUsers(status);
+    !!status?.isAdmin || canManageUsers(status) || canEditGps(status) || canEditPlaces(status);

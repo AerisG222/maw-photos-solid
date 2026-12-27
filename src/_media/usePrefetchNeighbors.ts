@@ -56,7 +56,7 @@ export const usePrefetchNeighbors = (props: { mediaService: IMediaService; view:
             view: props.view,
             media,
             category: props.mediaService.getActiveCategory(),
-            isAdmin: !!auth.accountStatus?.isAdmin,
+            accountStatus: auth.accountStatus,
             enableCategoryTeaser: props.mediaService.canChooseCategoryTeaser(),
             // the histogram reads the picture, and reads nothing ahead of time
             hasMediaElement: true

@@ -39,7 +39,7 @@ export const useCategoriesByYear = () => {
     };
 
     /*
-       Only the missing-gps filter consumes this, and it is admin-only. Handing
+       Only the missing-gps filter consumes this, and few are offered it. Handing
        back an empty list switches the queries off entirely - without it, every
        visit to the categories page fired one no-gps request per year, around
        thirty of them, for a result nothing was going to read.
@@ -51,7 +51,7 @@ export const useCategoriesByYear = () => {
 
     /*
        One library-wide call rather than one per year: restrictions are rare,
-       so the whole list is small. Only asked while the admin-only filter is on.
+       so the whole list is small. Only asked while that filter is on.
     */
     const restricted = useRestrictedMedia(() => !!filters().restricted);
 
