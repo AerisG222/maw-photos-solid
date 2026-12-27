@@ -6,6 +6,7 @@ import {
     accountStatusQueryOptions,
     scalesQueryOptions
 } from "../_contexts/api/_configQueries";
+import { ADD_SIGN_IN_PATH } from "../auth/signInToken";
 
 /*
    What a route's loader and guards are handed. Both live above the router -
@@ -22,6 +23,9 @@ export interface RouterContext {
 }
 
 const INACTIVE_PATH = "/auth/inactive";
+
+// for somebody who has not been let in, the second being how they may be
+const OPEN_PATHS = [INACTIVE_PATH, ADD_SIGN_IN_PATH];
 
 /*
    The root of every route, and deliberately nothing else - in particular, not
@@ -46,7 +50,7 @@ export const rootRoute = createRootRouteWithContext<RouterContext>()({
        requested. Now all of them go out together.
 
        An account that exists but has been given nothing yet sees only the page
-       saying so. The status is the same cached query the rest of the
+       saying so, or the one that may change it. The status is the same cached query the rest of the
        application reads, so after the first navigation this costs nothing.
     */
     loader: async ({ context, location }) => {
@@ -56,7 +60,7 @@ export const rootRoute = createRootRouteWithContext<RouterContext>()({
 
         void context.queryClient.prefetchQuery(scalesQueryOptions(context.getToken));
 
-        if (location.pathname === INACTIVE_PATH) {
+        if (OPEN_PATHS.includes(location.pathname)) {
             return;
         }
 

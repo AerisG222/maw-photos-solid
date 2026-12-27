@@ -10,16 +10,12 @@ import {
 } from "../../_contexts/api/access";
 import { afterSuccess } from "../../_contexts/api/afterSuccess";
 import { describeRefusal } from "../../_contexts/api/ApiError";
-import {
-    AccessDraft,
-    changesToSave,
-    describeProvider,
-    describeUserEvent
-} from "../../_models/Access";
+import { AccessDraft, changesToSave, describeUserEvent } from "../../_models/Access";
 import { Uuid } from "../../_models/Uuid";
 
 import Dialog from "../../_components/overlay/Dialog";
 import AccessPicker from "./AccessPicker";
+import UserSignIns from "./UserSignIns";
 import { formatDate } from "./_dates";
 
 interface Props {
@@ -109,29 +105,7 @@ const UserDialog: Component<Props> = props => {
                             onChange={setDraft}
                         />
 
-                        <section aria-label="Signs in with">
-                            <h3 class="head3">Signs in with</h3>
-                            <ul class="text-sm">
-                                <For
-                                    each={user().signIns}
-                                    keyed={s => s.externalId}
-                                    fallback={
-                                        <li class="text-muted">
-                                            Nothing yet. They will be let in when they first sign in
-                                            as {user().email}.
-                                        </li>
-                                    }
-                                >
-                                    {signIn => (
-                                        <li>
-                                            {signIn().email}, with{" "}
-                                            {describeProvider(signIn().externalId)}, since{" "}
-                                            {formatDate(signIn().created)}
-                                        </li>
-                                    )}
-                                </For>
-                            </ul>
-                        </section>
+                        <UserSignIns user={user()} />
 
                         <Show when={user().canManage}>
                             <section aria-label="Access to the site">

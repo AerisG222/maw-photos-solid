@@ -231,3 +231,67 @@ test("a role allowing more than the reader may do is not theirs to give", async 
     expect(dialog.getByRole("checkbox", { name: "admin" })).toBeDisabled();
     expect(dialog.getByRole("checkbox", { name: "contributor" })).toBeEnabled();
 });
+
+test("sets somebody up, and makes the link they get in with", async () => {
+    const users = [user("anna")];
+    const written = servingAccess({
+        users,
+        write: path => {
+            if (path === "access/users") {
+                users.push(user("gran"));
+
+                return id("gran");
+            }
+
+            return path.endsWith("sign-in-link")
+                ? { token: "t0ken", expires: "2027-01-03T12:00:00Z" }
+                : undefined;
+        }
+    });
+    mount();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Add a user" }));
+
+    let dialog = within(await screen.findByRole("dialog", { name: "Add a User" }));
+
+    expect(dialog.getByRole("button", { name: "Add" })).toBeDisabled();
+    fireEvent.input(dialog.getByLabelText("Name"), { target: { value: " gran " } });
+    fireEvent.input(dialog.getByLabelText("Email address"), {
+        target: { value: "gran@example.test" }
+    });
+    fireEvent.click(dialog.getByRole("checkbox", { name: "family" }));
+    fireEvent.click(dialog.getByRole("button", { name: "Add" }));
+
+    dialog = within(await screen.findByRole("dialog", { name: "gran" }));
+    fireEvent.click(await dialog.findByRole("button", { name: "Make a sign-in link" }));
+
+    // after the #, which is not sent to any server
+    expect(await dialog.findByRole("textbox", { name: "Sign-in link" })).toHaveValue(
+        `${window.location.origin}/auth/add-sign-in#t0ken`
+    );
+    expect(written).toEqual([
+        [
+            "POST access/users",
+            { name: "gran", email: "gran@example.test", groups: [id("family")], roles: [] }
+        ],
+        ["POST access/users/id-gran/sign-in-link", undefined]
+    ]);
+});
+
+test("asks before taking away a way to sign in", async () => {
+    const written = servingAccess({ users: [user("anna", { signIns: [pendingSignIn("anna")] })] });
+    mount();
+
+    const dialog = await open("anna");
+
+    fireEvent.click(dialog.getByRole("button", { name: "Remove anna@example.test, with Google" }));
+    expect(written).toEqual([]);
+    fireEvent.click(
+        dialog.getByRole("button", { name: "Really remove anna@example.test, with Google" })
+    );
+    await waitFor(() =>
+        expect(written).toEqual([
+            ["POST access/users/id-anna/sign-ins/remove", { externalId: "google-oauth2|anna" }]
+        ])
+    );
+});

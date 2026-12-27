@@ -8,6 +8,7 @@ import { createAppQueryClient } from "./_contexts/api/queryClient";
 import { createAppRouter } from "./_router/router";
 
 import AppErrorBoundary from "./_components/error/AppErrorBoundary";
+import { takeSignInLink } from "./auth/signInToken";
 import { installCensus } from "./_dev/census";
 import { installMapsLoader } from "./_media/_mapsLoader";
 
@@ -23,6 +24,7 @@ if (import.meta.env.DEV) {
 }
 
 installMapsLoader();
+takeSignInLink();
 
 const queryClient = createAppQueryClient();
 

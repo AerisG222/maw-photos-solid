@@ -6,6 +6,7 @@ import { AccessUser } from "../../_models/Access";
 import { Uuid } from "../../_models/Uuid";
 
 import SearchField from "../../_components/input/SearchField";
+import CreateUserDialog from "./CreateUserDialog";
 import PendingSignIns from "./PendingSignIns";
 import Section from "./Section";
 import UserDialog from "./UserDialog";
@@ -25,6 +26,7 @@ const UserAdmin: Component = () => {
 
     const [filter, setFilter] = createSignal("");
     const [openId, setOpenId] = createSignal<Uuid>();
+    const [isAdding, setIsAdding] = createSignal(false);
 
     const shown = createMemo(
         () => {
@@ -47,7 +49,7 @@ const UserAdmin: Component = () => {
             <PendingSignIns />
 
             <Section title="Users">
-                <div class="my-2">
+                <div class="my-2 flex flex-wrap items-center gap-3">
                     <SearchField
                         value={filter()}
                         placeholder="Find a user"
@@ -55,6 +57,13 @@ const UserAdmin: Component = () => {
                         onClear={() => setFilter("")}
                         canClear={filter() !== ""}
                     />
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-primary btn-outline"
+                        onClick={() => setIsAdding(true)}
+                    >
+                        Add a user
+                    </button>
                 </div>
 
                 <div class="overflow-x-auto">
@@ -103,6 +112,17 @@ const UserAdmin: Component = () => {
                     <p class="text-sm text-muted">Nobody matches that.</p>
                 </Show>
             </Section>
+
+            {/* on to the new user, who needs a link next */}
+            <Show when={isAdding()}>
+                <CreateUserDialog
+                    onCreated={id => {
+                        setIsAdding(false);
+                        setOpenId(id);
+                    }}
+                    onClose={() => setIsAdding(false)}
+                />
+            </Show>
 
             <Show when={openId()} keyed>
                 {id => <UserDialog id={id} onClose={() => setOpenId(undefined)} />}

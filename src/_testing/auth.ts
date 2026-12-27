@@ -14,6 +14,7 @@ export const signedIn = (state: object = {}): AuthContextValue =>
         {
             login: () => Promise.resolve(),
             logout: () => Promise.resolve(),
-            getToken: () => Promise.resolve("token")
+            getToken: () => Promise.resolve("token"),
+            getIdToken: () => Promise.resolve("id-token")
         }
     ] as unknown as AuthContextValue;

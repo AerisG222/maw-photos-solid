@@ -1,6 +1,12 @@
-import { createRoute, lazyRouteComponent, redirect } from "@tanstack/solid-router";
+import {
+    SearchSchemaInput,
+    createRoute,
+    lazyRouteComponent,
+    redirect
+} from "@tanstack/solid-router";
 
 import { adminLandmarksRoute } from "../admin/_routeTree";
+import { requireLogin } from "../_router/guards";
 import { rootRoute } from "../_router/rootRoute";
 
 // a group with no screen of its own - each page is one setting area
@@ -78,6 +84,16 @@ export const settingsShortcutsRoute = createRoute({
     component: lazyRouteComponent(() => import("./Shortcuts"))
 });
 
+// `add` is set on coming back from signing in again, to go on with adding another
+export const settingsSignInsRoute = createRoute({
+    getParentRoute: () => settingsRoute,
+    path: "sign-in",
+    validateSearch: (search: { add?: unknown } & SearchSchemaInput): { add?: "true" } =>
+        search.add === "true" ? { add: "true" } : {},
+    beforeLoad: requireLogin,
+    component: lazyRouteComponent(() => import("./SignIns"))
+});
+
 export const settingsRouteTree = settingsRoute.addChildren([
     settingsIndexRoute,
     settingsAppearanceRoute,
@@ -88,5 +104,6 @@ export const settingsRouteTree = settingsRoute.addChildren([
     settingsPeopleRoute,
     settingsPlacesRoute,
     settingsSearchRoute,
-    settingsShortcutsRoute
+    settingsShortcutsRoute,
+    settingsSignInsRoute
 ]);

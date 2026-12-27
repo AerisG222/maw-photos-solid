@@ -44,6 +44,12 @@ export const settingsShortcuts: RouteDisplay = {
     tooltip: "Keyboard Shortcuts"
 };
 
+export const settingsSignIns: RouteDisplay = {
+    icon: "icon-[ic--round-security]",
+    name: "Sign-in",
+    tooltip: "Ways to Sign In"
+};
+
 export const settings: RouteDisplay = {
     icon: "icon-[ic--round-settings]",
     name: "Settings",

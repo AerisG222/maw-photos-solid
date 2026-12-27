@@ -32,7 +32,20 @@ export const inactiveRoute = createRoute({
     component: lazyRouteComponent(() => import("./Inactive"))
 });
 
-export const authRouteTree = authRoute.addChildren([loginRoute, logoutRoute, inactiveRoute]);
+// where a sign-in link leads, and where adding one's own second sign-in ends - see
+// signInToken.ts
+export const addSignInRoute = createRoute({
+    getParentRoute: () => authRoute,
+    path: "add-sign-in",
+    component: lazyRouteComponent(() => import("./AddSignIn"))
+});
+
+export const authRouteTree = authRoute.addChildren([
+    loginRoute,
+    logoutRoute,
+    inactiveRoute,
+    addSignInRoute
+]);
 
 /*
    The same two addresses as plain strings, for the one reader outside the

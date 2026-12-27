@@ -35,9 +35,16 @@ const defaultAuth: SignInState = {
 export type AuthContextValue = [
     state: AuthState,
     actions: {
-        login: (returnUrl?: string) => Promise<void>;
+        // `again` asks who they are even when Auth0 would still know
+        login: (returnUrl?: string, how?: { again?: boolean }) => Promise<void>;
         logout: (returnUrl?: string) => Promise<void>;
         getToken: () => Promise<string | undefined>;
+        /*
+           The ID token as Auth0 sent it. Only from a sign-in that was asked for
+           `again` does it say when that was, and only until it is renewed - so
+           ask for it soon after coming back.
+        */
+        getIdToken: () => Promise<string | undefined>;
     }
 ];
 
@@ -182,12 +189,12 @@ export const AuthProvider: ParentComponent = props => {
         return auth0Client();
     });
 
-    const login = async (returnUrl?: string) => {
+    const login = async (returnUrl?: string, how?: { again?: boolean }) => {
         const destAfterLogin = returnUrl ?? window.location.pathname;
 
         try {
             await auth0!.loginWithRedirect({
-                authorizationParams: authParams,
+                authorizationParams: how?.again ? { ...authParams, prompt: "login" } : authParams,
                 appState: { returnTo: destAfterLogin }
             });
         } catch (err) {
@@ -210,6 +217,7 @@ export const AuthProvider: ParentComponent = props => {
     };
 
     const getToken = async () => await auth0?.getTokenSilently();
+    const getIdToken = async () => (await auth0?.getIdTokenClaims())?.__raw;
 
     /*
        Who the signed-in account is, as the api answers - the same query the
@@ -248,7 +256,8 @@ export const AuthProvider: ParentComponent = props => {
                     {
                         login,
                         logout,
-                        getToken
+                        getToken,
+                        getIdToken
                     }
                 ]}
             >

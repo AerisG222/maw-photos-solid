@@ -15,6 +15,23 @@ export interface SignIn {
     created: string;
 }
 
+// one of the reader's own
+export interface OwnSignIn {
+    externalId: string;
+    name: string;
+    email: string;
+    created: string;
+    // the one they are using now
+    isCurrent: boolean;
+    // false for one added since, until they say from another that it is theirs
+    isConfirmed: boolean;
+}
+
+export interface SignInLink {
+    token: string;
+    expires: string;
+}
+
 export interface AccessUser {
     id: Uuid;
     name: string;
@@ -107,6 +124,18 @@ export const describeUserEvent = ({ action, detail }: AuditEvent) => {
             return `First signed in, as ${detail.email ?? "the address given"}`;
         case "user.attach_sign_in":
             return `Given another sign-in, ${detail.email ?? ""}`;
+        case "user.create":
+            return "Set up";
+        case "user.create_sign_in_link":
+            return "Made a sign-in link";
+        case "user.use_sign_in_link":
+            return `Used a sign-in link, as ${detail.email ?? ""}`;
+        case "user.add_sign_in":
+            return `Added a sign-in, ${detail.email ?? ""}`;
+        case "user.confirm_sign_in":
+            return "Confirmed a sign-in as theirs";
+        case "user.remove_sign_in":
+            return `Removed a sign-in, ${detail.email ?? ""}`;
         case "user.disable":
             return "Disabled";
         case "user.enable":

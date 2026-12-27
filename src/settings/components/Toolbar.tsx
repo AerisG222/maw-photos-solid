@@ -8,7 +8,8 @@ import {
     settingsPeople,
     settingsPlaces,
     settingsSearch,
-    settingsShortcuts
+    settingsShortcuts,
+    settingsSignIns
 } from "../_routes";
 
 import NavGroup from "../../_components/toolbar/NavGroup";
@@ -20,7 +21,8 @@ import {
     settingsPeopleRoute,
     settingsPlacesRoute,
     settingsSearchRoute,
-    settingsShortcutsRoute
+    settingsShortcutsRoute,
+    settingsSignInsRoute
 } from "../_routeTree";
 
 const Toolbar: ParentComponent = () => {
@@ -53,6 +55,10 @@ const Toolbar: ParentComponent = () => {
                         {
                             route: settingsShortcuts,
                             link: linkOptions({ to: settingsShortcutsRoute.to })
+                        },
+                        {
+                            route: settingsSignIns,
+                            link: linkOptions({ to: settingsSignInsRoute.to })
                         }
                     ]}
                 />

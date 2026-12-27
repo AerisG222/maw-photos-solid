@@ -30,7 +30,10 @@ interface PlaceListFilter {
 
 export const queryKeys = {
     auth: {
-        accountStatus: () => ["auth", "account-status"] as const
+        accountStatus: () => ["auth", "account-status"] as const,
+        signIns: () => ["auth", "sign-ins"] as const,
+        // whose account a link or code is for
+        signInToken: (token: string | undefined) => ["auth", "sign-in-token", token] as const
     },
     config: {
         scales: () => ["config", "scales"] as const

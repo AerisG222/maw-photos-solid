@@ -13,7 +13,7 @@ import {
 } from "./_accessQueries";
 import { queryKeys } from "./_queryKeys";
 import { deleteApi, postApi, putApi, runWithAccessToken } from "./_shared";
-import { AccessDraft } from "../../_models/Access";
+import { AccessDraft, SignInLink } from "../../_models/Access";
 import { canManageUsers } from "../../_models/AccountStatus";
 import { Uuid } from "../../_models/Uuid";
 
@@ -77,7 +77,7 @@ export const useUserHistory = (id: Accessor<Uuid>) => {
    else got there first, and then what is on screen is what misled them; and
    saving a user is two requests, of which the first may have been saved.
 */
-const useAccessWrite = <T>(write: (accessToken: string, req: T) => Promise<unknown>) => {
+const useAccessWrite = <T, R>(write: (accessToken: string, req: T) => Promise<R>) => {
     const getToken = useToken();
     const queryClient = useQueryClient();
 
@@ -95,6 +95,29 @@ const useAccessWrite = <T>(write: (accessToken: string, req: T) => Promise<unkno
 export const useApproveSignIn = () =>
     useAccessWrite((accessToken, req: AccessDraft & { externalId: string }) =>
         postApi(accessToken, "access/pending/approve", req)
+    );
+
+// answers with the id of the new user, who then needs a link to get in
+export const useCreateUser = () =>
+    useAccessWrite(async (accessToken, req: AccessDraft & { name: string; email: string }) => {
+        const response = await postApi(accessToken, "access/users", req);
+
+        return (await response.json()) as Uuid;
+    });
+
+// the link is in this answer and nowhere else
+export const useCreateSignInLink = () =>
+    useAccessWrite(async (accessToken, id: Uuid) => {
+        const response = await postApi(accessToken, `access/users/${id}/sign-in-link`, undefined);
+
+        return (await response.json()) as SignInLink;
+    });
+
+export const useRemoveSignIn = () =>
+    useAccessWrite((accessToken, req: { id: Uuid; externalId: string }) =>
+        postApi(accessToken, `access/users/${req.id}/sign-ins/remove`, {
+            externalId: req.externalId
+        })
     );
 
 export const useAttachSignIn = () =>
