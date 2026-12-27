@@ -219,7 +219,7 @@ test("somebody out of reach can be looked at and not changed", async () => {
     expect(dialog.getByRole("checkbox", { name: "admin" })).toBeDisabled();
     expect(dialog.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
     expect(dialog.queryByRole("button", { name: "Disable" })).not.toBeInTheDocument();
-    expect(await dialog.findByText(/Enabled again/)).toHaveTextContent("somebody");
+    expect((await dialog.findByText(/^Enabled/)).closest("li")).toHaveTextContent("By somebody");
 });
 
 test("a role allowing more than the reader may do is not theirs to give", async () => {
@@ -276,6 +276,38 @@ test("sets somebody up, and makes the link they get in with", async () => {
         ],
         ["POST access/users/id-gran/sign-in-link", undefined]
     ]);
+});
+
+test("says what is known about each way to sign in, and copies its id", async () => {
+    const copied = vi.fn(() => Promise.resolve());
+    vi.stubGlobal("navigator", { clipboard: { writeText: copied } });
+    servingAccess({
+        users: [
+            user("anna", {
+                signIns: [
+                    pendingSignIn("anna", { name: "Anna A", isConfirmed: true }),
+                    pendingSignIn("work", { emailVerified: false, isConfirmed: false })
+                ]
+            })
+        ]
+    });
+    mount();
+
+    const dialog = await open("anna");
+    const [first, second] = within(
+        dialog.getByRole("region", { name: "Signs in with" })
+    ).getAllByRole("listitem");
+
+    expect(first).toHaveTextContent(/anna@example.test, with Google.*Anna A - google-oauth2\|anna/);
+    expect(first).not.toHaveTextContent(/not verified|not yet confirmed/);
+    expect(second).toHaveTextContent(/work@example.test \(not verified\).*not yet confirmed/);
+
+    fireEvent.click(
+        dialog.getByRole("button", { name: "Copy the id of anna@example.test, with Google" })
+    );
+    await waitFor(() => expect(first).toHaveTextContent("Copied"));
+    expect(copied).toHaveBeenCalledWith("google-oauth2|anna");
+    expect(second).not.toHaveTextContent("Copied");
 });
 
 test("asks before taking away a way to sign in", async () => {

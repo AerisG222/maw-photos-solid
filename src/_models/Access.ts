@@ -13,6 +13,9 @@ export interface SignIn {
     email: string;
     emailVerified: boolean;
     created: string;
+    // false for one added since they had another, until they say that it is theirs.
+    // Not given for one that is waiting to be let in
+    isConfirmed?: boolean;
 }
 
 // one of the reader's own
@@ -90,7 +93,14 @@ export interface AuditEvent {
     userName: string;
     action: string;
     // what is in it depends on the action
-    detail: { from?: unknown; to?: unknown; email?: string };
+    detail: {
+        from?: unknown;
+        to?: unknown;
+        // the sign-in it is about, and for one confirmed, the sign-in that said so
+        externalId?: string;
+        email?: string;
+        using?: string;
+    };
 }
 
 const isNamedList = (value: unknown): value is Named[] =>
@@ -115,35 +125,51 @@ const describeChange = ({ from, to }: AuditEvent["detail"]) => {
         .join("; ");
 };
 
-// what happened to a user, for the line that then says who did it
+// "GitHub (anna@example.com)", with whatever was recorded of it
+const describeSignIn = ({ externalId, email }: AuditEvent["detail"]) => {
+    if (!externalId) {
+        return email ?? "a sign-in";
+    }
+
+    return email ? `${describeProvider(externalId)} (${email})` : describeProvider(externalId);
+};
+
+// what happened to a user, as a sentence for the line that then says who did it
 export const describeUserEvent = ({ action, detail }: AuditEvent) => {
+    const signIn = describeSignIn(detail);
+
     switch (action) {
         case "user.approve":
-            return "Let in";
+            return `Approved, after signing in with ${signIn}.`;
         case "user.match_sign_in":
-            return `First signed in, as ${detail.email ?? "the address given"}`;
+            return `Signed in for the first time, with ${signIn}. It was matched to this user by its email address.`;
         case "user.attach_sign_in":
-            return `Given another sign-in, ${detail.email ?? ""}`;
+            return `Can now also sign in with ${signIn}. It was waiting for approval, and was added to this user instead.`;
         case "user.create":
-            return "Set up";
+            return "User created, before they had signed in.";
         case "user.create_sign_in_link":
-            return "Made a sign-in link";
+            return "Sign-in link created. Whoever opens it can sign in as this user.";
         case "user.use_sign_in_link":
-            return `Used a sign-in link, as ${detail.email ?? ""}`;
+            return `Sign-in link opened. Can now sign in with ${signIn}.`;
         case "user.add_sign_in":
-            return `Added a sign-in, ${detail.email ?? ""}`;
+            return `Can now also sign in with ${signIn}. It was added from their own settings.`;
         case "user.confirm_sign_in":
-            return "Confirmed a sign-in as theirs";
+            return (
+                `Said that signing in with ${signIn} is really them` +
+                (detail.using
+                    ? `, while signed in with ${describeProvider(detail.using)}.`
+                    : ", while signed in another way.")
+            );
         case "user.remove_sign_in":
-            return `Removed a sign-in, ${detail.email ?? ""}`;
+            return `Can no longer sign in with ${signIn}.`;
         case "user.disable":
-            return "Disabled";
+            return "Disabled, and shut out of the site.";
         case "user.enable":
-            return "Enabled again";
+            return "Enabled, and let back in.";
         case "user.set_groups":
-            return `Groups: ${describeChange(detail)}`;
+            return `Groups changed: ${describeChange(detail)}.`;
         case "user.set_roles":
-            return `Roles: ${describeChange(detail)}`;
+            return `Roles changed: ${describeChange(detail)}.`;
         default:
             return action;
     }

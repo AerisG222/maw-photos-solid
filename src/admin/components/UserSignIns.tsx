@@ -24,7 +24,8 @@ const UserSignIns: Component<Props> = props => {
     const [link, setLink] = createSignal<SignInLink>();
     // the one asked about: they may have no other way in
     const [removing, setRemoving] = createSignal<string>();
-    const [copied, setCopied] = createSignal(false);
+    // what was copied last: the link, or a sign-in's id
+    const [copied, setCopied] = createSignal<string>();
 
     const isPending = () => createLink.isPending || remove.isPending;
     const error = () => createLink.error ?? remove.error;
@@ -32,7 +33,7 @@ const UserSignIns: Component<Props> = props => {
 
     const makeLink = () => {
         remove.reset();
-        setCopied(false);
+        setCopied(undefined);
         createLink.mutate(props.user.id).then(
             made => setLink(made),
             // what went wrong is shown below
@@ -55,7 +56,7 @@ const UserSignIns: Component<Props> = props => {
     const copy = (text: string) => {
         // refused, the field is there to copy from
         navigator.clipboard.writeText(text).then(
-            () => setCopied(true),
+            () => setCopied(text),
             () => undefined
         );
     };
@@ -63,7 +64,7 @@ const UserSignIns: Component<Props> = props => {
     return (
         <section aria-label="Signs in with">
             <h3 class="head3">Signs in with</h3>
-            <ul class="text-sm">
+            <ul class="flex flex-col gap-2 text-sm">
                 <For
                     each={props.user.signIns}
                     keyed={s => s.externalId}
@@ -74,11 +75,33 @@ const UserSignIns: Component<Props> = props => {
                     }
                 >
                     {signIn => (
-                        <li class="flex flex-wrap items-center gap-2 py-0.5">
-                            <span>
-                                {signIn().email}, with {describeProvider(signIn().externalId)},
-                                since {formatDate(signIn().created)}
-                            </span>
+                        <li class="flex flex-wrap items-center gap-2">
+                            <div class="min-w-60 flex-1">
+                                <p>
+                                    {signIn().email}
+                                    {signIn().emailVerified ? "" : " (not verified)"}, with{" "}
+                                    {describeProvider(signIn().externalId)}, since{" "}
+                                    {formatDate(signIn().created)}
+                                </p>
+                                <p class="text-muted">
+                                    {signIn().name} -{" "}
+                                    {/* what the provider's own records know it by */}
+                                    <code class="break-all">{signIn().externalId}</code>{" "}
+                                    <button
+                                        type="button"
+                                        class="btn btn-xs btn-ghost"
+                                        aria-label={`Copy the id of ${signIn().email}, with ${describeProvider(signIn().externalId)}`}
+                                        onClick={() => copy(signIn().externalId)}
+                                    >
+                                        {copied() === signIn().externalId ? "Copied" : "Copy"}
+                                    </button>
+                                </p>
+                                <Show when={signIn().isConfirmed === false}>
+                                    <p class="text-warning">
+                                        Added later, and not yet confirmed by them as their own.
+                                    </p>
+                                </Show>
+                            </div>
                             <Show when={props.user.canManage}>
                                 <button
                                     type="button"
@@ -138,7 +161,7 @@ const UserSignIns: Component<Props> = props => {
                                 class="btn btn-sm btn-outline"
                                 onClick={() => copy(buildSignInLink(link().token))}
                             >
-                                {copied() ? "Copied" : "Copy"}
+                                {copied() === buildSignInLink(link().token) ? "Copied" : "Copy"}
                             </button>
                         </div>
                         <p class="mt-1 text-sm text-muted">

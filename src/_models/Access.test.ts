@@ -66,9 +66,22 @@ test("says what was changed about somebody", () => {
     const named = (...names: string[]) => names.map(name => ({ id: id(name), name }));
 
     expect(event("user.set_groups", { from: named("a", "b"), to: named("b", "c", "d") })).toBe(
-        "Groups: added c, d; removed a"
+        "Groups changed: added c, d; removed a."
     );
-    expect(event("user.set_roles", { from: named("a"), to: [] })).toBe("Roles: removed a");
-    expect(event("user.disable", {})).toBe("Disabled");
+    expect(event("user.set_roles", { from: named("a"), to: [] })).toBe("Roles changed: removed a.");
+    expect(event("user.disable", {})).toBe("Disabled, and shut out of the site.");
     expect(event("something.new", {})).toBe("something.new");
+
+    const github = { externalId: "github|1", email: "anna@example.test" };
+
+    expect(event("user.add_sign_in", github)).toBe(
+        "Can now also sign in with GitHub (anna@example.test). It was added from their own settings."
+    );
+    expect(event("user.confirm_sign_in", { ...github, using: "google-oauth2|2" })).toBe(
+        "Said that signing in with GitHub (anna@example.test) is really them, while signed in with Google."
+    );
+    // as it was recorded before 2026-12-27
+    expect(event("user.confirm_sign_in", { externalId: "github|1" })).toBe(
+        "Said that signing in with GitHub is really them, while signed in another way."
+    );
 });

@@ -16,7 +16,7 @@ import { Uuid } from "../../_models/Uuid";
 import Dialog from "../../_components/overlay/Dialog";
 import AccessPicker from "./AccessPicker";
 import UserSignIns from "./UserSignIns";
-import { formatDate } from "./_dates";
+import { formatDate, formatMoment } from "./_dates";
 
 interface Props {
     id: Uuid;
@@ -92,7 +92,7 @@ const UserDialog: Component<Props> = props => {
                 {user => (
                     <div class="flex flex-col gap-4">
                         <Show when={!user().canManage}>
-                            <p class="text-sm text-muted">
+                            <p class="font-semibold text-error">
                                 {user().isPrimaryAdmin
                                     ? "The primary admin's access can not be changed here."
                                     : "You can not change this access: it is your own, or allows more than yours does."}
@@ -137,15 +137,15 @@ const UserDialog: Component<Props> = props => {
                         <Show when={(history.data ?? []).length > 0}>
                             <section aria-label="Recent changes">
                                 <h3 class="head3">Recent changes</h3>
-                                <ul class="max-h-40 overflow-y-auto text-sm">
+                                <ul class="flex max-h-60 flex-col gap-2 overflow-y-auto text-sm">
                                     <For each={history.data} keyed={e => e.id}>
                                         {event => (
                                             <li>
-                                                {describeUserEvent(event())}{" "}
-                                                <span class="text-muted">
-                                                    - {event().userName},{" "}
-                                                    {formatDate(event().created)}
-                                                </span>
+                                                <p>{describeUserEvent(event())}</p>
+                                                <p class="text-muted">
+                                                    By {event().userName},{" "}
+                                                    {formatMoment(event().created)}
+                                                </p>
                                             </li>
                                         )}
                                     </For>
