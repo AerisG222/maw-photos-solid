@@ -33,7 +33,7 @@ const PrimaryNavLink: Component<Props> = props => {
     */
     const linkProps = useLinkProps(
         followLink(() => props.link, {
-            class: "flex primary-nav-link",
+            class: "relative flex primary-nav-link",
             activeProps: { class: "text-primary-content bg-primary" },
             activeOptions: { includeSearch: false }
         })
@@ -53,7 +53,10 @@ const PrimaryNavLink: Component<Props> = props => {
             <Icon classes={props.route.icon!} />
             <span class={nameClass()}>{props.route.name}</span>
             <Show when={props.waiting}>
-                <span class="badge badge-sm badge-neutral ml-2 self-center">{props.waiting}</span>
+                {/* on a corner of the icon across the top of a phone, where there is no room beside it */}
+                <span class="badge badge-neutral max-md:badge-xs max-md:absolute max-md:top-1 max-md:right-0 md:badge-sm md:ml-2 md:self-center">
+                    {props.waiting}
+                </span>
             </Show>
         </Tooltip>
     );

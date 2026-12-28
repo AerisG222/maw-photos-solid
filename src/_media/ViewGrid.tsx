@@ -51,6 +51,10 @@ interface Props {
     toolbarLeading?: JSX.Element;
     // how many navigation entries `toolbarLeading` holds - see Toolbar
     toolbarLeadingNavCount?: number;
+    // where there is nothing for any of it to act on
+    hideToolbar?: boolean;
+    // about the feed as a whole, above its tiles
+    beforeTiles?: JSX.Element;
     // shown in place of the tiles when the feed holds nothing, which a filtered
     // feed legitimately can
     emptyState?: JSX.Element;
@@ -282,20 +286,22 @@ const ViewGrid: Component<Props> = props => {
             titleActions={props.titleActions}
             header={props.header}
             toolbar={
-                <Toolbar
-                    mediaService={props.mediaService}
-                    activeCategory={props.mediaService.getActiveCategory()}
-                    activeMedia={props.mediaService.getActiveMedia()}
-                    leading={props.toolbarLeading}
-                    leadingNavCount={props.toolbarLeadingNavCount}
-                >
-                    <MediaToolbar
-                        view={MediaViewGrid}
+                <Show when={!props.hideToolbar}>
+                    <Toolbar
                         mediaService={props.mediaService}
-                        slideshowService={props.slideshowService}
-                        extras={props.toolbarExtras}
-                    />
-                </Toolbar>
+                        activeCategory={props.mediaService.getActiveCategory()}
+                        activeMedia={props.mediaService.getActiveMedia()}
+                        leading={props.toolbarLeading}
+                        leadingNavCount={props.toolbarLeadingNavCount}
+                    >
+                        <MediaToolbar
+                            view={MediaViewGrid}
+                            mediaService={props.mediaService}
+                            slideshowService={props.slideshowService}
+                            extras={props.toolbarExtras}
+                        />
+                    </Toolbar>
+                </Show>
             }
             sidebar={
                 <Inspector
@@ -303,7 +309,7 @@ const ViewGrid: Component<Props> = props => {
                     activeCategory={props.mediaService.getActiveCategory()}
                     activeMedia={props.mediaService.getActiveMedia()}
                     mediaElement={mediaElement()}
-                    enableCategoryTeaser={props.mediaService.canChooseCategoryTeaser()}
+                    isCategoryFeed={props.mediaService.isCategoryFeed()}
                     requestMoveNext={() => props.mediaService.moveNext()}
                 />
             }
@@ -392,6 +398,8 @@ const ViewGrid: Component<Props> = props => {
                             actions={props.titleActions}
                         />
                     </Show>
+
+                    {props.beforeTiles}
 
                     <Show
                         when={props.mediaService.getMediaList().length > 0}

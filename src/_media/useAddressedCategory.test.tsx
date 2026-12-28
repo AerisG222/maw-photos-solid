@@ -5,6 +5,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { Uuid } from "../_models/Uuid";
 import { MediaParams } from "./services/_navigation";
 import { useAddressedCategory } from "./useAddressedCategory";
+import { managed } from "../_testing/sharing";
 import { ApiProvider, answering, failure } from "../_testing/api";
 
 const dto = (id: string) => ({
@@ -59,6 +60,39 @@ describe("the open photo's category", () => {
 
         await vi.waitFor(() => expect(result.categoryId()).toBe("from-address"));
         expect(asked).toContain("GET categories/years/2019");
+    });
+
+    // it is in no listing, but whoever looks after it can still open it
+    test("is found when it has no photos, for whoever looks after it", async () => {
+        const hike = managed({ mediaCount: 0 });
+        const asked = answering(path => {
+            if (path === "categories/years/2027") {
+                return [];
+            }
+
+            if (path === "categories/managed") {
+                return [hike];
+            }
+
+            return path === `categories/managed/${hike.id}` ? hike : failure(404);
+        });
+        let result!: ReturnType<typeof useAddressedCategory>;
+
+        const Probe = () => {
+            result = useAddressedCategory(() => ({ categoryYear: "2027", categorySlug: "hike" }));
+
+            return null;
+        };
+
+        render(() => (
+            <ApiProvider>
+                <Probe />
+            </ApiProvider>
+        ));
+
+        await vi.waitFor(() => expect(result.category.data?.name).toBe("Hike"));
+        expect(result.category.data?.teaser).toBeUndefined();
+        expect(asked).toContain(`GET categories/${hike.id}`);
     });
 
     // the random stack crosses years photo by photo; a year's list for each would be waste

@@ -1,12 +1,14 @@
 import { Component, For, useContext } from "solid-js";
 
 import { AuthContext } from "../_contexts/AuthContext";
+import { useSharingArea } from "../_contexts/api/sharing";
 import { canUseAdminArea } from "../_models/AccountStatus";
 import { getAreas } from "../areas";
 
 const ViewReleaseNotes: Component = () => {
     const areas = getAreas();
     const [auth] = useContext(AuthContext);
+    const sharingArea = useSharingArea();
 
     return (
         <>
@@ -20,6 +22,7 @@ const ViewReleaseNotes: Component = () => {
                     areas.search,
                     areas.random,
                     areas.stats,
+                    ...(sharingArea.isOffered() ? [areas.sharing] : []),
                     areas.about,
                     ...(canUseAdminArea(auth.accountStatus) ? [areas.admin] : []),
                     areas.settings

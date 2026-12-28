@@ -48,6 +48,8 @@ export interface AccessUser {
     groupIds: Uuid[];
     roleIds: Uuid[];
     signIns: SignIn[];
+    // who let them in, for one who came by an invitation
+    invitedBy?: { id: Uuid; name: string } | null;
 }
 
 // somebody who signed in, and has not been let in

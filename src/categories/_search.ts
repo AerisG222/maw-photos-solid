@@ -9,6 +9,12 @@ export interface CategoriesSearch extends MediaFilters {
     noGps?: boolean;
     // only for those who share the library: categories holding a restricted photo
     restricted?: boolean;
+    // offered to those who may make categories, or own some: only their own categories
+    mine?: boolean;
+    // the same people: categories nobody can see yet, or with nothing in them
+    drafts?: boolean;
+    // categories with photos on their way in that concern the reader
+    pending?: boolean;
 }
 
 // everything but the year, which is on the page rather than in the filter menu
@@ -18,12 +24,18 @@ export const categoryFiltersOf = ({
     f,
     t,
     noGps,
-    restricted
+    restricted,
+    mine,
+    drafts,
+    pending
 }: CategoryFilters): CategoryFilters => ({
     f,
     t,
     noGps,
-    restricted
+    restricted,
+    mine,
+    drafts,
+    pending
 });
 
 /*
@@ -52,6 +64,18 @@ export const validateCategoriesSearch = (
 
     if (isFlagSet(raw.restricted)) {
         result.restricted = true;
+    }
+
+    if (isFlagSet(raw.mine)) {
+        result.mine = true;
+    }
+
+    if (isFlagSet(raw.drafts)) {
+        result.drafts = true;
+    }
+
+    if (isFlagSet(raw.pending)) {
+        result.pending = true;
     }
 
     return result;

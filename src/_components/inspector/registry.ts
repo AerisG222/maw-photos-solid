@@ -17,7 +17,8 @@ import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
 import {
     InspectorCardAccess,
-    InspectorCardCategoryTeaser,
+    InspectorCardCategoryDetails,
+    InspectorCardCategorySharing,
     InspectorCardComments,
     InspectorCardEffects,
     InspectorCardExif,
@@ -31,12 +32,12 @@ import {
 } from "../../_models/InspectorCard";
 import {
     AccountStatus,
-    canEditCategories,
     canEditGps,
     canEditPlaces,
     canShareCategories
 } from "../../_models/AccountStatus";
 import { MediaView, MediaViewMap } from "../../_models/MediaView";
+import { Uuid } from "../../_models/Uuid";
 
 // everything a card needs to decide whether it has anything to say
 export interface InspectorContext {
@@ -45,8 +46,10 @@ export interface InspectorContext {
     readonly category: Category | undefined;
     // who is looking, for the cards that change something
     readonly accountStatus: AccountStatus | undefined;
-    // a category teaser only means something while browsing that category
-    readonly enableCategoryTeaser: boolean;
+    // the reader decides what is in that category, as its owner or an admin
+    readonly runsCategory?: boolean;
+    // or a permission lets them change what it is called and its teaser
+    readonly editsCategory?: boolean;
     // the histogram reads pixels off the element showing the photograph
     readonly hasMediaElement: boolean;
 }
@@ -80,6 +83,35 @@ export interface InspectorCardDescriptor {
     */
     readonly prefetch?: (queryClient: QueryClient, getToken: GetToken, media: Media) => void;
 }
+
+/*
+   A card about the category rather than a photo in it, shown while none is open. By id, so it
+   is not made again each time the category is asked about.
+*/
+export interface CategoryCardDescriptor {
+    readonly id: InspectorCardIdType;
+    readonly title: string;
+    readonly icon: string;
+    readonly appliesTo: (context: InspectorContext) => boolean;
+    readonly component: Component<{ categoryId: Uuid }>;
+}
+
+export const categoryCards: CategoryCardDescriptor[] = [
+    {
+        id: InspectorCardCategoryDetails,
+        title: "Category",
+        icon: "icon-[ic--round-edit-note]",
+        appliesTo: context => !!context.runsCategory || !!context.editsCategory,
+        component: lazy(() => import("../../category/components/CategoryDetailsCard"))
+    },
+    {
+        id: InspectorCardCategorySharing,
+        title: "Sharing",
+        icon: "icon-[ic--round-folder-shared]",
+        appliesTo: context => !!context.runsCategory,
+        component: lazy(() => import("../../category/components/CategorySharingCard"))
+    }
+];
 
 const always = () => true;
 
@@ -170,25 +202,16 @@ export const inspectorCards: InspectorCardDescriptor[] = [
         id: InspectorCardMetadata,
         title: "Metadata Editor",
         icon: "icon-[ic--round-edit]",
-        appliesTo: context => canEditGps(context.accountStatus),
+        // an owner's own photos: one somebody else added is refused
+        appliesTo: context => canEditGps(context.accountStatus) || !!context.runsCategory,
         component: lazy(() => import("../../_media/detail/MetadataEditorCard")),
         prefetch: (queryClient, getToken, media) =>
             void queryClient.prefetchQuery(gpsQueryOptions(getToken, media.id))
     },
     {
-        id: InspectorCardCategoryTeaser,
-        title: "Category Teaser",
-        icon: "icon-[ic--round-image-search]",
-        appliesTo: context =>
-            context.enableCategoryTeaser && canEditCategories(context.accountStatus),
-        component: lazy(() => import("../../_media/detail/CategoryTeaserCard"))
-    },
-    {
         /*
-           The teaser treatment, for the places a photograph was taken. Not gated
-           on the feed it is being viewed in, unlike the teaser above: a category
-           teaser only means something while browsing that category, while where
-           a photograph was taken travels with it.
+           The covers of the places it was taken, wherever it is being looked at:
+           where a photograph was taken travels with it.
         */
         id: InspectorCardPlaceCovers,
         title: "Place Covers",
@@ -207,7 +230,7 @@ export const inspectorCards: InspectorCardDescriptor[] = [
         id: InspectorCardAccess,
         title: "Access",
         icon: "icon-[ic--round-lock]",
-        appliesTo: context => canShareCategories(context.accountStatus),
+        appliesTo: context => canShareCategories(context.accountStatus) || !!context.runsCategory,
         component: lazy(() => import("../../_media/detail/AccessCard")),
         prefetch: (queryClient, getToken, media) =>
             void queryClient.prefetchQuery(mediaGroupsQueryOptions(getToken, media.id))
@@ -224,3 +247,7 @@ export const inspectorCards: InspectorCardDescriptor[] = [
 */
 export const applicableCards = (context: InspectorContext) =>
     context.media ? inspectorCards.filter(card => card.appliesTo(context)) : [];
+
+// likewise nothing about the category while one of its photos is what is being looked at
+export const applicableCategoryCards = (context: InspectorContext) =>
+    context.category && !context.media ? categoryCards.filter(card => card.appliesTo(context)) : [];

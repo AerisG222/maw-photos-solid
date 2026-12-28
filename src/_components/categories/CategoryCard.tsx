@@ -1,13 +1,15 @@
-import { Component, For, Show, useContext } from "solid-js";
+import { Component, For, Show, createMemo, useContext } from "solid-js";
 
 import { Category } from "../../_models/Category";
 import { linkOptions } from "@tanstack/solid-router";
 import { getMediaTeaserUrl } from "../../_models/utils/MediaUtils";
+import { CategoryMarksContext } from "../../_contexts/CategoryMarksContext";
 import { LabelArea, ListingSettingsContext } from "../../_contexts/settings/ListingSettingsContext";
 
 import FavoriteBadge from "../listing/FavoriteBadge";
 import MediaTypeIcon from "../icon/MediaTypeIcon";
 import Tile from "../listing/Tile";
+import CategoryMarks from "./CategoryMarks";
 import { categoryRoute } from "../../category/_routeTree";
 import { shownIsFavorite } from "../icon/_shownFavorite";
 
@@ -30,6 +32,9 @@ interface Props {
 */
 const CategoryCard: Component<Props> = props => {
     const [listing] = useContext(ListingSettingsContext);
+    const marks = useContext(CategoryMarksContext);
+    // so that a corner is only made on the few that have one, and the rest are left alone
+    const isMarked = createMemo(() => marks.marksOf(props.category.id).length > 0);
 
     const onClickFavorite = () =>
         props.setIsFavorite(props.category, !shownIsFavorite(props.category));
@@ -75,7 +80,14 @@ const CategoryCard: Component<Props> = props => {
                         subjectId={props.category.id}
                         onToggle={onClickFavorite}
                     />
-                )
+                ),
+                bottomLeft: isMarked() ? (
+                    <CategoryMarks
+                        categoryId={props.category.id}
+                        // one above the other, as a tile is no wider than two of them
+                        class="m-1 flex-col items-start"
+                    />
+                ) : undefined
             }}
         />
     );

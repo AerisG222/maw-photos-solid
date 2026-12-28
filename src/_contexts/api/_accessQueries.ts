@@ -11,6 +11,7 @@ import {
     Permission,
     Role
 } from "../../_models/Access";
+import { ShareRequest } from "../../_models/Sharing";
 import { SearchResults } from "../../_models/SearchResults";
 import { Uuid } from "../../_models/Uuid";
 
@@ -44,6 +45,16 @@ export const rolesQueryOptions = (getToken: GetToken) =>
     queryOptions({
         queryKey: queryKeys.access.roles(),
         queryFn: () => ask<Role[]>(getToken, "roles")
+    });
+
+export const shareRequestsQueryOptions = (getToken: GetToken) =>
+    queryOptions({
+        queryKey: queryKeys.access.shareRequests(),
+        queryFn: async () =>
+            (await ask<Omit<ShareRequest, "id">[]>(getToken, "share-requests")).map(request => ({
+                ...request,
+                id: `${request.categoryId}/${request.groupId}`
+            }))
     });
 
 // a fixed list, which only a release of the API changes

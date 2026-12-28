@@ -3,7 +3,9 @@ import { QueryClient, queryOptions } from "@tanstack/solid-query";
 import { queryApi, runWithAccessToken } from "./_shared";
 import { queryKeys } from "./_queryKeys";
 import { GetToken } from "./_configQueries";
-import { CategoryDto, mapCategory } from "../../_models/Category";
+import { CategoryDto, mapCategory, mapEmptyCategory } from "../../_models/Category";
+import { ManagedCategory } from "../../_models/Sharing";
+import { ApiError } from "./ApiError";
 import { Media } from "../../_models/Media";
 import { GpsDetail } from "../../_models/GpsDetail";
 import { Uuid } from "../../_models/Uuid";
@@ -61,9 +63,34 @@ export const categoryQueryOptions = (getToken: GetToken, id: Uuid) => ({
     queryKey: queryKeys.categories.detail(id),
     queryFn: () =>
         runWithAccessToken(getToken, async accessToken => {
-            const category = await queryApi<CategoryDto>(accessToken, `categories/${id}`);
+            try {
+                return mapCategory(await queryApi<CategoryDto>(accessToken, `categories/${id}`));
+            } catch (error) {
+                if (!(error instanceof ApiError) || error.status !== 404) {
+                    throw error;
+                }
 
-            return mapCategory(category);
+                // not there for anybody to look at, but it may be for the reader to look after
+                return mapEmptyCategory(
+                    await queryApi<ManagedCategory>(accessToken, `categories/managed/${id}`)
+                );
+            }
+        }),
+    staleTime: 5 * 60 * 1000
+});
+
+/*
+   The id of a category that is not in its year's list, as it has no photos yet: null when it is
+   none of those the reader looks after either. Apart from the list of those, which is asked
+   again after every change to who sees what, and this is what the page is drawn from.
+*/
+export const unlistedCategoryQueryOptions = (getToken: GetToken, year: number, slug: string) => ({
+    queryKey: queryKeys.categories.unlisted(year, slug),
+    queryFn: () =>
+        runWithAccessToken(getToken, async accessToken => {
+            const managed = await queryApi<ManagedCategory[]>(accessToken, "categories/managed");
+
+            return managed.find(c => c.year === year && c.slug === slug)?.id ?? null;
         }),
     staleTime: 5 * 60 * 1000
 });
@@ -108,7 +135,13 @@ export const ensureCategoryId = async (
         categoriesForYearQueryOptions(getToken, year)
     );
 
-    return forYear.categories.find(category => category.slug === categorySlug)?.id;
+    return (
+        forYear.categories.find(category => category.slug === categorySlug)?.id ??
+        (await queryClient.ensureQueryData(
+            unlistedCategoryQueryOptions(getToken, year, categorySlug)
+        )) ??
+        undefined
+    );
 };
 
 // the category an address names, for a route that shows one of its photos

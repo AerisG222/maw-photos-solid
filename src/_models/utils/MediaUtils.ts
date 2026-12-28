@@ -3,7 +3,11 @@ import { Scale } from "../Scale";
 import { getCategoryPath } from "../../categories/_routes";
 
 // one scale, so no size to choose between - see the note below
-export const getMediaTeaserUrl = (media: Media) => {
+export const getMediaTeaserUrl = (media: { type: string; files: Media["files"] } | undefined) => {
+    if (!media) {
+        return undefined;
+    }
+
     // sizes offered today are all qqvg or smaller, so no need to search for best res at this time
     if (media.type === "photo") {
         return media.files.find(f => f.scale === "qqvg-fill")?.path;

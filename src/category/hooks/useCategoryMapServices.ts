@@ -17,11 +17,7 @@ export const useCategoryMapServices = (view: MediaView) => {
     const params = useMediaParams();
     const [mediaSettings] = useContext(MediaSettingsContext);
 
-    const {
-        categoriesForYear: categoriesQuery,
-        categoryId,
-        category: cq
-    } = useAddressedCategory(params);
+    const { lookups, categoryId, category: cq } = useAddressedCategory(params);
     const mq = useCategoryMedia(categoryId);
     const gpsList = useCategoryMediaGps(categoryId);
     const { filters } = useCategoryMediaFilters();
@@ -52,17 +48,15 @@ export const useCategoryMapServices = (view: MediaView) => {
        stay mounted - see ViewMap - so it keeps these. Bulk edit waits under a
        QueryBoundary instead, on the same queries.
     */
-    const loadError = () => findQueryError([categoriesQuery, cq, mq, gpsList]);
-    const retryLoad = () => refetchQueries([categoriesQuery, cq, mq, gpsList]);
+    const loadError = () => findQueryError([...lookups, cq, mq, gpsList]);
+    const retryLoad = () => refetchQueries([...lookups, cq, mq, gpsList]);
 
     // sequential queries - see the note in useCategoryServices
     const isLoading = () =>
-        categoriesQuery.isLoading ||
-        (categoriesQuery.isSuccess &&
-            !!categoryId() &&
-            (cq.isPending || mq.isPending || gpsList.isPending));
+        lookups.some(lookup => lookup.isLoading) ||
+        (!!categoryId() && (cq.isPending || mq.isPending || gpsList.isPending));
 
-    const awaitLoaded = () => awaitQueries([categoriesQuery, cq, mq, gpsList]);
+    const awaitLoaded = () => awaitQueries([...lookups, cq, mq, gpsList]);
     const loadKey = () => categoryId();
 
     return {

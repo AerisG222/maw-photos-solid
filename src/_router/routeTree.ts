@@ -4,6 +4,7 @@ import { adminRouteTree } from "../admin/_routeTree";
 import { aboutRouteTree } from "../about/_routeTree";
 import { settingsRouteTree } from "../settings/_routeTree";
 import { searchRouteTree } from "../search/_routeTree";
+import { sharingRouteTree } from "../sharing/_routeTree";
 import { statsRouteTree } from "../stats/_routeTree";
 import { categoriesRouteTree } from "../categories/_routeTree";
 import { randomRouteTree } from "../random/_routeTree";
@@ -36,6 +37,7 @@ export const routeTree = rootRoute.addChildren([
     settingsRouteTree,
     searchRouteTree,
     statsRouteTree,
+    sharingRouteTree,
     categoriesRouteTree,
     randomRouteTree,
     peopleRouteTree,

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
+import { cleanup, fireEvent, render, screen, waitFor } from "@solidjs/testing-library";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { MediaBreakpointProvider } from "../../_contexts/MediaBreakpointContext";
@@ -6,8 +6,12 @@ import { ShortcutProvider } from "../../_contexts/ShortcutContext";
 import { MediaSettingsProvider } from "../../_contexts/settings/MediaSettingsContext";
 import { MediaViewGrid } from "../../_models/MediaView";
 import { AuthContext } from "../../_contexts/AuthContext";
+import { Category, mapEmptyCategory } from "../../_models/Category";
 import Inspector from "./Inspector";
+import { ApiProvider } from "../../_testing/api";
+import { id } from "../../_testing/access";
 import { signedIn } from "../../_testing/auth";
+import { managed, servingSharing, statusOf } from "../../_testing/sharing";
 import { atWidth } from "../../_testing/breakpoints";
 import { tooltipOf } from "../../_testing/tooltip";
 
@@ -20,24 +24,27 @@ import { tooltipOf } from "../../_testing/tooltip";
    pins the state that used to crash - see the "Nothing selected" fallback.
 */
 
-const inspector = (width: number) => {
+const inspector = (width: number, category?: Category, permissions: string[] = []) => {
     atWidth(width);
 
     // one card is admin-only, so the panel asks whether the reader is an administrator
     return render(() => (
-        <AuthContext value={signedIn({ accountStatus: { isAdmin: false } })}>
-            <ShortcutProvider>
-                <MediaSettingsProvider>
-                    <MediaBreakpointProvider>
-                        <Inspector
-                            view={MediaViewGrid}
-                            activeCategory={undefined}
-                            activeMedia={undefined}
-                        />
-                    </MediaBreakpointProvider>
-                </MediaSettingsProvider>
-            </ShortcutProvider>
-        </AuthContext>
+        <ApiProvider>
+            <AuthContext value={signedIn({ accountStatus: statusOf("anna", permissions) })}>
+                <ShortcutProvider>
+                    <MediaSettingsProvider>
+                        <MediaBreakpointProvider>
+                            <Inspector
+                                view={MediaViewGrid}
+                                activeCategory={category}
+                                isCategoryFeed={!!category}
+                                activeMedia={undefined}
+                            />
+                        </MediaBreakpointProvider>
+                    </MediaSettingsProvider>
+                </ShortcutProvider>
+            </AuthContext>
+        </ApiProvider>
     ));
 };
 
@@ -138,6 +145,36 @@ describe("the inspector at each width", () => {
         open();
 
         expect(screen.getByText("Nothing selected")).toBeInTheDocument();
+    });
+
+    // decided by the API for each: the permission is no use on what somebody owns
+    test.each([
+        ["one they look after", { canDecide: true, ownerId: id("anna") }, ["Category", "Sharing"]],
+        ["one of the library's they may edit", { canDecide: false, ownerId: null }, ["Category"]],
+        ["somebody else's", { canDecide: false, ownerId: id("max") }, []]
+    ])("the cards about %s", async (_name, { canDecide, ownerId }, cards) => {
+        const asked: string[] = [];
+
+        servingSharing({
+            get [`categories/${id("hike")}/submissions`]() {
+                asked.push("submissions");
+
+                return { canDecide, submissions: [] };
+            },
+            get [`categories/managed/${id("hike")}`]() {
+                asked.push("managed");
+
+                return managed({ ownerId });
+            }
+        });
+        inspector(1280, mapEmptyCategory(managed()), ["category:edit"]);
+
+        await waitFor(() => expect(new Set(asked).size).toBe(2));
+        await waitFor(() =>
+            expect(
+                ["Category", "Sharing"].filter(name => screen.queryByRole("button", { name }))
+            ).toEqual(cards)
+        );
     });
 
     /*

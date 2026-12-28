@@ -9,6 +9,7 @@ import {
     pendingSignInsQueryOptions,
     permissionsQueryOptions,
     rolesQueryOptions,
+    shareRequestsQueryOptions,
     userHistoryQueryOptions
 } from "./_accessQueries";
 import { queryKeys } from "./_queryKeys";
@@ -32,7 +33,7 @@ export const usePendingSignIns = () => {
 };
 
 /*
-   How many are waiting to be let in, for the navigation - so asked on every
+   How many people are waiting to be let in, and categories to be shared, for the navigation - so asked on every
    screen, but only for somebody who could do something about it. Nothing until
    it is known, and nothing if it cannot be.
 */
@@ -45,13 +46,26 @@ export const usePendingCount = () => {
         staleTime: 5 * 60 * 1000
     }));
 
-    return () => pending.data?.filter(p => !p.rejectedAt).length ?? 0;
+    const requests = useQuery(() => ({
+        ...shareRequestsQueryOptions(getToken),
+        enabled: canManageUsers(auth.accountStatus),
+        staleTime: 5 * 60 * 1000
+    }));
+
+    return () =>
+        (pending.data?.filter(p => !p.rejectedAt).length ?? 0) + (requests.data?.length ?? 0);
 };
 
-export const useAccessGroups = () => {
+export const useShareRequests = () => {
     const getToken = useToken();
 
-    return useQuery(() => accessGroupsQueryOptions(getToken));
+    return useQuery(() => shareRequestsQueryOptions(getToken));
+};
+
+export const useAccessGroups = (enabled: Accessor<boolean> = () => true) => {
+    const getToken = useToken();
+
+    return useQuery(() => ({ ...accessGroupsQueryOptions(getToken), enabled: enabled() }));
 };
 
 export const useRoles = () => {
@@ -143,6 +157,13 @@ export const useSaveUserAccess = () =>
             await putApi(accessToken, `access/users/${req.id}/groups`, { groups });
         }
     });
+
+export const useDecideShareRequest = () =>
+    useAccessWrite((accessToken, req: { categoryId: Uuid; groupId: Uuid; approve: boolean }) =>
+        putApi(accessToken, `access/share-requests/${req.categoryId}/${req.groupId}`, {
+            approve: req.approve
+        })
+    );
 
 export const useSetUserDisabled = () =>
     useAccessWrite((accessToken, req: { id: Uuid; disabled: boolean }) =>

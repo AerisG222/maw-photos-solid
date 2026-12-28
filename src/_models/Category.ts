@@ -3,6 +3,7 @@ import { parseISO } from "date-fns";
 import { Uuid } from "./Uuid";
 import { Media } from "./Media";
 import { MediaType } from "./MediaType";
+import type { ManagedCategory } from "./Sharing";
 
 export interface Category {
     id: Uuid;
@@ -12,7 +13,8 @@ export interface Category {
     effectiveDate: Date;
     modified: Date;
     isFavorite: boolean;
-    teaser: Media;
+    // none in one with no photos, which only whoever looks after it comes across
+    teaser: Media | undefined;
     mediaTypes: MediaType[];
 }
 
@@ -27,4 +29,17 @@ export const mapCategory = (dto: CategoryDto): Category => ({
     ...dto,
     effectiveDate: parseISO(dto.effectiveDate),
     modified: parseISO(dto.modified)
+});
+
+// one the listings leave out, as there is nothing in it to show
+export const mapEmptyCategory = (category: ManagedCategory): Category => ({
+    id: category.id,
+    year: category.year,
+    slug: category.slug,
+    name: category.name,
+    effectiveDate: parseISO(category.effectiveDate),
+    modified: parseISO(category.modified),
+    isFavorite: false,
+    teaser: undefined,
+    mediaTypes: []
 });

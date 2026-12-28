@@ -4,6 +4,7 @@ import { getAreas } from "../../areas";
 import { AppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
 import { AuthContext } from "../../_contexts/AuthContext";
 import { usePendingCount } from "../../_contexts/api/access";
+import { useSharingArea } from "../../_contexts/api/sharing";
 import { canUseAdminArea } from "../../_models/AccountStatus";
 
 import PrimaryNavLink from "./PrimaryNavLink";
@@ -17,6 +18,7 @@ const PrimaryNav: Component = () => {
     const [authContext] = useContext(AuthContext);
     const [state] = useContext(AppSettingsContext);
     const pendingCount = usePendingCount();
+    const sharingArea = useSharingArea();
     /*
        `z-45`, above the page and everything it floats: an open photograph is
        `z-30` and the overlaid side panels `z-40`, and at the old `z-30` the
@@ -43,6 +45,8 @@ const PrimaryNav: Component = () => {
                 showTitle={state.navExpanded}
                 route={areas.categories.display}
                 link={areas.categories.link}
+                // photos to approve, which is done in the category they are for
+                waiting={sharingArea.waitingCount()}
             />
             <PrimaryNavLink
                 showTitle={state.navExpanded}
@@ -69,6 +73,13 @@ const PrimaryNav: Component = () => {
                 route={areas.stats.display}
                 link={areas.stats.link}
             />
+            <Show when={sharingArea.isOffered()}>
+                <PrimaryNavLink
+                    showTitle={state.navExpanded}
+                    route={areas.sharing.display}
+                    link={areas.sharing.link}
+                />
+            </Show>
 
             <span class="grow" />
 

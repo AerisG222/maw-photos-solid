@@ -27,6 +27,9 @@ import { Uuid } from "../../_models/Uuid";
 interface SidebarOptions {
     canEditGps?: boolean;
     canShare?: boolean;
+    canRestrict?: boolean;
+    canTakeOut?: boolean;
+    onTakeOut?: () => void;
     selectedCount?: number;
     selectedNotShownCount?: number;
     onClearOverride?: () => void;
@@ -43,6 +46,9 @@ interface SidebarOptions {
 const sidebar = ({
     canEditGps = true,
     canShare = true,
+    canRestrict = canShare,
+    canTakeOut = false,
+    onTakeOut = () => undefined,
     selectedCount = 0,
     selectedNotShownCount = 0,
     onClearOverride = () => undefined,
@@ -64,6 +70,10 @@ const sidebar = ({
                 <BulkEditSidebar
                     canEditGps={canEditGps}
                     canShare={canShare}
+                    canRestrict={canRestrict}
+                    canTakeOut={canTakeOut}
+                    onTakeOut={onTakeOut}
+                    isTakeOutPending={false}
                     onSave={() => undefined}
                     onClearOverride={onClearOverride}
                     selectedCount={selectedCount}

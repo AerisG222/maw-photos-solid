@@ -16,7 +16,7 @@ import { Uuid } from "../../_models/Uuid";
 import Dialog from "../../_components/overlay/Dialog";
 import AccessPicker from "./AccessPicker";
 import UserSignIns from "./UserSignIns";
-import { formatDate, formatMoment } from "./_dates";
+import { formatDate, formatMoment } from "../../_models/utils/DateUtils";
 
 interface Props {
     id: Uuid;
@@ -97,6 +97,12 @@ const UserDialog: Component<Props> = props => {
                                     ? "The primary admin's access can not be changed here."
                                     : "You can not change this access: it is your own, or allows more than yours does."}
                             </p>
+                        </Show>
+
+                        <Show when={user().invitedBy}>
+                            {inviter => (
+                                <p class="text-sm">Invited by {inviter().name}, who let them in.</p>
+                            )}
                         </Show>
 
                         <AccessPicker

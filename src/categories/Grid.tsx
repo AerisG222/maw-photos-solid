@@ -5,7 +5,9 @@ import { useCategoriesByYear } from "./hooks/useCategoriesByYear";
 import Toolbar from "./components/Toolbar";
 import GridToolbar from "./components/ToolbarGrid";
 import YearGrid from "./components/YearGrid";
+import ApprovalNotice from "./components/ApprovalNotice";
 import CategoryFilterBar from "./components/CategoryFilterBar";
+import NewCategoryButton from "./components/NewCategoryButton";
 import NoCategoriesMatch from "./components/NoCategoriesMatch";
 import Layout from "../_components/layout/Layout";
 import PageHeader from "../_components/layout/PageHeader";
@@ -38,7 +40,13 @@ const GridView: Component = () => {
             }
         >
             {/* outside the boundary: the name and the filters do not wait for the data */}
-            <PageHeader title="Categories" pinned={false} actions={<CategoryFilterBar />} />
+            <PageHeader
+                title="Categories"
+                titleAction={<NewCategoryButton />}
+                pinned={false}
+                actions={<CategoryFilterBar />}
+            />
+            <ApprovalNotice />
 
             <QueryBoundary
                 errorTitle="Could not load categories"

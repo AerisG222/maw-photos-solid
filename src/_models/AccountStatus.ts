@@ -1,13 +1,18 @@
+import { Uuid } from "./Uuid";
+
 export interface AccountStatus {
     status: "active" | "inactive";
     isAdmin: boolean;
     // everything they may do, as codes - all of them for an admin. Missing from an
     // API older than this, where only admins may do anything
     permissions?: readonly string[];
+    // who they are here - not given for somebody who has not been let in
+    id?: Uuid | null;
 }
 
 // the codes the screens ask about - maw-media's media.permission says what each allows
 const ManageUsers = "user:manage";
+const CreateCategories = "category:create";
 const EditCategories = "category:edit";
 const ShareCategories = "category:share";
 const EditGps = "gps:edit";
@@ -27,6 +32,7 @@ export const canManageUsers = (status: AccountStatus | undefined) =>
 const holds = (permission: string) => (status: AccountStatus | undefined) =>
     !!status?.isAdmin || !!status?.permissions?.includes(permission);
 
+export const canCreateCategories = holds(CreateCategories);
 export const canEditCategories = holds(EditCategories);
 export const canShareCategories = holds(ShareCategories);
 export const canEditGps = holds(EditGps);

@@ -21,6 +21,7 @@ import {
     categoryMediaGpsQueryOptions,
     categoryMediaQueryOptions,
     categoryQueryOptions,
+    unlistedCategoryQueryOptions,
     yearsQueryOptions
 } from "./_categoryQueries";
 
@@ -110,6 +111,19 @@ export const useCategoriesWithoutGpsForYear = (year: Accessor<number>) => {
             ...categoriesWithoutGpsForYearQueryOptions(getToken, wanted),
             enabled: wanted > 0
         };
+    });
+};
+
+// one with no photos, by its address. Nothing is asked while `address` is undefined
+export const useUnlistedCategory = (
+    address: Accessor<{ year: number; slug: string } | undefined>
+) => {
+    const getToken = useToken();
+
+    return useQuery(() => {
+        const { year, slug } = address() ?? { year: 0, slug: "" };
+
+        return { ...unlistedCategoryQueryOptions(getToken, year, slug), enabled: !!slug };
     });
 };
 

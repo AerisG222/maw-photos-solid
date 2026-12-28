@@ -5,9 +5,9 @@ import { UseQueryResult } from "@tanstack/solid-query";
 import { Category } from "../../_models/Category";
 import { GpsDetail } from "../../_models/GpsDetail";
 import { Media } from "../../_models/Media";
-import { MediaViewMap } from "../../_models/MediaView";
+import { MediaViewGrid, MediaViewMap } from "../../_models/MediaView";
 import { Uuid } from "../../_models/Uuid";
-import { createCategoryMapsMediaService } from "./categoryMediaService";
+import { createCategoryMapsMediaService, createCategoryMediaService } from "./categoryMediaService";
 
 const id = (value: string) => value as unknown as Uuid;
 
@@ -113,5 +113,31 @@ describe("a category on the map", () => {
         expect(service.mediaWithGps().map(x => x.media.slug)).toEqual(["a", "c", "e"]);
         expect(service.activeMediaGps()).toEqual({ latitude: 22.3, longitude: 114.2 });
         expect(build("b").service.activeMediaGps()).toBeUndefined();
+    });
+});
+
+// what hides the toolbar and the filters: with every photo filtered out, both are the way back
+describe("a category with nothing to show", () => {
+    const listing = (media: UseQueryResult<Media[], Error>) =>
+        createRoot(() =>
+            createCategoryMediaService({
+                goTo: vi.fn(),
+                params: () => ({ categoryYear: "2007", categorySlug: "hong-kong" }),
+                view: MediaViewGrid,
+                category: succeeded<Category | undefined>(category),
+                media,
+                filteredMedia: () => []
+            })
+        );
+
+    it("is empty only when it has no photos", () => {
+        expect(listing(succeeded<Media[]>([])).isEmpty()).toBe(true);
+        expect(listing(succeeded([media("a")])).isEmpty()).toBe(false);
+    });
+
+    it("is not said to be until that is known", () => {
+        const loading = { isSuccess: false } as UseQueryResult<Media[], Error>;
+
+        expect(listing(loading).isEmpty()).toBe(false);
     });
 });

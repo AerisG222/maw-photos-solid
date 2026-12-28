@@ -6,13 +6,14 @@ import { describeError } from "../../_contexts/api/ApiError";
 import {
     useClearMediaGroups,
     useMediaGroups,
-    useGroups,
+    useRestrictableGroups,
     useSetMediaGroups
 } from "../../_contexts/api/media";
 import {
     describeRestrictionProblem,
     getRestrictionProblems
 } from "../../_models/MediaRestrictionProblem";
+import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
 import { Uuid } from "../../_models/Uuid";
 import {
@@ -29,6 +30,8 @@ import QueryBoundary from "../../_components/state/QueryBoundary";
 import GroupPicker from "../access/GroupPicker";
 
 interface Props {
+    // whose groups are offered to its owner
+    activeCategory?: Category | undefined;
     activeMedia: Media | undefined;
 }
 
@@ -52,7 +55,7 @@ const AccessCard: Component<Props> = props => {
        by what is drawn, so the form waits under the boundary below, and a
        failure throws to it.
     */
-    const allGroups = useGroups();
+    const allGroups = useRestrictableGroups(() => props.activeCategory?.id);
     const groups = suspending(allGroups);
     const restriction = useMediaGroups(() => props.activeMedia?.id);
     const shown = suspending(restriction);

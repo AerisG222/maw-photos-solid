@@ -7,8 +7,8 @@ import { PendingSignIn, describeProvider } from "../../_models/Access";
 
 import ApproveDialog from "./ApproveDialog";
 import AttachDialog from "./AttachDialog";
-import Section from "./Section";
-import { formatDate } from "./_dates";
+import Section from "../../_components/layout/Section";
+import { formatDate } from "../../_models/utils/DateUtils";
 
 // what is being done about which one
 interface Deciding {

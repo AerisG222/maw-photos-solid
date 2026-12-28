@@ -33,7 +33,9 @@ export const queryKeys = {
         accountStatus: () => ["auth", "account-status"] as const,
         signIns: () => ["auth", "sign-ins"] as const,
         // whose account a link or code is for
-        signInToken: (token: string | undefined) => ["auth", "sign-in-token", token] as const
+        signInToken: (token: string | undefined) => ["auth", "sign-in-token", token] as const,
+        // who an invitation is from
+        invitation: (token: string | undefined) => ["auth", "invitation", token] as const
     },
     config: {
         scales: () => ["config", "scales"] as const
@@ -51,6 +53,8 @@ export const queryKeys = {
         years: () => ["categories", "years"] as const,
         forYear: (year: number) => ["categories", "year", year] as const,
         withoutGpsForYear: (year: number) => ["categories", "year", year, "no-gps"] as const,
+        // the id of one the year's list leaves out, by its address
+        unlisted: (year: number, slug: string) => ["categories", "unlisted", year, slug] as const,
         detail: (id: Uuid | undefined) => ["categories", id] as const,
         media: (id: Uuid | undefined) => ["categories", id, "media"] as const,
         gps: (id: Uuid | undefined) => ["categories", id, "gps"] as const,
@@ -96,7 +100,31 @@ export const queryKeys = {
         groups: () => ["access", "groups"] as const,
         roles: () => ["access", "roles"] as const,
         permissions: () => ["access", "permissions"] as const,
-        history: (id: Uuid) => ["access", "history", id] as const
+        history: (id: Uuid) => ["access", "history", id] as const,
+        // owners asking to share with one of the site's groups
+        shareRequests: () => ["access", "share-requests"] as const
+    },
+    /*
+       What people own and who they share it with. One root for the same reason: putting
+       somebody in a group changes who is in it, who can still be added, and what is counted.
+    */
+    sharing: {
+        all: () => ["sharing"] as const,
+        categories: () => ["sharing", "categories"] as const,
+        category: (id: Uuid) => ["sharing", "categories", id] as const,
+        // who one category is shared with, and could be
+        audience: (id: Uuid | undefined) => ["sharing", "categories", id, "audience"] as const,
+        // the groups a photo in it can be restricted to
+        restrictable: (id: Uuid | undefined) =>
+            ["sharing", "categories", id, "restrictable"] as const,
+        // photos added to one category that are not in it yet
+        waiting: (id: Uuid | undefined) => ["sharing", "categories", id, "waiting"] as const,
+        groups: () => ["sharing", "groups"] as const,
+        members: (id: Uuid) => ["sharing", "groups", id, "members"] as const,
+        people: () => ["sharing", "people"] as const,
+        invitations: () => ["sharing", "invitations"] as const,
+        submissions: () => ["sharing", "submissions"] as const,
+        unfiled: () => ["sharing", "unfiled"] as const
     },
     // every group a media can be restricted to, for the picker
     groups: {

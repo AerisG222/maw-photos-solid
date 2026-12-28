@@ -68,6 +68,8 @@ export const describeCategoryGroupsProblem = (problem: MediaRestrictionProblem):
             return "One of those groups no longer exists. Reload the page to see the ones there are.";
         case "no_groups":
             return "Choose at least one group.";
+        case "needs_review":
+            return "An admin has to agree before it is shared with one of those groups.";
         default:
             return `The groups could not be changed (${problem.reason}).`;
     }

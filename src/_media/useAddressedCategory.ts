@@ -1,6 +1,10 @@
 import { Accessor } from "solid-js";
 
-import { useCategoriesForYear, useCategory } from "../_contexts/api/categories";
+import {
+    useCategoriesForYear,
+    useCategory,
+    useUnlistedCategory
+} from "../_contexts/api/categories";
 import { MediaParams } from "./services/_navigation";
 import { Uuid } from "../_models/Uuid";
 import { suspending } from "../_contexts/api/_queryHooks";
@@ -52,7 +56,7 @@ export const useAddressedCategory = (
        the list off, nothing it tracked could change again, so the breadcrumb
        never appeared after a photo was picked from the random grid.
     */
-    const categoryId = () => {
+    const listedId = () => {
         const id = known();
         const slug = params().categorySlug;
         const wantedYear = year();
@@ -65,7 +69,21 @@ export const useAddressedCategory = (
         );
     };
 
+    // once the year's list has answered without it: one with no photos is not in there
+    const unlisted = useUnlistedCategory(() => {
+        const slug = params().categorySlug;
+        const wantedYear = year();
+        const isMissing = (listed.isSuccess || listed.isRefetchError) && listedId() === undefined;
+
+        return slug && isMissing && !Number.isNaN(wantedYear)
+            ? { year: wantedYear, slug }
+            : undefined;
+    });
+
+    const categoryId = () => listedId() ?? unlisted.data ?? undefined;
+
     const category = useCategory(categoryId);
 
-    return { categoriesForYear, categoryId, category };
+    // `lookups` is what stands between the address and the id
+    return { lookups: [categoriesForYear, unlisted] as const, categoryId, category };
 };

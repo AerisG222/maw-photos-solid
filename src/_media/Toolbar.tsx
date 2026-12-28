@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web";
 
 import { MediaSettingsContext } from "../_contexts/settings/MediaSettingsContext";
 import { AuthContext } from "../_contexts/AuthContext";
+import { useRunsCategory } from "../_contexts/api/sharing";
 import { canBulkEdit } from "../_models/AccountStatus";
 import { Media } from "../_models/Media";
 import { Category } from "../_models/Category";
@@ -62,11 +63,17 @@ const Toolbar: ParentComponent<Props> = props => {
        works where the tools sit *beside* the photographs rather than over them
        - which is exactly where the panel docks, so that is the test.
 
-       It is also for those who may use some of it. Every edit it makes is refused
+       It is also for those who may use some of it: by permission, or by owning the category. Every edit it makes is refused
        to anyone else, and the view itself sends them back to the grid, so offering it
        would only be a button that bounces.
     */
-    const offersBulkEdit = () => docked() && canBulkEdit(authState.accountStatus);
+    const hasBulkEdit = () =>
+        props.mediaService.getAvailableViews().some(r => r.mediaView === MediaViewBulkEdit);
+    const runsCategory = useRunsCategory(() =>
+        hasBulkEdit() ? props.activeCategory?.id : undefined
+    );
+    const offersBulkEdit = () =>
+        docked() && (canBulkEdit(authState.accountStatus) || runsCategory());
 
     const entries = createMemo<NavEntry[]>(() => {
         const available = props.mediaService.getAvailableViews();

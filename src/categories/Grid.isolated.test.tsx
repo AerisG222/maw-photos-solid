@@ -2,16 +2,23 @@ import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
 import { For, createRoot, createSignal } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
+import { AuthContext } from "../_contexts/AuthContext";
+import { CategoryMarksProvider } from "../_contexts/CategoryMarksContext";
 import { FullscreenProvider } from "../_contexts/FullscreenContext";
 import { Category } from "../_models/Category";
+import { Uuid } from "../_models/Uuid";
 import { CategoryFilters } from "./_search";
 import GridView from "./Grid";
 import { ApiProvider, answering, failure } from "../_testing/api";
+import { signedIn } from "../_testing/auth";
+import { id } from "../_testing/access";
+import { managed, submission } from "../_testing/sharing";
 
 // the toolbars, the filter bar and each year's tiles are theirs to test; which years are listed is this screen's
 vi.mock("./components/Toolbar", () => ({ default: () => <nav /> }));
 vi.mock("./components/ToolbarGrid", () => ({ default: () => null }));
 vi.mock("./components/CategoryFilterBar", () => ({ default: () => null }));
+vi.mock("./components/ApprovalNotice", () => ({ default: () => null }));
 vi.mock("./components/NoCategoriesMatch", () => ({ default: () => <p>no matches</p> }));
 vi.mock("../_components/loading/SkeletonGrid", () => ({
     default: () => <div data-testid="skeleton" />
@@ -35,6 +42,8 @@ vi.mock("./hooks/useCategoryFilters", () => ({ useCleanCategoriesSearch: () => f
 let fetchYears: () => unknown;
 let fetchYear: (year: number) => unknown;
 let fetchWithoutGps: (year: number) => unknown;
+let fetchManaged: () => unknown = () => [];
+let fetchSubmissions: () => unknown = () => [];
 
 const answerCategories = (path: string) => {
     if (path === "categories/years") {
@@ -43,6 +52,14 @@ const answerCategories = (path: string) => {
 
     if (path === "media/restricted") {
         return [];
+    }
+
+    if (path === "categories/managed") {
+        return fetchManaged();
+    }
+
+    if (path === "submissions") {
+        return fetchSubmissions();
     }
 
     const [, year, noGps] = /^categories\/years\/(\d+)(\/no-gps)?$/.exec(path) ?? [];
@@ -59,7 +76,11 @@ afterEach(() => {
     vi.unstubAllGlobals();
     setYear("all");
     setFilters({});
+    fetchManaged = () => [];
+    fetchSubmissions = () => [];
 });
+
+const anna = signedIn({ accountStatus: { id: id("anna"), status: "active" } });
 
 const category = (name: string) =>
     ({
@@ -70,14 +91,18 @@ const category = (name: string) =>
         modified: "2020-01-01"
     }) as unknown as Category;
 
-const mount = () => {
+const mount = (auth = signedIn()) => {
     answering(answerCategories);
 
     render(() => (
         <ApiProvider>
-            <FullscreenProvider>
-                <GridView />
-            </FullscreenProvider>
+            <AuthContext value={auth}>
+                <CategoryMarksProvider>
+                    <FullscreenProvider>
+                        <GridView />
+                    </FullscreenProvider>
+                </CategoryMarksProvider>
+            </AuthContext>
         </ApiProvider>
     ));
 };
@@ -159,6 +184,66 @@ describe("the categories grid", () => {
         answerWithoutGps!(["Snow"]);
 
         await vi.waitFor(() => expect(years()).toEqual(["2024: Snow"]));
+    });
+
+    test("narrows to the reader's own", async () => {
+        fetchYear = () => [category("Beach"), category("Snow")];
+        fetchManaged = () => [
+            { id: "Snow", ownerId: "anna" },
+            { id: "Beach", ownerId: "max" }
+        ];
+        setYear(2024);
+        setFilters({ mine: true });
+
+        mount(signedIn({ accountStatus: { id: "anna", status: "active" } }));
+
+        await vi.waitFor(() => expect(years()).toEqual(["2024: Snow"]));
+    });
+
+    test("has those with nothing in them, first and in a year of their own", async () => {
+        const empty = { mediaCount: 0 };
+
+        fetchYears = () => [2024];
+        fetchYear = () => [category("Beach")];
+        fetchManaged = () => [
+            managed({ ...empty, id: id("a"), name: "Hike", year: 2027 }),
+            managed({ ...empty, id: id("b"), name: "Snow", year: 2024 }),
+            // in its year's own listing already
+            managed({ id: id("c"), name: "Lake", year: 2024 })
+        ];
+
+        mount(anna);
+
+        await vi.waitFor(() => expect(years()).toEqual(["2027: Hike", "2024: SnowBeach"]));
+
+        setYear(2024);
+        await vi.waitFor(() => expect(years()).toEqual(["2024: SnowBeach"]));
+    });
+
+    test("narrows to what is unfinished", async () => {
+        fetchYear = () => [category("Beach"), category("Snow")];
+        fetchManaged = () => [
+            managed({ id: "Snow" as Uuid }),
+            managed({ id: "Beach" as Uuid, isDraft: false }),
+            managed({ name: "Hike", year: 2024, isDraft: false, mediaCount: 0 })
+        ];
+        setYear(2024);
+        setFilters({ drafts: true });
+
+        mount(anna);
+
+        await vi.waitFor(() => expect(years()).toEqual(["2024: HikeSnow"]));
+    });
+
+    test("narrows to where photos are waiting", async () => {
+        fetchYear = () => [category("Beach"), { ...category("Hike"), id: id("hike") }];
+        fetchSubmissions = () => [submission("1")];
+        setYear(2024);
+        setFilters({ pending: true });
+
+        mount(anna);
+
+        await vi.waitFor(() => expect(years()).toEqual(["2024: Hike"]));
     });
 
     test("says when the filters leave nothing", async () => {

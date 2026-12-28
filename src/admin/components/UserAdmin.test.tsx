@@ -39,7 +39,11 @@ const open = async (name: string) => {
 test("lists what everybody can see and do, and finds one by name or address", async () => {
     servingAccess({
         users: [
-            user("anna", { groupIds: [id("family"), id("annas")], roleIds: [id("contributor")] }),
+            user("anna", {
+                groupIds: [id("family"), id("annas")],
+                roleIds: [id("contributor")],
+                invitedBy: { id: id("ben"), name: "ben" }
+            }),
             user("ben", { disabledAt: "2026-12-20T12:00:00Z" })
         ]
     });
@@ -48,7 +52,9 @@ test("lists what everybody can see and do, and finds one by name or address", as
     const table = within(await screen.findByRole("table", { name: "Users" }));
 
     expect(
-        table.getByRole("row", { name: "anna anna@example.test family contributor" })
+        table.getByRole("row", {
+            name: /^anna anna@example.test, invited by ben family.*somebody's group contributor$/
+        })
     ).toBeInTheDocument();
     expect(table.getByRole("row", { name: /^ben\s*disabled/ })).toHaveTextContent("nothing");
 

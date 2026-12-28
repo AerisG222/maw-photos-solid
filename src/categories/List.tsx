@@ -3,7 +3,9 @@ import { Component, For, Show } from "solid-js";
 import { useCategoriesByYear } from "./hooks/useCategoriesByYear";
 
 import Toolbar from "./components/Toolbar";
+import ApprovalNotice from "./components/ApprovalNotice";
 import CategoryFilterBar from "./components/CategoryFilterBar";
+import NewCategoryButton from "./components/NewCategoryButton";
 import NoCategoriesMatch from "./components/NoCategoriesMatch";
 import YearList from "./components/YearList";
 import Layout from "../_components/layout/Layout";
@@ -23,7 +25,13 @@ const ListView: Component = () => {
         // see the note in Grid.tsx
         <Layout toolbar={<Toolbar />} pageTitle="Categories">
             {/* outside the boundary: the name and the filters do not wait for the data */}
-            <PageHeader title="Categories" pinned={false} actions={<CategoryFilterBar />} />
+            <PageHeader
+                title="Categories"
+                titleAction={<NewCategoryButton />}
+                pinned={false}
+                actions={<CategoryFilterBar />}
+            />
+            <ApprovalNotice />
 
             <QueryBoundary
                 errorTitle="Could not load categories"

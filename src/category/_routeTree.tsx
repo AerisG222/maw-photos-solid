@@ -7,6 +7,7 @@ import {
 } from "@tanstack/solid-router";
 
 import { accountStatusQueryOptions } from "../_contexts/api/_configQueries";
+import { categorySubmissionsQueryOptions } from "../_contexts/api/_sharingQueries";
 import {
     ensureCategoryId,
     categoryMediaGpsQueryOptions,
@@ -111,7 +112,7 @@ export const categoryMapRoute = createRoute({
 });
 
 /*
-   Only for those with something to do there, decided before the screen exists. This replaces the AdminGuard
+   Only for those with something to do there, by permission or by owning the category, decided before the screen exists. This replaces the AdminGuard
    the screen used to wrap itself in, which had to render first, wait for the
    account status to arrive, and then send everybody else away - so somebody
    following a link saw the redirect happen, rather than never landing at all.
@@ -129,7 +130,23 @@ export const categoryBulkEditRoute = createRoute({
                   .catch(() => undefined)
             : undefined;
 
-        if (!canBulkEdit(status)) {
+        const isOwner = async () => {
+            const { queryClient, getToken } = context;
+            const id = await ensureCategoryId(
+                queryClient,
+                getToken,
+                params.categoryYear,
+                params.categorySlug
+            );
+
+            return (
+                !!id &&
+                (await queryClient.ensureQueryData(categorySubmissionsQueryOptions(getToken, id)))
+                    .canDecide
+            );
+        };
+
+        if (!canBulkEdit(status) && !(await isOwner().catch(() => false))) {
             // checked when compiled: a wrong path, or a missing param, is a type error
             throw redirect({
                 to: categoryGridRoute.to,

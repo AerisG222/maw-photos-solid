@@ -1,4 +1,4 @@
-import { Component, For } from "solid-js";
+import { Component, For, Show } from "solid-js";
 
 import { GpsCoordinate } from "../../_models/GpsCoordinate";
 import { Group } from "../../_models/Group";
@@ -10,11 +10,19 @@ import BulkEditFilterCard, { BulkEditFilter } from "./BulkEditFilterCard";
 import BulkEditGpsCard from "./BulkEditGpsCard";
 import BulkEditAccessCard from "./BulkEditAccessCard";
 import BulkEditCategoryAccessCard from "./BulkEditCategoryAccessCard";
+import SelectionScope from "./SelectionScope";
 
 interface Props {
     // each brings its own cards; the filter is for both
     canEditGps: boolean;
+    // who sees the photos, and who sees the category: its owner has a screen of their own for that
+    canRestrict: boolean;
     canShare: boolean;
+    canTakeOut: boolean;
+    onTakeOut: () => void;
+    isTakeOutPending: boolean;
+    // why they were not taken out
+    takeOutMessage?: string | undefined;
     onSave: (gps: GpsCoordinate) => void;
     onClearOverride: () => void;
     // why the last gps edit was not saved
@@ -66,7 +74,7 @@ const BulkEditSidebar: Component<Props> = props => {
             icon: "icon-[ic--round-filter-alt]",
             component: () => (
                 <BulkEditFilterCard
-                    canShare={props.canShare}
+                    canShare={props.canRestrict}
                     onSelectAll={props.onSelectAll}
                     onDeselectAll={props.onDeselectAll}
                     selectedCount={props.selectedCount}
@@ -97,7 +105,7 @@ const BulkEditSidebar: Component<Props> = props => {
             )
         },
         {
-            isOffered: () => props.canShare,
+            isOffered: () => props.canRestrict,
             // who may see the selected photos, within the category
             title: "Photo Access",
             icon: "icon-[ic--round-lock]",
@@ -125,6 +133,29 @@ const BulkEditSidebar: Component<Props> = props => {
                     isPending={props.isCategoryGroupsPending}
                     messages={props.categoryGroupsMessages}
                 />
+            )
+        },
+        {
+            isOffered: () => props.canTakeOut,
+            title: "Take Out",
+            icon: "icon-[ic--round-folder-off]",
+            component: () => (
+                <div class="mx-4">
+                    <SelectionScope count={props.selectedCount} />
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-error btn-outline"
+                        disabled={props.selectedCount === 0 || props.isTakeOutPending}
+                        onClick={() => props.onTakeOut()}
+                    >
+                        Take out of category
+                    </button>
+                    <Show when={props.takeOutMessage}>
+                        <p role="alert" class="mt-2 text-sm text-error">
+                            {props.takeOutMessage}
+                        </p>
+                    </Show>
+                </div>
             )
         }
     ];

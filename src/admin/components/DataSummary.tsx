@@ -5,7 +5,7 @@ import { formatCount, formatDuration, formatStorage } from "../../stats/_funcs";
 
 import Backlog from "./Backlog";
 import Figures from "./Figures";
-import Section from "./Section";
+import Section from "../../_components/layout/Section";
 import SizeTable from "./SizeTable";
 
 const dates = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });

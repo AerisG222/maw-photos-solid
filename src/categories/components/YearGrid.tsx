@@ -2,15 +2,17 @@ import { Component } from "solid-js";
 import ListingSurface from "../../_components/listing/ListingSurface";
 
 import { Category } from "../../_models/Category";
+import { ListedCategory, isEmptyCategory } from "../_filters";
 import { EAGER_THRESHOLD } from "../../_models/utils/Constants";
 
 import CategoryCard from "../../_components/categories/CategoryCard";
 import { useCategoryRowHeight } from "../../_components/categories/useCategoryRowHeight";
+import EmptyCategoryCard from "../../_components/categories/EmptyCategoryCard";
 import YearHeading from "./YearHeading";
 
 interface Props {
     year: number;
-    categories: Category[];
+    categories: ListedCategory[];
     enableEagerLoading: boolean;
     setIsFavorite: (category: Category, isFavorite: boolean) => void;
 }
@@ -36,15 +38,19 @@ const YearGrid: Component<Props> = props => {
                 estimatedRowHeight={rowHeight()}
                 items={props.categories}
             >
-                {(category, index) => (
-                    <CategoryCard
-                        area="categories"
-                        hideYear
-                        category={category}
-                        eager={props.enableEagerLoading && index <= EAGER_THRESHOLD}
-                        setIsFavorite={props.setIsFavorite}
-                    />
-                )}
+                {(category, index) =>
+                    isEmptyCategory(category) ? (
+                        <EmptyCategoryCard area="categories" category={category} />
+                    ) : (
+                        <CategoryCard
+                            area="categories"
+                            hideYear
+                            category={category}
+                            eager={props.enableEagerLoading && index <= EAGER_THRESHOLD}
+                            setIsFavorite={props.setIsFavorite}
+                        />
+                    )
+                }
             </ListingSurface>
         </section>
     );

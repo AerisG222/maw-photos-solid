@@ -1,20 +1,25 @@
-import { createMemo, mapArray } from "solid-js";
+import { createMemo, mapArray, useContext } from "solid-js";
 
-import { Category } from "../../_models/Category";
 import {
     useCategoriesForYears,
     useCategoriesWithoutGpsForYears,
     useCategoryFavorite,
     useYears
 } from "../../_contexts/api/categories";
-import { Uuid } from "../../_models/Uuid";
 import { suspending } from "../../_contexts/api/_queryHooks";
 import { useRestrictedMedia } from "../../_contexts/api/media";
-import { countCategoryFilters, filterCategories } from "../_filters";
+import { useManagedCategories, useSubmissions } from "../../_contexts/api/sharing";
+import { AuthContext } from "../../_contexts/AuthContext";
+import { CategoryMarksContext } from "../../_contexts/CategoryMarksContext";
+import { isMine, isUnfinished } from "../../_models/Sharing";
+import { countPending } from "../../_models/Submission";
+import { ListedCategory, countCategoryFilters, filterCategories } from "../_filters";
 import { useCleanCategoriesSearch } from "./useCategoryFilters";
 import { useCategoryYear } from "./useCategoryYear";
 
 export const useCategoriesByYear = () => {
+    const [auth] = useContext(AuthContext);
+    const marks = useContext(CategoryMarksContext);
     const year = useCategoryYear();
     const filters = useCleanCategoriesSearch();
     const setIsFavoriteMutation = useCategoryFavorite();
@@ -54,6 +59,9 @@ export const useCategoriesByYear = () => {
        so the whole list is small. Only asked while that filter is on.
     */
     const restricted = useRestrictedMedia(() => !!filters().restricted);
+    // the marks ask for these too, but they do not say when the answer is in
+    const managed = useManagedCategories(() => !!filters().mine || !!filters().drafts);
+    const submissions = useSubmissions(() => !!filters().pending);
 
     /*
        Each filter holds the screen back until its own data is in, rather than
@@ -73,18 +81,27 @@ export const useCategoriesByYear = () => {
                   categoryIdsWithoutGps.map(result => {
                       const { data } = suspending(result);
 
-                      return [data.year, data.categoryIds] as const;
+                      return [data.year, new Set(data.categoryIds)] as const;
                   })
               )
             : undefined
     );
 
-    const restrictedCategoryIds = createMemo(
-        () =>
-            new Set<Uuid>(
-                filters().restricted ? suspending(restricted).data.map(r => r.categoryId) : []
+    const keeps = createMemo(() => {
+        const { restricted: isRestricted, mine, drafts, pending } = filters();
+        const managedData = mine || drafts ? suspending(managed).data : [];
+
+        return {
+            restricted: new Set(
+                isRestricted ? suspending(restricted).data.map(r => r.categoryId) : []
+            ),
+            mine: new Set(managedData.filter(c => isMine(c, auth.accountStatus)).map(c => c.id)),
+            drafts: new Set(managedData.filter(isUnfinished).map(c => c.id)),
+            pending: new Set(
+                pending ? countPending(suspending(submissions).data, auth.accountStatus).keys() : []
             )
-    );
+        };
+    });
 
     /*
        One memo per year, each reading only its own year's categories. Every
@@ -102,12 +119,10 @@ export const useCategoriesByYear = () => {
 
                 return {
                     year: data.year,
-                    categories: filterCategories(
-                        data.categories,
-                        filters(),
-                        categoryIdsWithoutGpsByYear()?.get(data.year),
-                        restrictedCategoryIds()
-                    )
+                    categories: filterCategories(data.categories, filters(), {
+                        ...keeps(),
+                        noGps: categoryIdsWithoutGpsByYear()?.get(data.year)
+                    })
                 };
             }),
         { keyed: false }
@@ -120,7 +135,7 @@ export const useCategoriesByYear = () => {
 
         const isFiltering = countCategoryFilters(filters()) > 0;
 
-        return filteredYears().reduce<Record<number, Category[]>>((acc, filtered) => {
+        const byYear = filteredYears().reduce<Record<number, ListedCategory[]>>((acc, filtered) => {
             const { year: listed, categories } = filtered();
 
             if (categories.length > 0 || !isFiltering) {
@@ -129,6 +144,18 @@ export const useCategoriesByYear = () => {
 
             return acc;
         }, {});
+
+        // those with nothing in them first, as somebody is about to do something about it
+        const listed = year();
+        const empty = filterCategories(marks.empty(), filters(), keeps()).filter(
+            category => listed === "all" || category.year === listed
+        );
+
+        for (const category of empty.toReversed()) {
+            byYear[category.year] = [category, ...(byYear[category.year] ?? [])];
+        }
+
+        return byYear;
     });
 
     // filtered down to nothing, rather than a library with nothing in it
@@ -140,7 +167,14 @@ export const useCategoriesByYear = () => {
        of its own, is another answer - its skeleton rather than the last one's
        categories. The other filters only narrow what is already here.
     */
-    const answers = () => [year(), !!filters().noGps, !!filters().restricted];
+    const answers = () => [
+        year(),
+        !!filters().noGps,
+        !!filters().restricted,
+        !!filters().mine,
+        !!filters().drafts,
+        !!filters().pending
+    ];
 
     return { categoriesToDisplay, noMatches, answers, setIsFavoriteMutation };
 };

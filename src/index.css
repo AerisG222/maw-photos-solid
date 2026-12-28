@@ -89,11 +89,11 @@ html {
 
         /*
            Across the top of a phone, the icons give up their padding before the
-           last of them runs off the edge: eleven for an admin, each about 30px
+           last of them runs off the edge: twelve for an admin, each about 29px
            with padding on both sides.
         */
         @media (width < 48rem) {
-            padding-inline: clamp(1px, calc((100vw - 340px) / 22), calc(var(--spacing) * 4));
+            padding-inline: clamp(0px, calc((100vw - 348px) / 24), calc(var(--spacing) * 4));
         }
 
         /* transition [https://tailwindcss.com/docs/transition-property] */

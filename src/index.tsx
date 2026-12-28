@@ -4,10 +4,12 @@ import { QueryClientProvider } from "@tanstack/solid-query";
 import { RouterProvider } from "@tanstack/solid-router";
 
 import { AuthProvider, AuthContext } from "./_contexts/AuthContext";
+import { CategoryMarksProvider } from "./_contexts/CategoryMarksContext";
 import { createAppQueryClient } from "./_contexts/api/queryClient";
 import { createAppRouter } from "./_router/router";
 
 import AppErrorBoundary from "./_components/error/AppErrorBoundary";
+import { takeInvitationLink } from "./auth/invitationToken";
 import { takeSignInLink } from "./auth/signInToken";
 import { installCensus } from "./_dev/census";
 import { installMapsLoader } from "./_media/_mapsLoader";
@@ -25,6 +27,7 @@ if (import.meta.env.DEV) {
 
 installMapsLoader();
 takeSignInLink();
+takeInvitationLink();
 
 const queryClient = createAppQueryClient();
 
@@ -57,7 +60,9 @@ render(
             {/* outside sign-in, so the account it signs in to is a query like any other */}
             <QueryClientProvider client={queryClient}>
                 <AuthProvider>
-                    <AppRouter />
+                    <CategoryMarksProvider>
+                        <AppRouter />
+                    </CategoryMarksProvider>
                 </AuthProvider>
             </QueryClientProvider>
         </AppErrorBoundary>

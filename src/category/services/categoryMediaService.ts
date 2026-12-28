@@ -47,6 +47,8 @@ export const createCategoryMediaService = (options: CategoryMediaServiceOptions)
     const isActiveMediaMissing = () =>
         media.isSuccess && !!params().mediaSlug && !service.getActiveMedia();
 
+    const isEmpty = () => media.isSuccess && media.data.length === 0;
+
     return {
         ...service,
         // back to the listing itself
@@ -54,10 +56,14 @@ export const createCategoryMediaService = (options: CategoryMediaServiceOptions)
             isActiveMediaMissing()
                 ? { link: service.getEntryLinkByView(view), options: { replace: true } }
                 : undefined,
+        // with nothing in it, there is nothing to put on a map either
+        getAvailableViews: () => (isEmpty() ? [gridView] : service.getAvailableViews()),
         // this listing *is* a category
-        canDownloadCategory: () => true,
-        canChooseCategoryTeaser: () => true
-    } satisfies IMediaService;
+        canDownloadCategory: () => !isEmpty(),
+        isCategoryFeed: () => true,
+        // no photos at all, whatever is filtered
+        isEmpty
+    } satisfies IMediaService & { isEmpty: () => boolean };
 };
 
 /*

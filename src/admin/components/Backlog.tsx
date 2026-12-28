@@ -3,7 +3,7 @@ import { Component, Show } from "solid-js";
 import { formatCount } from "../../stats/_funcs";
 
 import Figures, { Figure } from "./Figures";
-import Section from "./Section";
+import Section from "../../_components/layout/Section";
 
 interface Props {
     title: string;

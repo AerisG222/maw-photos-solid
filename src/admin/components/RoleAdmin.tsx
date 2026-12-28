@@ -15,7 +15,7 @@ import { Role } from "../../_models/Access";
 
 import ConfirmDialog from "../../_components/overlay/ConfirmDialog";
 import Dialog from "../../_components/overlay/Dialog";
-import Section from "./Section";
+import Section from "../../_components/layout/Section";
 
 const MAX_NAME_LENGTH = 100;
 const MAX_DESCRIPTION_LENGTH = 500;

@@ -6,7 +6,7 @@ import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
 import { Uuid } from "../../_models/Uuid";
 
-import CoverCandidateGrid from "./CoverCandidateGrid";
+import CandidateGrid from "../../_media/CandidateGrid";
 import Icon from "../../_components/icon/Icon";
 import SkeletonGrid from "../../_components/loading/SkeletonGrid";
 import EmptyState from "../../_components/state/EmptyState";
@@ -66,9 +66,10 @@ const PlaceCoverCategoryMedia: Component<Props> = props => {
                         else cannot be this place's cover, and choosing it says so.
                     </p>
 
-                    <CoverCandidateGrid
+                    <CandidateGrid
                         items={media.data}
-                        coverMediaId={props.coverMediaId}
+                        chosenId={props.coverMediaId}
+                        title={() => "Publish as the cover"}
                         disabled={props.disabled}
                         onChoose={props.onChoose}
                     />

@@ -11,8 +11,26 @@ test("a year arrives as text and leaves as a number", () => {
 
 test("the filters survive alongside it", () => {
     expect(
-        validate({ year: "all", f: "true", t: "video", noGps: "true", restricted: "true" })
-    ).toEqual({ year: "all", f: true, t: "video", noGps: true, restricted: true });
+        validate({
+            year: "all",
+            f: "true",
+            t: "video",
+            noGps: "true",
+            restricted: "true",
+            mine: "true",
+            drafts: "true",
+            pending: "true"
+        })
+    ).toEqual({
+        year: "all",
+        f: true,
+        t: "video",
+        noGps: true,
+        restricted: true,
+        mine: true,
+        drafts: true,
+        pending: true
+    });
 });
 
 test("anything else is dropped", () => {

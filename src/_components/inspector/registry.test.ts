@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import {
     InspectorCardAccess,
-    InspectorCardCategoryTeaser,
+    InspectorCardCategoryDetails,
     InspectorCardHistogram,
     InspectorCardMetadata,
     InspectorCardMinimap,
@@ -13,7 +13,13 @@ import {
 import { MediaView, MediaViewBulkEdit, MediaViewGrid, MediaViewMap } from "../../_models/MediaView";
 import { MediaTypePhoto, MediaTypeVideo } from "../../_models/MediaType";
 import { AccountStatus } from "../../_models/AccountStatus";
-import { InspectorContext, applicableCards, inspectorCards } from "./registry";
+import {
+    InspectorContext,
+    applicableCards,
+    applicableCategoryCards,
+    categoryCards,
+    inspectorCards
+} from "./registry";
 
 const admin: AccountStatus = { status: "active", isAdmin: true };
 
@@ -29,7 +35,6 @@ const context = (over: Partial<InspectorContext> = {}): InspectorContext => ({
     media: { id: "media-1", type: MediaTypePhoto } as unknown as InspectorContext["media"],
     category: undefined,
     accountStatus: undefined,
-    enableCategoryTeaser: false,
     hasMediaElement: true,
     ...over
 });
@@ -76,44 +81,23 @@ describe("which cards apply", () => {
 
     test.each([
         ["gps:edit", InspectorCardMetadata],
-        ["category:edit", InspectorCardCategoryTeaser],
         ["place:edit", InspectorCardPlaceCovers],
         ["category:share", InspectorCardAccess]
     ])("%s brings its own card and no other", (permission, card) => {
-        const over = { enableCategoryTeaser: true };
-        const reader = ids(context(over));
+        const reader = ids(context());
 
         expect(
-            ids(context({ ...over, accountStatus: withPermission(permission) })).filter(
+            ids(context({ accountStatus: withPermission(permission) })).filter(
                 id => !reader.includes(id)
             )
         ).toEqual([card]);
-    });
-
-    /*
-       A category teaser only means something while browsing that category. Where
-       a photograph was taken travels with it, which is why place covers are not
-       gated the same way.
-    */
-    test("the category teaser needs a category being browsed, as well as admin", () => {
-        expect(ids(context({ accountStatus: admin, enableCategoryTeaser: false }))).not.toContain(
-            InspectorCardCategoryTeaser
-        );
-        expect(ids(context({ accountStatus: admin, enableCategoryTeaser: true }))).toContain(
-            InspectorCardCategoryTeaser
-        );
-        expect(ids(context({ accountStatus: admin, enableCategoryTeaser: false }))).toContain(
-            InspectorCardPlaceCovers
-        );
     });
 
     test("every card is declared once, and the rail order is stable", () => {
         const declared = inspectorCards.map(card => card.id);
 
         expect(declared).toEqual([...new Set(declared)]);
-        expect(ids(context({ accountStatus: admin, enableCategoryTeaser: true }))).toEqual(
-            declared
-        );
+        expect(ids(context({ accountStatus: admin }))).toEqual(declared);
     });
 
     /*
@@ -124,9 +108,24 @@ describe("which cards apply", () => {
        `undefined` and the page fell over.
     */
     test("nothing applies when nothing is selected", () => {
+        expect(ids(context({ media: undefined, accountStatus: admin }))).toEqual([]);
+    });
+
+    test("a category's own are for whoever runs it, while none of its photos is open", () => {
+        const category = { id: "hike" } as unknown as InspectorContext["category"];
+        const running = { category, runsCategory: true };
+
+        expect(applicableCategoryCards(context({ ...running, media: undefined }))).toEqual(
+            categoryCards
+        );
+        expect(applicableCategoryCards(context(running))).toEqual([]);
+        expect(applicableCategoryCards(context({ category, media: undefined }))).toEqual([]);
+        // a permission is for the category, and not for who sees it
         expect(
-            ids(context({ media: undefined, accountStatus: admin, enableCategoryTeaser: true }))
-        ).toEqual([]);
+            applicableCategoryCards(
+                context({ category, editsCategory: true, media: undefined })
+            ).map(card => card.id)
+        ).toEqual([InspectorCardCategoryDetails]);
     });
 
     // faces are detected on stills, so a video would only ever offer an empty card

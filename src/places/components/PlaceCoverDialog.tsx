@@ -8,7 +8,7 @@ import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
 import { Place } from "../../_models/Place";
 
-import CoverCandidateGrid from "./CoverCandidateGrid";
+import CandidateGrid from "../../_media/CandidateGrid";
 import Dialog from "../../_components/overlay/Dialog";
 import Icon from "../../_components/icon/Icon";
 import PlaceCoverCategories from "./PlaceCoverCategories";
@@ -163,7 +163,7 @@ const PlaceCoverDialog: Component<Props> = props => {
                 <div class="flex flex-col gap-2">
                     <p class="text-sm">
                         The cover is published as a copy anyone signed in can see, whether or not
-                        they can reach the photograph it came from.
+                        they can reach the photograph it came from. Choose one without people in it.
                     </p>
 
                     <div class="flex flex-wrap gap-2">
@@ -279,9 +279,10 @@ const PlaceCoverDialog: Component<Props> = props => {
                                             />
                                         }
                                     >
-                                        <CoverCandidateGrid
+                                        <CandidateGrid
                                             items={candidates()}
-                                            coverMediaId={props.place?.coverMediaId}
+                                            chosenId={props.place?.coverMediaId}
+                                            title={() => "Publish as the cover"}
                                             disabled={pending()}
                                             onChoose={choose}
                                         />

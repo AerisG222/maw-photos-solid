@@ -1,6 +1,6 @@
 import {
     InspectorCardComments,
-    InspectorCardCategoryTeaser,
+    InspectorCardCategoryDetails,
     InspectorCardEffects,
     InspectorCardExif,
     InspectorCardHistogram,
@@ -101,7 +101,8 @@ const migrateInspectorCards = (panel: LegacyRecord): InspectorCardIdType[] => {
         [panel.showHistogram, InspectorCardHistogram],
         [panel.showMinimap, InspectorCardMinimap],
         [panel.showMetadataEditor, InspectorCardMetadata],
-        [panel.showCategoryTeaserChooser, InspectorCardCategoryTeaser],
+        // where the teaser is chosen now
+        [panel.showCategoryTeaserChooser, InspectorCardCategoryDetails],
         [panel.showPlaceCovers, InspectorCardPlaceCovers]
     ];
 

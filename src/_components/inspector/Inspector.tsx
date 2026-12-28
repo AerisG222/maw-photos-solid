@@ -3,11 +3,12 @@ import { Dynamic } from "@solidjs/web";
 
 import { AuthContext } from "../../_contexts/AuthContext";
 import { MediaSettingsContext } from "../../_contexts/settings/MediaSettingsContext";
+import { useEditsCategory, useRunsCategory } from "../../_contexts/api/sharing";
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
 import { InspectorCardIdType } from "../../_models/InspectorCard";
 import { MediaView } from "../../_models/MediaView";
-import { applicableCards } from "./registry";
+import { InspectorContext, applicableCards, applicableCategoryCards } from "./registry";
 
 import EmptyState from "../state/EmptyState";
 import QueryBoundary from "../state/QueryBoundary";
@@ -22,7 +23,8 @@ interface Props {
     view: MediaView;
     activeCategory: Category | undefined;
     activeMedia: Media | undefined;
-    enableCategoryTeaser?: boolean;
+    // the feed is that category, rather than one crossing many
+    isCategoryFeed?: boolean;
     mediaElement?: HTMLImageElement | HTMLVideoElement | undefined;
     requestMoveNext?: () => void;
 }
@@ -54,16 +56,22 @@ const Inspector: Component<Props> = props => {
     const [authContext] = useContext(AuthContext);
     const [settings, { updateMedia, toggleInspectorCard }] = useContext(MediaSettingsContext);
     const { docked } = usePanelShape();
+    // only while browsing one: a feed crosses a category with nearly every photo
+    const browsedId = () => (props.isCategoryFeed ? props.activeCategory?.id : undefined);
+    const runsCategory = useRunsCategory(browsedId);
+    const editsCategory = useEditsCategory(browsedId);
 
-    const cards = () =>
-        applicableCards({
-            view: props.view,
-            media: props.activeMedia,
-            category: props.activeCategory,
-            accountStatus: authContext.accountStatus,
-            enableCategoryTeaser: !!props.enableCategoryTeaser,
-            hasMediaElement: !!props.mediaElement
-        });
+    const context = (): InspectorContext => ({
+        view: props.view,
+        media: props.activeMedia,
+        category: props.activeCategory,
+        accountStatus: authContext.accountStatus,
+        runsCategory: runsCategory(),
+        editsCategory: editsCategory(),
+        hasMediaElement: !!props.mediaElement
+    });
+    const cards = () => applicableCards(context());
+    const categoryCards = () => applicableCategoryCards(context());
 
     const isOpen = (id: InspectorCardIdType) => settings.inspectorCards.includes(id);
 
@@ -75,7 +83,7 @@ const Inspector: Component<Props> = props => {
        than one and no letter has to mean two things.
     */
     const cardButtons = (withLabel = false) => (
-        <For each={cards()}>
+        <For each={[...categoryCards(), ...cards()]}>
             {card => (
                 <InspectorRailButton
                     withLabel={withLabel}
@@ -108,7 +116,7 @@ const Inspector: Component<Props> = props => {
                 chooser={cardButtons(true)}
             >
                 {/*
-                    Every card is about one photograph, and reaches into it
+                    Every card but the category's own is about one photograph, and reaches into it
                     without checking - the detail view could only ever render
                     them with one open, so none of them had to. A grid or a map
                     can be looked at with nothing selected at all, which is a
@@ -117,11 +125,42 @@ const Inspector: Component<Props> = props => {
                 <Show
                     when={props.activeMedia}
                     fallback={
-                        <EmptyState
-                            icon="icon-[ic--round-photo-library]"
-                            title="Nothing selected"
-                            detail="Choose a photograph to see its details here."
-                        />
+                        <Show
+                            when={categoryCards().some(card => isOpen(card.id))}
+                            fallback={
+                                <EmptyState
+                                    icon="icon-[ic--round-photo-library]"
+                                    title="Nothing selected"
+                                    detail="Choose a photograph to see its details here."
+                                />
+                            }
+                        >
+                            {/* another category starts over, with nothing typed in the last one */}
+                            <Show when={props.activeCategory?.id} keyed>
+                                {categoryId => (
+                                    <For each={categoryCards()}>
+                                        {card => (
+                                            <Show when={isOpen(card.id)}>
+                                                <InspectorCard
+                                                    title={card.title}
+                                                    icon={card.icon}
+                                                    fullHeight
+                                                >
+                                                    <QueryBoundary
+                                                        errorTitle={`Could not load ${card.title}`}
+                                                    >
+                                                        <Dynamic
+                                                            component={card.component}
+                                                            categoryId={categoryId}
+                                                        />
+                                                    </QueryBoundary>
+                                                </InspectorCard>
+                                            </Show>
+                                        )}
+                                    </For>
+                                )}
+                            </Show>
+                        </Show>
                     }
                 >
                     <For each={cards()}>

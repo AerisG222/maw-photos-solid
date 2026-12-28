@@ -3,7 +3,7 @@ import { Component, For, useContext } from "solid-js";
 import { AreaSettingsContext } from "../_contexts/settings/AreaSettingsContext";
 import { ListingSettingsContext } from "../_contexts/settings/ListingSettingsContext";
 import { MediaSettingsContext } from "../_contexts/settings/MediaSettingsContext";
-import { inspectorCards } from "../_components/inspector/registry";
+import { categoryCards, inspectorCards } from "../_components/inspector/registry";
 import { allMapTypes } from "../_models/MapType";
 import { allMapZoomLevels } from "../_models/MapZoomLevel";
 import { allMediaViews } from "../_models/MediaView";
@@ -67,7 +67,7 @@ const ViewMedia: Component = () => {
                     {/* a list of its own, not more of the switch above it */}
                     <h3 class="head3 mt-3">Open Cards</h3>
 
-                    <For each={inspectorCards}>
+                    <For each={[...inspectorCards, ...categoryCards]}>
                         {card => (
                             <Checkbox
                                 title={card.title}

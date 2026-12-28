@@ -53,7 +53,7 @@ const mount = (cards: InspectorCardIdType[], inspectorOpen = true) => {
             };
         },
         getActiveCategory: () => undefined,
-        canChooseCategoryTeaser: () => false
+        isCategoryFeed: () => false
     } as unknown as IMediaService;
 
     const Probe = () => {

@@ -29,11 +29,12 @@ import {
     useBulkGpsOverride,
     useBulkSetMediaGroups,
     useCategoryRestrictions,
-    useGroups
+    useRestrictableGroups
 } from "../_contexts/api/media";
 import { useCategoryGroups, useSetCategoryGroups } from "../_contexts/api/categories";
+import { useRunsCategory, useTakeOutOfCategory } from "../_contexts/api/sharing";
 import { suspending } from "../_contexts/api/_queryHooks";
-import { describeError } from "../_contexts/api/ApiError";
+import { describeError, describeRefusal } from "../_contexts/api/ApiError";
 import {
     MediaRestrictionProblem,
     describeCategoryGroupsProblem,
@@ -98,13 +99,19 @@ const ViewBulkEdit: Component<Props> = props => {
     const bulkSetMediaGroupsMutation = useBulkSetMediaGroups();
     const bulkClearMediaGroupsMutation = useBulkClearMediaGroups();
     const setCategoryGroupsMutation = useSetCategoryGroups();
-    const accessGroups = useGroups(canShare);
+    const activeCategoryId = () => props.mediaService.getActiveCategory()?.id;
+    // its owner, who may do with it what others need a permission for
+    const runsCategory = useRunsCategory(activeCategoryId);
+    const canRestrict = () => canShare() || runsCategory();
+    const accessGroups = useRestrictableGroups(activeCategoryId, canRestrict);
     // read plainly, as an answer to have rather than one to wait for
     const adminGroupId = () => findAdminGroupId(accessGroups.data);
-    const activeCategoryId = () => props.mediaService.getActiveCategory()?.id;
     const sharedCategoryId = () => (canShare() ? activeCategoryId() : undefined);
-    const restrictions = useCategoryRestrictions(sharedCategoryId);
+    const restrictions = useCategoryRestrictions(() =>
+        canRestrict() ? activeCategoryId() : undefined
+    );
     const categoryGroups = useCategoryGroups(sharedCategoryId);
+    const takeOutMutation = useTakeOutOfCategory();
     const { docked } = usePanelShape();
     const goTo = useGoTo();
 
@@ -137,6 +144,7 @@ const ViewBulkEdit: Component<Props> = props => {
     const isSelected = (id: Uuid) => selection[id] === true;
     const [filter, setFilter] = createSignal<BulkEditFilter>("all");
     const [isGrouped, setIsGrouped] = createSignal(false);
+    const [isConfirmingTakeOut, setIsConfirmingTakeOut] = createSignal(false);
     const [isConfirmingClear, setIsConfirmingClear] = createSignal(false);
     // the groups waiting on an answer to "hide these from admins?"
     const [pendingLockoutGroups, setPendingLockoutGroups] = createSignal<Uuid[]>();
@@ -280,6 +288,19 @@ const ViewBulkEdit: Component<Props> = props => {
         );
     };
 
+    // kept chosen when it is refused: it is all of them or none
+    const onConfirmTakeOut = () => {
+        const id = activeCategoryId();
+
+        setIsConfirmingTakeOut(false);
+
+        if (id) {
+            afterSuccess(takeOutMutation.mutate({ id, mediaIds: selectedIds() }), () =>
+                setAll(false)
+            );
+        }
+    };
+
     const restrictionProblems = () => getRestrictionProblems(bulkSetMediaGroupsMutation.error);
     const categoryGroupsProblems = () => getRestrictionProblems(setCategoryGroupsMutation.error);
 
@@ -320,7 +341,7 @@ const ViewBulkEdit: Component<Props> = props => {
        A refusal in words: problems with the request itself said outright, and
        those that belong to a photo summarized here and spelled out on the photo.
     */
-    const describeRefusal = (
+    const describeProblemsOrError = (
         error: Error | null,
         problems: MediaRestrictionProblem[],
         describe: typeof describeRestrictionProblem,
@@ -345,7 +366,7 @@ const ViewBulkEdit: Component<Props> = props => {
         `${count === 1 ? "it is" : "they are"} outlined in red, and pointing at one says why.`;
 
     const restrictionMessages = () =>
-        describeRefusal(
+        describeProblemsOrError(
             bulkSetMediaGroupsMutation.error ?? bulkClearMediaGroupsMutation.error,
             restrictionProblems(),
             describeRestrictionProblem,
@@ -354,7 +375,7 @@ const ViewBulkEdit: Component<Props> = props => {
         );
 
     const categoryGroupsMessages = () =>
-        describeRefusal(
+        describeProblemsOrError(
             setCategoryGroupsMutation.error,
             categoryGroupsProblems(),
             describeCategoryGroupsProblem,
@@ -614,7 +635,7 @@ const ViewBulkEdit: Component<Props> = props => {
     };
 
     return (
-        // admins only - the route refuses anybody else before this exists, see category/_routeTree.tsx
+        // the route refuses anybody else before this exists, see category/_routeTree.tsx
         <Show when={docked()}>
             <Layout
                 pageTitle={categoryPageTitle(props.mediaService.getActiveCategory())}
@@ -627,8 +648,17 @@ const ViewBulkEdit: Component<Props> = props => {
                 }
                 sidebar={
                     <BulkEditSidebar
-                        canEditGps={canEditGps(auth.accountStatus)}
+                        canEditGps={canEditGps(auth.accountStatus) || runsCategory()}
+                        canRestrict={canRestrict()}
                         canShare={canShare()}
+                        canTakeOut={runsCategory()}
+                        onTakeOut={() => setIsConfirmingTakeOut(true)}
+                        isTakeOutPending={takeOutMutation.isPending}
+                        takeOutMessage={
+                            takeOutMutation.error
+                                ? describeRefusal(takeOutMutation.error)
+                                : undefined
+                        }
                         onSave={onSave}
                         gpsMessage={gpsMessage()}
                         onSelectAll={selectAllShown}
@@ -653,7 +683,11 @@ const ViewBulkEdit: Component<Props> = props => {
                            own boundaries: there the first answer waits, and a
                            failure is shown in place of the picker.
                         */
-                        groups={canShare() ? suspending(accessGroups).data : undefined}
+                        groups={
+                            canRestrict() && accessGroups.isEnabled
+                                ? suspending(accessGroups).data
+                                : undefined
+                        }
                         adminGroupId={adminGroupId()}
                         onRestrict={onRestrict}
                         onClearRestriction={() => setIsConfirmingUnrestrict(true)}
@@ -840,6 +874,19 @@ const ViewBulkEdit: Component<Props> = props => {
                     Remove the GPS override from {selectedIds().length} selected{" "}
                     {selectedIds().length === 1 ? "photo" : "photos"}? Each will go back to the
                     location its file recorded, if it has one.
+                </ConfirmDialog>
+
+                <ConfirmDialog
+                    open={isConfirmingTakeOut()}
+                    title="Take Out of Category"
+                    confirmLabel="Take out"
+                    destructive
+                    onConfirm={onConfirmTakeOut}
+                    onCancel={() => setIsConfirmingTakeOut(false)}
+                >
+                    Take {photos(selectedIds().length)} out of this category? Nobody it is shared
+                    with will see {selectedIds().length === 1 ? "it" : "them"} here any more. No
+                    photo is deleted: each stays with whoever it belongs to.
                 </ConfirmDialog>
 
                 <ConfirmDialog

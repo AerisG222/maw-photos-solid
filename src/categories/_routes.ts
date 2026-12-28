@@ -17,7 +17,8 @@ export const categoriesList: RouteDisplay = {
 export const categories: RouteDisplay = {
     icon: "icon-[ic--round-home]",
     name: "Categories",
-    helpText: "Browse by year and category."
+    helpText:
+        "Browse by year and category. If you may add categories of your own, New makes one, and the filters find yours, your drafts, and those with photos waiting for you to approve."
 };
 
 /*

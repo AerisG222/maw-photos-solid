@@ -11,6 +11,7 @@ import { Category } from "../_models/Category";
 import { IMediaService } from "./services/IMediaService";
 import { AuthContext } from "../_contexts/AuthContext";
 import Toolbar from "./Toolbar";
+import { ApiProvider } from "../_testing/api";
 import { signedIn } from "../_testing/auth";
 import { atWidth } from "../_testing/breakpoints";
 import { tooltipOf } from "../_testing/tooltip";
@@ -66,17 +67,19 @@ const toolbar = (width: number, mediaService = service) => {
     );
 
     render(() => (
-        <WithRouter>
-            <AuthContext value={signedIn({ accountStatus: auth.status })}>
-                <AppSettingsProvider>
-                    <ShortcutProvider>
-                        <MediaSettingsProvider>
-                            <MediaBreakpointProvider>{bar()}</MediaBreakpointProvider>
-                        </MediaSettingsProvider>
-                    </ShortcutProvider>
-                </AppSettingsProvider>
-            </AuthContext>
-        </WithRouter>
+        <ApiProvider>
+            <WithRouter>
+                <AuthContext value={signedIn({ accountStatus: auth.status })}>
+                    <AppSettingsProvider>
+                        <ShortcutProvider>
+                            <MediaSettingsProvider>
+                                <MediaBreakpointProvider>{bar()}</MediaBreakpointProvider>
+                            </MediaSettingsProvider>
+                        </ShortcutProvider>
+                    </AppSettingsProvider>
+                </AuthContext>
+            </WithRouter>
+        </ApiProvider>
     ));
 };
 

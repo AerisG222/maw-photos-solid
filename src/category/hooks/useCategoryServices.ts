@@ -16,11 +16,7 @@ export const useCategoryServices = (view: MediaView) => {
     const params = useMediaParams();
     const [mediaSettings] = useContext(MediaSettingsContext);
 
-    const {
-        categoriesForYear: categoriesQuery,
-        categoryId,
-        category: cq
-    } = useAddressedCategory(params);
+    const { lookups, categoryId, category: cq } = useAddressedCategory(params);
     const mq = useCategoryMedia(categoryId);
     const { filters } = useCategoryMediaFilters();
     const filteredMedia = createMemo(() => (mq.isSuccess ? filterMedia(mq.data, filters()) : []));
@@ -44,7 +40,7 @@ export const useCategoryServices = (view: MediaView) => {
        unlocks the other two - and the two are switched off until it does, so a
        slug matching nothing settles on an empty grid rather than a skeleton.
     */
-    const awaitLoaded = () => awaitQueries([categoriesQuery, cq, mq]);
+    const awaitLoaded = () => awaitQueries([...lookups, cq, mq]);
 
     // another category is another answer: its skeleton, not the last one's photos
     const loadKey = () => categoryId();

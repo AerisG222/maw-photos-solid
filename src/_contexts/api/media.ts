@@ -3,6 +3,7 @@ import {
     InfiniteData,
     QueryClient,
     QueryKey,
+    queryOptions,
     useMutation,
     useQueryClient
 } from "@tanstack/solid-query";
@@ -33,6 +34,9 @@ import {
     metadataQueryOptions,
     randomMediaQueryOptions
 } from "./_mediaQueries";
+import { GetToken } from "./_configQueries";
+import { restrictableGroupsQueryOptions } from "./_sharingQueries";
+import { canShareCategories } from "../../_models/AccountStatus";
 import { queryKeys, queryKeyMatches } from "./_queryKeys";
 
 const useToken = () => useContext(AuthContext)[1].getToken;
@@ -115,16 +119,38 @@ export const useFaces = (id: Accessor<Uuid | undefined>) => {
    these are only ever asked from screens that have checked. The group list
    changes about as often as the people using the site do.
 */
-export const useGroups = (enabled: Accessor<boolean> = () => true) => {
-    const getToken = useToken();
-
-    return useQuery(() => ({
+const groupsQueryOptions = (getToken: GetToken) =>
+    queryOptions({
         queryKey: queryKeys.groups.all(),
         queryFn: () =>
             runWithAccessToken(getToken, accessToken => queryApi<Group[]>(accessToken, "groups")),
-        enabled: enabled(),
         staleTime: 60 * 60 * 1000
-    }));
+    });
+
+/*
+   The groups to pick from when restricting photos: all of the library's for whoever shares it,
+   and for the owner of a category those it is shared with.
+*/
+export const useRestrictableGroups = (
+    categoryId: Accessor<Uuid | undefined>,
+    enabled: Accessor<boolean> = () => true
+) => {
+    const [auth, { getToken }] = useContext(AuthContext);
+
+    return useQuery(() => {
+        const id = categoryId();
+        const isLibrary = canShareCategories(auth.accountStatus);
+        const { queryKey, queryFn } = isLibrary
+            ? groupsQueryOptions(getToken)
+            : restrictableGroupsQueryOptions(getToken, id!);
+
+        return {
+            // either of two, which the types of one query have no way to say
+            queryKey: queryKey,
+            queryFn: queryFn as () => Promise<Group[]>,
+            enabled: enabled() && (isLibrary || !!id)
+        };
+    });
 };
 
 export const useMediaGroups = (id: Accessor<Uuid | undefined>) => {

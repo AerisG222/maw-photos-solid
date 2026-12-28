@@ -1,4 +1,4 @@
-import { Component, For, Show, createSignal, untrack, useContext } from "solid-js";
+import { Component, For, Show, createSignal, useContext } from "solid-js";
 
 import {
     useAccessGroups,
@@ -11,13 +11,11 @@ import { afterSuccess } from "../../_contexts/api/afterSuccess";
 import { describeRefusal } from "../../_contexts/api/ApiError";
 import { AuthContext } from "../../_contexts/AuthContext";
 import { AccessGroup } from "../../_models/Access";
+import ShareRequests from "./ShareRequests";
 import { formatCount } from "../../stats/_funcs";
 
-import { isEnterToSubmit } from "../../_components/input/_enterToSubmit";
 import ConfirmDialog from "../../_components/overlay/ConfirmDialog";
-import Dialog from "../../_components/overlay/Dialog";
-
-const MAX_NAME_LENGTH = 100;
+import NameDialog from "../../_components/overlay/NameDialog";
 
 // deleting one would hide categories from everybody, or show restricted photos to more
 const isInUse = (group: AccessGroup) => group.categoryCount > 0 || group.restrictedMediaCount > 0;
@@ -50,8 +48,10 @@ const GroupAdmin: Component = () => {
             <p class="text-sm text-muted">
                 A group decides what the people in it can see: the categories shared with it, less
                 any photos restricted to other groups. Open a user to change which groups they are
-                in.
+                in. Groups people make for themselves are theirs to run, and not listed.
             </p>
+
+            <ShareRequests />
 
             <Show when={isAdmin()}>
                 <div>
@@ -168,53 +168,22 @@ const GroupAdmin: Component = () => {
 
 const GroupDialog: Component<{ group: AccessGroup | undefined; onClose: () => void }> = props => {
     const save = useSaveGroup();
-    const [name, setName] = createSignal(untrack(() => props.group?.name ?? ""));
-
-    const canSave = () =>
-        !save.isPending && name().trim() !== "" && name().trim() !== props.group?.name;
-
-    const submit = () => {
-        if (canSave()) {
-            afterSuccess(save.mutate({ id: props.group?.id, name: name().trim() }), props.onClose);
-        }
-    };
 
     return (
-        <Dialog
-            open
+        <NameDialog
             title={props.group ? `Rename ${props.group.name}` : "New Group"}
-            error={save.error ? describeRefusal(save.error) : undefined}
+            name={props.group?.name}
+            isPending={save.isPending}
+            error={save.error}
+            onSave={name => afterSuccess(save.mutate({ id: props.group?.id, name }), props.onClose)}
             onClose={props.onClose}
-            actions={
-                <button
-                    type="button"
-                    class="btn btn-sm btn-primary"
-                    disabled={!canSave()}
-                    onClick={submit}
-                >
-                    Save
-                </button>
-            }
         >
-            <input
-                type="text"
-                class="input input-sm my-3 w-full"
-                aria-label="Name"
-                maxlength={MAX_NAME_LENGTH}
-                value={name()}
-                onInput={evt => setName(evt.currentTarget.value)}
-                onKeyDown={evt => {
-                    if (isEnterToSubmit(evt)) {
-                        submit();
-                    }
-                }}
-            />
             <Show when={props.group}>
                 <p class="text-sm text-muted">
                     The publisher finds groups by name, so use the new one there from now on.
                 </p>
             </Show>
-        </Dialog>
+        </NameDialog>
     );
 };
 

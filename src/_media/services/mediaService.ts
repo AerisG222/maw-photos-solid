@@ -139,7 +139,7 @@ export const createMediaService = (options: MediaServiceOptions) => {
         },
         // only a category listing can answer for a whole category - see IMediaService
         canDownloadCategory: () => false,
-        canChooseCategoryTeaser: () => false
+        isCategoryFeed: () => false
     };
 };
 

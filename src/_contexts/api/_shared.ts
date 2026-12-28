@@ -78,6 +78,10 @@ export const patchApi = (accessToken: string, relativeUrl: string, content: unkn
 export const postApi = (accessToken: string, relativeUrl: string, content: unknown) =>
     callApi("POST", relativeUrl, content, accessToken);
 
+// for the one thing asked before signing in
+export const postOpenApi = (relativeUrl: string, content: unknown) =>
+    callApi("POST", relativeUrl, content, undefined);
+
 export const putApi = (accessToken: string, relativeUrl: string, content: unknown) =>
     callApi("PUT", relativeUrl, content, accessToken);
 
@@ -109,7 +113,7 @@ const callApi = async (
     method: string,
     relativeUrl: string,
     content: unknown,
-    accessToken: string
+    accessToken: string | undefined
 ) => {
     const response = await fetch(buildAbsoluteUrl(relativeUrl), {
         method: method,
@@ -117,7 +121,7 @@ const callApi = async (
         cache: "no-cache",
         body: content ? JSON.stringify(content) : null,
         headers: {
-            Authorization: `Bearer ${accessToken}`,
+            ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
             "Content-Type": "application/json"
         },
         referrerPolicy: "no-referrer"

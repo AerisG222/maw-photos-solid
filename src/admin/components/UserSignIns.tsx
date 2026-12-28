@@ -3,9 +3,10 @@ import { Component, For, Show, createSignal } from "solid-js";
 import { useCreateSignInLink, useRemoveSignIn } from "../../_contexts/api/access";
 import { describeRefusal } from "../../_contexts/api/ApiError";
 import { AccessUser, SignInLink, describeProvider } from "../../_models/Access";
+import CopyField from "../../_components/input/CopyField";
 import { buildSignInLink } from "../../auth/signInToken";
 
-import { formatDate, formatMoment } from "./_dates";
+import { formatDate, formatMoment } from "../../_models/utils/DateUtils";
 
 interface Props {
     user: AccessUser;
@@ -24,7 +25,7 @@ const UserSignIns: Component<Props> = props => {
     const [link, setLink] = createSignal<SignInLink>();
     // the one asked about: they may have no other way in
     const [removing, setRemoving] = createSignal<string>();
-    // what was copied last: the link, or a sign-in's id
+    // the sign-in whose id was copied last
     const [copied, setCopied] = createSignal<string>();
 
     const isPending = () => createLink.isPending || remove.isPending;
@@ -33,7 +34,6 @@ const UserSignIns: Component<Props> = props => {
 
     const makeLink = () => {
         remove.reset();
-        setCopied(undefined);
         createLink.mutate(props.user.id).then(
             made => setLink(made),
             // what went wrong is shown below
@@ -147,23 +147,7 @@ const UserSignIns: Component<Props> = props => {
             <Show when={link()}>
                 {link => (
                     <div class="mt-3">
-                        <div class="flex gap-2">
-                            <input
-                                type="text"
-                                readonly
-                                class="input input-sm grow"
-                                aria-label="Sign-in link"
-                                value={buildSignInLink(link().token)}
-                                onFocus={evt => evt.currentTarget.select()}
-                            />
-                            <button
-                                type="button"
-                                class="btn btn-sm btn-outline"
-                                onClick={() => copy(buildSignInLink(link().token))}
-                            >
-                                {copied() === buildSignInLink(link().token) ? "Copied" : "Copy"}
-                            </button>
-                        </div>
+                        <CopyField label="Sign-in link" value={buildSignInLink(link().token)} />
                         <p class="mt-1 text-sm text-muted">
                             Works once, until {formatMoment(link().expires)}. It is not shown again;
                             making another ends this one.

@@ -378,13 +378,15 @@ describe("who may see the photos", () => {
     };
 
     test("is not asked for a gps editor", async () => {
-        expect(await askedAs("gps:edit")).toEqual([]);
+        // only whether the category is theirs
+        expect(await askedAs("gps:edit")).toEqual([`GET categories/${CATEGORY}/submissions`]);
     });
 
     test("is for whoever shares the library", async () => {
         expect([...(await askedAs("category:share"))].sort()).toEqual([
             `GET categories/${CATEGORY}/groups`,
             `GET categories/${CATEGORY}/restrictions`,
+            `GET categories/${CATEGORY}/submissions`,
             "GET groups"
         ]);
     });

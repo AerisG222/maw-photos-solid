@@ -2,6 +2,7 @@ import { Component, createEffect, useContext } from "solid-js";
 import { getRouteApi, useNavigate } from "@tanstack/solid-router";
 
 import { AreaSettingsContext } from "../../_contexts/settings/AreaSettingsContext";
+import { CategoryMarksContext } from "../../_contexts/CategoryMarksContext";
 import { useYears } from "../../_contexts/api/categories";
 import { suspending } from "../../_contexts/api/_queryHooks";
 
@@ -23,6 +24,7 @@ const route = getRouteApi("/categories");
 */
 const YearFilter: Component = () => {
     const [area, { updateArea }] = useContext(AreaSettingsContext);
+    const marks = useContext(CategoryMarksContext);
     const search = route.useSearch();
     const navigate = useNavigate();
     const year = useCategoryYear();
@@ -44,9 +46,12 @@ const YearFilter: Component = () => {
         void navigate({ to: ".", search: { ...search(), year }, replace: true });
     };
 
+    // with those that only have a category with nothing in it yet
     const toKvp = (allYears: number[]) => [
         { id: "all", name: "All" },
-        ...allYears.map(y => ({ id: y, name: y.toString() }))
+        ...[...new Set([...allYears, ...marks.empty().map(c => c.year)])]
+            .sort((a, b) => b - a)
+            .map(y => ({ id: y, name: y.toString() }))
     ];
 
     // read under the boundary below: nothing is drawn until the years land

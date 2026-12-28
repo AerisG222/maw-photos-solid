@@ -8,7 +8,7 @@ import { Uuid } from "../../_models/Uuid";
 import SearchField from "../../_components/input/SearchField";
 import CreateUserDialog from "./CreateUserDialog";
 import PendingSignIns from "./PendingSignIns";
-import Section from "./Section";
+import Section from "../../_components/layout/Section";
 import UserDialog from "./UserDialog";
 
 const matches = (user: AccessUser, term: string) =>
@@ -38,9 +38,16 @@ const UserAdmin: Component = () => {
         { lazy: true }
     );
 
-    // a group somebody owns has no name here, and is not this screen's business
-    const groupNames = (user: AccessUser) =>
-        (groups.data ?? []).filter(g => user.groupIds.includes(g.id)).map(g => g.name);
+    // a group somebody owns has no name here, and is not this screen's business: only that there is one
+    const groupNames = (user: AccessUser) => {
+        const all = groups.data ?? [];
+        const names = all.filter(g => user.groupIds.includes(g.id)).map(g => g.name);
+        const others = user.groupIds.filter(id => !all.some(g => g.id === id)).length;
+
+        return others > 0
+            ? [...names, others === 1 ? "somebody's group" : `${others} people's groups`]
+            : names;
+    };
     const roleNames = (user: AccessUser) =>
         (roles.data ?? []).filter(r => user.roleIds.includes(r.id)).map(r => r.name);
 
@@ -97,6 +104,9 @@ const UserAdmin: Component = () => {
                                             </Show>
                                             <span class="block text-xs text-muted">
                                                 {user().email}
+                                                {user().invitedBy
+                                                    ? `, invited by ${user().invitedBy?.name}`
+                                                    : ""}
                                             </span>
                                         </th>
                                         <td>{groupNames(user()).join(", ") || "nothing"}</td>

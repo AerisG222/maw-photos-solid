@@ -778,7 +778,7 @@ const ViewMap: Component<Props> = props => {
                     view={MediaViewMap}
                     activeCategory={props.mediaService.getActiveCategory()}
                     activeMedia={props.mediaService.getActiveMedia()}
-                    enableCategoryTeaser={props.mediaService.canChooseCategoryTeaser()}
+                    isCategoryFeed={props.mediaService.isCategoryFeed()}
                     requestMoveNext={() => props.mediaService.moveNext()}
                 />
             }

@@ -12,6 +12,7 @@ import FavoriteIcon from "../icon/FavoriteIcon";
 import IconButton from "../icon/IconButton";
 import MediaTypeIcon from "../icon/MediaTypeIcon";
 import { categoryRoute } from "../../category/_routeTree";
+import CategoryMarks from "./CategoryMarks";
 import { shownIsFavorite } from "../icon/_shownFavorite";
 
 interface Props {
@@ -93,6 +94,7 @@ const CategoryListItem: Component<Props> = props => {
             </Show>
 
             <span class="ml-2 md:ml-4">{props.category.name}</span>
+            <CategoryMarks categoryId={props.category.id} class="ml-2 shrink-0 flex-wrap" />
 
             <span class="grow" />
 

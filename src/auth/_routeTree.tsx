@@ -40,11 +40,19 @@ export const addSignInRoute = createRoute({
     component: lazyRouteComponent(() => import("./AddSignIn"))
 });
 
+// where an invitation's link leads - see invitationToken.ts
+export const invitationRoute = createRoute({
+    getParentRoute: () => authRoute,
+    path: "invitation",
+    component: lazyRouteComponent(() => import("./Invitation"))
+});
+
 export const authRouteTree = authRoute.addChildren([
     loginRoute,
     logoutRoute,
     inactiveRoute,
-    addSignInRoute
+    addSignInRoute,
+    invitationRoute
 ]);
 
 /*

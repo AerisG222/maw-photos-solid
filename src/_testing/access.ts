@@ -91,6 +91,7 @@ export const servingAccess = (served: Served) => {
             "access/users": served.users,
             "access/pending": served.pending ?? [],
             "access/groups": groups,
+            "access/share-requests": [],
             "access/roles": roles,
             "access/permissions": [
                 { code: "category:create", label: "Create categories", description: "a" },

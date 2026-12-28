@@ -177,6 +177,7 @@ test.each([
     [false, 1]
 ])("leaving the admin group off is asked about first (admin: %s)", async (isAdmin, saves) => {
     reader.isAdmin = isAdmin;
+    reader.permissions = ["category:share"];
     const client = unrestricted("a");
     const asked = answering(path => (path === "groups" ? groups : [groupId("friend")]));
 
