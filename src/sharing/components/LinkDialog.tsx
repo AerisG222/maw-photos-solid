@@ -13,7 +13,8 @@ const LinkDialog: Component<{ link: ShareLink; onClose: () => void }> = props =>
     const update = useUpdateShareLink();
     const [draft, setDraft] = createSignal<LinkDraft>({
         label: untrack(() => props.link.label ?? ""),
-        ends: toLocalInput(untrack(() => props.link.expires))
+        ends: toLocalInput(untrack(() => props.link.expires)),
+        canJoin: untrack(() => props.link.canJoin)
     });
 
     const close = () => props.onClose();
@@ -23,7 +24,8 @@ const LinkDialog: Component<{ link: ShareLink; onClose: () => void }> = props =>
             update.mutate({
                 id: props.link.id,
                 label: draft().label.trim() || null,
-                expires: fromLocalInput(draft().ends, props.link.expires)
+                expires: fromLocalInput(draft().ends, props.link.expires),
+                canJoin: draft().canJoin
             }),
             close
         );
@@ -48,7 +50,7 @@ const LinkDialog: Component<{ link: ShareLink; onClose: () => void }> = props =>
             <LinkFields value={draft()} onChange={setDraft} />
             <p class="text-sm text-muted">
                 The link itself stays the same, so nobody needs a new one. Clear the date to have it
-                work until you turn it off.
+                work until you turn it off. Those who have joined stay, whatever you change here.
             </p>
         </Dialog>
     );

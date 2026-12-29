@@ -10,6 +10,7 @@ import { createAppRouter } from "./_router/router";
 
 import AppErrorBoundary from "./_components/error/AppErrorBoundary";
 import { takeInvitationLink } from "./auth/invitationToken";
+import { takeKeepAccessLink } from "./auth/keepAccessToken";
 import { takeSignInLink } from "./auth/signInToken";
 import { installCensus } from "./_dev/census";
 import LinkViewer from "./link-viewer/LinkViewer";
@@ -30,6 +31,7 @@ if (import.meta.env.DEV) {
 installMapsLoader();
 takeSignInLink();
 takeInvitationLink();
+takeKeepAccessLink();
 
 const queryClient = createAppQueryClient();
 

@@ -7,7 +7,13 @@ import { AuthContext } from "../../_contexts/AuthContext";
 import { WithRouter } from "../../_router/testing";
 import { id } from "../../_testing/access";
 import { ApiProvider } from "../../_testing/api";
-import { servingSharing, shareLink, signedInAs } from "../../_testing/sharing";
+import {
+    audience,
+    servingSharing,
+    shareLink,
+    sharingGroup,
+    signedInAs
+} from "../../_testing/sharing";
 import CategoryLinks from "../../category/components/CategoryLinks";
 import AllLinks from "./AllLinks";
 
@@ -49,17 +55,24 @@ test("one is made with nothing filled in, or with who it is for and an end", asy
     fireEvent.input(screen.getByLabelText("Stops working"), {
         target: { value: "2027-08-01T18:30" }
     });
+    expect(screen.queryByText(/keep access/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Let people join"));
+    expect(await screen.findByText(/keep access/)).toBeInTheDocument();
     fireEvent.click(make);
     await waitFor(() => expect(written).toHaveLength(2));
 
     expect(written).toEqual([
-        ["POST share-links", { categoryId: id("hike"), label: null, expires: null }],
+        [
+            "POST share-links",
+            { categoryId: id("hike"), label: null, expires: null, canJoin: false }
+        ],
         [
             "POST share-links",
             {
                 categoryId: id("hike"),
                 label: "the team",
-                expires: new Date(2027, 7, 1, 18, 30).toISOString()
+                expires: new Date(2027, 7, 1, 18, 30).toISOString(),
+                canJoin: true
             }
         ]
     ]);
@@ -101,8 +114,8 @@ test("an end is moved, and taken away", async () => {
     await waitFor(() => expect(written).toHaveLength(2));
     expect(written).toEqual([
         // as it was, and not the minute it was shown as
-        [`PUT share-links/${id("team")}`, { label: "the club", expires }],
-        [`PUT share-links/${id("team")}`, { label: "team", expires: null }]
+        [`PUT share-links/${id("team")}`, { label: "the club", expires, canJoin: false }],
+        [`PUT share-links/${id("team")}`, { label: "team", expires: null, canJoin: false }]
     ]);
 });
 
@@ -150,4 +163,83 @@ test("all of them say which category they are to, and those unused for longest c
 
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "use" } });
     await waitFor(() => expect(names()).toEqual(["gran", "team"]));
+});
+
+const max = {
+    id: id("max"),
+    name: "Max",
+    email: "max@example.test",
+    emailVerified: true,
+    added: "2027-07-09T12:00:00Z"
+};
+
+const mountJoined = async (link: Partial<ReturnType<typeof shareLink>> = {}, isShared = true) => {
+    const written = servingSharing({
+        [OF_HIKE]: [shareLink("team", { canJoin: true, joinedCount: 1, ...link })],
+        [`share-links/${id("team")}/people`]: [max],
+        [`categories/${id("hike")}/sharing`]: audience({
+            groups: [
+                sharingGroup("friends", { isShared }),
+                sharingGroup("school"),
+                sharingGroup("family", { ownerId: null, isShared: true })
+            ]
+        })
+    });
+
+    mount(() => <CategoryLinks categoryId={id("hike")} />);
+    fireEvent.click(await screen.findByRole("button", { name: "1 person joined: team" }));
+
+    const dialog = await screen.findByRole("dialog", { name: "People Who Joined" });
+
+    expect(await within(dialog).findByText(/max@example.test/)).toBeInTheDocument();
+
+    return { written, dialog };
+};
+
+test("somebody who joined is moved into a group of the reader's that sees the category", async () => {
+    const { written, dialog } = await mountJoined();
+    const picker = within(dialog).getByRole("combobox", { name: "Move Max to a group" });
+
+    // not one that would take it from them, nor one that is not the reader's to fill
+    expect(within(picker).getAllByRole("option")).toHaveLength(2);
+    fireEvent.change(picker, { target: { value: id("friends") } });
+
+    await waitFor(() =>
+        expect(written.map(([request]) => request)).toEqual([
+            `PUT groups/${id("friends")}/members/${id("max")}`,
+            `DELETE categories/${id("hike")}/people/${id("max")}`
+        ])
+    );
+});
+
+test("or removed, once sure, also after the link is off", async () => {
+    const { written, dialog } = await mountJoined({ state: "off", token: null }, false);
+
+    expect(within(dialog).queryByRole("combobox")).not.toBeInTheDocument();
+    expect(dialog).toHaveTextContent("share Hike with the group first");
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Remove Max" }));
+    fireEvent.click(await within(dialog).findByRole("button", { name: "Really remove Max" }));
+
+    await waitFor(() =>
+        expect(written).toEqual([
+            [`DELETE categories/${id("hike")}/people/${id("max")}`, undefined]
+        ])
+    );
+});
+
+test("turning one off can remove those who joined as well", async () => {
+    const written = mountHike(shareLink("team", { canJoin: true, joinedCount: 2 }));
+
+    fireEvent.click(await screen.findByRole("button", { name: "Turn off: team" }));
+
+    const dialog = await screen.findByRole("alertdialog");
+
+    expect(dialog).toHaveTextContent("2 people joined by it, and will keep access");
+    fireEvent.click(within(dialog).getByRole("checkbox"));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Turn off" }));
+
+    await waitFor(() =>
+        expect(written).toEqual([[`DELETE share-links/${id("team")}?removeJoined=true`, undefined]])
+    );
 });

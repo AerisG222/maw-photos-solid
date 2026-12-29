@@ -47,12 +47,20 @@ export const invitationRoute = createRoute({
     component: lazyRouteComponent(() => import("./Invitation"))
 });
 
+// where a view only link leads those who want to keep what it shows - see keepAccessToken.ts
+export const keepAccessRoute = createRoute({
+    getParentRoute: () => authRoute,
+    path: "keep-access",
+    component: lazyRouteComponent(() => import("./KeepAccess"))
+});
+
 export const authRouteTree = authRoute.addChildren([
     loginRoute,
     logoutRoute,
     inactiveRoute,
     addSignInRoute,
-    invitationRoute
+    invitationRoute,
+    keepAccessRoute
 ]);
 
 /*

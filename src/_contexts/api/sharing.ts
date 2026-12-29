@@ -9,6 +9,7 @@ import {
     groupMembersQueryOptions,
     invitationsQueryOptions,
     knownPeopleQueryOptions,
+    linkPeopleQueryOptions,
     managedCategoriesQueryOptions,
     managedCategoryQueryOptions,
     ownGroupsQueryOptions,
@@ -18,8 +19,18 @@ import {
     unfiledMediaQueryOptions
 } from "./_sharingQueries";
 import { queryKeys } from "./_queryKeys";
-import { deleteApi, postApi, postOpenApi, putApi, queryApi, runWithAccessToken } from "./_shared";
+import {
+    deleteApi,
+    getSharedCategory,
+    openViewOnlyLink,
+    postApi,
+    postOpenApi,
+    putApi,
+    queryApi,
+    runWithAccessToken
+} from "./_shared";
 import { InvitationLink, InvitationPreview, ManagedCategory } from "../../_models/Sharing";
+import { SharedAccess } from "../../_models/SharedCategory";
 import { isWaitingFor } from "../../_models/Submission";
 import {
     canCreateCategories,
@@ -384,6 +395,7 @@ interface ShareLinkDraft {
     label: string | null;
     // null for no end
     expires: string | null;
+    canJoin: boolean;
 }
 
 export const useCreateShareLink = () =>
@@ -398,7 +410,29 @@ export const useUpdateShareLink = () =>
 
 // for good
 export const useTurnOffShareLink = () =>
-    useSharingWrite((accessToken, id: Uuid) => deleteApi(accessToken, `share-links/${id}`));
+    useSharingWrite((accessToken, req: { id: Uuid; removeJoined: boolean }) =>
+        deleteApi(
+            accessToken,
+            `share-links/${req.id}${req.removeJoined ? "?removeJoined=true" : ""}`
+        )
+    );
+
+export const useLinkPeople = (id: Accessor<Uuid>) => {
+    const getToken = useToken();
+
+    return useQuery(() => linkPeopleQueryOptions(getToken, id()));
+};
+
+/*
+   Somebody who has a category by themselves, into a group it is shared with, so that they are
+   looked after with the rest of it. In that order, so a failure in between leaves them with both
+   and not with neither.
+*/
+export const useMoveToGroup = () =>
+    useSharingWrite(async (accessToken, req: { categoryId: Uuid; userId: Uuid; groupId: Uuid }) => {
+        await putApi(accessToken, `groups/${req.groupId}/members/${req.userId}`, undefined);
+        await deleteApi(accessToken, `categories/${req.categoryId}/people/${req.userId}`);
+    });
 
 // asked before signing in, so there is no token to send
 export const useInvitationPreview = (token: string | undefined, enabled: () => boolean) =>
@@ -413,15 +447,13 @@ export const useInvitationPreview = (token: string | undefined, enabled: () => b
     }));
 
 // afterwards there is more for the reader to see, if not somebody new for them to be
-export const useAcceptInvitation = () => {
+const useComingIn = (path: string) => {
     const getToken = useToken();
     const queryClient = useQueryClient();
 
     return useMutation(() => ({
         mutationFn: (token: string) =>
-            runWithAccessToken(getToken, accessToken =>
-                postApi(accessToken, "invitations/accept", { token })
-            ),
+            runWithAccessToken(getToken, accessToken => postApi(accessToken, path, { token })),
         onSuccess: () =>
             queryClient.invalidateQueries({
                 // it has been used, so asking again would be told that it no longer works
@@ -429,3 +461,31 @@ export const useAcceptInvitation = () => {
             })
     }));
 };
+
+export const useAcceptInvitation = () => useComingIn("invitations/accept");
+
+// as whoever has the link, which is before signing in
+export const useKeepAccessPreview = (token: string | undefined) =>
+    useQuery(() => ({
+        queryKey: queryKeys.auth.keepAccess(token),
+        queryFn: async () => getSharedCategory((await openViewOnlyLink(token!)).id),
+        enabled: !!token
+    }));
+
+// whether whoever is signed in has it already, so has nothing to keep
+export const useLinkAccess = (token: string | undefined, enabled: Accessor<boolean>) => {
+    const getToken = useToken();
+
+    return useQuery(() => ({
+        queryKey: queryKeys.auth.linkAccess(token),
+        queryFn: () =>
+            runWithAccessToken(getToken, async accessToken => {
+                const response = await postApi(accessToken, "share-links/access", { token });
+
+                return (await response.json()) as SharedAccess;
+            }),
+        enabled: !!token && enabled()
+    }));
+};
+
+export const useKeepAccess = () => useComingIn("share-links/join");

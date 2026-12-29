@@ -37,6 +37,7 @@ const media = (name: string, type = "photo") => ({
 const hike = {
     name: "Hike",
     effectiveDate: "2027-07-04",
+    canJoin: false,
     media: [media("a"), media("b", "video"), media("c")]
 };
 
@@ -125,6 +126,19 @@ test("a browser that keeps no cookies is told", async () => {
     mount({ category: () => failure(401) });
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Allow cookies");
+});
+
+test("keeping access is offered only where the link lets people", async () => {
+    mount();
+    await screen.findByRole("heading", { name: "Hike" });
+    expect(screen.queryByRole("link", { name: "Sign in to keep access" })).not.toBeInTheDocument();
+    cleanup();
+
+    mount({ category: () => ({ ...hike, canJoin: true }) });
+    expect(await screen.findByRole("link", { name: "Sign in to keep access" })).toHaveAttribute(
+        "href",
+        `${window.location.origin}/auth/keep-access#abc`
+    );
 });
 
 test("a category with nothing in it yet", async () => {

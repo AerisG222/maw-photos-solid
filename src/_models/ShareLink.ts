@@ -19,6 +19,10 @@ export interface ShareLink {
     // null for one that works until it is turned off
     expires: string | null;
     lastUsed: string | null;
+    // whether somebody looking may sign in to keep access, and how many of those still have it by
+    // themselves
+    canJoin: boolean;
+    joinedCount: number;
 }
 
 export const describeLinkState = (

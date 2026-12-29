@@ -14,6 +14,7 @@ import { ApiError, describeError } from "../_contexts/api/ApiError";
 import { queryKeys } from "../_contexts/api/_queryKeys";
 import { useQuery } from "../_contexts/api/_queryHooks";
 import { getSharedCategory, openViewOnlyLink } from "../_contexts/api/_shared";
+import { buildKeepAccessLink } from "../auth/keepAccessToken";
 import { formatDay } from "../_models/utils/DateUtils";
 import { countShared } from "../_models/SharedCategory";
 import { Uuid } from "../_models/Uuid";
@@ -131,6 +132,15 @@ const LinkViewer: Component = () => {
                                         ? `, ${countShared(shared().media)}`
                                         : ""}
                                 </p>
+                                <Show when={shared().canJoin}>
+                                    {/* another application, so it loads - see index.tsx */}
+                                    <a
+                                        class="btn btn-sm btn-primary btn-outline mt-4"
+                                        href={buildKeepAccessLink(token!)}
+                                    >
+                                        Sign in to keep access
+                                    </a>
+                                </Show>
                             </header>
 
                             <Show

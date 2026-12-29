@@ -117,3 +117,9 @@ export const shareLinksQueryOptions = (getToken: GetToken, categoryId?: Uuid) =>
                 categoryId ? `share-links?categoryId=${categoryId}` : "share-links"
             )
     });
+
+export const linkPeopleQueryOptions = (getToken: GetToken, id: Uuid) =>
+    queryOptions({
+        queryKey: queryKeys.sharing.linkPeople(id),
+        queryFn: () => ask<GroupMember[]>(getToken, `share-links/${id}/people`)
+    });

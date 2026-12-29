@@ -35,7 +35,11 @@ export const queryKeys = {
         // whose account a link or code is for
         signInToken: (token: string | undefined) => ["auth", "sign-in-token", token] as const,
         // who an invitation is from
-        invitation: (token: string | undefined) => ["auth", "invitation", token] as const
+        invitation: (token: string | undefined) => ["auth", "invitation", token] as const,
+        // what a view only link shows, which somebody wants to keep
+        keepAccess: (token: string | undefined) => ["auth", "keep-access", token] as const,
+        // whether the reader sees it without the link
+        linkAccess: (token: string | undefined) => ["auth", "link-access", token] as const
     },
     config: {
         scales: () => ["config", "scales"] as const
@@ -125,6 +129,8 @@ export const queryKeys = {
         invitations: () => ["sharing", "invitations"] as const,
         // view only links, to one category or to all
         links: (id: Uuid | undefined) => ["sharing", "links", id ?? "all"] as const,
+        // who joined by one link
+        linkPeople: (id: Uuid) => ["sharing", "links", id, "people"] as const,
         submissions: () => ["sharing", "submissions"] as const,
         unfiled: () => ["sharing", "unfiled"] as const
     },

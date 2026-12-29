@@ -8,7 +8,7 @@ import { Uuid } from "../../_models/Uuid";
 import LinkFields, { LinkDraft } from "./LinkFields";
 import Problem from "./Problem";
 
-const EMPTY: LinkDraft = { label: "", ends: "" };
+const EMPTY: LinkDraft = { label: "", ends: "", canJoin: false };
 
 // makes a view only link to one category
 const LinkForm: Component<{ categoryId: Uuid }> = props => {
@@ -20,7 +20,8 @@ const LinkForm: Component<{ categoryId: Uuid }> = props => {
             create.mutate({
                 categoryId: props.categoryId,
                 label: draft().label.trim() || null,
-                expires: fromLocalInput(draft().ends)
+                expires: fromLocalInput(draft().ends),
+                canJoin: draft().canJoin
             }),
             () => setDraft(EMPTY)
         );

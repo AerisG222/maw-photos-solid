@@ -20,7 +20,16 @@ export interface SharedCategory {
     name: string;
     // a date with no time - see formatDay
     effectiveDate: string;
+    // by signing in
+    canJoin: boolean;
     media: SharedMedia[];
+}
+
+// whether somebody signed in sees it without the link, and where it is if so
+export interface SharedAccess {
+    hasAccess: boolean;
+    year: number | null;
+    slug: string | null;
 }
 
 export const countShared = (media: SharedMedia[]) => {

@@ -1,4 +1,6 @@
-import { Component } from "solid-js";
+import { Component, Show } from "solid-js";
+
+import Checkbox from "../../_components/input/Checkbox";
 
 // as the API has it
 const MAX_LABEL_LENGTH = 100;
@@ -7,6 +9,7 @@ export interface LinkDraft {
     label: string;
     // as a datetime-local input has it, and empty for no end
     ends: string;
+    canJoin: boolean;
 }
 
 interface Props {
@@ -36,6 +39,21 @@ const LinkFields: Component<Props> = props => (
                 onInput={evt => props.onChange({ ...props.value, ends: evt.currentTarget.value })}
             />
         </label>
+        <div class="w-full">
+            <Checkbox
+                name="can-join"
+                title="Let people join"
+                isSelected={props.value.canJoin}
+                onChange={canJoin => props.onChange({ ...props.value, canJoin })}
+            />
+            <Show when={props.value.canJoin}>
+                <p class="text-sm text-muted">
+                    Anybody who has the link can then sign in and keep access, which lasts after the
+                    link stops working. They also see comments, and where photos were taken unless
+                    you hide that. You will see who they are, and can remove them.
+                </p>
+            </Show>
+        </div>
     </div>
 );
 

@@ -7,6 +7,7 @@ import {
     scalesQueryOptions
 } from "../_contexts/api/_configQueries";
 import { INVITATION_PATH } from "../auth/invitationToken";
+import { KEEP_ACCESS_PATH } from "../auth/keepAccessToken";
 import { ADD_SIGN_IN_PATH } from "../auth/signInToken";
 
 /*
@@ -26,7 +27,7 @@ export interface RouterContext {
 const INACTIVE_PATH = "/auth/inactive";
 
 // for somebody who has not been let in, the others being how they may be
-const OPEN_PATHS = [INACTIVE_PATH, ADD_SIGN_IN_PATH, INVITATION_PATH];
+const OPEN_PATHS = [INACTIVE_PATH, ADD_SIGN_IN_PATH, INVITATION_PATH, KEEP_ACCESS_PATH];
 
 /*
    The root of every route, and deliberately nothing else - in particular, not

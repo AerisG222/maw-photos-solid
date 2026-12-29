@@ -96,6 +96,8 @@ export const shareLink = (name: string, over: Partial<ShareLink> = {}): ShareLin
     createdByName: "Anna",
     expires: null,
     lastUsed: null,
+    canJoin: false,
+    joinedCount: 0,
     ...over
 });
 
