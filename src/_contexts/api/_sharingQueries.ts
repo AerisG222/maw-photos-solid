@@ -17,6 +17,7 @@ import {
     UnfiledMedia,
     mapSubmission
 } from "../../_models/Submission";
+import { ShareLink } from "../../_models/ShareLink";
 import { Group } from "../../_models/Group";
 import { Uuid } from "../../_models/Uuid";
 
@@ -104,4 +105,15 @@ export const invitationsQueryOptions = (getToken: GetToken) =>
     queryOptions({
         queryKey: queryKeys.sharing.invitations(),
         queryFn: () => ask<Invitation[]>(getToken, "invitations")
+    });
+
+// to one category, or to every one the reader may share
+export const shareLinksQueryOptions = (getToken: GetToken, categoryId?: Uuid) =>
+    queryOptions({
+        queryKey: queryKeys.sharing.links(categoryId),
+        queryFn: () =>
+            ask<ShareLink[]>(
+                getToken,
+                categoryId ? `share-links?categoryId=${categoryId}` : "share-links"
+            )
     });

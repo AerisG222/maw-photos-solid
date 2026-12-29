@@ -20,6 +20,12 @@ export const sharingInvitations: RouteDisplay = {
     tooltip: "Invitations"
 };
 
+export const sharingLinks: RouteDisplay = {
+    icon: "icon-[ic--round-link]",
+    name: "Links",
+    tooltip: "View Only Links"
+};
+
 export const sharing: RouteDisplay = {
     icon: "icon-[ic--round-folder-shared]",
     name: "Sharing",

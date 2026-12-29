@@ -13,6 +13,7 @@ import Toggle from "../../_components/input/Toggle";
 import Section from "../../_components/layout/Section";
 import Problem from "../../sharing/components/Problem";
 import CategoryAudience from "./CategoryAudience";
+import CategoryLinks from "./CategoryLinks";
 
 /*
    Who sees a category, and how much, in the sidebar for whoever looks after it. Everything
@@ -32,6 +33,8 @@ const CategorySharingCard: Component<{ categoryId: Uuid }> = props => {
     return (
         <div class="flex flex-col gap-2">
             <CategoryAudience category={category.data} sharing={sharing.data} />
+
+            <CategoryLinks categoryId={props.categoryId} />
 
             <Section title="Locations">
                 <Toggle

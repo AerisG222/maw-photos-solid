@@ -6,6 +6,7 @@ import {
     OwnGroup,
     SharingGroup
 } from "../_models/Sharing";
+import { ShareLink } from "../_models/ShareLink";
 import { SubmissionDto } from "../_models/Submission";
 import { id } from "./access";
 import { answering } from "./api";
@@ -78,6 +79,23 @@ export const invitation = (name: string, over: Partial<Invitation> = {}): Invita
     acceptedAt: null,
     acceptedBy: null,
     acceptedByName: null,
+    ...over
+});
+
+export const shareLink = (name: string, over: Partial<ShareLink> = {}): ShareLink => ({
+    id: id(name),
+    categoryId: id("hike"),
+    categoryName: "Hike",
+    categoryYear: 2027,
+    categorySlug: "hike",
+    label: name,
+    token: `${name}-token`,
+    state: "working",
+    created: "2027-07-01T12:00:00Z",
+    createdBy: id("anna"),
+    createdByName: "Anna",
+    expires: null,
+    lastUsed: null,
     ...over
 });
 

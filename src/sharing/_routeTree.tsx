@@ -3,6 +3,7 @@ import { createRoute, lazyRouteComponent, redirect } from "@tanstack/solid-route
 import {
     invitationsQueryOptions,
     ownGroupsQueryOptions,
+    shareLinksQueryOptions,
     submissionsQueryOptions,
     unfiledMediaQueryOptions
 } from "../_contexts/api/_sharingQueries";
@@ -65,9 +66,20 @@ export const sharingInvitationsRoute = createRoute({
     component: lazyRouteComponent(() => import("./Invitations"))
 });
 
+export const sharingLinksRoute = createRoute({
+    getParentRoute: () => sharingRoute,
+    path: "links",
+    loader: ({ context }) =>
+        prefetch(context, (queryClient, getToken) =>
+            queryClient.prefetchQuery(shareLinksQueryOptions(getToken))
+        ),
+    component: lazyRouteComponent(() => import("./Links"))
+});
+
 export const sharingRouteTree = sharingRoute.addChildren([
     sharingIndexRoute,
     sharingPhotosRoute,
     sharingGroupsRoute,
-    sharingInvitationsRoute
+    sharingInvitationsRoute,
+    sharingLinksRoute
 ]);

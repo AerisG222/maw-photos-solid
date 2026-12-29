@@ -1,3 +1,4 @@
+import { SharedCategory } from "../../_models/SharedCategory";
 import { Uuid } from "../../_models/Uuid";
 import { ApiError } from "./ApiError";
 
@@ -27,8 +28,9 @@ export const runWithAccessToken = async <T>(
 };
 
 /*
-   The only calls here that send credentials: the cookie these set and clear is what
-   media files load with, and every other route takes the bearer token alone.
+   The only calls here that send credentials, with those for a view only link below: the
+   cookie these set and clear is what media files load with, and every other route takes the
+   bearer token alone.
 */
 export const createAssetSession = async (accessToken: string) => {
     const response = await fetch(buildAbsoluteUrl(ASSET_SESSION_URL), {
@@ -59,6 +61,40 @@ export const deleteAssetSession = async () => {
         signal: AbortSignal.timeout(ASSET_SESSION_TIMEOUT_MS)
     });
 };
+
+/*
+   For somebody with a view only link, who may not be signed in: the link is traded for a cookie,
+   which is then all that any of it is asked with. maw-media's SharedRoutes.cs has the rest.
+*/
+const callShared = async (relativeUrl: string, init: RequestInit) => {
+    const response = await fetch(buildAbsoluteUrl(relativeUrl), {
+        ...init,
+        mode: "cors",
+        credentials: "include",
+        cache: "no-cache",
+        referrerPolicy: "no-referrer"
+    });
+
+    if (!response.ok) {
+        throw new ApiError(response.status, response.statusText, relativeUrl, undefined);
+    }
+
+    return response;
+};
+
+export const openViewOnlyLink = async (token: string) => {
+    const response = await callShared("shared", {
+        method: "POST",
+        body: JSON.stringify({ token }),
+        headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(ASSET_SESSION_TIMEOUT_MS)
+    });
+
+    return (await response.json()) as { id: Uuid; expiresInSeconds: number };
+};
+
+export const getSharedCategory = async (id: Uuid) =>
+    (await (await callShared(`shared/${id}`, { method: "GET" })).json()) as SharedCategory;
 
 export const queryApi = async <T>(
     accessToken: string,

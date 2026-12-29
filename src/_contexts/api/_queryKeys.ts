@@ -123,9 +123,13 @@ export const queryKeys = {
         members: (id: Uuid) => ["sharing", "groups", id, "members"] as const,
         people: () => ["sharing", "people"] as const,
         invitations: () => ["sharing", "invitations"] as const,
+        // view only links, to one category or to all
+        links: (id: Uuid | undefined) => ["sharing", "links", id ?? "all"] as const,
         submissions: () => ["sharing", "submissions"] as const,
         unfiled: () => ["sharing", "unfiled"] as const
     },
+    // what a view only link shows whoever opens it
+    sharedCategory: (linkId: Uuid | undefined) => ["shared", linkId] as const,
     // every group a media can be restricted to, for the picker
     groups: {
         all: () => ["groups"] as const

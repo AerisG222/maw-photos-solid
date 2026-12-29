@@ -12,6 +12,8 @@ import AppErrorBoundary from "./_components/error/AppErrorBoundary";
 import { takeInvitationLink } from "./auth/invitationToken";
 import { takeSignInLink } from "./auth/signInToken";
 import { installCensus } from "./_dev/census";
+import LinkViewer from "./link-viewer/LinkViewer";
+import { isViewOnlyLink } from "./link-viewer/viewOnlyLink";
 import { installMapsLoader } from "./_media/_mapsLoader";
 
 // self-hosted webfonts - no render-blocking request to fonts.googleapis.com
@@ -48,6 +50,14 @@ const AppRouter = () => {
     return <RouterProvider router={router} />;
 };
 
+const SignedInApp = () => (
+    <AuthProvider>
+        <CategoryMarksProvider>
+            <AppRouter />
+        </CategoryMarksProvider>
+    </AuthProvider>
+);
+
 render(
     () => (
         // outermost net: the page-level boundary lives inside the provider tree,
@@ -59,11 +69,8 @@ render(
         >
             {/* outside sign-in, so the account it signs in to is a query like any other */}
             <QueryClientProvider client={queryClient}>
-                <AuthProvider>
-                    <CategoryMarksProvider>
-                        <AppRouter />
-                    </CategoryMarksProvider>
-                </AuthProvider>
+                {/* settled as the page loads: neither leads to the other without loading again */}
+                {isViewOnlyLink() ? <LinkViewer /> : <SignedInApp />}
             </QueryClientProvider>
         </AppErrorBoundary>
     ),

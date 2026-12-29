@@ -13,6 +13,7 @@ import {
     managedCategoryQueryOptions,
     ownGroupsQueryOptions,
     restrictableGroupsQueryOptions,
+    shareLinksQueryOptions,
     submissionsQueryOptions,
     unfiledMediaQueryOptions
 } from "./_sharingQueries";
@@ -23,7 +24,8 @@ import { isWaitingFor } from "../../_models/Submission";
 import {
     canCreateCategories,
     canEditCategories,
-    canManageUsers
+    canManageUsers,
+    canShareCategories
 } from "../../_models/AccountStatus";
 import { Uuid } from "../../_models/Uuid";
 
@@ -175,6 +177,8 @@ export const useSharingArea = () => {
         // has, or could have, something of their own to share
         isOwner,
         canInvite: () => isOwner() || canManageUsers(status()),
+        // somebody who may share the library makes them for that
+        canMakeLinks: () => isOwner() || canShareCategories(status()),
         isOffered: () =>
             isOwner() ||
             canManageUsers(status()) ||
@@ -369,6 +373,32 @@ export const useInvite = () =>
 
 export const useRevokeInvitation = () =>
     useSharingWrite((accessToken, id: Uuid) => deleteApi(accessToken, `invitations/${id}`));
+
+export const useShareLinks = (categoryId: Accessor<Uuid | undefined> = () => undefined) => {
+    const getToken = useToken();
+
+    return useQuery(() => shareLinksQueryOptions(getToken, categoryId()));
+};
+
+interface ShareLinkDraft {
+    label: string | null;
+    // null for no end
+    expires: string | null;
+}
+
+export const useCreateShareLink = () =>
+    useSharingWrite((accessToken, req: ShareLinkDraft & { categoryId: Uuid }) =>
+        postApi(accessToken, "share-links", req)
+    );
+
+export const useUpdateShareLink = () =>
+    useSharingWrite((accessToken, { id, ...draft }: ShareLinkDraft & { id: Uuid }) =>
+        putApi(accessToken, `share-links/${id}`, draft)
+    );
+
+// for good
+export const useTurnOffShareLink = () =>
+    useSharingWrite((accessToken, id: Uuid) => deleteApi(accessToken, `share-links/${id}`));
 
 // asked before signing in, so there is no token to send
 export const useInvitationPreview = (token: string | undefined, enabled: () => boolean) =>
