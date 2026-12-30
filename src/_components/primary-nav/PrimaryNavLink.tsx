@@ -27,6 +27,16 @@ const PrimaryNavLink: Component<Props> = props => {
     });
 
     /*
+       Beside the name where there is one. With only the icon showing - across the
+       top of a phone, or down the side collapsed - it sits on the icon's corner,
+       out of the flow, so a count never makes the bar wider.
+    */
+    const badgeClass = () =>
+        props.showTitle
+            ? "badge badge-neutral max-md:badge-xs max-md:absolute max-md:top-1 max-md:right-0 md:badge-sm md:ml-2 md:self-center"
+            : "badge badge-neutral badge-xs absolute top-1 right-0";
+
+    /*
        Lit anywhere inside the area, query string aside, and announced as the
        current page there too - the router sets `aria-current` along with the
        class, so the current area is not read out exactly like the other five.
@@ -53,10 +63,7 @@ const PrimaryNavLink: Component<Props> = props => {
             <Icon classes={props.route.icon!} />
             <span class={nameClass()}>{props.route.name}</span>
             <Show when={props.waiting}>
-                {/* on a corner of the icon across the top of a phone, where there is no room beside it */}
-                <span class="badge badge-neutral max-md:badge-xs max-md:absolute max-md:top-1 max-md:right-0 md:badge-sm md:ml-2 md:self-center">
-                    {props.waiting}
-                </span>
+                <span class={badgeClass()}>{props.waiting}</span>
             </Show>
         </Tooltip>
     );
