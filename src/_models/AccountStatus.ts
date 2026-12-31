@@ -38,6 +38,12 @@ export const canShareCategories = holds(ShareCategories);
 export const canEditGps = holds(EditGps);
 export const canEditPlaces = holds(EditPlaces);
 
+/*
+   Only admins for now: until uploads are archived too there is one copy of them. After that it is
+   for whoever may add to the category, which the API says. It refuses everybody else as well.
+*/
+export const canUpload = (status: AccountStatus | undefined) => !!status?.isAdmin;
+
 // bulk edit has a card for each of these, and nothing else
 export const canBulkEdit = (status: AccountStatus | undefined) =>
     canEditGps(status) || canShareCategories(status);

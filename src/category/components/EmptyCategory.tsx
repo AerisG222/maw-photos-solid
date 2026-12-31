@@ -1,28 +1,29 @@
-import { Component, Show } from "solid-js";
+import { Component } from "solid-js";
 
 import { useRunsCategory } from "../../_contexts/api/sharing";
 import { Uuid } from "../../_models/Uuid";
-import { useOpenCategoryCards } from "../hooks/useOpenCategoryCards";
 
 import EmptyState from "../../_components/state/EmptyState";
 
-const ICON = "icon-[ic--round-add-photo-alternate]";
+/*
+   Where the photos will be. Whoever looks after it can already say who will see them.
 
-// where the photos will be. Whoever looks after it can already say who will see them
+   The same whether or not some were uploaded, or the sidebar is open: it says nothing that stops
+   being true, and coming and going with those only made it look broken.
+*/
 const EmptyCategory: Component<{ categoryId: Uuid }> = props => {
     const runsCategory = useRunsCategory(() => props.categoryId);
-    const openCards = useOpenCategoryCards();
 
     return (
-        <Show when={runsCategory()} fallback={<EmptyState icon={ICON} title="No photos yet" />}>
-            <EmptyState
-                icon={ICON}
-                title="No photos yet"
-                detail="Until there are some, only you and the site's admins have it in the listing."
-                actionLabel="Name and share it"
-                onAction={openCards}
-            />
-        </Show>
+        <EmptyState
+            icon="icon-[ic--round-add-photo-alternate]"
+            title="No photos to show yet"
+            detail={
+                runsCategory()
+                    ? "You can already name this category and choose who sees it, in the sidebar. Until it has photos, only you and the site's admins have it in the listing."
+                    : undefined
+            }
+        />
     );
 };
 

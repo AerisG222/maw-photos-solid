@@ -121,6 +121,14 @@ export const postOpenApi = (relativeUrl: string, content: unknown) =>
 export const putApi = (accessToken: string, relativeUrl: string, content: unknown) =>
     callApi("PUT", relativeUrl, content, accessToken);
 
+// part of a file, rather than json
+export const putBytes = (
+    accessToken: string,
+    relativeUrl: string,
+    content: Blob,
+    signal: AbortSignal
+) => send("PUT", relativeUrl, content, "application/octet-stream", accessToken, signal);
+
 export const deleteApi = (accessToken: string, relativeUrl: string) =>
     callApi("DELETE", relativeUrl, undefined, accessToken);
 
@@ -145,22 +153,39 @@ const readErrorBody = async (response: Response): Promise<unknown> => {
     }
 };
 
-const callApi = async (
+const callApi = (
     method: string,
     relativeUrl: string,
     content: unknown,
     accessToken: string | undefined
+) =>
+    send(
+        method,
+        relativeUrl,
+        content ? JSON.stringify(content) : null,
+        "application/json",
+        accessToken
+    );
+
+const send = async (
+    method: string,
+    relativeUrl: string,
+    body: BodyInit | null,
+    contentType: string,
+    accessToken: string | undefined,
+    signal: AbortSignal | null = null
 ) => {
     const response = await fetch(buildAbsoluteUrl(relativeUrl), {
         method: method,
         mode: "cors",
         cache: "no-cache",
-        body: content ? JSON.stringify(content) : null,
+        body,
         headers: {
             ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-            "Content-Type": "application/json"
+            "Content-Type": contentType
         },
-        referrerPolicy: "no-referrer"
+        referrerPolicy: "no-referrer",
+        signal
     });
 
     if (!response.ok) {

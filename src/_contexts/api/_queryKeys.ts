@@ -134,6 +134,10 @@ export const queryKeys = {
         submissions: () => ["sharing", "submissions"] as const,
         unfiled: () => ["sharing", "unfiled"] as const
     },
+    // what the reader sent that is no photo or video yet
+    uploads: {
+        all: () => ["uploads"] as const
+    },
     // what a view only link shows whoever opens it
     sharedCategory: (linkId: Uuid | undefined) => ["shared", linkId] as const,
     // every group a media can be restricted to, for the picker

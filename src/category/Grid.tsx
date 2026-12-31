@@ -7,6 +7,7 @@ import { categoryPageTitle } from "../_components/categories/_pageTitle";
 
 import CategoryContributions from "./components/CategoryContributions";
 import CategoryFilterMenu from "./components/CategoryFilterMenu";
+import CategoryUploads from "./components/CategoryUploads";
 import EmptyCategory from "./components/EmptyCategory";
 import EmptyState from "../_components/state/EmptyState";
 import ViewGrid from "../_media/ViewGrid";
@@ -44,7 +45,12 @@ const Grid: Component = () => {
             hideToolbar={mediaService.isEmpty()}
             beforeTiles={
                 <Show when={mediaService.getActiveCategory()?.id}>
-                    {id => <CategoryContributions categoryId={id()} />}
+                    {id => (
+                        <>
+                            <CategoryUploads categoryId={id()} />
+                            <CategoryContributions categoryId={id()} />
+                        </>
+                    )}
                 </Show>
             }
             emptyState={
