@@ -222,7 +222,7 @@ export const describeNewOwner = (
         to
             ? `${to} will decide who sees it, and which photos go in it.`
             : "It will belong to the site, and no longer to anybody.",
-        `The photos in it that belong to ${from ?? "the library"} go with it, unless they are in another category too. Any that somebody else added stay theirs.`,
+        `The photos in it that belong to ${from ?? "the library"} go with it. Any that somebody else added stay theirs.`,
         "Everybody it is shared with will still see it.",
         ...(from && !wasMine
             ? [`${from} will not, unless they are in a group it is shared with.`]

@@ -23,16 +23,27 @@ const CategoryContributions: Component<{ categoryId: Uuid }> = props => {
     const [isAdding, setIsAdding] = createSignal(false);
 
     const canDecide = () => !!submissions.data?.canDecide;
-    const hasUnfiled = () => canAdd() && (unfiled.data?.length ?? 0) > 0;
     const waiting = () => submissions.data?.submissions.filter(s => !s.declinedAt) ?? [];
     // no longer for whoever decided, but for whoever added them
     const declined = () =>
         submissions.data?.submissions.filter(s => s.declinedAt && s.isYours) ?? [];
+    // one declined here can go anywhere else, but here only if the reader decides
+    const addable = () => {
+        if (!canAdd()) {
+            return [];
+        }
+
+        const refused = new Set(
+            submissions.data?.needsApproval ? declined().map(s => s.media.id) : []
+        );
+
+        return unfiled.data?.filter(m => !refused.has(m.id)) ?? [];
+    };
 
     return (
-        <Show when={hasUnfiled() || waiting().length > 0 || declined().length > 0}>
+        <Show when={addable().length > 0 || waiting().length > 0 || declined().length > 0}>
             <div class="mb-4 flex flex-col gap-2 px-4">
-                <Show when={hasUnfiled()}>
+                <Show when={addable().length > 0}>
                     <div>
                         <button
                             type="button"
@@ -89,6 +100,7 @@ const CategoryContributions: Component<{ categoryId: Uuid }> = props => {
             <Show when={isAdding()}>
                 <AddPhotosDialog
                     categoryId={props.categoryId}
+                    photos={addable()}
                     needsApproval={!!submissions.data?.needsApproval}
                     onClose={() => setIsAdding(false)}
                 />

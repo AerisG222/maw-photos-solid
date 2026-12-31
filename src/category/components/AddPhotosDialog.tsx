@@ -1,15 +1,17 @@
-import { Component, Show, createSignal } from "solid-js";
+import { Component, createSignal } from "solid-js";
 
 import PhotoPicker from "../../_media/PhotoPicker";
 import { afterSuccess } from "../../_contexts/api/afterSuccess";
-import { useAddToCategory, useUnfiledMedia } from "../../_contexts/api/sharing";
+import { useAddToCategory } from "../../_contexts/api/sharing";
 import { plural } from "../../_models/Sharing";
+import { UnfiledMedia } from "../../_models/Submission";
 import { Uuid } from "../../_models/Uuid";
 import Dialog from "../../_components/overlay/Dialog";
 import { explain } from "../../sharing/components/_explain";
 
 interface Props {
     categoryId: Uuid;
+    photos: UnfiledMedia[];
     // somebody else decides whether they go in
     needsApproval: boolean;
     onClose: () => void;
@@ -20,7 +22,6 @@ interface Props {
    some, so there is nothing here for having none.
 */
 const AddPhotosDialog: Component<Props> = props => {
-    const unfiled = useUnfiledMedia();
     const add = useAddToCategory();
     const [selected, setSelected] = createSignal<ReadonlySet<string>>(new Set());
 
@@ -64,17 +65,13 @@ const AddPhotosDialog: Component<Props> = props => {
                     ? "Nobody but you sees them here until the owner of this category approves them. After that, everybody it is shared with does, and so does anybody it is shared with later."
                     : "Everybody this category is shared with will see them, and so will anybody it is shared with later."}
             </p>
-            <Show when={unfiled.data}>
-                {photos => (
-                    <PhotoPicker
-                        label="Your photos in no category"
-                        photos={photos()}
-                        selected={selected()}
-                        disabled={add.isPending}
-                        onToggle={toggle}
-                    />
-                )}
-            </Show>
+            <PhotoPicker
+                label="Your photos in no category"
+                photos={props.photos}
+                selected={selected()}
+                disabled={add.isPending}
+                onToggle={toggle}
+            />
         </Dialog>
     );
 };

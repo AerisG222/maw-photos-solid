@@ -6,7 +6,7 @@ import { Uuid } from "./Uuid";
 
 // a photo added to a category that is not in it: it waits to be approved, or was declined
 export interface Submission {
-    // of the category and the photo, made here: a photo can wait for more than one category
+    // of the category and the photo, made here: more than one category can have declined a photo
     id: string;
     media: Media;
     categoryName: string;
@@ -33,7 +33,7 @@ export interface CategorySubmissions {
     submissions: Submission[];
 }
 
-// a photo of the reader's that is in no category
+// a photo of the reader's that is in no category, nor waiting for one
 export interface UnfiledMedia {
     id: Uuid;
     slug: string;

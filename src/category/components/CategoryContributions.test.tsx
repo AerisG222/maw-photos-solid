@@ -65,6 +65,21 @@ test("photos in no category can be added from here", async () => {
     await waitFor(() => expect(asked).toContain(`POST categories/${id("hike")}/media`));
 });
 
+test("one declined here is not offered here again, but for whoever decides", async () => {
+    const declined = submission("x", { isYours: true, declinedAt: "2027-07-06" });
+
+    mount({ canAdd: true, needsApproval: true, submissions: [declined] });
+
+    expect(await screen.findByText(/1 photo you added was declined/)).toBeInTheDocument();
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(screen.queryByRole("button", { name: "Add photos" })).not.toBeInTheDocument();
+
+    cleanup();
+    mount({ canAdd: true, canDecide: true, submissions: [declined] });
+
+    expect(await screen.findByRole("button", { name: "Add photos" })).toBeInTheDocument();
+});
+
 test("whoever added photos sees them wait, and is told of those declined", async () => {
     const yours = { canDecide: false, isYours: true };
 

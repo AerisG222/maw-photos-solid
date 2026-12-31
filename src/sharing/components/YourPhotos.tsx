@@ -35,8 +35,8 @@ const YourPhotos: Component = () => {
             <Show when={unfiled.data.length > 0}>
                 <Section title="In no category">
                     <p class="my-2 text-sm text-muted">
-                        {plural(unfiled.data.length, "photo")} of yours that only you and the site's
-                        admins can see. Open a category you may add to, and choose Add photos.
+                        {plural(unfiled.data.length, "photo")} of yours that no category shows. Open
+                        a category you may add to, and choose Add photos.
                     </p>
                     <PhotoPicker label="In no category" photos={unfiled.data} />
                 </Section>
