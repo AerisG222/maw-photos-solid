@@ -6,7 +6,7 @@ import { AuthContext } from "../../_contexts/AuthContext";
 import { id } from "../../_testing/access";
 import { ApiProvider } from "../../_testing/api";
 import { servingSharing, signedInAs, submission } from "../../_testing/sharing";
-import YourPhotos from "./YourPhotos";
+import YourMedia from "./YourMedia";
 
 afterEach(() => {
     cleanup();
@@ -20,7 +20,7 @@ const mount = (served: Record<string, unknown>) => {
         <ApiProvider>
             <AuthContext value={signedInAs("max")}>
                 <Loading>
-                    <YourPhotos />
+                    <YourMedia />
                 </Loading>
             </AuthContext>
         </ApiProvider>

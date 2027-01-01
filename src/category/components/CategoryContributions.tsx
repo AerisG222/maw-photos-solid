@@ -7,7 +7,7 @@ import { plural } from "../../_models/Sharing";
 import { Uuid } from "../../_models/Uuid";
 import AddPhotosDialog from "./AddPhotosDialog";
 import WaitingPhotos from "./WaitingPhotos";
-import { sharingPhotosRoute } from "../../sharing/_routeTree";
+import { sharingMediaRoute } from "../../sharing/_routeTree";
 
 import RouteLink from "../../_router/RouteLink";
 
@@ -69,7 +69,7 @@ const CategoryContributions: Component<{ categoryId: Uuid }> = props => {
                                         approval. Only you see these, until the owner approves them.{" "}
                                         <RouteLink
                                             class="link"
-                                            link={linkOptions({ to: sharingPhotosRoute.to })}
+                                            link={linkOptions({ to: sharingMediaRoute.to })}
                                         >
                                             Withdraw
                                         </RouteLink>
@@ -90,7 +90,7 @@ const CategoryContributions: Component<{ categoryId: Uuid }> = props => {
                     <p class="text-sm text-muted">
                         {plural(declined().length, "media item")} you added{" "}
                         {declined().length === 1 ? "was" : "were"} declined.{" "}
-                        <RouteLink class="link" link={linkOptions({ to: sharingPhotosRoute.to })}>
+                        <RouteLink class="link" link={linkOptions({ to: sharingMediaRoute.to })}>
                             See why
                         </RouteLink>
                     </p>

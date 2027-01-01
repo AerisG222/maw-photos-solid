@@ -13,7 +13,7 @@ import YourSubmissions from "./YourSubmissions";
    down there, or in none. Apart from the categories, as the reader may not see the one a
    photo was meant for any longer.
 */
-const YourPhotos: Component = () => {
+const YourMedia: Component = () => {
     const submissions = suspending(useSubmissions());
     const unfiled = suspending(useUnfiledMedia());
 
@@ -45,4 +45,4 @@ const YourPhotos: Component = () => {
     );
 };
 
-export default YourPhotos;
+export default YourMedia;

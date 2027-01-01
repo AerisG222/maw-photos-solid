@@ -1,12 +1,12 @@
 import { Component } from "solid-js";
 
 import Page from "./components/Page";
-import YourPhotos from "./components/YourPhotos";
+import YourMedia from "./components/YourMedia";
 
-const Photos: Component = () => (
+const Media: Component = () => (
     <Page title="Your Media" errorTitle="Could not load your media">
-        <YourPhotos />
+        <YourMedia />
     </Page>
 );
 
-export default Photos;
+export default Media;

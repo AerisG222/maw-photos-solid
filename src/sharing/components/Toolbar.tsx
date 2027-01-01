@@ -1,12 +1,12 @@
 import { Component, createMemo } from "solid-js";
 import { linkOptions } from "@tanstack/solid-router";
 
-import { sharingGroups, sharingInvitations, sharingLinks, sharingPhotos } from "../_routes";
+import { sharingGroups, sharingInvitations, sharingLinks, sharingMedia } from "../_routes";
 import {
     sharingGroupsRoute,
     sharingInvitationsRoute,
     sharingLinksRoute,
-    sharingPhotosRoute
+    sharingMediaRoute
 } from "../_routeTree";
 import { useSharingArea } from "../../_contexts/api/sharing";
 
@@ -25,7 +25,7 @@ const Toolbar: Component = () => {
         ...(area.canMakeLinks()
             ? [{ route: sharingLinks, link: linkOptions({ to: sharingLinksRoute.to }) }]
             : []),
-        { route: sharingPhotos, link: linkOptions({ to: sharingPhotosRoute.to }) }
+        { route: sharingMedia, link: linkOptions({ to: sharingMediaRoute.to }) }
     ]);
 
     return <ToolbarLayout nav={<NavGroup entries={entries()} />} />;

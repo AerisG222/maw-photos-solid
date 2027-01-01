@@ -33,9 +33,9 @@ const sharingIndexRoute = createRoute({
     }
 });
 
-export const sharingPhotosRoute = createRoute({
+export const sharingMediaRoute = createRoute({
     getParentRoute: () => sharingRoute,
-    path: "photos",
+    path: "media",
     loader: ({ context }) =>
         prefetch(context, (queryClient, getToken) =>
             Promise.all([
@@ -43,7 +43,7 @@ export const sharingPhotosRoute = createRoute({
                 queryClient.prefetchQuery(unfiledMediaQueryOptions(getToken))
             ])
         ),
-    component: lazyRouteComponent(() => import("./Photos"))
+    component: lazyRouteComponent(() => import("./Media"))
 });
 
 export const sharingGroupsRoute = createRoute({
@@ -78,7 +78,7 @@ export const sharingLinksRoute = createRoute({
 
 export const sharingRouteTree = sharingRoute.addChildren([
     sharingIndexRoute,
-    sharingPhotosRoute,
+    sharingMediaRoute,
     sharingGroupsRoute,
     sharingInvitationsRoute,
     sharingLinksRoute

@@ -2,7 +2,7 @@ import { RouteDisplay } from "../_models/RouteDisplay";
 
 // how the sharing area and its pages show up in navigation - the routes are in _routeTree.tsx
 
-export const sharingPhotos: RouteDisplay = {
+export const sharingMedia: RouteDisplay = {
     icon: "icon-[ic--round-photo-library]",
     name: "Media",
     tooltip: "Your Media"
