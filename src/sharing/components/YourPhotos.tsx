@@ -23,8 +23,8 @@ const YourPhotos: Component = () => {
         <>
             <Show when={yours().length === 0 && unfiled.data.length === 0}>
                 <p>
-                    Nothing here. Photos you add to somebody else's category wait here until its
-                    owner approves them.
+                    Nothing here. Media you add to somebody else's category waits here until its
+                    owner approves it.
                 </p>
             </Show>
 
@@ -35,8 +35,8 @@ const YourPhotos: Component = () => {
             <Show when={unfiled.data.length > 0}>
                 <Section title="In no category">
                     <p class="my-2 text-sm text-muted">
-                        {plural(unfiled.data.length, "photo")} of yours that no category shows. Open
-                        a category you may add to, and choose Add photos.
+                        {plural(unfiled.data.length, "media item")} of yours that no category shows.
+                        Open a category you may add to, and choose Add media.
                     </p>
                     <PhotoPicker label="In no category" photos={unfiled.data} />
                 </Section>

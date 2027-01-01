@@ -110,7 +110,7 @@ test("whoever added photos sees what became of them, and can find them", async (
     await waitFor(() =>
         expect(screen.getByTestId("hike")).toHaveTextContent("1 waiting1 declined")
     );
-    expect(filter("Pending photos")).toBeInTheDocument();
+    expect(filter("Pending media")).toBeInTheDocument();
     expect(filter("My categories")).not.toBeInTheDocument();
 });
 
@@ -119,7 +119,7 @@ test("the filters are offered to whoever may make categories, before they have a
 
     expect(filter("My categories")).toBeInTheDocument();
     expect(filter("Drafts and empty")).toBeInTheDocument();
-    expect(filter("Pending photos")).toBeInTheDocument();
+    expect(filter("Pending media")).toBeInTheDocument();
 });
 
 test("others are not offered them with nothing to find, unless one is on", () => {

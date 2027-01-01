@@ -16,10 +16,10 @@ test("sharing names those who see it already, but not the admins", () => {
     });
 
     expect(describeShare("club", { mediaCount: 1 }, sharing)).toBe(
-        "club will see its 1 photo, and any you add later. It is already shared with friends and Gran. They will all see each other's comments, and the names on them."
+        "club will see its 1 media item, and any you add later. It is already shared with friends and Gran. They will all see each other's comments, and the names on them."
     );
     expect(describeShare("club", { mediaCount: 0 }, audience())).toBe(
-        "club will see the photos you add."
+        "club will see the media you add."
     );
 });
 

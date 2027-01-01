@@ -76,7 +76,7 @@ test("says what is kept before anybody signs in, and comes back afterwards", asy
     const login = mount({ isLoggedIn: false, user: undefined, accountStatus: undefined });
 
     expect(await screen.findByText("Hike")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Back to the photos" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Back to the photos and videos" })).toHaveAttribute(
         "href",
         `${window.location.origin}/shared#abc`
     );
@@ -97,7 +97,9 @@ test("joins only when told to, saying who will know", async () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Keep access" }));
 
-    expect(await screen.findByRole("link", { name: "Go to the photos" })).toBeInTheDocument();
+    expect(
+        await screen.findByRole("link", { name: "Go to the photos and videos" })
+    ).toBeInTheDocument();
     expect(asked).toContain("POST share-links/join");
     expect(readKeepAccessToken()).toBeUndefined();
 });
@@ -112,7 +114,7 @@ test("somebody who has it already is recognized, and taken there", async () => {
 
     expect(await screen.findByText("Welcome back, Max!")).toBeInTheDocument();
     expect(screen.getByText(/already have access/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Go to the photos" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Go to the photos and videos" })).toHaveAttribute(
         "href",
         "/categories/2027/hike/grid"
     );

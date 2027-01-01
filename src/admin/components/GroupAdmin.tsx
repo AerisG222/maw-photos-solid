@@ -47,7 +47,7 @@ const GroupAdmin: Component = () => {
         <div class="mx-auto mb-4 flex max-w-5xl flex-col gap-3 px-4">
             <p class="text-sm text-muted">
                 A group decides what the people in it can see: the categories shared with it, less
-                any photos restricted to other groups. Open a user to change which groups they are
+                any media restricted to other groups. Open a user to change which groups they are
                 in. Groups people make for themselves are theirs to run, and not listed.
             </p>
 
@@ -75,7 +75,7 @@ const GroupAdmin: Component = () => {
                                 Categories
                             </th>
                             <th scope="col" class="text-right">
-                                Restricted photos
+                                Restricted media
                             </th>
                             <Show when={isAdmin()}>
                                 <th scope="col">

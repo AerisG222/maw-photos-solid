@@ -189,8 +189,8 @@ export const describeShare = (
     ];
     const photos =
         category.mediaCount === 0
-            ? "the photos you add"
-            : `its ${plural(category.mediaCount, "photo")}, and any you add later`;
+            ? "the media you add"
+            : `its ${plural(category.mediaCount, "media item")}, and any you add later`;
 
     return [
         `${name} will see ${photos}.`,
@@ -220,9 +220,9 @@ export const describeNewOwner = (
 
     return [
         to
-            ? `${to} will decide who sees it, and which photos go in it.`
+            ? `${to} will decide who sees it, and which media goes in it.`
             : "It will belong to the site, and no longer to anybody.",
-        `The photos in it that belong to ${from ?? "the library"} go with it. Any that somebody else added stay theirs.`,
+        `The media in it that belongs to ${from ?? "the library"} goes with it. Any that somebody else added stays theirs.`,
         "Everybody it is shared with will still see it.",
         ...(from && !wasMine
             ? [`${from} will not, unless they are in a group it is shared with.`]

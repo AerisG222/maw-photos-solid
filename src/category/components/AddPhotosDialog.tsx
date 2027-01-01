@@ -46,7 +46,7 @@ const AddPhotosDialog: Component<Props> = props => {
         <Dialog
             open
             wide
-            title="Add Photos"
+            title="Add Media"
             error={add.error ? explain(add.error) : undefined}
             onClose={props.onClose}
             actions={
@@ -56,7 +56,7 @@ const AddPhotosDialog: Component<Props> = props => {
                     disabled={selected().size === 0 || add.isPending}
                     onClick={submit}
                 >
-                    {selected().size === 0 ? "Add" : `Add ${plural(selected().size, "photo")}`}
+                    {selected().size === 0 ? "Add" : `Add ${plural(selected().size, "media item")}`}
                 </button>
             }
         >
@@ -66,7 +66,7 @@ const AddPhotosDialog: Component<Props> = props => {
                     : "Everybody this category is shared with will see them, and so will anybody it is shared with later."}
             </p>
             <PhotoPicker
-                label="Your photos in no category"
+                label="Your media in no category"
                 photos={props.photos}
                 selected={selected()}
                 disabled={add.isPending}

@@ -249,7 +249,10 @@ describe("where each photo's location comes from", () => {
         flush();
 
         const headers = [...document.querySelectorAll("h2")].map(h => h.textContent);
-        expect(headers).toEqual(["2 photos at 50.00000, 20.00000", "1 photo without an override"]);
+        expect(headers).toEqual([
+            "2 media items at 50.00000, 20.00000",
+            "1 media item without an override"
+        ]);
         expect(order()).toEqual(["a", "b", "c"]);
         expect(tile("a")).toBe(before);
 

@@ -23,12 +23,12 @@ const GpsOverrideTable: Component = () => {
     return (
         <div class="mx-auto mb-4 flex max-w-5xl flex-col gap-3 px-4">
             <p class="text-sm text-muted">
-                Categories where a GPS override replaced a location the photo's own file recorded.
-                Spots counts the different coordinates those photos had, and how many they have now:
-                many becoming one, a long way off, is the mark of an override that reached photos it
-                was not meant for. Open a category to check it in bulk edit: "Overrides Replacing an
-                Original" there shows just these photos, "Group by Shared Override" puts the
-                furthest moved first, and clearing the override puts the original location back.
+                Categories where a GPS override replaced a location the media's own file recorded.
+                Spots counts the different coordinates that media had, and how many it has now: many
+                becoming one, a long way off, is the mark of an override that reached media it was
+                not meant for. Open a category to check it in bulk edit: "Overrides Replacing an
+                Original" there shows just this media, "Group by Shared Override" puts the furthest
+                moved first, and clearing the override puts the original location back.
             </p>
 
             <Show

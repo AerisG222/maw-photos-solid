@@ -23,13 +23,13 @@ test("tells whoever looks after it what they can do already", async () => {
     mount(true);
 
     expect(await screen.findByText(/name this category and choose who sees it/)).toBeVisible();
-    expect(screen.getByText("No photos to show yet")).toBeVisible();
+    expect(screen.getByText("No media to show yet")).toBeVisible();
 });
 
 test("tells anybody else only that there is nothing", async () => {
     mount(false);
 
-    expect(await screen.findByText("No photos to show yet")).toBeVisible();
+    expect(await screen.findByText("No media to show yet")).toBeVisible();
     await new Promise(resolve => setTimeout(resolve, 20));
     expect(screen.queryByText(/sidebar/)).not.toBeInTheDocument();
 });

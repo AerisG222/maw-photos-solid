@@ -4,7 +4,7 @@ import Page from "./components/Page";
 import YourPhotos from "./components/YourPhotos";
 
 const Photos: Component = () => (
-    <Page title="Your Photos" errorTitle="Could not load your photos">
+    <Page title="Your Media" errorTitle="Could not load your media">
         <YourPhotos />
     </Page>
 );

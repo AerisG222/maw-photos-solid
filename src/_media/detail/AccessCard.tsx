@@ -166,7 +166,7 @@ const AccessCard: Component<Props> = props => {
     return (
         // keyed by the photo, so stepping to one not asked about yet brings the dots back
         <QueryBoundary
-            errorTitle="Could not load who may see this photo"
+            errorTitle="Could not load who may see this media"
             skeleton={<Loading />}
             on={mediaId()}
         >
@@ -248,9 +248,9 @@ const AccessCard: Component<Props> = props => {
                 onConfirm={apply}
                 onCancel={() => setIsConfirmingLockout(false)}
             >
-                Without the {AdminGroup} group, you will only see this photo if you are in one of
+                Without the {AdminGroup} group, you will only see this media if you are in one of
                 the groups you chose. If you are not, it will disappear from this category for you
-                too. To change or remove the restriction later, find it under Restricted Photos in
+                too. To change or remove the restriction later, find it under Restricted Media in
                 this category's bulk edit.
             </ConfirmDialog>
         </QueryBoundary>

@@ -201,7 +201,7 @@ const MetadataEditorCard: Component<Props> = props => {
 
     return (
         <QueryBoundary
-            errorTitle="Could not load this photo's location"
+            errorTitle="Could not load this media's location"
             skeleton={<Loading />}
             on={mediaId()}
         >

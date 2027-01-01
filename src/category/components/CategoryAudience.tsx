@@ -191,8 +191,8 @@ const CategoryAudience: Component<Props> = props => {
                 </ul>
                 <Show when={isOwned()}>
                     <p class="mt-1 text-sm text-muted">
-                        Photos added by a group wait for you: nobody else sees them until you
-                        approve them.
+                        Media added by a group waits for you: nobody else sees it until you approve
+                        it.
                     </p>
                 </Show>
             </Show>
@@ -263,7 +263,7 @@ const CategoryAudience: Component<Props> = props => {
             >
                 {change()?.share
                     ? describeShare(change()!.name, props.category, props.sharing)
-                    : `${change()?.name ?? ""} will no longer see it, unless they can some other way. Their browser may keep photos they have already looked at for up to a week.`}
+                    : `${change()?.name ?? ""} will no longer see it, unless they can some other way. Their browser may keep media they have already looked at for up to a week.`}
             </ConfirmDialog>
         </Section>
     );
@@ -288,7 +288,7 @@ const ContributeBox: Component<{
                 disabled={props.disabled}
                 onChange={evt => change(evt.currentTarget.checked)}
             />
-            may add photos
+            may add media
         </label>
     );
 };

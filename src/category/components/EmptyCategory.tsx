@@ -17,10 +17,10 @@ const EmptyCategory: Component<{ categoryId: Uuid }> = props => {
     return (
         <EmptyState
             icon="icon-[ic--round-add-photo-alternate]"
-            title="No photos to show yet"
+            title="No media to show yet"
             detail={
                 runsCategory()
-                    ? "You can already name this category and choose who sees it, in the sidebar. Until it has photos, only you and the site's admins have it in the listing."
+                    ? "You can already name this category and choose who sees it, in the sidebar. Until it has media, only you and the site's admins have it in the listing."
                     : undefined
             }
         />

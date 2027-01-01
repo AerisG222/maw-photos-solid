@@ -48,19 +48,19 @@ test("draws and asks nothing more for somebody only looking", async () => {
 test("whoever runs it can add to it, and decide", async () => {
     mount({ canAdd: true, canDecide: true, submissions: [submission("1")] });
 
-    expect(await screen.findByRole("button", { name: "Add photos" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Add media" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Waiting for approval" })).toHaveTextContent(
         "Nobody it is shared with sees these until you decide."
     );
-    expect(screen.getByRole("button", { name: "Approve 1 photo" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Approve 1 media item" })).toBeInTheDocument();
 });
 
 test("photos in no category can be added from here", async () => {
     const { asked } = mount({ canAdd: true, canDecide: true });
 
-    fireEvent.click(await screen.findByRole("button", { name: "Add photos" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add media" }));
     fireEvent.click(await screen.findByRole("checkbox", { name: "x" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Add 1 photo" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add 1 media item" }));
 
     await waitFor(() => expect(asked).toContain(`POST categories/${id("hike")}/media`));
 });
@@ -70,14 +70,14 @@ test("one declined here is not offered here again, but for whoever decides", asy
 
     mount({ canAdd: true, needsApproval: true, submissions: [declined] });
 
-    expect(await screen.findByText(/1 photo you added was declined/)).toBeInTheDocument();
+    expect(await screen.findByText(/1 media item you added was declined/)).toBeInTheDocument();
     await new Promise(resolve => setTimeout(resolve, 20));
-    expect(screen.queryByRole("button", { name: "Add photos" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add media" })).not.toBeInTheDocument();
 
     cleanup();
     mount({ canAdd: true, canDecide: true, submissions: [declined] });
 
-    expect(await screen.findByRole("button", { name: "Add photos" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Add media" })).toBeInTheDocument();
 });
 
 test("whoever added photos sees them wait, and is told of those declined", async () => {
@@ -91,7 +91,7 @@ test("whoever added photos sees them wait, and is told of those declined", async
     });
 
     expect(await screen.findByRole("region", { name: "Waiting for approval" })).toHaveTextContent(
-        "1 photo waiting for approval. Only you see these"
+        "1 media item waiting for approval. Only you see these"
     );
-    expect(screen.getByText(/1 photo you added was declined/)).toBeInTheDocument();
+    expect(screen.getByText(/1 media item you added was declined/)).toBeInTheDocument();
 });

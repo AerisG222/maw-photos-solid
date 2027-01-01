@@ -146,7 +146,7 @@ test("sharing with a group asks first, and keeps the others it is shared with", 
 
     const dialog = await screen.findByRole("alertdialog");
 
-    expect(dialog).toHaveTextContent("friends will see its 3 photos, and any you add later");
+    expect(dialog).toHaveTextContent("friends will see its 3 media items, and any you add later");
     expect(dialog).toHaveTextContent("already shared with family");
     expect(written).toEqual([]);
 
@@ -208,8 +208,8 @@ test("a group it is shared with may be let add photos", async () => {
     });
 
     // not before it can see them
-    expect(await screen.findAllByRole("checkbox", { name: "may add photos" })).toHaveLength(1);
-    fireEvent.click(screen.getByRole("checkbox", { name: "may add photos" }));
+    expect(await screen.findAllByRole("checkbox", { name: "may add media" })).toHaveLength(1);
+    fireEvent.click(screen.getByRole("checkbox", { name: "may add media" }));
 
     await waitFor(() =>
         expect(written).toEqual([
@@ -259,7 +259,7 @@ test("the library is shared with groups only", async () => {
 
     expect(await screen.findByRole("listitem", { name: "family" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "People" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("checkbox", { name: "may add photos" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: "may add media" })).not.toBeInTheDocument();
 });
 
 test("moving a shared one to another year warns about its links", async () => {
@@ -307,7 +307,7 @@ test("an admin gives it to somebody else, having been told what goes with it", a
     const dialog = await screen.findByRole("alertdialog");
 
     expect(dialog).toHaveTextContent("Max will decide who sees it");
-    expect(dialog).toHaveTextContent("belong to Anna go with it");
+    expect(dialog).toHaveTextContent("belongs to Anna goes with it");
     expect(dialog).toHaveTextContent("Anna will not, unless");
     fireEvent.click(within(dialog).getByRole("button", { name: "Change owner" }));
 

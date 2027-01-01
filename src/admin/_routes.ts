@@ -44,5 +44,5 @@ export const admin: RouteDisplay = {
     icon: "icon-[ic--round-admin-panel-settings]",
     name: "Admin",
     helpText:
-        "Look after the site as a whole: how much data there is, and how far the background jobs have got with it, which kinds of landmark are named near a photo, which GPS overrides may have been a mistake, and who may use the site. People are put in groups, which decide what they can see, and given roles, which decide what they can do. Only administrators see all of this area; somebody who manages users sees that part of it."
+        "Look after the site as a whole: how much data there is, and how far the background jobs have got with it, which kinds of landmark are named near a photo or video, which GPS overrides may have been a mistake, and who may use the site. People are put in groups, which decide what they can see, and given roles, which decide what they can do. Only administrators see all of this area; somebody who manages users sees that part of it."
 };

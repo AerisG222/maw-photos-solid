@@ -101,7 +101,7 @@ const MediaToolbar: Component<Props> = props => {
                             : "icon-[ic--round-fullscreen]"
                     }
                     name="Fullscreen"
-                    tooltip="Fill the screen with this photograph"
+                    tooltip="Fill the screen with this media"
                     shortcutKeys={["f"]}
                     active={fullscreen.isFullscreen}
                     clickHandler={() => setFullscreen(!fullscreen.isFullscreen)}

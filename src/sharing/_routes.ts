@@ -4,8 +4,8 @@ import { RouteDisplay } from "../_models/RouteDisplay";
 
 export const sharingPhotos: RouteDisplay = {
     icon: "icon-[ic--round-photo-library]",
-    name: "Photos",
-    tooltip: "Your Photos"
+    name: "Media",
+    tooltip: "Your Media"
 };
 
 export const sharingGroups: RouteDisplay = {

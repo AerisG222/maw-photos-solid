@@ -65,7 +65,7 @@ const AddSignIn: Component = () => {
                                     link={{ to: categoriesRoute.to }}
                                     class="btn btn-primary"
                                 >
-                                    Go to the photos
+                                    Go to the photos and videos
                                 </RouteLink>
                             </>
                         )}

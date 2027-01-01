@@ -108,8 +108,8 @@ const PlaceCard: Component<Props> = props => {
                     <RouteLink
                         link={props.mediaLink!}
                         class={`absolute bottom-0 left-0 m-0.5 ${cornerClass}`}
-                        title={`Photos taken in ${props.place.name}`}
-                        aria-label={`Photos taken in ${props.place.name}`}
+                        title={`Media taken in ${props.place.name}`}
+                        aria-label={`Media taken in ${props.place.name}`}
                     >
                         <Icon classes="icon-[ic--round-image]" />
                     </RouteLink>

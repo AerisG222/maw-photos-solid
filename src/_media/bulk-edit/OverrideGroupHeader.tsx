@@ -3,7 +3,7 @@ import { Component, Show } from "solid-js";
 import { Uuid } from "../../_models/Uuid";
 import { FarMeters, formatMeters } from "./_movedGps";
 import { OverrideGroup } from "./_overrideGroups";
-import { photos } from "./SelectionScope";
+import { mediaItems } from "./SelectionScope";
 
 interface Props {
     group: OverrideGroup<{ id: Uuid }>;
@@ -25,11 +25,11 @@ const OverrideGroupHeader: Component<Props> = props => {
             <h2 class="text-sm font-bold">
                 <Show
                     when={props.group.override}
-                    fallback={`${count()} ${photos(count())} without an override`}
+                    fallback={`${count()} ${mediaItems(count())} without an override`}
                 >
                     {override => (
                         <>
-                            {count()} {photos(count())} at {override().latitude.toFixed(5)},{" "}
+                            {count()} {mediaItems(count())} at {override().latitude.toFixed(5)},{" "}
                             {override().longitude.toFixed(5)}
                         </>
                     )}

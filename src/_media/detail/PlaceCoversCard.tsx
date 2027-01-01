@@ -74,7 +74,7 @@ const PlaceCoversCard: Component<Props> = props => {
     return (
         // keyed by the photo, so stepping to one not asked about yet brings the dots back
         <QueryBoundary
-            errorTitle="Could not load this photo's places"
+            errorTitle="Could not load this media's places"
             skeleton={<Loading />}
             on={mediaId()}
         >
@@ -117,7 +117,7 @@ const PlaceCoversCard: Component<Props> = props => {
                                         fallback={
                                             <p class="text-xs text-primary mt-1">
                                                 <Icon classes="icon-[ic--round-check] mr-1" />
-                                                This photo is the cover
+                                                This media is the cover
                                             </p>
                                         }
                                     >
@@ -126,7 +126,7 @@ const PlaceCoversCard: Component<Props> = props => {
                                             disabled={setCoverMutation.isPending}
                                             onClick={() => replace(place)}
                                         >
-                                            {place.coverUrl ? "Replace" : "Set"} with Active Photo
+                                            {place.coverUrl ? "Replace" : "Set"} with Active Media
                                         </button>
                                     </Show>
                                 </div>

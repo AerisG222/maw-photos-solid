@@ -74,10 +74,10 @@ const LandmarkTypeList: Component = () => {
     return (
         <div class="mx-auto flex max-w-3xl flex-col gap-3 px-4">
             <p class="text-sm text-muted">
-                The landmarks on a photograph's Where card are the Wikipedia articles about places
-                near where it was taken, and their types come from Wikidata, Wikipedia's sister
-                project. A landmark is hidden only when every type it has is hidden. Each type
-                follows the built-in list unless you choose otherwise.
+                The landmarks on the Where card of a photo or video are the Wikipedia articles about
+                places near where it was taken, and their types come from Wikidata, Wikipedia's
+                sister project. A landmark is hidden only when every type it has is hidden. Each
+                type follows the built-in list unless you choose otherwise.
             </p>
 
             <SearchField

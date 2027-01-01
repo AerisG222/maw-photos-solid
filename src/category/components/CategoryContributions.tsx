@@ -50,7 +50,7 @@ const CategoryContributions: Component<{ categoryId: Uuid }> = props => {
                             class="btn btn-sm btn-outline"
                             onClick={() => setIsAdding(true)}
                         >
-                            Add photos
+                            Add media
                         </button>
                     </div>
                 </Show>
@@ -65,8 +65,8 @@ const CategoryContributions: Component<{ categoryId: Uuid }> = props => {
                             fallback={
                                 <>
                                     <p class="mb-2 text-sm">
-                                        {plural(waiting().length, "photo")} waiting for approval.
-                                        Only you see these, until the owner approves them.{" "}
+                                        {plural(waiting().length, "media item")} waiting for
+                                        approval. Only you see these, until the owner approves them.{" "}
                                         <RouteLink
                                             class="link"
                                             link={linkOptions({ to: sharingPhotosRoute.to })}
@@ -75,7 +75,7 @@ const CategoryContributions: Component<{ categoryId: Uuid }> = props => {
                                         </RouteLink>
                                     </p>
                                     <PhotoPicker
-                                        label="Photos waiting for approval"
+                                        label="Media waiting for approval"
                                         photos={waiting().map(s => s.media)}
                                     />
                                 </>
@@ -88,7 +88,7 @@ const CategoryContributions: Component<{ categoryId: Uuid }> = props => {
 
                 <Show when={declined().length > 0}>
                     <p class="text-sm text-muted">
-                        {plural(declined().length, "photo")} you added{" "}
+                        {plural(declined().length, "media item")} you added{" "}
                         {declined().length === 1 ? "was" : "were"} declined.{" "}
                         <RouteLink class="link" link={linkOptions({ to: sharingPhotosRoute.to })}>
                             See why

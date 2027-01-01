@@ -79,7 +79,7 @@ const SubmissionBatchCard: Component<{ batch: SubmissionBatch }> = props => {
 
     const originalOf = (id: Uuid) => props.batch.submissions.find(s => s.media.id === id)?.original;
 
-    const count = () => plural(selected().size, "photo");
+    const count = () => plural(selected().size, "media item");
 
     return (
         <article
@@ -88,12 +88,12 @@ const SubmissionBatchCard: Component<{ batch: SubmissionBatch }> = props => {
         >
             <h3 class="head3 m-0">
                 {nameOf({ name: props.batch.submittedByName })} added{" "}
-                {plural(props.batch.submissions.length, "photo")}
+                {plural(props.batch.submissions.length, "media item")}
             </h3>
 
             <div class="my-2">
                 <PhotoPicker
-                    label="Photos to decide about"
+                    label="Media to decide about"
                     photos={photos()}
                     selected={selected()}
                     disabled={isPending()}

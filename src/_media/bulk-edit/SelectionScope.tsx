@@ -4,8 +4,8 @@ interface Props {
     count: number;
 }
 
-// "photo" or "photos", after a count
-export const photos = (count: number) => (count === 1 ? "photo" : "photos");
+// "media item" or "media items", after a count
+export const mediaItems = (count: number) => (count === 1 ? "media item" : "media items");
 
 /*
    What a card's buttons will change, said where the buttons are.
@@ -17,8 +17,8 @@ export const photos = (count: number) => (count === 1 ? "photo" : "photos");
 const SelectionScope: Component<Props> = props => (
     <p class={["text-sm mb-2", { "text-muted": props.count === 0 }]}>
         {props.count === 0
-            ? "Select photos to apply this to."
-            : `Applies to ${props.count} selected ${photos(props.count)}.`}
+            ? "Select media to apply this to."
+            : `Applies to ${props.count} selected ${mediaItems(props.count)}.`}
     </p>
 );
 

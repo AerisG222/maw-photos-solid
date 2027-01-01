@@ -36,19 +36,19 @@ export const shortcutReference: ShortcutReferenceGroup[] = [
         entries: [
             { keys: ["1"], action: "The first view offered here", scope: "Every screen" },
             { keys: ["2"], action: "The second, and so on up to 9", scope: "Every screen" },
-            { keys: ["←", "→"], action: "Previous / next photograph", scope: "Any media view" },
+            { keys: ["←", "→"], action: "Previous / next media", scope: "Any media view" },
             { keys: ["?"], action: "What the keys do on this screen", scope: "Everywhere" }
         ]
     },
     {
-        title: "The photograph",
+        title: "Photos and videos",
         detail: "Anywhere one is on screen, including the grid.",
         entries: [
-            { keys: ["f"], action: "Fill the screen with it", scope: "A photograph on the grid" },
+            { keys: ["f"], action: "Fill the screen with it", scope: "Media on the grid" },
             {
                 keys: ["h"],
                 action: "Favorite it",
-                scope: "A photograph that is open"
+                scope: "Media that is open"
             },
             { keys: ["i"], action: "Open / close the Inspector", scope: "Any media view" },
             { keys: ["p"], action: "Start / stop the slideshow", scope: "Any media view" },
@@ -62,7 +62,7 @@ export const shortcutReference: ShortcutReferenceGroup[] = [
         detail:
             "Labels are kept for each area on its own. Density and thumbnail dimming " +
             "used to be here and are not settings any more - there is one size, and " +
-            "photographs show in full color.",
+            "media shows in full color.",
         entries: [
             { keys: ["t"], action: "Show / hide labels", scope: "Any listing" },
             { keys: ["o"], action: "Cycle the sort order", scope: "People" }
@@ -75,7 +75,7 @@ export const shortcutReference: ShortcutReferenceGroup[] = [
             {
                 keys: ["u"],
                 action: "Favorites only",
-                scope: "Categories, People, Search, a category's photos, and feeds"
+                scope: "Categories, People, Search, a category's media, and feeds"
             },
             { keys: ["j"], action: "Shuffle", scope: "Media feeds" }
         ]
@@ -86,7 +86,7 @@ export const shortcutReference: ShortcutReferenceGroup[] = [
         entries: [
             {
                 keys: ["c"],
-                action: "Choose the cover photograph",
+                action: "Choose the cover",
                 scope: "Places, and a place's media"
             },
             { keys: ["m"], action: "Move this place", scope: "Places, and a place's media" },

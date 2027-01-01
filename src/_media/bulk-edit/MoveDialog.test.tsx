@@ -67,13 +67,13 @@ test("an owner moves photos to another category of theirs", async () => {
 
     await screen.findByRole("option", { name: "Beach (2026)" });
     expect(offered()).toEqual(["Choose a category", "Beach (2026)"]);
-    expect(screen.getByRole("button", { name: "Move 2 photos" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Move 2 media items" })).toBeDisabled();
 
     await pick("Category", id("beach"));
     await waitFor(() =>
-        expect(screen.getByRole("button", { name: "Move 2 photos" })).toBeEnabled()
+        expect(screen.getByRole("button", { name: "Move 2 media items" })).toBeEnabled()
     );
-    fireEvent.click(screen.getByRole("button", { name: "Move 2 photos" }));
+    fireEvent.click(screen.getByRole("button", { name: "Move 2 media items" }));
 
     await waitFor(() => expect(onMoved).toHaveBeenCalled());
     expect(written).toEqual([
@@ -100,9 +100,9 @@ test("says why they were not moved", async () => {
     await screen.findByRole("option", { name: "Beach (2026)" });
     await pick("Category", id("beach"));
     await waitFor(() =>
-        expect(screen.getByRole("button", { name: "Move 2 photos" })).toBeEnabled()
+        expect(screen.getByRole("button", { name: "Move 2 media items" })).toBeEnabled()
     );
-    fireEvent.click(screen.getByRole("button", { name: "Move 2 photos" }));
+    fireEvent.click(screen.getByRole("button", { name: "Move 2 media items" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Only for some groups.");
     expect(onMoved).not.toHaveBeenCalled();

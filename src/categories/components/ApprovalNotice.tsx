@@ -16,7 +16,7 @@ const ApprovalNotice: Component = () => {
     return (
         <Show when={marks.toApprove() > 0 && !filters().pending}>
             <p class="mb-4 px-4 text-center text-sm">
-                {plural(marks.toApprove(), "photo")} waiting for you to approve.{" "}
+                {plural(marks.toApprove(), "media item")} waiting for you to approve.{" "}
                 <RouteLink class="link" link={listing({ pending: true })}>
                     Show where
                 </RouteLink>

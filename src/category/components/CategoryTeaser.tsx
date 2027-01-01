@@ -74,7 +74,7 @@ const TeaserDialog: Component<{ category: Category; onClose: () => void }> = pro
         >
             <div class="my-3 max-h-[60vh] overflow-y-auto p-1">
                 <QueryBoundary
-                    errorTitle="Could not load its photos"
+                    errorTitle="Could not load its media"
                     skeleton={<SkeletonGrid count={12} />}
                 >
                     <CandidateGrid

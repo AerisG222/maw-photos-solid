@@ -51,8 +51,8 @@ const ShareRequests: Component = () => {
                                     <span class="block text-xs text-muted">
                                         {nameOf({ name: request().requestedByName })} asked{" "}
                                         {formatDate(request().created)}.{" "}
-                                        {plural(request().mediaCount, "photo")} would be seen by{" "}
-                                        {plural(request().memberCount, "person", "people")}.
+                                        {plural(request().mediaCount, "media item")} would be seen
+                                        by {plural(request().memberCount, "person", "people")}.
                                     </span>
                                 </div>
                                 <div class="flex shrink-0 gap-2">

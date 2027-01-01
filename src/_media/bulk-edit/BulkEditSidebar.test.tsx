@@ -128,7 +128,7 @@ const card = (title: string) => {
     return within(element);
 };
 
-const photoAccess = () => card("Photo Access");
+const photoAccess = () => card("Media Access");
 const categoryAccess = () => card("Category Access");
 
 describe("the bulk edit tools", () => {
@@ -162,9 +162,9 @@ describe("the bulk edit tools", () => {
 
         flush();
         expect(screen.getByText("GPS")).toBeInTheDocument();
-        expect(screen.queryByText("Photo Access")).not.toBeInTheDocument();
+        expect(screen.queryByText("Media Access")).not.toBeInTheDocument();
         expect(screen.queryByText("Category Access")).not.toBeInTheDocument();
-        expect(screen.queryByLabelText("Restricted Photos")).not.toBeInTheDocument();
+        expect(screen.queryByLabelText("Restricted Media")).not.toBeInTheDocument();
     });
 
     test("and whoever shares the library has the opposite", () => {
@@ -172,7 +172,7 @@ describe("the bulk edit tools", () => {
 
         flush();
         expect(screen.queryByText("GPS")).not.toBeInTheDocument();
-        expect(screen.getByText("Photo Access")).toBeInTheDocument();
+        expect(screen.getByText("Media Access")).toBeInTheDocument();
         expect(screen.getByText("Category Access")).toBeInTheDocument();
     });
 
@@ -180,10 +180,10 @@ describe("the bulk edit tools", () => {
         sidebar();
 
         flush();
-        expect(screen.getByLabelText("All Photos")).toBeChecked();
-        expect(screen.getByLabelText("Photos without GPS Data")).not.toBeChecked();
-        expect(screen.getByLabelText("Photos with a GPS Override")).not.toBeChecked();
-        expect(screen.getByLabelText("Restricted Photos")).not.toBeChecked();
+        expect(screen.getByLabelText("All Media")).toBeChecked();
+        expect(screen.getByLabelText("Media without GPS Data")).not.toBeChecked();
+        expect(screen.getByLabelText("Media with a GPS Override")).not.toBeChecked();
+        expect(screen.getByLabelText("Restricted Media")).not.toBeChecked();
     });
 
     /*
@@ -195,7 +195,7 @@ describe("the bulk edit tools", () => {
 
         flush();
         expect(
-            screen.getByText(/2 restricted photos here are hidden from you/)
+            screen.getByText(/2 restricted media items here are hidden from you/)
         ).toBeInTheDocument();
     });
 
@@ -370,23 +370,23 @@ describe("the category access card", () => {
             sidebar({ selectedCount: 3 });
 
             flush();
-            expect(screen.getByText(/selected$/)).toHaveTextContent("3 photos selected");
-            expect(screen.getAllByText("Applies to 3 selected photos.")).toHaveLength(2);
+            expect(screen.getByText(/selected$/)).toHaveTextContent("3 media items selected");
+            expect(screen.getAllByText("Applies to 3 selected media items.")).toHaveLength(2);
         });
 
         test("in the singular for one", () => {
             sidebar({ selectedCount: 1 });
 
             flush();
-            expect(screen.getByText(/selected$/)).toHaveTextContent("1 photo selected");
-            expect(screen.getAllByText("Applies to 1 selected photo.")).toHaveLength(2);
+            expect(screen.getByText(/selected$/)).toHaveTextContent("1 media item selected");
+            expect(screen.getAllByText("Applies to 1 selected media item.")).toHaveLength(2);
         });
 
         test("ask for a selection when there is none", () => {
             sidebar({ selectedCount: 0 });
 
             flush();
-            expect(screen.getAllByText("Select photos to apply this to.")).toHaveLength(2);
+            expect(screen.getAllByText("Select media to apply this to.")).toHaveLength(2);
         });
 
         // still changed by the next edit, though nothing on screen shows them

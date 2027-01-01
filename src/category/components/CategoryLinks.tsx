@@ -16,7 +16,7 @@ const CategoryLinks: Component<{ categoryId: Uuid }> = props => {
         <Section title="View only links">
             <p class="my-2 text-sm text-muted">
                 For somebody with no account. Anybody who has the link can look, and can pass it on.
-                They see the photos and videos, and the name and date. They do not see photos you
+                They see the photos and videos, and the name and date. They do not see media you
                 restricted, comments, or the names of people and places.
             </p>
             <LinkForm categoryId={props.categoryId} />

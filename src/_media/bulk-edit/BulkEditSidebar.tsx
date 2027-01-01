@@ -109,7 +109,7 @@ const BulkEditSidebar: Component<Props> = props => {
         {
             isOffered: () => props.canRestrict,
             // who may see the selected photos, within the category
-            title: "Photo Access",
+            title: "Media Access",
             icon: "icon-[ic--round-lock]",
             component: () => (
                 <BulkEditAccessCard

@@ -95,7 +95,7 @@ const LinkViewer: Component = () => {
         }
 
         return hasStatus(error, 401)
-            ? "Your browser did not keep the cookie these photos need. Allow cookies for this site, and try again."
+            ? "Your browser did not keep the cookie these photos and videos need. Allow cookies for this site, and try again."
             : describeError(error);
     };
 

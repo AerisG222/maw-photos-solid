@@ -36,7 +36,7 @@ const ExifCard: Component<Props> = props => {
 
     return (
         <QueryBoundary
-            errorTitle="Could not load this photo's details"
+            errorTitle="Could not load this media's details"
             skeleton={<Loading />}
             on={mediaId()}
         >

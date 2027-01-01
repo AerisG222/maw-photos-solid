@@ -221,7 +221,7 @@ const GroupList: Component = () => {
                 Delete {deleting()?.name}? The{" "}
                 {plural(deleting()?.memberCount ?? 0, "person", "people")} in it will no longer see
                 the {plural(deleting()?.categoryCount ?? 0, "category", "categories")} shared with
-                it. Links you sent to it stop working. No photos are deleted.
+                it. Links you sent to it stop working. No media is deleted.
             </ConfirmDialog>
 
             <ConfirmDialog

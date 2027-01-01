@@ -4,7 +4,7 @@ import { KeyValuePair } from "../../_models/KeyValuePair";
 
 import Icon from "../../_components/icon/Icon";
 import RadioGroup from "../../_components/input/RadioGroup";
-import { photos } from "./SelectionScope";
+import { mediaItems } from "./SelectionScope";
 
 /*
    One choice rather than a checkbox per filter: "without gps" and "with an
@@ -18,11 +18,11 @@ export type BulkEditFilter =
     "all" | "withoutGps" | "withOverride" | "movedByOverride" | "restricted";
 
 const filters: KeyValuePair<BulkEditFilter>[] = [
-    { id: "all", name: "All Photos" },
-    { id: "withoutGps", name: "Photos without GPS Data" },
-    { id: "withOverride", name: "Photos with a GPS Override" },
+    { id: "all", name: "All Media" },
+    { id: "withoutGps", name: "Media without GPS Data" },
+    { id: "withOverride", name: "Media with a GPS Override" },
     { id: "movedByOverride", name: "Overrides Replacing an Original" },
-    { id: "restricted", name: "Restricted Photos" }
+    { id: "restricted", name: "Restricted Media" }
 ];
 
 interface Props {
@@ -88,14 +88,15 @@ const BulkEditFilterCard: Component<Props> = props => {
             <Show when={props.hiddenCount > 0 && props.filter !== "restricted"}>
                 <p class="text-sm text-warning mt-2">
                     {props.hiddenCount} restricted{" "}
-                    {props.hiddenCount === 1 ? "photo here is" : "photos here are"} hidden from you.
-                    Show Restricted Photos to manage {props.hiddenCount === 1 ? "it" : "them"}.
+                    {props.hiddenCount === 1 ? "media item here is" : "media items here are"} hidden
+                    from you. Show Restricted Media to manage{" "}
+                    {props.hiddenCount === 1 ? "it" : "them"}.
                 </p>
             </Show>
 
             <p class="text-sm mt-4">
-                <span class="font-bold">{props.selectedCount}</span> {photos(props.selectedCount)}{" "}
-                selected
+                <span class="font-bold">{props.selectedCount}</span>{" "}
+                {mediaItems(props.selectedCount)} selected
             </p>
 
             {/*

@@ -147,7 +147,7 @@ const LinkList: Component<Props> = props => {
                 onCancel={close}
             >
                 It stops working for everybody who has it, at once and for good. You can make a new
-                one. Photos somebody has just looked at may stay in their browser for up to an hour.
+                one. Media somebody has just looked at may stay in their browser for up to an hour.
                 <Show when={turningOff()?.joinedCount}>
                     {count => (
                         <>

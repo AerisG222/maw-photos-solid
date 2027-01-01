@@ -38,7 +38,7 @@ const SharedPhotos: Component<Props> = props => {
     return (
         <>
             <ul
-                aria-label="Photos"
+                aria-label="Photos and videos"
                 class="mx-auto grid max-w-screen-2xl grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2"
             >
                 <For each={props.media} keyed={m => m.id}>

@@ -74,7 +74,7 @@ const CategoryOwner: Component<{ category: ManagedCategory }> = props => {
     return (
         <Section title="Owner">
             <p class="my-2 text-sm text-muted">
-                Whoever owns it decides who sees it and which photos go in it. The library's is
+                Whoever owns it decides who sees it and which media goes in it. The library's is
                 looked after by the admins, and whoever they let.
             </p>
             <div class="flex flex-wrap gap-2">

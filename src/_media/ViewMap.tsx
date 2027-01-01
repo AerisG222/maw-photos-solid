@@ -210,7 +210,7 @@ const ViewMap: Component<Props> = props => {
         const clusterMarker = new AdvancedMarkerElement({
             position,
             content,
-            title: `${count} photos`,
+            title: `${count} media items`,
             // above the single photos it covers
             zIndex: 1000 + count
         });
@@ -273,9 +273,7 @@ const ViewMap: Component<Props> = props => {
             // Google's own list, one control at a time - it is there for every position
             const topRight = map.controls[google.maps.ControlPosition.RIGHT_TOP];
 
-            topRight?.push(
-                buildControl("icon-[ic--round-zoom-out-map]", "Show all photos", fitAll)
-            );
+            topRight?.push(buildControl("icon-[ic--round-zoom-out-map]", "Show all media", fitAll));
             topRight?.push(pathControl);
 
             google.maps.event.addListenerOnce(map, "idle", async () => {

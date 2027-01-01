@@ -64,7 +64,7 @@ test("approves all but what was left out", async () => {
     const batch = await screen.findByRole("article", { name: "From Max" });
 
     fireEvent.click(within(batch).getByRole("checkbox", { name: "2" }));
-    fireEvent.click(await within(batch).findByRole("button", { name: "Approve 1 photo" }));
+    fireEvent.click(await within(batch).findByRole("button", { name: "Approve 1 media item" }));
 
     await waitFor(() =>
         expect(written).toEqual([[`POST ${HIKE}/submissions/approve`, { mediaIds: [id("1")] }]])
@@ -78,7 +78,7 @@ test("approves for some groups only, once one is chosen", async () => {
 
     fireEvent.click(await screen.findByRole("radio", { name: "only some of its groups" }));
 
-    const approve = screen.getByRole("button", { name: "Approve 1 photo" });
+    const approve = screen.getByRole("button", { name: "Approve 1 media item" });
 
     await waitFor(() => expect(approve).toBeDisabled());
     expect(screen.queryByRole("checkbox", { name: "admin" })).not.toBeInTheDocument();
@@ -125,7 +125,7 @@ test("declines with a reason", async () => {
     fireEvent.input(await screen.findByLabelText("Why, for Max to read"), {
         target: { value: "blurry" }
     });
-    fireEvent.click(screen.getByRole("button", { name: "Decline 1 photo" }));
+    fireEvent.click(screen.getByRole("button", { name: "Decline 1 media item" }));
 
     await waitFor(() =>
         expect(written).toEqual([
@@ -136,7 +136,7 @@ test("declines with a reason", async () => {
 
 test("says so when somebody else decided first", async () => {
     mount([submission("1")], { write: () => refusal(409, "One is no longer waiting.") });
-    fireEvent.click(await screen.findByRole("button", { name: "Approve 1 photo" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Approve 1 media item" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("One is no longer waiting.");
 });
@@ -155,5 +155,5 @@ test("an admin is told that somebody else will decide", async () => {
     mount([submission("1")], { auth: signedInAs("mike", [], true) });
 
     expect(await screen.findByText(/^Waiting for its owner/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Approve 1 photo" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Approve 1 media item" })).toBeInTheDocument();
 });

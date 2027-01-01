@@ -49,8 +49,8 @@ const LinkFields: Component<Props> = props => (
             <Show when={props.value.canJoin}>
                 <p class="text-sm text-muted">
                     Anybody who has the link can then sign in and keep access, which lasts after the
-                    link stops working. They also see comments, and where photos were taken unless
-                    you hide that. You will see who they are, and can remove them.
+                    link stops working. They also see comments, and where media was taken unless you
+                    hide that. You will see who they are, and can remove them.
                 </p>
             </Show>
         </div>

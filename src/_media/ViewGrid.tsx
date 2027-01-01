@@ -386,7 +386,7 @@ const ViewGrid: Component<Props> = props => {
 
             <div ref={sizeDiv}>
                 <QueryBoundary
-                    errorTitle={props.errorTitle ?? "Could not load these photos"}
+                    errorTitle={props.errorTitle ?? "Could not load this media"}
                     skeleton={<SkeletonGrid />}
                     on={props.loadKey}
                 >

@@ -39,13 +39,13 @@ const CategorySharingCard: Component<{ categoryId: Uuid }> = props => {
             <Section title="Locations">
                 <Toggle
                     name="hide-locations"
-                    title="Hide where these photos were taken"
+                    title="Hide where this media was taken"
                     isSelected={isHidden()}
                     onChange={setIsHidden}
                 />
                 <p class="text-sm text-muted">
                     From everybody it is shared with, on maps, in search and in the details of a
-                    photo. It does not hide what the photos show, or what people write.
+                    photo or video. It does not hide what those show, or what people write.
                 </p>
                 <Problem error={hideLocations.error} />
             </Section>

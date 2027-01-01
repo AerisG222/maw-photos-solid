@@ -63,9 +63,12 @@ const KeepAccess: Component = () => {
             <div class="mx-auto flex max-w-130 flex-col items-center gap-6">
                 <Switch>
                     <Match when={isKept()}>
-                        <p>Done! From now on, sign in as {account()} to see these photos.</p>
+                        <p>
+                            Done! From now on, sign in as {account()} to see these photos and
+                            videos.
+                        </p>
                         <RouteLink link={photos()} class="btn btn-primary">
-                            Go to the photos
+                            Go to the photos and videos
                         </RouteLink>
                     </Match>
 
@@ -73,11 +76,12 @@ const KeepAccess: Component = () => {
                         <p>Welcome back, {name()}!</p>
                         <p>
                             You already have access to{" "}
-                            <strong>{preview.data?.name ?? "these photos"}</strong>, so there is
-                            nothing more to do. Sign in as {account()} to see them any time.
+                            <strong>{preview.data?.name ?? "these photos and videos"}</strong>, so
+                            there is nothing more to do. Sign in as {account()} to see them any
+                            time.
                         </p>
                         <RouteLink link={photos()} class="btn btn-primary">
-                            Go to the photos
+                            Go to the photos and videos
                         </RouteLink>
                     </Match>
 
@@ -139,8 +143,8 @@ const KeepAccess: Component = () => {
                                 >
                                     <p>
                                         You are signed in as <strong>{account()}</strong>. Whoever
-                                        looks after these photos will see your name and email
-                                        address.
+                                        looks after these photos and videos will see your name and
+                                        email address.
                                     </p>
 
                                     <Show when={keep.error}>
@@ -182,7 +186,7 @@ const KeepAccess: Component = () => {
 // not a RouteLink, as what a link shows is outside the router - see index.tsx
 const BackToLink: Component<{ token: string }> = props => (
     <a class="link text-sm" href={buildViewOnlyLink(props.token)}>
-        Back to the photos
+        Back to the photos and videos
     </a>
 );
 

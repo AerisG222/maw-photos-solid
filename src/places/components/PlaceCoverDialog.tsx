@@ -163,7 +163,7 @@ const PlaceCoverDialog: Component<Props> = props => {
                 <div class="flex flex-col gap-2">
                     <p class="text-sm">
                         The cover is published as a copy anyone signed in can see, whether or not
-                        they can reach the photograph it came from. Choose one without people in it.
+                        they can reach the media it came from. Choose one without people in it.
                     </p>
 
                     <div class="flex flex-wrap gap-2">

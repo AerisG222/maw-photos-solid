@@ -117,7 +117,7 @@ describe("who may see the photo, being asked", () => {
         ));
 
         expect(
-            await screen.findByText("Could not load who may see this photo")
+            await screen.findByText("Could not load who may see this media")
         ).toBeInTheDocument();
 
         fail = false;

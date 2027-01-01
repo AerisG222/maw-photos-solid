@@ -52,8 +52,8 @@ const WhereCard: Component<Props> = props => {
                     when={ordered().length > 0}
                     fallback={
                         <p class="text-sm text-muted">
-                            Nowhere the geocoder recognized - this photograph has no location, or
-                            one too remote to name.
+                            Nowhere the geocoder recognized - this media has no location, or one too
+                            remote to name.
                         </p>
                     }
                 >

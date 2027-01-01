@@ -128,7 +128,7 @@ describe("a grid that is still loading", () => {
 
         renderGrid();
 
-        expect(await screen.findByText("Could not load these photos")).toBeTruthy();
+        expect(await screen.findByText("Could not load this media")).toBeTruthy();
         expect(screen.getByTestId("toolbar")).toBeTruthy();
         expect(screen.queryByText("nothing here")).toBeNull();
 

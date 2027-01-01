@@ -31,7 +31,7 @@ const EmptyCategoryListItem: Component<{ category: ManagedCategory }> = props =>
                 <Icon classes="icon-[ic--round-add-photo-alternate] text-2xl" />
             </span>
             <span class="ml-2 md:ml-4">{props.category.name}</span>
-            <span class="ml-2 text-sm text-muted">no photos yet</span>
+            <span class="ml-2 text-sm text-muted">no media yet</span>
             <CategoryMarks categoryId={props.category.id} class="ml-2 shrink-0 flex-wrap" />
         </Link>
     );

@@ -80,7 +80,9 @@ test("joins only when told to, once, and then leads to the photos", async () => 
 
     fireEvent.click(screen.getByRole("button", { name: "Accept" }));
 
-    expect(await screen.findByRole("link", { name: "Go to the photos" })).toBeInTheDocument();
+    expect(
+        await screen.findByRole("link", { name: "Go to the photos and videos" })
+    ).toBeInTheDocument();
     expect(readInvitationToken()).toBeUndefined();
     // looking at it again would say that it no longer works
     expect(asked.filter(a => a.endsWith("preview"))).toHaveLength(1);

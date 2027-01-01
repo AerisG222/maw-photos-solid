@@ -108,7 +108,7 @@ const MoveDialog: Component<Props> = props => {
                     disabled={!target() || move.isPending}
                     onClick={apply}
                 >
-                    Move {plural(props.mediaIds.length, "photo")}
+                    Move {plural(props.mediaIds.length, "media item")}
                 </button>
             }
         >

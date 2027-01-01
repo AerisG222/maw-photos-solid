@@ -16,8 +16,8 @@ const Inactive: Component = () => {
                 <BrandHeader />
 
                 <p class="mb-8 max-w-130 mx-auto">
-                    photos.mikeandwan.us is where our family and friends share photos, and is by
-                    invitation only.
+                    photos.mikeandwan.us is where our family and friends share photos and videos,
+                    and is by invitation only.
                 </p>
 
                 <p class="mb-8 max-w-130 mx-auto text-info">

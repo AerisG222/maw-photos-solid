@@ -131,7 +131,7 @@ const Inspector: Component<Props> = props => {
                                 <EmptyState
                                     icon="icon-[ic--round-photo-library]"
                                     title="Nothing selected"
-                                    detail="Choose a photograph to see its details here."
+                                    detail="Choose a photo or video to see its details here."
                                 />
                             }
                         >

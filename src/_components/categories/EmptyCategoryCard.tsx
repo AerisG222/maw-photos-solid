@@ -33,7 +33,7 @@ const EmptyCategoryCard: Component<{ category: ManagedCategory; area: LabelArea 
             placeholder={
                 <div class="col-span-full row-span-full flex flex-col items-center justify-center text-xs text-muted">
                     <Icon classes="icon-[ic--round-add-photo-alternate] text-3xl" />
-                    no photos yet
+                    no media yet
                 </div>
             }
             label={<Show when={listing.labels[props.area]}>{props.category.name}</Show>}

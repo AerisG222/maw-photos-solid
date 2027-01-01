@@ -61,7 +61,7 @@ export const describeCategoryGroupsProblem = (problem: MediaRestrictionProblem):
 
     switch (problem.reason) {
         case "restriction_depends":
-            return `A restricted photo here is visible to ${detail}. Change its restriction before removing ${detail} from the category.`;
+            return `A restricted media item here is visible to ${detail}. Change its restriction before removing ${detail} from the category.`;
         case "would_hide_from_you":
             return "You are in none of those groups, so the category would be hidden from you. Keep one of yours.";
         case "unknown_group":

@@ -54,7 +54,8 @@ const Invitation: Component = () => {
                                     fallback={
                                         <p class="text-muted">
                                             {invitation().invitedBy} has not shared anything with
-                                            you yet. Their photos will be here once they do.
+                                            you yet. Their photos and videos will be here once they
+                                            do.
                                         </p>
                                     }
                                 >
@@ -62,7 +63,7 @@ const Invitation: Component = () => {
                                         link={{ to: categoriesRoute.to }}
                                         class="btn btn-primary"
                                     >
-                                        Go to the photos
+                                        Go to the photos and videos
                                     </RouteLink>
                                 </Show>
                             </>
@@ -83,7 +84,7 @@ const Invitation: Component = () => {
                         <p class="text-muted">
                             If you have used it already, just{" "}
                             <RouteLink link={{ to: categoriesRoute.to }} class="link">
-                                go to the photos
+                                go to the photos and videos
                             </RouteLink>
                             .
                         </p>
@@ -94,7 +95,7 @@ const Invitation: Component = () => {
                             <>
                                 <p>
                                     <strong>{invitation().invitedBy}</strong> invited you to see
-                                    their photos on photos.mikeandwan.us
+                                    their photos and videos on photos.mikeandwan.us
                                     <Show when={invitation().groupName}>
                                         {name => (
                                             <>

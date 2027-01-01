@@ -33,6 +33,7 @@ import {
 } from "../_contexts/api/media";
 import { useCategoryGroups, useSetCategoryGroups } from "../_contexts/api/categories";
 import { useRunsCategory, useRemoveFromCategory } from "../_contexts/api/sharing";
+import { plural } from "../_models/Sharing";
 import { suspending } from "../_contexts/api/_queryHooks";
 import { describeError, describeRefusal } from "../_contexts/api/ApiError";
 import {
@@ -363,7 +364,7 @@ const ViewBulkEdit: Component<Props> = props => {
         return photoCount === 0 ? general : [...general, photoSummary(photoCount)];
     };
 
-    const photos = (count: number) => `${count} ${count === 1 ? "photo" : "photos"}`;
+    const mediaItems = (count: number) => plural(count, "media item");
     const outlined = (count: number) =>
         `${count === 1 ? "it is" : "they are"} outlined in red, and pointing at one says why.`;
 
@@ -373,7 +374,7 @@ const ViewBulkEdit: Component<Props> = props => {
             restrictionProblems(),
             describeRestrictionProblem,
             count =>
-                `Nothing was changed. ${photos(count)} could not be restricted - ${outlined(count)}`
+                `Nothing was changed. ${mediaItems(count)} could not be restricted - ${outlined(count)}`
         );
 
     const categoryGroupsMessages = () =>
@@ -382,7 +383,7 @@ const ViewBulkEdit: Component<Props> = props => {
             categoryGroupsProblems(),
             describeCategoryGroupsProblem,
             count =>
-                `Nothing was changed. ${photos(count)} restricted to a group you removed - ${outlined(count)} Change ${count === 1 ? "its" : "their"} restriction first.`
+                `Nothing was changed. ${mediaItems(count)} restricted to a group you removed - ${outlined(count)} Change ${count === 1 ? "its" : "their"} restriction first.`
         );
 
     const describeProblems = (id: Uuid) => messagesByMedia().get(id)?.join(" ");
@@ -699,7 +700,7 @@ const ViewBulkEdit: Component<Props> = props => {
                         restrictionMessages={[
                             ...(restrictions.isError
                                 ? [
-                                      `Could not tell which photos are restricted. ${describeError(restrictions.error)}`
+                                      `Could not tell which media is restricted. ${describeError(restrictions.error)}`
                                   ]
                                 : []),
                             ...restrictionMessages()
@@ -872,8 +873,8 @@ const ViewBulkEdit: Component<Props> = props => {
                     onConfirm={() => void onConfirmClearOverride()}
                     onCancel={() => setIsConfirmingClear(false)}
                 >
-                    Remove the GPS override from {selectedIds().length} selected{" "}
-                    {selectedIds().length === 1 ? "photo" : "photos"}? Each will go back to the
+                    Remove the GPS override from{" "}
+                    {plural(selectedIds().length, "selected media item")}? Each will go back to the
                     location its file recorded, if it has one.
                 </ConfirmDialog>
 
@@ -885,9 +886,9 @@ const ViewBulkEdit: Component<Props> = props => {
                     onConfirm={onConfirmRemove}
                     onCancel={() => setIsConfirmingRemove(false)}
                 >
-                    Remove {photos(selectedIds().length)} from this category? Nobody it is shared
-                    with will see {selectedIds().length === 1 ? "it" : "them"} here any more. No
-                    photo is deleted: each stays with whoever it belongs to.
+                    Remove {mediaItems(selectedIds().length)} from this category? Nobody it is
+                    shared with will see {selectedIds().length === 1 ? "it" : "them"} here any more.
+                    Nothing is deleted: each stays with whoever it belongs to.
                 </ConfirmDialog>
 
                 <Show when={isMoving() && props.mediaService.getActiveCategory()}>
@@ -917,7 +918,7 @@ const ViewBulkEdit: Component<Props> = props => {
                         removedGroups(pendingCategoryGroups() ?? []),
                         accessGroups.data
                     ).join(" or ")}{" "}
-                    will lose it, along with every photo in it. Their browser may keep photos they
+                    will lose it, along with everything in it. Their browser may keep media they
                     already viewed for up to a week, and an app that already synced the category may
                     keep listing it until it syncs from scratch.
                 </ConfirmDialog>
@@ -930,8 +931,8 @@ const ViewBulkEdit: Component<Props> = props => {
                     onConfirm={onConfirmUnrestrict}
                     onCancel={() => setIsConfirmingUnrestrict(false)}
                 >
-                    Remove the restriction from {selectedIds().length} selected{" "}
-                    {selectedIds().length === 1 ? "photo" : "photos"}? Each will be visible to
+                    Remove the restriction from{" "}
+                    {plural(selectedIds().length, "selected media item")}? Each will be visible to
                     everyone who can see its category.
                 </ConfirmDialog>
 
@@ -943,9 +944,9 @@ const ViewBulkEdit: Component<Props> = props => {
                     onConfirm={() => restrict(pendingLockoutGroups()!)}
                     onCancel={() => setPendingLockoutGroups(undefined)}
                 >
-                    Without the {AdminGroup} group, you will only see these photos if you are in one
-                    of the groups you chose. If you are not, they will drop out of this category for
-                    you too - though they stay listed here under Restricted Photos, where the
+                    Without the {AdminGroup} group, you will only see this media if you are in one
+                    of the groups you chose. If you are not, it will drop out of this category for
+                    you too - though it stays listed here under Restricted Media, where the
                     restriction can be changed or removed.
                 </ConfirmDialog>
             </Layout>

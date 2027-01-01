@@ -60,7 +60,7 @@ const CategoryFilterOptions: Component<Props> = props => {
             <Show when={offersPending()}>
                 {/* to approve, and for whoever added them those waiting or declined */}
                 <Checkbox
-                    title="Pending photos"
+                    title="Pending media"
                     name="pending"
                     isSelected={!!props.filters.pending}
                     onChange={pending => props.onChange({ pending: pending || undefined })}

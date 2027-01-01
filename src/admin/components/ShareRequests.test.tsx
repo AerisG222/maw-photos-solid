@@ -43,7 +43,7 @@ test("an admin answers each, knowing how many would see it", async () => {
     ));
 
     expect(await screen.findByRole("listitem")).toHaveTextContent(
-        /Anna asked .* 1 photo would be seen by 4 people\./
+        /Anna asked .* 1 media item would be seen by 4 people\./
     );
     fireEvent.click(screen.getByRole("button", { name: "Share Hike with family" }));
 

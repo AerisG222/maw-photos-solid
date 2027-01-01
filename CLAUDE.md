@@ -22,6 +22,12 @@ and their services), `_router`, `_models`, `_testing`, `_themes`. Every other fo
 is one area of the app (`category`, `people`, `places`, `random`, `search`,
 `stats`, `settings`, ...) with its routes, screens and hooks.
 
+## Wording
+
+On screen, say "media" for what can be a photo or a video, and "media item" to count it ("3 media
+items"). "Photo" is only for what a video can not be, such as the Who card. Somebody new, on the
+invitation and view only link pages, reads "photos and videos" instead.
+
 ## Dev server
 
 - Must run on **port 3000**: Auth0 only allows the
