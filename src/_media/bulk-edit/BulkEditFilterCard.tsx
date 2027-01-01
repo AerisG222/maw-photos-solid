@@ -81,7 +81,7 @@ const BulkEditFilterCard: Component<Props> = props => {
                     checked={props.isGrouped}
                     onChange={evt => props.onGroupedChange(evt.currentTarget.checked)}
                 />
-                <span class="label-text">Group by Shared Override</span>
+                <span class="label-text">Group by Shared GPS Override</span>
             </label>
 
             {/* otherwise nothing on screen says they exist */}

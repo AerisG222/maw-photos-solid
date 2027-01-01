@@ -27,8 +27,8 @@ const GpsOverrideTable: Component = () => {
                 Spots counts the different coordinates that media had, and how many it has now: many
                 becoming one, a long way off, is the mark of an override that reached media it was
                 not meant for. Open a category to check it in bulk edit: "Overrides Replacing an
-                Original" there shows just this media, "Group by Shared Override" puts the furthest
-                moved first, and clearing the override puts the original location back.
+                Original" there shows just this media, "Group by Shared GPS Override" puts the
+                furthest moved first, and clearing the override puts the original location back.
             </p>
 
             <Show
