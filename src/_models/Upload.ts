@@ -45,11 +45,15 @@ export interface UploadMatch {
     fileIndex: number;
     /*
        send: it is new. resume: part of it is there. here: the reader has it in this category.
-       elsewhere: in another. maybe: they have one of that name and size, but it was too large
+       unfiled: they have it, in no category. elsewhere: in another. maybe: they have one of that name and size, but it was too large
        to tell whether it is the same
     */
-    answer: "send" | "resume" | "here" | "elsewhere" | "maybe";
+    answer: "send" | "resume" | "here" | "unfiled" | "elsewhere" | "maybe";
     uploadId: Uuid | null;
     categoryId: Uuid | null;
     categoryName: string | null;
+    // null while it is no photo yet
+    mediaId: Uuid | null;
+    // whether the one elsewhere can come here instead
+    canMove: boolean;
 }

@@ -1,4 +1,5 @@
 import { Component, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { Dialog as KobalteDialog } from "@kobalte/core/dialog";
 
 import { Media } from "../../_models/Media";
@@ -22,6 +23,8 @@ interface Props {
     onClose: () => void;
     // a sentence about who may see it, for the restricted ones
     describeRestriction: (media: Media) => string | undefined;
+    // more to do with it, beside its name
+    renderActions?: (media: Media) => JSX.Element;
 }
 
 /*
@@ -154,6 +157,7 @@ const BulkEditPreview: Component<Props> = props => {
                                                 </span>
                                             )}
                                         </Show>
+                                        {props.renderActions?.(item().media)}
                                         <KobalteDialog.CloseButton
                                             class="btn btn-sm btn-circle btn-ghost ml-auto shrink-0"
                                             aria-label="Close preview"

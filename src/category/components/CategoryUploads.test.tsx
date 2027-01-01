@@ -3,7 +3,7 @@ import { afterEach, expect, test, vi } from "vitest";
 
 import { AuthContext } from "../../_contexts/AuthContext";
 import { Upload, UploadMatch } from "../../_models/Upload";
-import { id } from "../../_testing/access";
+import { id, refusal } from "../../_testing/access";
 import { ApiProvider, answering } from "../../_testing/api";
 import { signedInAs } from "../../_testing/sharing";
 import { clear, stop } from "../../_uploads/_queue";
@@ -38,14 +38,26 @@ interface Setup {
     answers?: Record<string, Partial<UploadMatch>>;
     // what becomes of what is sent
     outcome?: Upload["status"];
+    // the end of what is refused
+    refuse?: string;
 }
 
 // the API, keeping what it is sent
-const mount = ({ admin = true, uploads = [], answers = {}, outcome = "received" }: Setup = {}) => {
+const mount = ({
+    admin = true,
+    uploads = [],
+    answers = {},
+    outcome = "received",
+    refuse
+}: Setup = {}) => {
     let there = [...uploads];
 
     const asked = answering((path, init) => {
         const body = typeof init?.body === "string" ? (JSON.parse(init.body) as object) : {};
+
+        if (refuse && path.endsWith(refuse)) {
+            return refusal(409, "Only for some groups.");
+        }
 
         if (path.endsWith("/submissions")) {
             return { canAdd: true, needsApproval: false, canDecide: true, submissions: [] };
@@ -58,6 +70,8 @@ const mount = ({ admin = true, uploads = [], answers = {}, outcome = "received" 
                 uploadId: null,
                 categoryId: null,
                 categoryName: null,
+                mediaId: null,
+                canMove: false,
                 ...answers[f.name]
             }));
         }
@@ -169,6 +183,63 @@ test("asks about those in another category, and leaves out what is here", async 
 
     await waitFor(() => expect(asked).toContain(`POST uploads/${id("b")}/copy`));
     expect(asked.some(a => a.startsWith("PUT"))).toBe(false);
+});
+
+test("moves those in another category here instead", async () => {
+    const other = (name: string) =>
+        ({
+            answer: "elsewhere",
+            uploadId: id(name),
+            categoryId: id("beach"),
+            categoryName: "Beach",
+            mediaId: id(`${name}-photo`),
+            canMove: true
+        }) as const;
+    const asked = mount({ answers: { "b.jpg": other("b"), "c.jpg": other("c") } });
+
+    await choose("a.jpg", "b.jpg", "c.jpg");
+    fireEvent.click(await screen.findByRole("radio", { name: "Move them here" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Upload 3 files" }));
+
+    await waitFor(() => expect(asked).toContain(`POST categories/${id("beach")}/media/move`));
+    expect(asked.filter(a => a.includes("/move"))).toHaveLength(1);
+    await waitFor(() => expect(asked.filter(a => a.startsWith("PUT"))).toHaveLength(1));
+    expect(asked.some(a => a.endsWith("/copy"))).toBe(false);
+});
+
+test("keeps on the screen what could not be moved", async () => {
+    mount({
+        answers: {
+            "b.jpg": {
+                answer: "elsewhere",
+                uploadId: id("b"),
+                categoryId: id("beach"),
+                categoryName: "Beach",
+                mediaId: id("photo"),
+                canMove: true
+            }
+        },
+        refuse: "/media/move"
+    });
+
+    await choose("b.jpg");
+    fireEvent.click(await screen.findByRole("radio", { name: "Move it here" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Upload 1 file" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Only for some groups.");
+    expect(screen.getByText("You already uploaded 1 file to Beach.")).toBeInTheDocument();
+});
+
+test("one in no category is added here without being sent or asked about", async () => {
+    const asked = mount({
+        answers: { "a.jpg": { answer: "unfiled", uploadId: id("a"), mediaId: id("photo") } }
+    });
+
+    await choose("a.jpg");
+
+    await waitFor(() => expect(asked).toContain(`POST categories/${id("hike")}/media`));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(asked).not.toContain("POST uploads");
 });
 
 test("says so when one turned out to be here already, and has it put away", async () => {

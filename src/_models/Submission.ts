@@ -22,6 +22,13 @@ export interface Submission {
     canDecide: boolean;
     // to withdraw
     isYours: boolean;
+    // the file as it was sent, where there is one that the reader may download
+    original: OriginalFile | null;
+}
+
+export interface OriginalFile {
+    uploadId: Uuid;
+    fileName: string;
 }
 
 export interface CategorySubmissions {

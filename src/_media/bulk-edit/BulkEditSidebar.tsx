@@ -23,6 +23,8 @@ interface Props {
     isTakeOutPending: boolean;
     // why they were not taken out
     takeOutMessage?: string | undefined;
+    // opens the dialog that asks where to
+    onMove: () => void;
     onSave: (gps: GpsCoordinate) => void;
     onClearOverride: () => void;
     // why the last gps edit was not saved
@@ -133,6 +135,25 @@ const BulkEditSidebar: Component<Props> = props => {
                     isPending={props.isCategoryGroupsPending}
                     messages={props.categoryGroupsMessages}
                 />
+            )
+        },
+        {
+            // whoever may take them out may put them in another category of theirs
+            isOffered: () => props.canTakeOut,
+            title: "Move",
+            icon: "icon-[ic--round-drive-file-move]",
+            component: () => (
+                <div class="mx-4">
+                    <SelectionScope count={props.selectedCount} />
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-outline"
+                        disabled={props.selectedCount === 0}
+                        onClick={() => props.onMove()}
+                    >
+                        Move to another category
+                    </button>
+                </div>
             )
         },
         {

@@ -93,6 +93,31 @@ test("approves for some groups only, once one is chosen", async () => {
     );
 });
 
+test("the original can be downloaded while looking at one", async () => {
+    vi.stubGlobal(
+        "URL",
+        Object.assign(URL, { createObjectURL: () => "blob:x", revokeObjectURL: () => undefined })
+    );
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockReturnValue();
+
+    mount([
+        submission("1", { original: { uploadId: id("upload"), fileName: "IMG_1 (1).jpg" } }),
+        submission("2")
+    ]);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Look closer at 1" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Original" }));
+
+    await waitFor(() => expect(click).toHaveBeenCalled());
+    expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe("IMG_1 (1).jpg");
+
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    await waitFor(() =>
+        expect(screen.queryByRole("button", { name: "Original" })).not.toBeInTheDocument()
+    );
+    click.mockRestore();
+});
+
 test("declines with a reason", async () => {
     const written = mount([submission("1")]);
 

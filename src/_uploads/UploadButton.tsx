@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/solid-query";
 import { AuthContext } from "../_contexts/AuthContext";
 import { describeRefusal } from "../_contexts/api/ApiError";
 import { uploadsQueryOptions } from "../_contexts/api/_uploadQueries";
+import { useAddToCategory, useMoveToCategory } from "../_contexts/api/sharing";
 import { createUploadApi } from "../_contexts/api/uploads";
 import { plural } from "../_models/Sharing";
 import { Uuid } from "../_models/Uuid";
@@ -11,10 +12,11 @@ import { showNotice } from "../_components/notice/notices";
 import Dialog from "../_components/overlay/Dialog";
 import RadioGroup from "../_components/input/RadioGroup";
 import { readDrop, useFileDrop } from "./_drop";
+import { explain } from "../sharing/components/_explain";
 import { ChosenFile, findUploads, inOrder, whyNot } from "./_prepare";
 import { FileToSend, enqueue } from "./_queue";
 
-type Choice = "skip" | "send";
+type Choice = "skip" | "move" | "send";
 
 const SHOWN = 5;
 
@@ -28,6 +30,8 @@ interface Findings {
     chunkBytes: number;
     ready: ChosenFile[];
     here: number;
+    // photos already, in no category, so this one may as well have them
+    unfiled: ChosenFile[];
     elsewhere: ChosenFile[];
     maybe: ChosenFile[];
     refused: Refused[];
@@ -58,6 +62,11 @@ const countByCategory = (files: readonly ChosenFile[]) => {
     return [...counts];
 };
 
+// the photos they are, once each: the same file can be chosen under two names
+const mediaIds = (files: readonly ChosenFile[]) => [
+    ...new Set(files.flatMap(f => f.match.mediaId ?? []))
+];
+
 // the first few of what can be very many
 const Names: Component<{ names: readonly string[] }> = props => (
     <ul class="ml-4 list-disc text-sm text-muted">
@@ -76,11 +85,14 @@ const UploadButton: Component<{ categoryId: Uuid }> = props => {
     const [, { getToken }] = useContext(AuthContext);
     const queryClient = useQueryClient();
     const api = createUploadApi(getToken);
+    const add = useAddToCategory();
+    const move = useMoveToCategory();
 
     const [looking, setLooking] = createSignal<{ at: number; of: number }>();
     const [findings, setFindings] = createSignal<Findings>();
     const [problem, setProblem] = createSignal<string>();
     const [elsewhere, setElsewhere] = createSignal<Choice>("skip");
+    const [isStarting, setIsStarting] = createSignal(false);
     const [maybe, setMaybe] = createSignal<Choice>("skip");
 
     let input: HTMLInputElement | undefined;
@@ -93,17 +105,74 @@ const UploadButton: Component<{ categoryId: Uuid }> = props => {
         setProblem(undefined);
     };
 
-    const start = (found: Findings, copies: Choice, unsure: Choice) => {
+    /*
+       Photos that only have to be put here. Each category's by themselves, as one that can not be
+       moved keeps the others of its category where they are, and has nothing to do with the rest.
+    */
+    const bringHere = async (found: Findings, doMove: boolean) => {
+        const categoryId = props.categoryId;
+        const left = { unfiled: found.unfiled, elsewhere: doMove ? found.elsewhere : [] };
+        let error: unknown;
+
+        if (found.unfiled.length > 0) {
+            try {
+                await add.mutate({ id: categoryId, mediaIds: mediaIds(found.unfiled) });
+                left.unfiled = [];
+            } catch (e) {
+                error = e;
+            }
+        }
+
+        for (const from of new Set(left.elsewhere.map(f => f.match.categoryId!))) {
+            const isFrom = (f: ChosenFile) => f.match.categoryId === from;
+
+            try {
+                await move.mutate({
+                    id: from,
+                    mediaIds: mediaIds(left.elsewhere.filter(isFrom)),
+                    categoryId
+                });
+                left.elsewhere = left.elsewhere.filter(f => !isFrom(f));
+            } catch (e) {
+                error = e;
+            }
+        }
+
+        return error ? { ...left, error } : undefined;
+    };
+
+    const start = async (found: Findings, copies: Choice, unsure: Choice) => {
+        const categoryId = props.categoryId;
         const files = [
             ...found.ready.map(toSend(false)),
             ...(copies === "send" ? found.elsewhere.map(toSend(true)) : []),
             ...(unsure === "send" ? found.maybe.map(toSend(false)) : [])
         ];
 
+        setProblem(undefined);
+        setIsStarting(true);
+
+        const left = await bringHere(found, copies === "move");
+
+        setIsStarting(false);
         close();
 
         if (files.length > 0) {
-            enqueue(props.categoryId, files, { api, queryClient, chunkBytes: found.chunkBytes });
+            enqueue(categoryId, files, { api, queryClient, chunkBytes: found.chunkBytes });
+        }
+
+        // what was refused stays on the screen, to do something else with
+        if (left) {
+            setFindings({
+                ...found,
+                ready: [],
+                here: 0,
+                unfiled: left.unfiled,
+                elsewhere: left.elsewhere,
+                maybe: [],
+                refused: []
+            });
+            setProblem(explain(left.error));
         }
     };
 
@@ -141,6 +210,7 @@ const UploadButton: Component<{ categoryId: Uuid }> = props => {
                 chunkBytes: overview.chunkBytes,
                 ready: answered("send", "resume"),
                 here: answered("here").length,
+                unfiled: answered("unfiled"),
                 elsewhere: answered("elsewhere"),
                 maybe: answered("maybe"),
                 refused
@@ -148,8 +218,8 @@ const UploadButton: Component<{ categoryId: Uuid }> = props => {
 
             signal.throwIfAborted();
 
-            if (found.ready.length === files.length) {
-                start(found, "skip", "skip");
+            if (found.ready.length + found.unfiled.length === files.length) {
+                await start(found, "skip", "skip");
             } else {
                 setLooking(undefined);
                 setFindings(found);
@@ -183,11 +253,12 @@ const UploadButton: Component<{ categoryId: Uuid }> = props => {
 
     // if only by choosing to
     const isAnyUsable = (found: Findings) =>
-        found.ready.length + found.elsewhere.length + found.maybe.length > 0;
+        found.ready.length + found.unfiled.length + found.elsewhere.length + found.maybe.length > 0;
 
     const sendable = (found: Findings) =>
         found.ready.length +
-        (elsewhere() === "send" ? found.elsewhere.length : 0) +
+        found.unfiled.length +
+        (elsewhere() !== "skip" ? found.elsewhere.length : 0) +
         (maybe() === "send" ? found.maybe.length : 0);
 
     return (
@@ -251,6 +322,7 @@ const UploadButton: Component<{ categoryId: Uuid }> = props => {
                     <Dialog
                         open
                         title="Upload"
+                        error={problem()}
                         cancelLabel={isAnyUsable(found()) ? undefined : "Close"}
                         onClose={close}
                         actions={
@@ -258,8 +330,8 @@ const UploadButton: Component<{ categoryId: Uuid }> = props => {
                                 <button
                                     type="button"
                                     class="btn btn-sm btn-primary"
-                                    disabled={sendable(found()) === 0}
-                                    onClick={() => start(found(), elsewhere(), maybe())}
+                                    disabled={sendable(found()) === 0 || isStarting()}
+                                    onClick={() => void start(found(), elsewhere(), maybe())}
                                 >
                                     {sendable(found()) === 0
                                         ? "Upload"
@@ -276,6 +348,15 @@ const UploadButton: Component<{ categoryId: Uuid }> = props => {
                                 </p>
                             </Show>
 
+                            <Show when={found().unfiled.length > 0}>
+                                <p>
+                                    You already uploaded {plural(found().unfiled.length, "file")}{" "}
+                                    that {isOrAre(found().unfiled.length)} in no category now.{" "}
+                                    {found().unfiled.length === 1 ? "It is" : "They are"} added
+                                    here.
+                                </p>
+                            </Show>
+
                             <Show when={found().elsewhere.length > 0}>
                                 <div>
                                     <For each={countByCategory(found().elsewhere)}>
@@ -287,6 +368,10 @@ const UploadButton: Component<{ categoryId: Uuid }> = props => {
                                         )}
                                     </For>
                                     <p class="mt-1 text-sm text-muted">
+                                        <Show when={found().elsewhere.every(f => f.match.canMove)}>
+                                            Moving takes everything along, such as comments, and
+                                            nobody sees it there any more.{" "}
+                                        </Show>
                                         A copy is separate from then on: its comments, and who sees
                                         it, are those of this category.
                                     </p>
@@ -298,6 +383,14 @@ const UploadButton: Component<{ categoryId: Uuid }> = props => {
                                                 id: "skip",
                                                 name: `Leave ${itOrThem(found().elsewhere.length)} out`
                                             },
+                                            ...(found().elsewhere.every(f => f.match.canMove)
+                                                ? [
+                                                      {
+                                                          id: "move" as const,
+                                                          name: `Move ${itOrThem(found().elsewhere.length)} here`
+                                                      }
+                                                  ]
+                                                : []),
                                             {
                                                 id: "send",
                                                 name: `Add ${found().elsewhere.length === 1 ? "a copy" : "copies"} here too`

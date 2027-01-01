@@ -12,6 +12,7 @@ import { Media } from "../../_models/Media";
 import { nameOf, plural } from "../../_models/Sharing";
 import { SubmissionBatch } from "../../_models/Submission";
 import { Uuid } from "../../_models/Uuid";
+import DownloadOriginal from "./DownloadOriginal";
 
 import Problem from "../../sharing/components/Problem";
 
@@ -75,6 +76,8 @@ const SubmissionBatchCard: Component<{ batch: SubmissionBatch }> = props => {
         approve.reset();
         decline.mutate({ ...request(), ...(why ? { reason: why } : {}) }).catch(() => undefined);
     };
+
+    const originalOf = (id: Uuid) => props.batch.submissions.find(s => s.media.id === id)?.original;
 
     const count = () => plural(selected().size, "photo");
 
@@ -198,6 +201,11 @@ const SubmissionBatchCard: Component<{ batch: SubmissionBatch }> = props => {
                 onToggle={media => toggle(media.id)}
                 onClose={() => setOpenIndex(undefined)}
                 describeRestriction={() => undefined}
+                renderActions={media => (
+                    <Show when={originalOf(media.id)}>
+                        {original => <DownloadOriginal original={original()} />}
+                    </Show>
+                )}
             />
         </article>
     );

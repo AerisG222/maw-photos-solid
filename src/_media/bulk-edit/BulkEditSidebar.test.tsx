@@ -30,6 +30,7 @@ interface SidebarOptions {
     canRestrict?: boolean;
     canTakeOut?: boolean;
     onTakeOut?: () => void;
+    onMove?: () => void;
     selectedCount?: number;
     selectedNotShownCount?: number;
     onClearOverride?: () => void;
@@ -49,6 +50,7 @@ const sidebar = ({
     canRestrict = canShare,
     canTakeOut = false,
     onTakeOut = () => undefined,
+    onMove = () => undefined,
     selectedCount = 0,
     selectedNotShownCount = 0,
     onClearOverride = () => undefined,
@@ -73,6 +75,7 @@ const sidebar = ({
                     canRestrict={canRestrict}
                     canTakeOut={canTakeOut}
                     onTakeOut={onTakeOut}
+                    onMove={onMove}
                     isTakeOutPending={false}
                     onSave={() => undefined}
                     onClearOverride={onClearOverride}
@@ -274,6 +277,26 @@ describe("the bulk edit tools", () => {
 
         flush();
         expect(screen.getByText("One of those groups no longer exists.")).toBeInTheDocument();
+    });
+});
+
+describe("the move card", () => {
+    test("is for whoever runs the category, once something is chosen", () => {
+        sidebar();
+        expect(screen.queryByText("Move to another category")).not.toBeInTheDocument();
+        cleanup();
+
+        sidebar({ canTakeOut: true });
+        expect(
+            card("Move").getByRole("button", { name: "Move to another category" })
+        ).toBeDisabled();
+        cleanup();
+
+        const onMove = vi.fn();
+
+        sidebar({ canTakeOut: true, selectedCount: 2, onMove });
+        fireEvent.click(card("Move").getByRole("button", { name: "Move to another category" }));
+        expect(onMove).toHaveBeenCalled();
     });
 });
 

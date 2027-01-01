@@ -12,6 +12,9 @@ const buildAbsoluteUrl = (relativeUrl: string): string =>
 export const buildCategoryDownloadUrl = (id: Uuid): string =>
     buildAbsoluteUrl(`categories/${id}/download`);
 
+export const buildOriginalUrl = (uploadId: Uuid): string =>
+    buildAbsoluteUrl(`uploads/${uploadId}/original`);
+
 const getQueryParams = (content: Record<string, string>) => new URLSearchParams(content).toString();
 
 export const runWithAccessToken = async <T>(

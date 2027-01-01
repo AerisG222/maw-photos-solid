@@ -124,6 +124,7 @@ export const submission = (name: string, over: Partial<SubmissionDto> = {}): Sub
     reason: null,
     canDecide: true,
     isYours: false,
+    original: null,
     ...over
 });
 

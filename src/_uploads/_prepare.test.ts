@@ -40,7 +40,9 @@ test("asks about every file, a thousand at a time, and keeps each with its answe
                             answer: "send",
                             uploadId: null,
                             categoryId: null,
-                            categoryName: null
+                            categoryName: null,
+                            mediaId: null,
+                            canMove: false
                         }))
                         .reverse()
                 );

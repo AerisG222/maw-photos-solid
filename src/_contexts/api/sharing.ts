@@ -332,6 +332,17 @@ export const useTakeOutOfCategory = () =>
         LISTINGS
     );
 
+// with everything about them: comments, favorites, people
+export const useMoveToCategory = () =>
+    useSharingWrite(
+        (accessToken, req: { id: Uuid; mediaIds: Uuid[]; categoryId: Uuid }) =>
+            postApi(accessToken, `categories/${req.id}/media/move`, {
+                mediaIds: req.mediaIds,
+                categoryId: req.categoryId
+            }),
+        LISTINGS
+    );
+
 // for everybody who sees the category, or with `groups` only those
 export const useApproveSubmissions = () =>
     useSharingWrite(

@@ -56,6 +56,7 @@ import IconButton from "../_components/icon/IconButton";
 import QueryBoundary from "../_components/state/QueryBoundary";
 import SkeletonGrid from "../_components/loading/SkeletonGrid";
 import BulkEditPreview from "./bulk-edit/BulkEditPreview";
+import MoveDialog from "./bulk-edit/MoveDialog";
 import GpsBadges from "./bulk-edit/GpsBadges";
 import OverrideGroupHeader from "./bulk-edit/OverrideGroupHeader";
 import { findMissingGps } from "./bulk-edit/_missingGps";
@@ -145,6 +146,7 @@ const ViewBulkEdit: Component<Props> = props => {
     const [filter, setFilter] = createSignal<BulkEditFilter>("all");
     const [isGrouped, setIsGrouped] = createSignal(false);
     const [isConfirmingTakeOut, setIsConfirmingTakeOut] = createSignal(false);
+    const [isMoving, setIsMoving] = createSignal(false);
     const [isConfirmingClear, setIsConfirmingClear] = createSignal(false);
     // the groups waiting on an answer to "hide these from admins?"
     const [pendingLockoutGroups, setPendingLockoutGroups] = createSignal<Uuid[]>();
@@ -653,6 +655,7 @@ const ViewBulkEdit: Component<Props> = props => {
                         canShare={canShare()}
                         canTakeOut={runsCategory()}
                         onTakeOut={() => setIsConfirmingTakeOut(true)}
+                        onMove={() => setIsMoving(true)}
                         isTakeOutPending={takeOutMutation.isPending}
                         takeOutMessage={
                             takeOutMutation.error
@@ -888,6 +891,20 @@ const ViewBulkEdit: Component<Props> = props => {
                     with will see {selectedIds().length === 1 ? "it" : "them"} here any more. No
                     photo is deleted: each stays with whoever it belongs to.
                 </ConfirmDialog>
+
+                <Show when={isMoving() && props.mediaService.getActiveCategory()}>
+                    {category => (
+                        <MoveDialog
+                            category={category()}
+                            mediaIds={selectedIds()}
+                            onMoved={() => {
+                                setAll(false);
+                                setIsMoving(false);
+                            }}
+                            onClose={() => setIsMoving(false)}
+                        />
+                    )}
+                </Show>
 
                 <ConfirmDialog
                     open={!!pendingCategoryGroups()}
