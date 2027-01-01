@@ -325,7 +325,7 @@ export const useAddToCategory = () =>
     );
 
 // out of the category, or no longer waiting for it. The photos are kept
-export const useTakeOutOfCategory = () =>
+export const useRemoveFromCategory = () =>
     useSharingWrite(
         (accessToken, req: { id: Uuid; mediaIds: Uuid[] }) =>
             postApi(accessToken, `categories/${req.id}/media/remove`, { mediaIds: req.mediaIds }),

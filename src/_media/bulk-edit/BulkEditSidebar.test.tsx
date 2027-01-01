@@ -28,8 +28,8 @@ interface SidebarOptions {
     canEditGps?: boolean;
     canShare?: boolean;
     canRestrict?: boolean;
-    canTakeOut?: boolean;
-    onTakeOut?: () => void;
+    canRemove?: boolean;
+    onRemove?: () => void;
     onMove?: () => void;
     selectedCount?: number;
     selectedNotShownCount?: number;
@@ -48,8 +48,8 @@ const sidebar = ({
     canEditGps = true,
     canShare = true,
     canRestrict = canShare,
-    canTakeOut = false,
-    onTakeOut = () => undefined,
+    canRemove = false,
+    onRemove = () => undefined,
     onMove = () => undefined,
     selectedCount = 0,
     selectedNotShownCount = 0,
@@ -73,10 +73,10 @@ const sidebar = ({
                     canEditGps={canEditGps}
                     canShare={canShare}
                     canRestrict={canRestrict}
-                    canTakeOut={canTakeOut}
-                    onTakeOut={onTakeOut}
+                    canRemove={canRemove}
+                    onRemove={onRemove}
                     onMove={onMove}
-                    isTakeOutPending={false}
+                    isRemovePending={false}
                     onSave={() => undefined}
                     onClearOverride={onClearOverride}
                     selectedCount={selectedCount}
@@ -280,13 +280,21 @@ describe("the bulk edit tools", () => {
     });
 });
 
+test("the remove card asks before anything is removed", () => {
+    const onRemove = vi.fn();
+
+    sidebar({ canRemove: true, selectedCount: 1, onRemove });
+    fireEvent.click(card("Remove").getByRole("button", { name: "Remove from category" }));
+    expect(onRemove).toHaveBeenCalled();
+});
+
 describe("the move card", () => {
     test("is for whoever runs the category, once something is chosen", () => {
         sidebar();
         expect(screen.queryByText("Move to another category")).not.toBeInTheDocument();
         cleanup();
 
-        sidebar({ canTakeOut: true });
+        sidebar({ canRemove: true });
         expect(
             card("Move").getByRole("button", { name: "Move to another category" })
         ).toBeDisabled();
@@ -294,7 +302,7 @@ describe("the move card", () => {
 
         const onMove = vi.fn();
 
-        sidebar({ canTakeOut: true, selectedCount: 2, onMove });
+        sidebar({ canRemove: true, selectedCount: 2, onMove });
         fireEvent.click(card("Move").getByRole("button", { name: "Move to another category" }));
         expect(onMove).toHaveBeenCalled();
     });

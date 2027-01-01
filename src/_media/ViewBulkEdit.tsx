@@ -32,7 +32,7 @@ import {
     useRestrictableGroups
 } from "../_contexts/api/media";
 import { useCategoryGroups, useSetCategoryGroups } from "../_contexts/api/categories";
-import { useRunsCategory, useTakeOutOfCategory } from "../_contexts/api/sharing";
+import { useRunsCategory, useRemoveFromCategory } from "../_contexts/api/sharing";
 import { suspending } from "../_contexts/api/_queryHooks";
 import { describeError, describeRefusal } from "../_contexts/api/ApiError";
 import {
@@ -112,7 +112,7 @@ const ViewBulkEdit: Component<Props> = props => {
         canRestrict() ? activeCategoryId() : undefined
     );
     const categoryGroups = useCategoryGroups(sharedCategoryId);
-    const takeOutMutation = useTakeOutOfCategory();
+    const removeMutation = useRemoveFromCategory();
     const { docked } = usePanelShape();
     const goTo = useGoTo();
 
@@ -145,7 +145,7 @@ const ViewBulkEdit: Component<Props> = props => {
     const isSelected = (id: Uuid) => selection[id] === true;
     const [filter, setFilter] = createSignal<BulkEditFilter>("all");
     const [isGrouped, setIsGrouped] = createSignal(false);
-    const [isConfirmingTakeOut, setIsConfirmingTakeOut] = createSignal(false);
+    const [isConfirmingRemove, setIsConfirmingRemove] = createSignal(false);
     const [isMoving, setIsMoving] = createSignal(false);
     const [isConfirmingClear, setIsConfirmingClear] = createSignal(false);
     // the groups waiting on an answer to "hide these from admins?"
@@ -291,13 +291,13 @@ const ViewBulkEdit: Component<Props> = props => {
     };
 
     // kept chosen when it is refused: it is all of them or none
-    const onConfirmTakeOut = () => {
+    const onConfirmRemove = () => {
         const id = activeCategoryId();
 
-        setIsConfirmingTakeOut(false);
+        setIsConfirmingRemove(false);
 
         if (id) {
-            afterSuccess(takeOutMutation.mutate({ id, mediaIds: selectedIds() }), () =>
+            afterSuccess(removeMutation.mutate({ id, mediaIds: selectedIds() }), () =>
                 setAll(false)
             );
         }
@@ -653,14 +653,12 @@ const ViewBulkEdit: Component<Props> = props => {
                         canEditGps={canEditGps(auth.accountStatus) || runsCategory()}
                         canRestrict={canRestrict()}
                         canShare={canShare()}
-                        canTakeOut={runsCategory()}
-                        onTakeOut={() => setIsConfirmingTakeOut(true)}
+                        canRemove={runsCategory()}
+                        onRemove={() => setIsConfirmingRemove(true)}
                         onMove={() => setIsMoving(true)}
-                        isTakeOutPending={takeOutMutation.isPending}
-                        takeOutMessage={
-                            takeOutMutation.error
-                                ? describeRefusal(takeOutMutation.error)
-                                : undefined
+                        isRemovePending={removeMutation.isPending}
+                        removeMessage={
+                            removeMutation.error ? describeRefusal(removeMutation.error) : undefined
                         }
                         onSave={onSave}
                         gpsMessage={gpsMessage()}
@@ -880,14 +878,14 @@ const ViewBulkEdit: Component<Props> = props => {
                 </ConfirmDialog>
 
                 <ConfirmDialog
-                    open={isConfirmingTakeOut()}
-                    title="Take Out of Category"
-                    confirmLabel="Take out"
+                    open={isConfirmingRemove()}
+                    title="Remove from Category"
+                    confirmLabel="Remove"
                     destructive
-                    onConfirm={onConfirmTakeOut}
-                    onCancel={() => setIsConfirmingTakeOut(false)}
+                    onConfirm={onConfirmRemove}
+                    onCancel={() => setIsConfirmingRemove(false)}
                 >
-                    Take {photos(selectedIds().length)} out of this category? Nobody it is shared
+                    Remove {photos(selectedIds().length)} from this category? Nobody it is shared
                     with will see {selectedIds().length === 1 ? "it" : "them"} here any more. No
                     photo is deleted: each stays with whoever it belongs to.
                 </ConfirmDialog>

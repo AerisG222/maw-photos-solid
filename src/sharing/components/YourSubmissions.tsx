@@ -1,6 +1,6 @@
 import { Component, For } from "solid-js";
 
-import { useTakeOutOfCategory } from "../../_contexts/api/sharing";
+import { useRemoveFromCategory } from "../../_contexts/api/sharing";
 import { Submission } from "../../_models/Submission";
 import { formatDate } from "../../_models/utils/DateUtils";
 import { getMediaTeaserUrl } from "../../_models/utils/MediaUtils";
@@ -15,10 +15,10 @@ const describe = ({ created, declinedAt, reason }: Submission) =>
 
 // the reader's own, until somebody decides - or to see that they said no, and why
 const YourSubmissions: Component<{ submissions: Submission[] }> = props => {
-    const takeOut = useTakeOutOfCategory();
+    const remove = useRemoveFromCategory();
 
     const withdraw = (submission: Submission) => {
-        takeOut
+        remove
             .mutate({ id: submission.media.categoryId, mediaIds: [submission.media.id] })
             // shown below
             .catch(() => undefined);
@@ -46,7 +46,7 @@ const YourSubmissions: Component<{ submissions: Submission[] }> = props => {
                                 type="button"
                                 class="btn btn-xs btn-outline"
                                 aria-label={`${submission().declinedAt ? "Clear" : "Withdraw"} ${submission().media.slug}`}
-                                disabled={takeOut.isPending}
+                                disabled={remove.isPending}
                                 onClick={() => withdraw(submission())}
                             >
                                 {submission().declinedAt ? "Clear" : "Withdraw"}
@@ -55,7 +55,7 @@ const YourSubmissions: Component<{ submissions: Submission[] }> = props => {
                     )}
                 </For>
             </ul>
-            <Problem error={takeOut.error} />
+            <Problem error={remove.error} />
         </Section>
     );
 };

@@ -18,11 +18,11 @@ interface Props {
     // who sees the photos, and who sees the category: its owner has a screen of their own for that
     canRestrict: boolean;
     canShare: boolean;
-    canTakeOut: boolean;
-    onTakeOut: () => void;
-    isTakeOutPending: boolean;
-    // why they were not taken out
-    takeOutMessage?: string | undefined;
+    canRemove: boolean;
+    onRemove: () => void;
+    isRemovePending: boolean;
+    // why they were not removed
+    removeMessage?: string | undefined;
     // opens the dialog that asks where to
     onMove: () => void;
     onSave: (gps: GpsCoordinate) => void;
@@ -138,8 +138,8 @@ const BulkEditSidebar: Component<Props> = props => {
             )
         },
         {
-            // whoever may take them out may put them in another category of theirs
-            isOffered: () => props.canTakeOut,
+            // whoever may remove them may put them in another category of theirs
+            isOffered: () => props.canRemove,
             title: "Move",
             icon: "icon-[ic--round-drive-file-move]",
             component: () => (
@@ -157,8 +157,8 @@ const BulkEditSidebar: Component<Props> = props => {
             )
         },
         {
-            isOffered: () => props.canTakeOut,
-            title: "Take Out",
+            isOffered: () => props.canRemove,
+            title: "Remove",
             icon: "icon-[ic--round-folder-off]",
             component: () => (
                 <div class="mx-4">
@@ -166,14 +166,14 @@ const BulkEditSidebar: Component<Props> = props => {
                     <button
                         type="button"
                         class="btn btn-sm btn-error btn-outline"
-                        disabled={props.selectedCount === 0 || props.isTakeOutPending}
-                        onClick={() => props.onTakeOut()}
+                        disabled={props.selectedCount === 0 || props.isRemovePending}
+                        onClick={() => props.onRemove()}
                     >
-                        Take out of category
+                        Remove from category
                     </button>
-                    <Show when={props.takeOutMessage}>
+                    <Show when={props.removeMessage}>
                         <p role="alert" class="mt-2 text-sm text-error">
-                            {props.takeOutMessage}
+                            {props.removeMessage}
                         </p>
                     </Show>
                 </div>
