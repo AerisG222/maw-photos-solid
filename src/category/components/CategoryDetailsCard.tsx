@@ -40,6 +40,13 @@ const CategoryDetailsCard: Component<{ categoryId: Uuid }> = props => {
                     ? "A draft: nobody it could be shared with can see it yet."
                     : "Shared."}
             </p>
+            {/* the library's that only admins see is meant to be so, and is copied */}
+            <Show when={category.data.isDraft && category.data.ownerId}>
+                <p class="text-sm text-muted">
+                    Until it is shared, the site has only one copy of what is uploaded here. Keep
+                    your own.
+                </p>
+            </Show>
 
             <NameAndDate category={category.data} />
             {/* its own, so that the rest can be changed whatever becomes of it */}

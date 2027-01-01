@@ -18,6 +18,21 @@ export interface ProcessingStatus {
     processors: Processor[];
     // the latest first, and not all of them if there are very many
     failures: ProcessingFailure[];
+    archive: ArchiveStatus;
+}
+
+// second copies of what was uploaded, outside the server. Only what is published is to have one
+export interface ArchiveStatus {
+    waiting: number;
+    bytes: number;
+    // of those waiting
+    failed: number;
+    error: string | null;
+    oldest: string | null;
+    // has waited for a day, so nothing is making them
+    isLate: boolean;
+    archived: number;
+    lastArchived: string | null;
 }
 
 export interface Processor {

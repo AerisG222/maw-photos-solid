@@ -2,7 +2,13 @@ import { Component, For, Show } from "solid-js";
 
 import { describeRefusal } from "../../_contexts/api/ApiError";
 import { useProcessingStatus, useRetryProcessing } from "../../_contexts/api/processing";
-import { ProcessingFailure, Processor, findStuck, nameStage } from "../../_models/ProcessingStatus";
+import {
+    ArchiveStatus,
+    ProcessingFailure,
+    Processor,
+    findStuck,
+    nameStage
+} from "../../_models/ProcessingStatus";
 import { plural } from "../../_models/Sharing";
 import { formatMoment } from "../../_models/utils/DateUtils";
 import { Uuid } from "../../_models/Uuid";
@@ -51,6 +57,12 @@ const ProcessingSummary: Component = () => {
                     </p>
                 )}
             </For>
+            <Show when={status.data.archive.isLate}>
+                <p class="alert alert-warning" role="status">
+                    Second copies: {plural(status.data.archive.waiting, "file")} waiting, for more
+                    than a day. The server has the only copy.
+                </p>
+            </Show>
 
             <Section title="Work">
                 <div class="overflow-x-auto">
@@ -156,6 +168,10 @@ const ProcessingSummary: Component = () => {
                 </Show>
             </Section>
 
+            <Section title="Second copies">
+                <SecondCopies archive={status.data.archive} />
+            </Section>
+
             <Show when={retry.error}>
                 {error => (
                     <p class="text-error" role="alert">
@@ -196,6 +212,29 @@ const ProcessingSummary: Component = () => {
         </div>
     );
 };
+
+const SecondCopies: Component<{ archive: ArchiveStatus }> = props => (
+    <div class="my-1 flex flex-col gap-1 text-sm">
+        <p>
+            {props.archive.waiting > 0
+                ? `${plural(props.archive.waiting, "original")} (${formatStorage(props.archive.bytes)}) waiting to be copied to AWS.`
+                : "Every published original has one, on AWS."}
+        </p>
+        <p class="text-muted">
+            {formatCount(props.archive.archived)} copied
+            <Show when={props.archive.lastArchived}>
+                {last => <>, the last one {formatMoment(last())}</>}
+            </Show>
+            . Originals in drafts get none until they are shared.
+        </p>
+        <Show when={props.archive.failed > 0}>
+            <p class="break-words text-error">
+                {plural(props.archive.failed, "file")} could not be copied, and will be tried again:{" "}
+                {props.archive.error}
+            </p>
+        </Show>
+    </div>
+);
 
 const Failure: Component<{
     failure: ProcessingFailure;

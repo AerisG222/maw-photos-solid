@@ -399,3 +399,13 @@ test("there is no teaser to choose before there are photos", async () => {
     expect(await screen.findByRole("region", { name: "Name and date" })).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Teaser" })).not.toBeInTheDocument();
 });
+
+test("whoever has a draft is told to keep what they upload", async () => {
+    manage({ category: managed({ isDraft: true }) });
+    expect(await screen.findByText(/only one copy of what is uploaded here/)).toBeInTheDocument();
+    cleanup();
+
+    manage({ category: managed({ isDraft: false }) });
+    expect(await screen.findByText(/Shared\./)).toBeInTheDocument();
+    expect(screen.queryByText(/only one copy/)).not.toBeInTheDocument();
+});

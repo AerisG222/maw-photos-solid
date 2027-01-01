@@ -2,7 +2,12 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@solidjs/te
 import { afterEach, expect, test, vi } from "vitest";
 
 import { FullscreenProvider } from "../_contexts/FullscreenContext";
-import { ProcessingFailure, ProcessingStatus, Processor } from "../_models/ProcessingStatus";
+import {
+    ArchiveStatus,
+    ProcessingFailure,
+    ProcessingStatus,
+    Processor
+} from "../_models/ProcessingStatus";
 import { WithRouter } from "../_router/testing";
 import { id } from "../_testing/access";
 import { ApiProvider, answering } from "../_testing/api";
@@ -41,6 +46,18 @@ const failure = (name: string, over: Partial<ProcessingFailure> = {}): Processin
     ...over
 });
 
+const archive = (over: Partial<ArchiveStatus> = {}): ArchiveStatus => ({
+    waiting: 0,
+    bytes: 0,
+    failed: 0,
+    error: null,
+    oldest: null,
+    isLate: false,
+    archived: 3,
+    lastArchived: "2027-01-01T12:00:00Z",
+    ...over
+});
+
 const mount = (over: Partial<ProcessingStatus> = {}, waiting = [0, 0, 0, 0]) => {
     let failures = over.failures ?? [];
     const sent: unknown[] = [];
@@ -65,6 +82,7 @@ const mount = (over: Partial<ProcessingStatus> = {}, waiting = [0, 0, 0, 0]) => 
                 oldest: count > 0 ? "2027-01-01T12:00:00Z" : null
             })),
             processors: [processor("server")],
+            archive: archive(),
             ...over,
             failures
         };
@@ -139,4 +157,29 @@ test("one that failed can be tried again, and so can all of them", async () => {
         ["processing/retry", [id("a")]],
         ["processing/retry", null]
     ]);
+});
+
+test("says when there is only one copy of what was uploaded", async () => {
+    mount();
+
+    expect(await screen.findByText("Every published original has one, on AWS.")).toBeVisible();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    cleanup();
+
+    mount({
+        archive: archive({
+            waiting: 2,
+            bytes: 5_000_000,
+            failed: 1,
+            error: "Access Denied",
+            oldest: "2026-12-01T12:00:00Z",
+            isLate: true
+        })
+    });
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+        "Second copies: 2 files waiting, for more than a day."
+    );
+    expect(screen.getByText("2 originals (5.00 MB) waiting to be copied to AWS.")).toBeVisible();
+    expect(screen.getByText(/1 file could not be copied/)).toHaveTextContent("Access Denied");
 });
