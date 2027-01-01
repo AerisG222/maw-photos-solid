@@ -19,6 +19,7 @@ const upload = (over: Partial<Upload> = {}): Upload => ({
     fileModified: null,
     receivedBytes: 0,
     created: "2027-07-05T12:00:00Z",
+    processing: null,
     ...over
 });
 

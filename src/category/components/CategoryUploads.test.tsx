@@ -1,10 +1,12 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@solidjs/testing-library";
+import { QueryClient } from "@tanstack/solid-query";
 import { afterEach, expect, test, vi } from "vitest";
 
 import { AuthContext } from "../../_contexts/AuthContext";
-import { Upload, UploadMatch } from "../../_models/Upload";
+import { queryKeys } from "../../_contexts/api/_queryKeys";
+import { Upload, UploadMatch, UploadOverview } from "../../_models/Upload";
 import { id, refusal } from "../../_testing/access";
-import { ApiProvider, answering } from "../../_testing/api";
+import { ApiProvider, answering, testQueryClient } from "../../_testing/api";
 import { signedInAs } from "../../_testing/sharing";
 import { clear, stop } from "../../_uploads/_queue";
 import UploadPanel from "../../_uploads/UploadPanel";
@@ -28,6 +30,7 @@ const upload = (name: string, over: Partial<Upload> = {}): Upload => ({
     fileModified: null,
     receivedBytes: 3,
     created: "2027-07-05T12:00:00Z",
+    processing: "waiting",
     ...over
 });
 
@@ -40,6 +43,7 @@ interface Setup {
     outcome?: Upload["status"];
     // the end of what is refused
     refuse?: string;
+    client?: QueryClient;
 }
 
 // the API, keeping what it is sent
@@ -48,7 +52,8 @@ const mount = ({
     uploads = [],
     answers = {},
     outcome = "received",
-    refuse
+    refuse,
+    client
 }: Setup = {}) => {
     let there = [...uploads];
 
@@ -115,7 +120,7 @@ const mount = ({
     });
 
     render(() => (
-        <ApiProvider>
+        <ApiProvider client={client}>
             <AuthContext value={signedInAs("anna", [], admin)}>
                 <CategoryUploads categoryId={id("hike")} />
                 <UploadPanel />
@@ -349,4 +354,40 @@ test("a picture dragged from the page itself is not taken for a file", async () 
 
     expect(screen.queryByText("Drop to upload to this category")).not.toBeInTheDocument();
     expect(asked).not.toContain("POST uploads/find");
+});
+
+test("says how far each is, and what could not be prepared", async () => {
+    mount({
+        uploads: [
+            upload("a"),
+            upload("b", { processing: "claimed" }),
+            upload("c", { processing: "failed" }),
+            upload("d", { status: "refused", reason: "unreadable" })
+        ]
+    });
+
+    const rows = async (name: string) => (await screen.findByText(name)).closest("li");
+
+    expect(await rows("a.jpg")).toHaveTextContent("Waiting to be prepared");
+    expect(await rows("b.jpg")).toHaveTextContent("Being prepared");
+    expect(await rows("c.jpg")).toHaveTextContent("It could not be prepared");
+    expect(await rows("d.jpg")).toHaveTextContent("This is no photo or video that can be shown");
+});
+
+// what is asked again by itself is left to PreparationUtils; this is what follows from the answer
+test("one that is ready is asked for in its category", async () => {
+    const client = testQueryClient();
+    const media = { queryKey: queryKeys.categories.media(id("hike")) };
+
+    client.setQueryData(media.queryKey, [{ id: id("old") }]);
+    mount({ uploads: [upload("a"), upload("b")], client });
+    await screen.findByText("2 files you uploaded are not shown here yet");
+    expect(client.getQueryState(media.queryKey)?.isInvalidated).toBe(false);
+
+    client.setQueryData<UploadOverview>(queryKeys.uploads.all(), before => ({
+        ...before!,
+        uploads: [upload("b")]
+    }));
+
+    await waitFor(() => expect(client.getQueryState(media.queryKey)?.isInvalidated).toBe(true));
 });

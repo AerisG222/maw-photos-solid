@@ -138,6 +138,10 @@ export const queryKeys = {
     uploads: {
         all: () => ["uploads"] as const
     },
+    // how the work on uploaded files is going - an admin's question only
+    processing: {
+        status: () => ["processing"] as const
+    },
     // what a view only link shows whoever opens it
     sharedCategory: (linkId: Uuid | undefined) => ["shared", linkId] as const,
     // every group a media can be restricted to, for the picker

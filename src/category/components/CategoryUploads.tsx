@@ -1,6 +1,6 @@
-import { Component, For, Show, createSignal } from "solid-js";
+import { Component, For, Show, createEffect, createSignal } from "solid-js";
 
-import { useDiscardUploads } from "../../_contexts/api/uploads";
+import { useDiscardUploads, useShowNewMedia } from "../../_contexts/api/uploads";
 import { plural } from "../../_models/Sharing";
 import { Upload } from "../../_models/Upload";
 import { Uuid } from "../../_models/Uuid";
@@ -9,6 +9,17 @@ import { useCategoryUploads } from "../hooks/useCategoryUploads";
 import ConfirmDialog from "../../_components/overlay/ConfirmDialog";
 import { explain } from "../../sharing/components/_explain";
 
+const describeProcessing = ({ processing }: Upload) => {
+    switch (processing) {
+        case "claimed":
+            return "Being prepared";
+        case "failed":
+            return "It could not be prepared. An admin can have it tried again";
+        default:
+            return "Waiting to be prepared";
+    }
+};
+
 const describe = (upload: Upload) => {
     switch (upload.status) {
         case "uploading":
@@ -16,11 +27,13 @@ const describe = (upload: Upload) => {
         case "checking":
             return "Being checked";
         case "received":
-            return "Waiting to be prepared";
+            return describeProcessing(upload);
         case "duplicate":
             return "You had this here already";
         case "refused":
-            return "It did not arrive whole";
+            return upload.reason === "unreadable"
+                ? "This is no photo or video that can be shown"
+                : "It did not arrive whole";
     }
 };
 
@@ -31,7 +44,18 @@ const describe = (upload: Upload) => {
 const CategoryUploads: Component<{ categoryId: Uuid }> = props => {
     const { mayUpload, uploads } = useCategoryUploads(() => props.categoryId);
     const discard = useDiscardUploads();
+    const showNew = useShowNewMedia();
     const [discarding, setDiscarding] = createSignal<Upload>();
+
+    // one that is no longer listed has become a photo or video, if it was not discarded
+    createEffect(
+        () => ({ id: props.categoryId, listed: uploads().map(u => u.id) }),
+        (now, before) => {
+            if (before?.id === now.id && before.listed.some(id => !now.listed.includes(id))) {
+                showNew(now.id);
+            }
+        }
+    );
 
     return (
         <Show when={mayUpload()}>

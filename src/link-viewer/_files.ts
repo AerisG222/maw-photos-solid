@@ -1,3 +1,4 @@
+import { canPlay } from "../_models/utils/PreparationUtils";
 import { SharedFile, SharedMedia } from "../_models/SharedCategory";
 
 // the sizes the site makes that keep the shape of the photo, and how wide each can be
@@ -26,13 +27,16 @@ export const getThumbnailUrl = ({ type, files }: SharedMedia) =>
 const MAX_VIDEO_WIDTH = 1920;
 
 // the smallest that fills `windowWidth` pixels, or the largest there is
-export const getFullUrl = ({ type, files }: SharedMedia, windowWidth: number) => {
+// of a video that does not play yet, its picture
+export const getFullUrl = (media: SharedMedia, windowWidth: number) => {
+    const { type, files } = media;
+    const wantsPoster = type === "video" && !canPlay(media);
     const width = type === "video" ? Math.min(windowWidth, MAX_VIDEO_WIDTH) : windowWidth;
     const enough = WIDTHS.filter(([, w]) => w >= width).map(([scale]) => scale);
     const smaller = WIDTHS.filter(([, w]) => w < width).map(([scale]) => scale);
 
     return find(
-        files.filter(f => f.type !== "video-poster"),
+        files.filter(f => (f.type === "video-poster") === wantsPoster),
         [...enough, ...smaller.reverse()]
     );
 };

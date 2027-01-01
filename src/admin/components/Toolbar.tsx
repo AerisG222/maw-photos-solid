@@ -6,6 +6,7 @@ import {
     adminGpsOverrides,
     adminGroups,
     adminLandmarks,
+    adminProcessing,
     adminRoles,
     adminUsers
 } from "../_routes";
@@ -14,6 +15,7 @@ import {
     adminGpsOverridesRoute,
     adminGroupsRoute,
     adminLandmarksRoute,
+    adminProcessingRoute,
     adminRolesRoute,
     adminUsersRoute
 } from "../_routeTree";
@@ -29,7 +31,10 @@ const Toolbar: Component = () => {
 
     const entries = createMemo((): NavEntry[] => [
         ...(auth.accountStatus?.isAdmin
-            ? [{ route: adminData, link: linkOptions({ to: adminDataRoute.to }) }]
+            ? [
+                  { route: adminData, link: linkOptions({ to: adminDataRoute.to }) },
+                  { route: adminProcessing, link: linkOptions({ to: adminProcessingRoute.to }) }
+              ]
             : []),
         ...(canEditPlaces(auth.accountStatus)
             ? [{ route: adminLandmarks, link: linkOptions({ to: adminLandmarksRoute.to }) }]

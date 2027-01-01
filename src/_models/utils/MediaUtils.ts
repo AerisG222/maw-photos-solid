@@ -1,6 +1,7 @@
 import { Media } from "../Media";
 import { Scale } from "../Scale";
 import { getCategoryPath } from "../../categories/_routes";
+import { canPlay } from "./PreparationUtils";
 
 // one scale, so no size to choose between - see the note below
 export const getMediaTeaserUrl = (media: { type: string; files: Media["files"] } | undefined) => {
@@ -20,18 +21,22 @@ export const getMediaTeaserUrl = (media: { type: string; files: Media["files"] }
    The file to show when a media fills the screen: the first of the scales the
    config chose for this window that the media has, falling back to full hd. A
    video's poster shares its scale codes, so it is skipped - this wants the
-   video itself.
+   video itself. Only one that does not play yet is shown by its poster: see
+   `canPlay`, which says whether this is a picture or a video.
 */
 export const getMainMediaUrl = (media: Media, scales: Scale[]) => {
+    const wantsPoster = media.type === "video" && !canPlay(media);
+    const files = media.files.filter(f => (f.type === "video-poster") === wantsPoster);
+
     for (const scale of scales) {
-        const file = media.files.find(f => f.scale === scale.code && f.type !== "video-poster");
+        const file = files.find(f => f.scale === scale.code);
 
         if (file) {
             return file.path;
         }
     }
 
-    return media.files.find(f => f.scale === "full-hd")?.path ?? "";
+    return files.find(f => f.scale === "full-hd")?.path ?? "";
 };
 
 /*

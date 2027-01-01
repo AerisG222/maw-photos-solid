@@ -3,9 +3,11 @@ import { Dialog as KobalteDialog } from "@kobalte/core/dialog";
 
 import { Media } from "../_models/Media";
 import { getMainMediaUrl } from "../_models/utils/MediaUtils";
+import { canPlay } from "../_models/utils/PreparationUtils";
 import { useScalesForMain } from "../_contexts/api/config";
 
 import Icon from "../_components/icon/Icon";
+import PreparingNote from "./PreparingNote";
 
 interface Props {
     // what is open, or undefined when the preview is closed
@@ -58,7 +60,7 @@ const MapMediaPreview: Component<Props> = props => {
 
                                     <div class="mt-3 min-h-0 flex items-center justify-center">
                                         <Show
-                                            when={media().type === "video"}
+                                            when={canPlay(media())}
                                             fallback={
                                                 <img
                                                     src={getMainMediaUrl(
@@ -77,6 +79,7 @@ const MapMediaPreview: Component<Props> = props => {
                                             />
                                         </Show>
                                     </div>
+                                    <PreparingNote media={media()} class="mt-2 text-muted" />
                                 </>
                             )}
                         </Show>

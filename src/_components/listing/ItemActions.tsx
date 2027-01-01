@@ -5,6 +5,7 @@ import { buildCategoryDownloadUrl } from "../../_contexts/api/_shared";
 import { Category } from "../../_models/Category";
 import { Media } from "../../_models/Media";
 import { getFilenameFromUrl, getMediaShareUrl } from "../../_models/utils/MediaUtils";
+import { isComplete } from "../../_models/utils/PreparationUtils";
 import { useDownloadFile, useFetchFile } from "../../_contexts/api/categories";
 import { AppSettingsContext } from "../../_contexts/settings/AppSettingsContext";
 
@@ -17,6 +18,8 @@ interface Props {
     // whether a whole-category download belongs here at all - see IMediaService
     canDownloadCategory: boolean;
 }
+
+const COMING = " (still being prepared)";
 
 /*
    The things you can do to one photograph, rather than to the listing it sits
@@ -48,6 +51,9 @@ const ItemActions: Component<Props> = props => {
     const lowResUrl = createMemo(() => fileUrl("full-hd"));
     const highResUrl = createMemo(() => fileUrl("full"));
 
+    // rather than one this will never have, being smaller than that
+    const isComing = (url: string) => !url && !!props.activeMedia && !isComplete(props.activeMedia);
+
     const download = (url: string, name: string) => {
         if (url) {
             downloadFile(url, name).catch((error: unknown) => {
@@ -68,9 +74,10 @@ const ItemActions: Component<Props> = props => {
        `full-hd` rather than the original: a share sheet is on its way to a
        message or a chat, and the original can be tens of megabytes. The
        high-resolution download above is still there for when the original is
-       what you want.
+       what you want. A small one rather than none, where that is all there is
+       so far.
     */
-    const shareFileUrl = createMemo(() => fileUrl("full-hd") || fileUrl("full"));
+    const shareFileUrl = createMemo(() => fileUrl("full-hd") || fileUrl("full") || fileUrl("nhd"));
 
     const shareUrl = () => (props.activeMedia ? getMediaShareUrl(props.activeMedia) : undefined);
 
@@ -163,7 +170,7 @@ const ItemActions: Component<Props> = props => {
                             }
                         >
                             <Icon classes="icon-[ic--round-image]" />
-                            High Resolution
+                            High Resolution{isComing(highResUrl()) && COMING}
                         </DropdownMenu.Item>
 
                         <DropdownMenu.Item
@@ -174,7 +181,7 @@ const ItemActions: Component<Props> = props => {
                             }
                         >
                             <Icon classes="icon-[ic--round-image]" />
-                            Low Resolution
+                            Low Resolution{isComing(lowResUrl()) && COMING}
                         </DropdownMenu.Item>
                     </Show>
 

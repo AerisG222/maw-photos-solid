@@ -3,6 +3,8 @@ import { Dialog } from "@kobalte/core/dialog";
 
 import { SWIPE_DIRECTION, SWIPE_LEFT, SWIPE_RIGHT, swipe } from "../../_directives/Swipe";
 import { SharedMedia } from "../../_models/SharedCategory";
+import PreparingNote from "../../_media/PreparingNote";
+import { canPlay } from "../../_models/utils/PreparationUtils";
 import { getFullUrl } from "../_files";
 
 interface Props {
@@ -81,7 +83,7 @@ const PhotoViewer: Component<Props> = props => {
                         class="flex h-full w-full items-center justify-center"
                     >
                         <Show
-                            when={props.media.type === "video"}
+                            when={canPlay(props.media)}
                             fallback={
                                 <img
                                     src={urlOf(props.media)}
@@ -96,6 +98,13 @@ const PhotoViewer: Component<Props> = props => {
                                 class="max-h-full max-w-full"
                             />
                         </Show>
+                    </div>
+
+                    <div class="pointer-events-none absolute inset-x-0 top-3 flex justify-center px-16">
+                        <PreparingNote
+                            media={props.media}
+                            class="rounded-box bg-black/60 px-3 py-1 text-white"
+                        />
                     </div>
 
                     <Dialog.CloseButton class={`${BUTTON} top-3 right-3`} aria-label="Close">

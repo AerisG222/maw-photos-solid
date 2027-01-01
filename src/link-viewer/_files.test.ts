@@ -37,6 +37,12 @@ test("a video plays itself, and is listed by its poster", () => {
     expect(getFullUrl(video, 600)).toBe("video/nhd");
 });
 
+test("a video that does not play yet is shown by its poster", () => {
+    const video = media("video", ["qvg-fill", "video-poster"], ["nhd", "video-poster"]);
+
+    expect(getFullUrl(video, 1920)).toBe("video-poster/nhd");
+});
+
 test("a video is never sent larger than full hd, unless there is nothing else", () => {
     const large = ["4k", "video"] as [string, string];
 

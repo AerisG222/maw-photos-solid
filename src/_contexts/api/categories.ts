@@ -13,6 +13,7 @@ import { CategoryGroupsRequest } from "../../_models/CategoryGroupsRequest";
 import { favoriteMutationOptions } from "./_favoriteMutation";
 import { patchById } from "./_cacheUtils";
 import { queryKeys, queryKeyMatches } from "./_queryKeys";
+import { askAgainIn, isReady } from "../../_models/utils/PreparationUtils";
 import { MediaFilters } from "../../_models/MediaFilters";
 import { GetToken } from "./_configQueries";
 import {
@@ -154,7 +155,13 @@ export const useCategoryMedia = (id: Accessor<Uuid | undefined>) => {
     return useQuery(() => {
         const category = id();
 
-        return { ...categoryMediaQueryOptions(getToken, category!), enabled: !!category };
+        return {
+            ...categoryMediaQueryOptions(getToken, category!),
+            enabled: !!category,
+            // until what was uploaded can be looked at. not for the largest sizes, which may be long
+            refetchInterval: query =>
+                askAgainIn((query.state.data ?? []).filter(m => !isReady(m)).map(m => m.id))
+        };
     });
 };
 

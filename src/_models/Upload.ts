@@ -14,7 +14,14 @@ export interface Upload {
     fileModified: string | null;
     receivedBytes: number;
     created: string;
+    // how making its thumbnails stands, which is when it shows. null before it is all there
+    processing: "waiting" | "claimed" | "done" | "failed" | null;
 }
+
+// will be something else soon, without the reader doing anything
+export const isUnderWay = (upload: Upload) =>
+    upload.status === "checking" ||
+    (upload.status === "received" && upload.processing !== "failed");
 
 // what they sent that is no photo or video yet, and how much more they may send
 export interface UploadOverview {

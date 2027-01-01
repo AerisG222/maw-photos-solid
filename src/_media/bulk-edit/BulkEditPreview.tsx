@@ -4,9 +4,11 @@ import { Dialog as KobalteDialog } from "@kobalte/core/dialog";
 
 import { Media } from "../../_models/Media";
 import { getMainMediaUrl } from "../../_models/utils/MediaUtils";
+import { canPlay } from "../../_models/utils/PreparationUtils";
 import { useScalesForMain } from "../../_contexts/api/config";
 
 import Icon from "../../_components/icon/Icon";
+import PreparingNote from "../PreparingNote";
 
 export interface PreviewItem {
     media: Media;
@@ -168,7 +170,7 @@ const BulkEditPreview: Component<Props> = props => {
 
                                     <div class="my-3 min-h-0 flex items-center justify-center">
                                         <Show
-                                            when={item().media.type === "video"}
+                                            when={canPlay(item().media)}
                                             fallback={
                                                 <img
                                                     src={getMainMediaUrl(
@@ -190,6 +192,8 @@ const BulkEditPreview: Component<Props> = props => {
                                             />
                                         </Show>
                                     </div>
+
+                                    <PreparingNote media={item().media} class="mb-3 text-muted" />
 
                                     <div class="flex items-center justify-between gap-4">
                                         <button

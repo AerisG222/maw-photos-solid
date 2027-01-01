@@ -144,7 +144,7 @@ describe("sharing a photograph", () => {
         ));
         open();
 
-        await screen.findByText("High Resolution");
+        await screen.findByText(/High Resolution/);
 
         expect(screen.queryByText("Share")).not.toBeInTheDocument();
     });
@@ -266,4 +266,21 @@ describe("the trigger", () => {
 
         expect(await screen.findByRole("tooltip")).toHaveTextContent("More actions");
     });
+});
+
+test("a size that is not made yet says so", async () => {
+    withShare("none");
+
+    renderActions(() => (
+        <ItemActions activeMedia={media} activeCategory={undefined} canDownloadCategory={false} />
+    ));
+    open();
+
+    const high = await screen.findByRole("menuitem", { name: /High Resolution/ });
+
+    expect(high).toHaveTextContent("High Resolution (still being prepared)");
+    expect(high).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("menuitem", { name: /Low Resolution/ })).toHaveTextContent(
+        /^Low Resolution$/
+    );
 });

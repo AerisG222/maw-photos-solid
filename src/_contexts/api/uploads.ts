@@ -12,14 +12,21 @@ import {
     UploadCandidate,
     UploadMatch,
     UploadOverview,
-    UploadProgress
+    UploadProgress,
+    isUnderWay
 } from "../../_models/Upload";
+import { askAgainIn } from "../../_models/utils/PreparationUtils";
 import { Uuid } from "../../_models/Uuid";
 
 export const useUploads = (enabled: Accessor<boolean>) => {
     const [, { getToken }] = useContext(AuthContext);
 
-    return useQuery(() => ({ ...uploadsQueryOptions(getToken), enabled: enabled() }));
+    return useQuery(() => ({
+        ...uploadsQueryOptions(getToken),
+        enabled: enabled(),
+        refetchInterval: query =>
+            askAgainIn((query.state.data?.uploads ?? []).filter(isUnderWay).map(u => u.id))
+    }));
 };
 
 export const useDiscardUploads = () => {
@@ -37,6 +44,25 @@ export const useDiscardUploads = () => {
         // some may have gone before one failed
         onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.uploads.all() })
     }));
+};
+
+/*
+   Something was made of what the reader sent to a category: it is in there, or waits for approval.
+   The first also puts the category in the listings, which leave out those without any.
+*/
+export const useShowNewMedia = () => {
+    const queryClient = useQueryClient();
+
+    return (categoryId: Uuid) => {
+        const shown = queryClient.getQueryData<unknown[]>(queryKeys.categories.media(categoryId));
+
+        void queryClient.invalidateQueries({ queryKey: queryKeys.sharing.all() });
+        void queryClient.invalidateQueries({
+            queryKey: shown?.length
+                ? queryKeys.categories.media(categoryId)
+                : queryKeys.categories.all()
+        });
+    };
 };
 
 /*

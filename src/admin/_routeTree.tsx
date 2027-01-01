@@ -7,6 +7,7 @@ import {
     rolesQueryOptions
 } from "../_contexts/api/_accessQueries";
 import { accountStatusQueryOptions } from "../_contexts/api/_configQueries";
+import { processingStatusQueryOptions } from "../_contexts/api/_processingQueries";
 import {
     adminSummaryQueryOptions,
     gpsOverrideReviewQueryOptions
@@ -75,6 +76,17 @@ export const adminDataRoute = createRoute({
     component: lazyRouteComponent(() => import("./Data"))
 });
 
+export const adminProcessingRoute = createRoute({
+    getParentRoute: () => adminRoute,
+    path: "processing",
+    beforeLoad: requireAdmin,
+    loader: ({ context }) =>
+        prefetch(context, (queryClient, getToken) =>
+            queryClient.prefetchQuery(processingStatusQueryOptions(getToken))
+        ),
+    component: lazyRouteComponent(() => import("./Processing"))
+});
+
 export const adminLandmarksRoute = createRoute({
     getParentRoute: () => adminRoute,
     path: "landmarks",
@@ -140,6 +152,7 @@ export const adminRolesRoute = createRoute({
 export const adminRouteTree = adminRoute.addChildren([
     adminIndexRoute,
     adminDataRoute,
+    adminProcessingRoute,
     adminLandmarksRoute,
     adminGpsOverridesRoute,
     adminUsersRoute,

@@ -11,11 +11,13 @@ import { SWIPE_DIRECTION, SWIPE_LEFT, SWIPE_RIGHT, swipe } from "../_directives/
 import { tap } from "../_directives/Tap";
 import { useScalesForMain } from "../_contexts/api/config";
 import { getMainMediaUrl } from "../_models/utils/MediaUtils";
+import { canPlay } from "../_models/utils/PreparationUtils";
 
 import MainPhoto from "./MainPhoto";
 import MainVideo from "./MainVideo";
 import FaceBoxes from "./faces/FaceBoxes";
 import FacePeopleStrip from "./faces/FacePeopleStrip";
+import PreparingNote from "./PreparingNote";
 import FavoriteIcon from "../_components/icon/FavoriteIcon";
 import IconButton from "../_components/icon/IconButton";
 import { useFaceHighlight } from "./faces/useFaceHighlight";
@@ -118,13 +120,13 @@ const MainItem: Component<Props> = props => {
                         }}
                     >
                         <Switch>
-                            <Match when={props.media.type === "photo"}>
+                            <Match when={!canPlay(props.media)}>
                                 <MainPhoto
                                     url={getMediaUrl()}
                                     setActiveMediaElement={captureElement}
                                 />
                             </Match>
-                            <Match when={props.media.type === "video"}>
+                            <Match when={canPlay(props.media)}>
                                 <MainVideo
                                     url={getMediaUrl()}
                                     setActiveMediaElement={captureElement}
@@ -144,6 +146,14 @@ const MainItem: Component<Props> = props => {
                 <Show when={highlight.isEnabled()}>
                     <FacePeopleStrip highlight={highlight} />
                 </Show>
+
+                {/* takes no pointer events, for the reason the strip of faces gives */}
+                <div class="pointer-events-none absolute inset-x-0 top-0 z-20 m-2 flex justify-center px-12">
+                    <PreparingNote
+                        media={props.media}
+                        class="rounded-box bg-base-100/80 px-3 py-1 shadow-md"
+                    />
+                </div>
 
                 <div class="absolute top-0 left-0 m-2">
                     <IconButton
