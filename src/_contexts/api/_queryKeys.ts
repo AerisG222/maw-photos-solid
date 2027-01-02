@@ -126,6 +126,8 @@ export const queryKeys = {
         groups: () => ["sharing", "groups"] as const,
         members: (id: Uuid) => ["sharing", "groups", id, "members"] as const,
         people: () => ["sharing", "people"] as const,
+        // who a category can be given to
+        owners: () => ["sharing", "owners"] as const,
         invitations: () => ["sharing", "invitations"] as const,
         // view only links, to one category or to all
         links: (id: Uuid | undefined) => ["sharing", "links", id ?? "all"] as const,

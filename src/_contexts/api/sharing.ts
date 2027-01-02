@@ -8,6 +8,7 @@ import {
     categorySubmissionsQueryOptions,
     groupMembersQueryOptions,
     invitationsQueryOptions,
+    categoryOwnersQueryOptions,
     knownPeopleQueryOptions,
     linkPeopleQueryOptions,
     managedCategoriesQueryOptions,
@@ -138,6 +139,13 @@ export const useGroupMembers = (id: Accessor<Uuid>) => {
     const getToken = useToken();
 
     return useQuery(() => groupMembersQueryOptions(getToken, id()));
+};
+
+// who an admin can give a category to
+export const useCategoryOwners = () => {
+    const getToken = useToken();
+
+    return useQuery(() => categoryOwnersQueryOptions(getToken));
 };
 
 export const useKnownPeople = () => {

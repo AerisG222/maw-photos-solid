@@ -2,7 +2,7 @@ import { Component, For, Show, createSignal, useContext } from "solid-js";
 
 import { AuthContext } from "../../_contexts/AuthContext";
 import { afterSuccess } from "../../_contexts/api/afterSuccess";
-import { useKnownPeople, useSetCategoryOwner } from "../../_contexts/api/sharing";
+import { useCategoryOwners, useSetCategoryOwner } from "../../_contexts/api/sharing";
 import { ManagedCategory, describeNewOwner, isMine, nameOf } from "../../_models/Sharing";
 import { Uuid } from "../../_models/Uuid";
 
@@ -12,10 +12,11 @@ import { explain } from "../../sharing/components/_explain";
 
 const LIBRARY = "library";
 
-// whose a category is, for an admin to change. They know everybody, so all are here to pick from
+// whose a category is, for an admin to change. Only
+// whoever could have made one can be given it, as having one lets them invite people
 const CategoryOwner: Component<{ category: ManagedCategory }> = props => {
     const [auth] = useContext(AuthContext);
-    const people = useKnownPeople();
+    const owners = useCategoryOwners();
     const setOwner = useSetCategoryOwner();
 
     // once one is picked; until then, whoever has it
@@ -27,13 +28,14 @@ const CategoryOwner: Component<{ category: ManagedCategory }> = props => {
 
     const choices = () => [
         { id: LIBRARY, name: "The site's library" },
-        // the list leaves out whoever is asking
         ...(auth.accountStatus?.id ? [{ id: auth.accountStatus.id, name: "You" }] : []),
-        ...(people.data ?? []).map(p => ({ id: p.id, name: nameOf(p) })),
-        // somebody disabled is not in the list either
+        ...(owners.data ?? [])
+            .filter(p => p.id !== auth.accountStatus?.id)
+            .map(p => ({ id: p.id, name: nameOf(p) })),
+        // whoever has it may have been disabled since, or no longer be let create one
         ...(props.category.ownerId &&
         !isMine(props.category, auth.accountStatus) &&
-        !people.data?.some(p => p.id === props.category.ownerId)
+        !owners.data?.some(p => p.id === props.category.ownerId)
             ? [
                   {
                       id: props.category.ownerId as string,
@@ -76,6 +78,10 @@ const CategoryOwner: Component<{ category: ManagedCategory }> = props => {
             <p class="my-2 text-sm text-muted">
                 Whoever owns it decides who sees it and which media goes in it. The library's is
                 looked after by the admins, and whoever they let.
+            </p>
+            <p class="my-2 text-sm text-muted">
+                Only people who can create categories are listed. To add somebody, give them a role
+                that allows it first.
             </p>
             <div class="flex flex-wrap gap-2">
                 <select

@@ -282,7 +282,12 @@ test("an admin gives it to somebody else, having been told what goes with it", a
     const written = manage(
         {
             category: managed({ isDraft: false }),
-            more: { "groups/people": [{ id: id("max"), name: "Max", groupIds: [] }] }
+            more: {
+                "categories/owners": [
+                    { id: id("max"), name: "Max" },
+                    { id: id("mike"), name: "Mike" }
+                ]
+            }
         },
         undefined,
         signedInAs("mike", [], true)
@@ -290,7 +295,7 @@ test("an admin gives it to somebody else, having been told what goes with it", a
 
     const owner = await screen.findByRole("combobox", { name: "Owner" });
 
-    // she is not among those to pick from here, as if disabled, and still has it
+    // she can no longer be given one, and still has it
     await waitFor(() =>
         expect(
             within(owner)

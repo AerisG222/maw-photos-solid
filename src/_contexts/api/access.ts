@@ -102,6 +102,8 @@ const useAccessWrite = <T, R>(write: (accessToken: string, req: T) => Promise<R>
             void queryClient.invalidateQueries({ queryKey: queryKeys.access.all() });
             // the photos' own list of groups, which has their names
             void queryClient.invalidateQueries({ queryKey: queryKeys.groups.all() });
+            // who may be given a category goes by their roles
+            void queryClient.invalidateQueries({ queryKey: queryKeys.sharing.owners() });
         }
     }));
 };

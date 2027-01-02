@@ -101,6 +101,12 @@ export const knownPeopleQueryOptions = (getToken: GetToken) =>
         queryFn: () => ask<KnownPerson[]>(getToken, "groups/people")
     });
 
+export const categoryOwnersQueryOptions = (getToken: GetToken) =>
+    queryOptions({
+        queryKey: queryKeys.sharing.owners(),
+        queryFn: () => ask<Pick<KnownPerson, "id" | "name">[]>(getToken, "categories/owners")
+    });
+
 export const invitationsQueryOptions = (getToken: GetToken) =>
     queryOptions({
         queryKey: queryKeys.sharing.invitations(),
