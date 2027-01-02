@@ -59,7 +59,7 @@ const ProcessingSummary: Component = () => {
             </For>
             <Show when={status.data.archive.isLate}>
                 <p class="alert alert-warning" role="status">
-                    Second copies: {plural(status.data.archive.waiting, "file")} waiting, for more
+                    Copies in AWS: {plural(status.data.archive.waiting, "file")} waiting, for more
                     than a day. The server has the only copy.
                 </p>
             </Show>
@@ -168,8 +168,8 @@ const ProcessingSummary: Component = () => {
                 </Show>
             </Section>
 
-            <Section title="Second copies">
-                <SecondCopies archive={status.data.archive} />
+            <Section title="Copies in AWS">
+                <AwsCopies archive={status.data.archive} />
             </Section>
 
             <Show when={retry.error}>
@@ -213,19 +213,19 @@ const ProcessingSummary: Component = () => {
     );
 };
 
-const SecondCopies: Component<{ archive: ArchiveStatus }> = props => (
+const AwsCopies: Component<{ archive: ArchiveStatus }> = props => (
     <div class="my-1 flex flex-col gap-1 text-sm">
         <p>
             {props.archive.waiting > 0
                 ? `${plural(props.archive.waiting, "original")} (${formatStorage(props.archive.bytes)}) waiting to be copied to AWS.`
-                : "Every published original has one, on AWS."}
+                : "Every published original is in AWS."}
         </p>
         <p class="text-muted">
             {formatCount(props.archive.archived)} copied
             <Show when={props.archive.lastArchived}>
                 {last => <>, the last one {formatMoment(last())}</>}
             </Show>
-            . Originals in drafts get none until they are shared.
+            . Originals in drafts are not copied until they are shared.
         </p>
         <Show when={props.archive.failed > 0}>
             <p class="break-words text-error">

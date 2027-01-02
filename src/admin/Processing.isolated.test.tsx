@@ -162,7 +162,7 @@ test("one that failed can be tried again, and so can all of them", async () => {
 test("says when there is only one copy of what was uploaded", async () => {
     mount();
 
-    expect(await screen.findByText("Every published original has one, on AWS.")).toBeVisible();
+    expect(await screen.findByText("Every published original is in AWS.")).toBeVisible();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     cleanup();
 
@@ -178,7 +178,7 @@ test("says when there is only one copy of what was uploaded", async () => {
     });
 
     expect(await screen.findByRole("status")).toHaveTextContent(
-        "Second copies: 2 files waiting, for more than a day."
+        "Copies in AWS: 2 files waiting, for more than a day."
     );
     expect(screen.getByText("2 originals (5.00 MB) waiting to be copied to AWS.")).toBeVisible();
     expect(screen.getByText(/1 file could not be copied/)).toHaveTextContent("Access Denied");
